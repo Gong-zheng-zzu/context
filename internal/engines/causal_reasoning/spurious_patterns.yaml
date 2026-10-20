@@ -1,0 +1,12 @@
+﻿# 伪因果模式库
+# 这些是已知的伪相关模式,用于中介推断纠偏
+patterns:
+  - cause: "地面湿滑"
+    effect: "摔倒"
+    reason: "直接观察而非因果机制"
+    domain: "老年跌倒"
+
+  - cause: "雨天"
+    effect: "事故增加"
+    reason: "共同原因(能见度降低)"
+    domain: "交通安全"
