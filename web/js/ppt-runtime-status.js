@@ -213,6 +213,9 @@
 
   function install() {
     if (!document.body) return;
+    // The black-box page has its own Trace query UI. The shared bridge remains
+    // loaded for the contract, but must not replace that live audit surface.
+    if (document.body.getAttribute('data-audit-shell') === 'true') return;
     ensureStyles();
     var currentMode = getMode();
     root.setAttribute('data-runtime-mode', currentMode);

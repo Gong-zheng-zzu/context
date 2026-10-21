@@ -54,7 +54,7 @@
   if (root.hasAttribute('data-ppt-page')) {
     const note = document.createElement('div');
     note.className = 'memory-legacy-note';
-    note.innerHTML = '<strong>兼容验证页</strong><span>本页保留旧场景样例；页面中的静态数据不代表当前正式评测结果。</span>';
+    note.innerHTML = '<strong>受控扩展 / 验证入口</strong><span>本页不与比赛主链重复计分；实时能力以服务端证据为准，静态样例不代表正式评测结果。</span>';
     nav.after(note);
   }
 })();
