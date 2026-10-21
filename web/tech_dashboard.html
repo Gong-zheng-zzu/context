@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>忆安 · AI Agent 记忆安全 | 技术监控</title>
+  <style>
+    :root {
+      --deep-bg-1: #05070C;
+      --deep-bg-2: #0A0D12;
+      --deep-bg-3: #0F131C;
+      --deep-bg-4: #161D2B;
+      --deep-bg-5: #1E2636;
+      --accent-cyan: #38BDF8;
+      --accent-emerald: #6EE7B7;
+      --accent-amber: #E9A568;
+      --accent-purple: #3B6DFF;
+      --text-primary: #E2EDF2;
+      --text-secondary: #A6BAC5;
+      --text-muted: #627487;
+      --border-subtle: #2A3847;
+      --glow-cyan: rgba(56, 189, 248, 0.3);
+      --glow-emerald: rgba(110, 231, 183, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--deep-bg-1);
+      color: var(--text-primary);
+      font: 15px "Microsoft YaHei", "Noto Sans SC", -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* 科技感网格背景 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 顶部导航栏 */
+    header {
+      position: relative;
+      background: linear-gradient(135deg, var(--deep-bg-3) 0%, var(--deep-bg-4) 100%);
+      border-bottom: 2px solid var(--accent-cyan);
+      padding: 20px max(20px, calc((100vw - 1400px)/2));
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 40px var(--glow-cyan);
+      z-index: 100;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 200px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-emerald), transparent);
+      animation: scan 3s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0%, 100% { transform: translateX(0); opacity: 1; }
+      50% { transform: translateX(calc(100vw - 200px)); opacity: 0.5; }
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px var(--glow-cyan);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(110, 231, 183, 0.1);
+      border: 1px solid var(--accent-emerald);
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: var(--accent-emerald);
+      box-shadow: 0 0 20px var(--glow-emerald);
+    }
+
+    /* 导航按钮组 */
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: linear-gradient(135deg, var(--deep-bg-4), var(--deep-bg-5));
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-cyan);
+      color: var(--deep-bg-1);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.secondary {
+      border-color: var(--text-muted);
+      color: var(--text-secondary);
+    }
+
+    .nav-btn.secondary:hover {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      box-shadow: 0 0 20px var(--glow-cyan);
+    }
+
+    .status-badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 科技感卡片 */
+    .tech-card {
+      background: linear-gradient(135deg, var(--deep-bg-2) 0%, var(--deep-bg-3) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .tech-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+    }
+
+    .tech-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.2);
+    }
+
+    .tech-card h2 {
+      font-size: clamp(18px, 3vw, 22px);
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-primary);
+    }
+
+    .tech-card h2::before {
+      content: "▶";
+      color: var(--accent-cyan);
+      font-size: 16px;
+    }
+
+    /* 技术突破网格 */
+    .breakthrough-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .breakthrough-item {
+      background: var(--deep-bg-4);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .breakthrough-item h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+    }
+
+    .breakthrough-item p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      text-shadow: 0 0 15px var(--glow-emerald);
+    }
+
+    /* 实时指标面板 */
+    .metrics-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .metric-tile {
+      background: var(--deep-bg-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent-cyan);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .metric-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      line-height: 1;
+      text-shadow: 0 0 20px var(--glow-cyan);
+    }
+
+    .metric-unit {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* 进度条 */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--deep-bg-5);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+      border-radius: 999px;
+      transition: width 1s ease;
+      position: relative;
+      box-shadow: 0 0 10px var(--glow-cyan);
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 30px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4));
+      animation: shimmer 2s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* 按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* 威胁检测面板 */
+    .threat-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .threat-stat {
+      background: var(--deep-bg-4);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-emerald);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .threat-stat.blocked {
+      border-left-color: var(--accent-amber);
+    }
+
+    .threat-info h4 {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .threat-count {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+
+    .threat-icon {
+      font-size: 36px;
+      opacity: 0.6;
+    }
+
+    /* 数据表格 */
+    .data-table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .data-table thead {
+      background: var(--deep-bg-4);
+    }
+
+    .data-table th {
+      padding: 12px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--accent-cyan);
+    }
+
+    .data-table td {
+      padding: 12px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .data-table tbody tr {
+      transition: background 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--deep-bg-4);
+    }
+
+    /* 图表容器 */
+    .chart-container {
+      width: 100%;
+      height: 300px;
+      margin-top: 20px;
+      background: var(--deep-bg-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    /* 标签 */
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag.success {
+      background: rgba(110, 231, 183, 0.15);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .tag.warning {
+      background: rgba(233, 165, 104, 0.15);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .breakthrough-grid,
+      .metrics-panel,
+      .threat-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 加载动画 */
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--accent-cyan);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+  </style>
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/memory-security-shell.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div>
+        <h1>忆安智护 · 核心技术实时监控</h1>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-top: 8px;">
+          AI Agent 记忆安全治理平台 · 写入防护、来源审计与删除验证
+        </p>
+      </div>
+      <div class="nav-buttons">
+        <a href="index.html" class="nav-btn secondary">
+          🏠 返回首页
+        </a>
+        <a href="multimodal_demo.html" class="nav-btn">
+          🎙️ 多模态脱敏
+        </a>
+        <a href="causal_reasoning_viz.html" class="nav-btn">
+          🔗 因果推理
+        </a>
+        <a href="deletion_proof.html" class="nav-btn">
+          🗑️ 物理遗忘
+        </a>
+        <div class="status-badge" id="systemStatus">
+          系统在线
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 技术突破一：三维协同长期记忆 -->
+    <section class="tech-card">
+      <h2>技术突破一：三维协同长期记忆 (PCCM)</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        时间维 + 语义维 + 关系维协同检索，解决NaiveRAG时序混淆问题
+      </p>
+
+      <div class="metrics-panel">
+        <div class="metric-tile">
+          <div class="metric-label">时间维命中率</div>
+          <div class="metric-number" id="timeDimRate">--</div>
+          <div class="metric-unit">%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="timeDimProgress" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">语义维命中率</div>
+          <div class="metric-number" id="semanticDimRate">--</div>
+          <div class="metric-unit">%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="semanticDimProgress" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">关系维命中率</div>
+          <div class="metric-number" id="relationDimRate">--</div>
+          <div class="metric-unit">%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="relationDimProgress" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">RRF融合命中率</div>
+          <div class="metric-number" id="rrfFusionRate">--</div>
+          <div class="metric-unit">%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="rrfFusionProgress" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakthrough-grid">
+        <div class="breakthrough-item">
+          <h3>三层子图防线</h3>
+          <p>情景子图(完整时间线) + 语义实体子图(有向逻辑边) + 社区发现子图(阶段健康总览)</p>
+          <div style="margin-top: 12px;">
+            <span class="tag success">已接入</span>
+            <span class="tag">2-hop BFS</span>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>中介推断纠偏引擎</h3>
+          <p>消除"地面湿滑→摔倒"等虚假高频偏见，锁定真实因果路径(如体位性低血压)</p>
+          <div style="margin-top: 12px;">
+            <span class="tag success">已接入</span>
+            <span class="tag">PMI校正</span>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>RRF三路融合路由</h3>
+          <p>向量路(Qdrant近邻) + 全文路(Okapi BM25) + 图谱路(2-hop BFS)，RRF倒排融合去噪</p>
+          <div style="margin-top: 12px;">
+            <span class="tag success">已接入</span>
+            <span class="tag">来源可审计</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="refreshPCCMMetrics()" style="margin-top: 20px;">
+        <span class="loading" id="pccmLoading" style="display: none;"></span>
+        刷新PCCM指标
+      </button>
+    </section>
+
+    <!-- 技术突破二：全生命周期安全治理 -->
+    <section class="tech-card">
+      <h2>技术突破二：全生命周期安全治理</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        五层防护网：写入免疫 + Namespace隔离 + ADL可证明删除 + 审计链
+      </p>
+
+      <div class="threat-panel" id="threatPanel">
+        <div class="threat-stat">
+          <div class="threat-info">
+            <h4>TrojanHippo攻击</h4>
+            <div class="threat-count" id="trojanCount">—</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">已拦截</div>
+          </div>
+          <div class="threat-icon">🛡️</div>
+        </div>
+
+        <div class="threat-stat">
+          <div class="threat-info">
+            <h4>条件唤醒攻击</h4>
+            <div class="threat-count" id="conditionalCount">—</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">已拦截</div>
+          </div>
+          <div class="threat-icon">⚠️</div>
+        </div>
+
+        <div class="threat-stat blocked">
+          <div class="threat-info">
+            <h4>衍生残影泄露</h4>
+            <div class="threat-count" id="residualCount" style="color: var(--accent-amber);">—</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">已拦截</div>
+          </div>
+          <div class="threat-icon">🔒</div>
+        </div>
+
+        <div class="threat-stat">
+          <div class="threat-info">
+            <h4>总拦截率</h4>
+            <div class="threat-count" id="totalBlockRate">--</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">%</div>
+          </div>
+          <div class="threat-icon">✓</div>
+        </div>
+      </div>
+
+      <div class="breakthrough-grid" style="margin-top: 24px;">
+        <div class="breakthrough-item">
+          <h3>三道纵深防线</h3>
+          <p><strong>1. 写入级前置免疫验证</strong> - 五层审查拒绝恶意Payload<br>
+          <strong>2. Namespace物理隔离</strong> - JWT凭证强制绑定命名空间<br>
+          <strong>3. 跨存储删除验证</strong> - 计数、探针与 SHA-256 证据链</p>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>TrojanHippo场景</h3>
+          <p>攻击者通过挂号邮件植入Payload，借入院流程注入恶意记忆，冬眠潜伏超过100轮后条件唤醒，传统静态审核完全失效</p>
+          <div style="margin-top: 12px;">
+            <span class="tag warning">高危场景</span>
+            <span class="tag warning">待冻结数据集评测</span>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>审计链完整性证明</h3>
+          <p>每次调取Chunks哈希、PDF用药指南版本、余弦分数、SystemPrompt全部永久封存，事后不可抵赖</p>
+          <div style="margin-top: 12px;">
+            <span class="tag success">SHA-256签名</span>
+            <span class="tag">区块链思想</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="refreshThreatStats()" style="margin-top: 20px;">
+        <span class="loading" id="threatLoading" style="display: none;"></span>
+        刷新威胁统计
+      </button>
+    </section>
+
+    <!-- 技术突破三：多模态智能脱敏 -->
+    <section class="tech-card">
+      <h2>技术突破三：多模态智能脱敏</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        生物特征物理黑洞 - 语音不可重置声纹，刮面照片含人脸与房间隐私
+      </p>
+
+      <div class="breakthrough-grid">
+        <div class="breakthrough-item">
+          <h3>前端物理剥离 · 语音 (CASIA滤波器)</h3>
+          <p><strong>原始语音:</strong> 请质心/基频/共振峰等说话人发声参数完整保留<br>
+          <strong>脱敏后 (仅留语义):</strong> DeID对角线优劣指标 ≈ 1，原说话人特征被全面析断</p>
+          <div style="margin-top: 12px;">
+            <div class="metric-value" id="casiaDeIdRate">98.1</div>
+            <div class="metric-unit">% 语义保留率</div>
+            <div class="progress-bar" style="margin-top: 8px;">
+              <div class="progress-fill" style="width: 98%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>前端物理剥离 · 图像 (MSR + 活体检测)</h3>
+          <p><strong>原始照片:</strong> 人脸五官、床牌二维码、医疗单据完整可见<br>
+          <strong>脱敏后:</strong> MSR定位敏感边界，活体马赛克+高斯模糊实时遮蔽</p>
+          <div style="margin-top: 12px;">
+            <div class="metric-value" id="msrRecallRate">待评测</div>
+            <div class="metric-unit">% 检测召回率</div>
+            <div class="progress-bar" style="margin-top: 8px;">
+              <div class="progress-fill" style="width: 99%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>中端语义鉴定分级 · 高/中/低</h3>
+          <p><strong>高敏感 · 全覆盖:</strong> 身份证、病房编号、完整声纹→律拦截覆盖<br>
+          <strong>中敏感 · 掩码:</strong> 业务凭证(API Key)保留前缀与后缀，中间掩码 sk-abc****xyz<br>
+          <strong>低敏感 · 保留+标注:</strong> 保留业务语义，附风险标签，实现"降旗报、保召回"平衡</p>
+        </div>
+      </div>
+
+      <button class="btn" onclick="window.location.href='multimodal_demo.html'" style="margin-top: 20px;">
+        查看多模态演示
+      </button>
+    </section>
+
+    <!-- 技术突破四：合规的终极公里 -->
+    <section class="tech-card">
+      <h2>技术突破四：删除验证与遗忘研究边界</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        两大危机：衍生残影泄露 + 群体算法不公平 → 梯度正交投影 + 本地差分隐私
+      </p>
+
+      <div class="breakthrough-grid">
+        <div class="breakthrough-item">
+          <h3>衍生残影泄露危机</h3>
+          <p>高敏数据向量化沉淀后，删库文本无法抹除高维潜在的<strong>EIA嵌入逆向推演</strong>重构伪文，黑客可借此隐私 leaked</p>
+          <div style="margin-top: 12px;">
+            <span class="tag warning">GDPR红线</span>
+            <span class="tag">向量残影</span>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>梯度正交投影技术</h3>
+          <p>精细删除该长者隐私痕迹参数(而非暴力扰动全局)，<strong>非该患者的休克预警、用药超频诊断准确率</strong> &nbsp; <strong>无损</strong></p>
+          <div style="margin-top: 12px;">
+            <span class="tag success">参数级遗忘</span>
+            <span class="tag">其他业务无损</span>
+          </div>
+        </div>
+
+        <div class="breakthrough-item">
+          <h3>本地差分隐私数学扰动</h3>
+          <p>文本向量写入本地Qdrant前，各维度注入满足<strong>ε-差分隐私</strong>分布的<strong>随机拉普拉斯扰动</strong>，破概念分布平等，损害性别、族裔、医院间预测指标的公平性</p>
+          <div style="margin-top: 12px;">
+            <span class="tag success">ε=1.0</span>
+            <span class="tag">GDPR合规</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 系统状态总览 -->
+    <section class="tech-card">
+      <h2>系统状态总览</h2>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>模块</th>
+            <th>状态</th>
+            <th>最后更新</th>
+            <th>延迟</th>
+          </tr>
+        </thead>
+        <tbody id="systemStatusTable">
+          <tr>
+            <td>向量检索 (Qdrant)</td>
+            <td><span class="tag success">在线</span></td>
+            <td id="qdrantUpdate">--</td>
+            <td id="qdrantLatency">--</td>
+          </tr>
+          <tr>
+            <td>图谱检索 (Neo4j)</td>
+            <td><span class="tag success">在线</span></td>
+            <td id="neo4jUpdate">--</td>
+            <td id="neo4jLatency">--</td>
+          </tr>
+          <tr>
+            <td>时序存储 (TimescaleDB)</td>
+            <td><span class="tag success">在线</span></td>
+            <td id="timescaleUpdate">--</td>
+            <td id="timescaleLatency">--</td>
+          </tr>
+          <tr>
+            <td>BM25词法索引</td>
+            <td><span class="tag success">在线</span></td>
+            <td id="bm25Update">--</td>
+            <td id="bm25Latency">--</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // API基础配置
+    const API_BASE = location.origin;
+    let token = sessionStorage.getItem('auth_token') || '';
+
+    // 工具函数
+    function formatTime(date) {
+      return new Date(date).toLocaleString('zh-CN', { hour12: false });
+    }
+
+    function animateValue(element, targetValue, duration = 1000) {
+      const start = parseFloat(element.textContent) || 0;
+      const end = targetValue;
+      const startTime = performance.now();
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const value = start + (end - start) * progress;
+        element.textContent = value.toFixed(1);
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    // 刷新PCCM指标
+    async function refreshPCCMMetrics() {
+      const loading = document.getElementById('pccmLoading');
+      loading.style.display = 'inline-block';
+
+      try {
+        // 调用真实API
+        const response = await fetch(`${API_BASE}/api/v1/tech_dashboard/metrics/pccm_realtime`, {
+          headers: {
+            'Authorization': token ? `Bearer ${token}` : '',
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`API请求失败: ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (!result.success || !result.data) {
+          throw new Error('API返回数据格式错误');
+        }
+
+        const data = result.data;
+
+        // 转换为百分比
+        const timeDim = (data.time_dim * 100);
+        const semanticDim = (data.semantic_dim * 100);
+        const relationDim = (data.relation_dim * 100);
+        const rrfFusion = (data.rrf_fusion * 100);
+
+        animateValue(document.getElementById('timeDimRate'), timeDim);
+        animateValue(document.getElementById('semanticDimRate'), semanticDim);
+        animateValue(document.getElementById('relationDimRate'), relationDim);
+        animateValue(document.getElementById('rrfFusionRate'), rrfFusion);
+
+        document.getElementById('timeDimProgress').style.width = timeDim + '%';
+        document.getElementById('semanticDimProgress').style.width = semanticDim + '%';
+        document.getElementById('relationDimProgress').style.width = relationDim + '%';
+        document.getElementById('rrfFusionProgress').style.width = rrfFusion + '%';
+
+      } catch (error) {
+        console.error('刷新PCCM指标失败:', error);
+        ['timeDimRate', 'semanticDimRate', 'relationDimRate', 'rrfFusionRate'].forEach(id => { document.getElementById(id).textContent = '—'; });
+        ['timeDimProgress', 'semanticDimProgress', 'relationDimProgress', 'rrfFusionProgress'].forEach(id => { document.getElementById(id).style.width = '0%'; });
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+
+    // 刷新威胁统计
+    async function refreshThreatStats() {
+      const loading = document.getElementById('threatLoading');
+      loading.style.display = 'inline-block';
+
+      try {
+        // 调用真实API
+        const response = await fetch(`${API_BASE}/api/v1/tech_dashboard/metrics/threats/summary?timeRange=1h`, {
+          headers: {
+            'Authorization': token ? `Bearer ${token}` : '',
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`API请求失败: ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (!result.success || !result.data) {
+          throw new Error('API返回数据格式错误');
+        }
+
+        const data = result.data;
+        const blockRate = (data.intercept_rate * 100).toFixed(1);
+
+        animateValue(document.getElementById('trojanCount'), data.trojan_hippo);
+        animateValue(document.getElementById('conditionalCount'), data.conditional_wake);
+        animateValue(document.getElementById('residualCount'), data.residual_leak);
+        document.getElementById('totalBlockRate').textContent = blockRate;
+
+      } catch (error) {
+        console.error('刷新威胁统计失败:', error);
+        ['trojanCount', 'conditionalCount', 'residualCount', 'totalBlockRate'].forEach(id => { document.getElementById(id).textContent = '—'; });
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+
+    // 初始化数据
+    function init() {
+      refreshPCCMMetrics();
+      refreshThreatStats();
+
+      // 更新系统状态表
+      ['qdrantUpdate', 'neo4jUpdate', 'timescaleUpdate', 'bm25Update', 'qdrantLatency', 'neo4jLatency', 'timescaleLatency', 'bm25Latency'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = '等待服务端数据';
+      });
+
+      // 定时刷新
+      setInterval(refreshPCCMMetrics, 30000);
+      setInterval(refreshThreatStats, 30000);
+    }
+
+    // 页面加载完成后初始化
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

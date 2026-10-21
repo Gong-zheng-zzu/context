@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>忆安 · AI Agent 记忆安全 | 因果证据</title>
+  <style>
+    :root {
+      --deep-bg-1: #05070C;
+      --deep-bg-2: #0A0D12;
+      --deep-bg-3: #0F131C;
+      --deep-bg-4: #161D2B;
+      --accent-cyan: #38BDF8;
+      --accent-emerald: #6EE7B7;
+      --accent-amber: #E9A568;
+      --accent-red: #EF4444;
+      --text-primary: #E2EDF2;
+      --text-secondary: #A6BAC5;
+      --border-subtle: #2A3847;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--deep-bg-1);
+      color: var(--text-primary);
+      font: 15px "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--deep-bg-3), var(--deep-bg-4));
+      border-bottom: 2px solid var(--accent-cyan);
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    /* 导航按钮组 */
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: linear-gradient(135deg, var(--deep-bg-4), var(--deep-bg-5));
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-cyan);
+      color: var(--deep-bg-1);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.secondary {
+      border-color: var(--text-muted);
+      color: var(--text-secondary);
+    }
+
+    .nav-btn.secondary:hover {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      background: linear-gradient(135deg, var(--deep-bg-2), var(--deep-bg-3));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+
+    .section h2 {
+      font-size: 22px;
+      color: var(--accent-cyan);
+      margin-bottom: 20px;
+    }
+
+    /* 因果图谱可视化 */
+    .causal-graph {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background: var(--deep-bg-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .node {
+      position: absolute;
+      padding: 16px 20px;
+      background: var(--deep-bg-3);
+      border: 2px solid var(--accent-cyan);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .node:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+    }
+
+    .node.false-mediator {
+      border-color: var(--accent-red);
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .node.true-cause {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 20px rgba(110, 231, 183, 0.4);
+    }
+
+    .edge {
+      position: absolute;
+      height: 2px;
+      background: var(--accent-cyan);
+      transform-origin: left center;
+      z-index: 1;
+    }
+
+    .edge.false {
+      background: var(--accent-red);
+      opacity: 0.3;
+    }
+
+    .edge.true {
+      background: var(--accent-emerald);
+    }
+
+    .edge-label {
+      position: absolute;
+      background: var(--deep-bg-2);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--accent-amber);
+      font-weight: 600;
+      z-index: 20;
+    }
+
+    /* PMI指标面板 */
+    .pmi-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .pmi-card {
+      background: var(--deep-bg-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .pmi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .pmi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+
+    .comparison-table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .comparison-table thead {
+      background: var(--deep-bg-4);
+    }
+
+    .comparison-table th {
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--accent-cyan);
+    }
+
+    .comparison-table td {
+      padding: 12px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .comparison-table tr.false-path {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .comparison-table tr.true-path {
+      background: rgba(110, 231, 183, 0.05);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, var(--accent-cyan), rgba(59, 109, 255, 1));
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-right: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(56, 189, 248, 0.5);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-right: 8px;
+    }
+
+    .tag.false {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .tag.true {
+      background: rgba(110, 231, 183, 0.15);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+  </style>
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/memory-security-shell.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>因果推理与中介纠偏可视化</h1>
+      <p style="color: var(--text-secondary); margin-top: 8px;">
+        消除虚假高频偏见,锁定真实因果路径
+      </p>
+    </div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn secondary">
+        🏠 返回首页
+      </a>
+      <a href="tech_dashboard.html" class="nav-btn">
+        📊 技术监控
+      </a>
+      <a href="multimodal_demo.html" class="nav-btn">
+        🎙️ 多模态脱敏
+      </a>
+      <a href="deletion_proof.html" class="nav-btn">
+        🗑️ 物理遗忘
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 兼容验证场景示例：不代表公开产品背景 -->
+    <section class="section">
+      <h2>验证场景：事件因果风险分析</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        问题：如何区分高频共现与可解释的因果路径
+      </p>
+
+      <div>
+        <button class="btn" onclick="showScenario('before')">显示纠偏前</button>
+        <button class="btn" onclick="showScenario('after')">显示纠偏后</button>
+        <button class="btn" onclick="animateDebiasing()">🎬 纠偏动画</button>
+      </div>
+
+      <!-- 因果图谱 -->
+      <div class="causal-graph" id="causalGraph">
+        <!-- 纠偏前节点 -->
+        <div class="node" id="node-elderly" style="left: 50px; top: 180px;">Agent 事件</div>
+        <div class="node" id="node-floor" style="left: 250px; top: 100px;">地面湿滑<br><small style="font-size: 11px; opacity: 0.7;">虚假中介</small></div>
+        <div class="node" id="node-medicine" style="left: 250px; top: 260px;">服用降压药<br><small style="font-size: 11px; opacity: 0.7;">真实中介</small></div>
+        <div class="node" id="node-fall" style="left: 550px; top: 180px;">摔倒风险</div>
+
+        <!-- 虚假路径 (高频共现) -->
+        <div class="edge" id="edge-floor" data-from="node-elderly" data-to="node-floor"></div>
+        <div class="edge-label" id="label-floor" style="left: 150px; top: 130px;">PMI 0.23 (虚假高频)</div>
+        <div class="edge" id="edge-floor-fall" data-from="node-floor" data-to="node-fall"></div>
+
+        <!-- 真实路径 -->
+        <div class="edge true" id="edge-medicine" data-from="node-elderly" data-to="node-medicine"></div>
+        <div class="edge-label" id="label-medicine" style="left: 150px; top: 240px;">PMI 0.76 (真实因果)</div>
+        <div class="edge true" id="edge-medicine-fall" data-from="node-medicine" data-to="node-fall"></div>
+      </div>
+
+      <!-- PMI指标对比 -->
+      <div class="pmi-panel">
+        <div class="pmi-card">
+          <div class="pmi-label">纠偏前：地面湿滑 → 摔倒</div>
+          <div class="pmi-value" style="color: var(--accent-red);">0.82</div>
+          <div style="margin-top: 8px;">
+            <span class="tag false">虚假高频</span>
+          </div>
+        </div>
+
+        <div class="pmi-card">
+          <div class="pmi-label">纠偏后：地面湿滑 → 摔倒</div>
+          <div class="pmi-value" style="color: var(--text-secondary);">0.23</div>
+          <div style="margin-top: 8px;">
+            <span class="tag">偏见消除</span>
+          </div>
+        </div>
+
+        <div class="pmi-card">
+          <div class="pmi-label">真实因果：体位性低血压 → 摔倒</div>
+          <div class="pmi-value">0.76</div>
+          <div style="margin-top: 8px;">
+            <span class="tag true">锁定主因</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 对比表格 -->
+    <section class="section">
+      <h2>纠偏前后对比</h2>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>因果路径</th>
+            <th>PMI分数</th>
+            <th>共现频率</th>
+            <th>纠偏判定</th>
+            <th>临床解释</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="false-path">
+            <td>地面湿滑 → 摔倒</td>
+            <td style="color: var(--accent-red);">0.82 → 0.23</td>
+            <td>347次</td>
+            <td><span class="tag false">虚假中介</span></td>
+            <td style="color: var(--text-secondary);">环境因素非主因，多为事后归因偏差</td>
+          </tr>
+          <tr class="true-path">
+            <td>体位性低血压 → 摔倒</td>
+            <td style="color: var(--accent-emerald);">0.76</td>
+            <td>129次</td>
+            <td><span class="tag true">真实因果</span></td>
+            <td>降压药导致起身时血压骤降，医学机制明确</td>
+          </tr>
+          <tr class="true-path">
+            <td>深层锁定压药 → 体位性低血压</td>
+            <td style="color: var(--accent-emerald);">0.81</td>
+            <td>156次</td>
+            <td><span class="tag true">上游因果</span></td>
+            <td>药理学直接作用，非偶然共现</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 技术原理 -->
+    <section class="section">
+      <h2>中介推断纠偏技术原理</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        三步消除虚假中介：PMI计算 → 条件独立性检验 → 反事实推断
+      </p>
+
+      <div style="background: var(--deep-bg-4); padding: 20px; border-radius: 8px; border-left: 4px solid var(--accent-cyan);">
+        <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--accent-emerald);">1. PMI点互信息计算</h3>
+        <pre style="background: var(--deep-bg-3); padding: 12px; border-radius: 4px; overflow-x: auto; color: var(--text-secondary); font-size: 13px; line-height: 1.5;">PMI(x, y) = log₂ [P(x, y) / (P(x) × P(y))]
+
+高PMI但非因果 → 虚假高频共现
+低频但高PMI → 可能真实因果</pre>
+
+        <h3 style="font-size: 16px; margin: 20px 0 12px; color: var(--accent-emerald);">2. 条件独立性检验</h3>
+        <pre style="background: var(--deep-bg-3); padding: 12px; border-radius: 4px; overflow-x: auto; color: var(--text-secondary); font-size: 13px; line-height: 1.5;">如果 P(摔倒 | 地面湿滑, 低血压) ≈ P(摔倒 | 低血压)
+则"地面湿滑"是虚假中介</pre>
+
+        <h3 style="font-size: 16px; margin: 20px 0 12px; color: var(--accent-emerald);">3. 反事实推断验证</h3>
+        <pre style="background: var(--deep-bg-3); padding: 12px; border-radius: 4px; overflow-x: auto; color: var(--text-secondary); font-size: 13px; line-height: 1.5;">关闭"地面湿滑"变量后：
+- 如果摔倒风险显著下降 → 真实因果
+- 如果摔倒风险基本不变 → 虚假中介 ✓</pre>
+      </div>
+
+      <div style="margin-top: 24px; text-align: center;">
+        <a href="index.html" class="btn" style="text-decoration: none;">
+          🏠 返回首页
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function showScenario(scenario) {
+      const floorNode = document.getElementById('node-floor');
+      const floorEdge = document.getElementById('edge-floor');
+      const floorFallEdge = document.getElementById('edge-floor-fall');
+
+      if (scenario === 'before') {
+        // 显示虚假路径
+        floorNode.classList.remove('false-mediator');
+        floorEdge.classList.remove('false');
+        floorFallEdge.classList.remove('false');
+      } else {
+        // 标记为虚假中介
+        floorNode.classList.add('false-mediator');
+        floorEdge.classList.add('false');
+        floorFallEdge.classList.add('false');
+      }
+    }
+
+    function animateDebiasing() {
+      // 重置状态
+      showScenario('before');
+
+      // 3秒后标记虚假路径
+      setTimeout(() => {
+        document.getElementById('label-floor').textContent = '⚠️ 检测到虚假高频';
+        document.getElementById('label-floor').style.color = 'var(--accent-red)';
+      }, 1000);
+
+      setTimeout(() => {
+        showScenario('after');
+        document.getElementById('label-medicine').textContent = '✓ 锁定真实因果';
+        document.getElementById('label-medicine').style.color = 'var(--accent-emerald)';
+      }, 2000);
+
+      setTimeout(() => {
+        alert('中介纠偏完成！\n\n虚假路径: 地面湿滑 → 摔倒 (PMI 0.82 → 0.23)\n真实路径: 低血压 → 摔倒 (PMI 0.76 锁定)');
+      }, 3000);
+    }
+
+    // 初始化显示纠偏后状态
+    window.onload = function() {
+      showScenario('after');
+    };
+  </script>
+</body>
+</html>

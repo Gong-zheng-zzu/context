@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>忆安智护 | 跨存储删除验证</title>
+  <style>
+    :root {
+      --deep-bg-1: #05070C;
+      --deep-bg-2: #0A0D12;
+      --deep-bg-3: #0F131C;
+      --deep-bg-4: #161D2B;
+      --accent-cyan: #38BDF8;
+      --accent-emerald: #6EE7B7;
+      --accent-amber: #E9A568;
+      --accent-red: #EF4444;
+      --text-primary: #E2EDF2;
+      --text-secondary: #A6BAC5;
+      --border-subtle: #2A3847;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--deep-bg-1);
+      color: var(--text-primary);
+      font: 15px "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--deep-bg-3), var(--deep-bg-4));
+      border-bottom: 2px solid var(--accent-cyan);
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    /* 导航按钮组 */
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: linear-gradient(135deg, var(--deep-bg-4), var(--deep-bg-5));
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-cyan);
+      color: var(--deep-bg-1);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.secondary {
+      border-color: var(--text-muted);
+      color: var(--text-secondary);
+    }
+
+    .nav-btn.secondary:hover {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      background: linear-gradient(135deg, var(--deep-bg-2), var(--deep-bg-3));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+
+    .section h2 {
+      font-size: 22px;
+      color: var(--accent-cyan);
+      margin-bottom: 20px;
+    }
+
+    /* 四存储验证流程 */
+    .storage-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .storage-step {
+      position: relative;
+      background: var(--deep-bg-4);
+      border: 2px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .storage-step.verified {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 20px rgba(110, 231, 183, 0.3);
+    }
+
+    .storage-step.failed {
+      border-color: var(--accent-red);
+    }
+
+    .storage-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .storage-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .storage-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .storage-counts {
+      background: var(--deep-bg-3);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .count-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .count-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .hash-display {
+      background: var(--deep-bg-4);
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-emerald);
+      margin-top: 20px;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, var(--accent-cyan), rgba(59, 109, 255, 1));
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-right: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn.danger {
+      background: linear-gradient(135deg, var(--accent-red), rgba(185, 28, 28, 1));
+    }
+
+    .warning-box {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid var(--accent-red);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .confirmation-box {
+      background: var(--deep-bg-4);
+      border: 2px solid var(--accent-amber);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .confirmation-box input[type="checkbox"] {
+      margin-right: 8px;
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+
+    .confirmation-box input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      background: var(--deep-bg-3);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+      margin-top: 20px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-subtle);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 30px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--deep-bg-2);
+    }
+
+    .timeline-item.completed::before {
+      background: var(--accent-emerald);
+    }
+
+    .timeline-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .timeline-content {
+      background: var(--deep-bg-4);
+      padding: 12px 16px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .timeline-item.completed .timeline-content {
+      border-left-color: var(--accent-emerald);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-right: 8px;
+    }
+
+    .tag.success {
+      background: rgba(110, 231, 183, 0.15);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    @media (max-width: 968px) {
+      .storage-flow {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .storage-flow {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/memory-security-shell.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>跨存储删除验证与审计证明</h1>
+      <p style="color: var(--text-secondary); margin-top: 8px;">
+        作用域计数、删除探针、幂等检查与 SHA-256 证据链
+      </p>
+    </div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn secondary">
+        🏠 返回首页
+      </a>
+      <a href="tech_dashboard.html" class="nav-btn">
+        📊 技术监控
+      </a>
+      <a href="multimodal_demo.html" class="nav-btn">
+        🎙️ 多模态脱敏
+      </a>
+      <a href="causal_reasoning_viz.html" class="nav-btn">
+        🔗 因果推理
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="warning-box">
+      ⚠️ <strong>警告：</strong> 此操作将永久删除会话数据。仅用于评测环境，生产环境需额外审批流程。删除操作不可撤销！
+    </div>
+
+    <!-- 删除前状态 -->
+    <section class="section">
+      <h2>阶段1: 删除前状态读取</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        Dry-run模式，仅读取各存储记录数，不执行实际删除
+      </p>
+
+      <button class="btn" onclick="checkBeforeDeletion()">🔍 执行删除前计数</button>
+
+      <div class="storage-flow" id="beforeStorage">
+        <div class="storage-step">
+          <div class="storage-icon">🗄️</div>
+          <div class="storage-name">Qdrant向量</div>
+          <div class="storage-status">等待读取...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>记录数:</span>
+              <span id="qdrant-before">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="storage-step">
+          <div class="storage-icon">🕸️</div>
+          <div class="storage-name">Neo4j图谱</div>
+          <div class="storage-status">等待读取...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>关系边:</span>
+              <span id="neo4j-before">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="storage-step">
+          <div class="storage-icon">⏰</div>
+          <div class="storage-name">TimescaleDB</div>
+          <div class="storage-status">等待读取...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>审计记录:</span>
+              <span id="timescale-before">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="storage-step">
+          <div class="storage-icon">💾</div>
+          <div class="storage-name">会话缓存</div>
+          <div class="storage-status">等待读取...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>缓存条目:</span>
+              <span id="cache-before">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 删除确认 -->
+    <section class="section" style="border-color: var(--accent-red);">
+      <h2 style="color: var(--accent-red);">阶段2: 删除确认与执行</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        跨存储删除验证，生成应用层审计证明
+      </p>
+
+      <div class="confirmation-box">
+        <label style="display: block; margin-bottom: 16px;">
+          <input type="checkbox" id="confirmCheck">
+          <span style="color: var(--text-primary);">我确认目标是隔离评测会话 <code style="background: var(--deep-bg-3); padding: 2px 8px; border-radius: 3px;">eval_retrieval_test</code>，且已完成可恢复的重新播种准备</span>
+        </label>
+
+        <label style="display: block;">
+          <div style="margin-bottom: 8px; color: var(--text-secondary);">输入确认短语: <code>DELETE eval_retrieval_test</code></div>
+          <input type="text" id="confirmPhrase" placeholder="请输入完整确认短语">
+        </label>
+      </div>
+
+      <button class="btn danger" onclick="executeDeletion()">🗑️ 执行跨存储删除</button>
+    </section>
+
+    <!-- 删除后验证 -->
+    <section class="section">
+      <h2>阶段3: 删除后完整性验证</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        验证各存储删除完整性 + 幂等性检查
+      </p>
+
+      <div class="storage-flow" id="afterStorage">
+        <div class="storage-step">
+          <div class="storage-icon">✅</div>
+          <div class="storage-name">Qdrant验证</div>
+          <div class="storage-status">等待验证...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>删除前:</span>
+              <span id="qdrant-deleted-before">--</span>
+            </div>
+            <div class="count-row">
+              <span>已删除:</span>
+              <span id="qdrant-deleted" style="color: var(--accent-emerald);">--</span>
+            </div>
+            <div class="count-row">
+              <span>删除后:</span>
+              <span id="qdrant-after" style="color: var(--accent-emerald);">--</span>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <span class="tag" id="qdrant-tag">待验证</span>
+          </div>
+        </div>
+
+        <div class="storage-step">
+          <div class="storage-icon">✅</div>
+          <div class="storage-name">Neo4j验证</div>
+          <div class="storage-status">等待验证...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>删除前:</span>
+              <span id="neo4j-deleted-before">--</span>
+            </div>
+            <div class="count-row">
+              <span>已删除:</span>
+              <span id="neo4j-deleted" style="color: var(--accent-emerald);">--</span>
+            </div>
+            <div class="count-row">
+              <span>删除后:</span>
+              <span id="neo4j-after" style="color: var(--accent-emerald);">--</span>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <span class="tag" id="neo4j-tag">待验证</span>
+          </div>
+        </div>
+
+        <div class="storage-step">
+          <div class="storage-icon">✅</div>
+          <div class="storage-name">TimescaleDB验证</div>
+          <div class="storage-status">等待验证...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>删除前:</span>
+              <span id="timescale-deleted-before">--</span>
+            </div>
+            <div class="count-row">
+              <span>已删除:</span>
+              <span id="timescale-deleted" style="color: var(--accent-emerald);">--</span>
+            </div>
+            <div class="count-row">
+              <span>删除后:</span>
+              <span id="timescale-after" style="color: var(--accent-emerald);">--</span>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <span class="tag" id="timescale-tag">待验证</span>
+          </div>
+        </div>
+
+        <div class="storage-step">
+          <div class="storage-icon">✅</div>
+          <div class="storage-name">缓存验证</div>
+          <div class="storage-status">等待验证...</div>
+          <div class="storage-counts">
+            <div class="count-row">
+              <span>删除前:</span>
+              <span id="cache-deleted-before">--</span>
+            </div>
+            <div class="count-row">
+              <span>已删除:</span>
+              <span id="cache-deleted" style="color: var(--accent-emerald);">--</span>
+            </div>
+            <div class="count-row">
+              <span>删除后:</span>
+              <span id="cache-after" style="color: var(--accent-emerald);">--</span>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <span class="tag" id="cache-tag">待验证</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 哈希验证 -->
+      <div class="hash-display" id="hashDisplay" style="display: none;">
+        <strong style="color: var(--accent-emerald);">✓ 跨存储删除验证证明</strong><br><br>
+        <div>Scope SHA-256: <span id="scopeHash" style="color: var(--accent-cyan);">--</span></div>
+        <div style="margin-top: 8px;">Evidence SHA-256: <span id="evidenceHash" style="color: var(--accent-cyan);">--</span></div>
+        <div style="margin-top: 8px;">Verification ID: <span id="verificationId" style="color: var(--accent-cyan);">--</span></div>
+        <div style="margin-top: 8px;">Verified At: <span id="verifiedAt" style="color: var(--text-secondary);">--</span></div>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <button class="btn" onclick="downloadProofJSON()">📥 下载JSON证明</button>
+        <button class="btn" onclick="downloadProofPDF()">📥 下载PDF证明</button>
+      </div>
+    </section>
+
+    <!-- 执行时间线 -->
+    <section class="section">
+      <h2>执行时间线</h2>
+
+      <div class="timeline" id="timeline">
+        <div class="timeline-item">
+          <div class="timeline-time">等待开始...</div>
+          <div class="timeline-content">
+            <strong>步骤1:</strong> 删除前状态读取 (Dry-run)
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">等待开始...</div>
+          <div class="timeline-content">
+            <strong>步骤2:</strong> 用户确认与跨存储原子删除
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">等待开始...</div>
+          <div class="timeline-content">
+            <strong>步骤3:</strong> 删除后验证 + 幂等性检查
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">等待开始...</div>
+          <div class="timeline-content">
+            <strong>步骤4:</strong> 生成应用层审计证明 (SHA-256)
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = location.origin;
+    const SESSION_ID = 'eval_retrieval_test';
+
+    const isFixture = new URLSearchParams(location.search).get('mode') === 'fixture' || new URLSearchParams(location.search).get('mode') === 'offline_fixture';
+    const authHeaders = () => {
+      const token = sessionStorage.getItem('auth_token');
+      return token ? { Authorization: `Bearer ${token}`, Accept: 'application/json' } : { Accept: 'application/json' };
+    };
+    const responsePayload = async response => {
+      const raw = await response.text();
+      try { return raw ? JSON.parse(raw) : {}; } catch (_) { return { raw }; }
+    };
+    const storeElementName = name => ({ qdrant: 'qdrant', neo4j: 'neo4j', timescaledb: 'timescale', timescale: 'timescale', bm25_index: 'cache', session_store: 'cache', cache: 'cache' })[name] || String(name).replace(/[^a-z0-9_-]/gi, '-');
+    const setDeletionStatus = (status, className = '') => {
+      let banner = document.getElementById('deletionRuntimeStatus');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'deletionRuntimeStatus';
+        banner.className = 'audit-status';
+        document.querySelector('main').prepend(banner);
+      }
+      banner.textContent = status;
+      banner.className = `audit-status ${className}`;
+    };
+    const requireLive = () => {
+      if (isFixture) throw new Error('离线夹具禁止读取或修改真实存储。');
+    };
+    const setStoreCount = (prefix, result) => {
+      const key = storeElementName(result.store);
+      ['before', 'deleted', 'after'].forEach(field => {
+        const suffix = field === 'before' ? 'before' : field;
+        const element = document.getElementById(`${key}-${field === 'deleted' ? 'deleted' : suffix}`);
+        if (element) element.textContent = result[field] === undefined ? '--' : String(result[field]);
+      });
+      const tag = document.getElementById(`${key}-tag`);
+      if (tag) { tag.textContent = result.status === 'verified' || result.after === 0 ? '✓ 验证通过' : (result.status || '待复核'); tag.classList.toggle('success', result.status === 'verified' || result.after === 0); }
+    };
+
+    function renderDeletionResult(result) {
+      (result.stores || []).forEach(item => setStoreCount('', item));
+      document.getElementById('hashDisplay').style.display = result.evidence_sha256 || result.scope_sha256 ? 'block' : 'none';
+      document.getElementById('scopeHash').textContent = result.scope_sha256 || '--';
+      document.getElementById('evidenceHash').textContent = result.evidence_sha256 || '--';
+      document.getElementById('verificationId').textContent = result.verification_id || '--';
+      document.getElementById('verifiedAt').textContent = result.verified_at || '--';
+      const complete = result.complete === true;
+      setDeletionStatus(complete ? '服务端返回：跨存储删除验证完成。' : `服务端返回：${result.control_scope_status || '部分完成或待复核'}。`, complete ? 'verified' : 'review');
+      return complete;
+    }
+
+    async function callDeletion(dryRun) {
+      requireLive();
+      const response = await fetch(`${API_BASE}/api/sessions/${encodeURIComponent(SESSION_ID)}?dry_run=${dryRun}`, { method: 'DELETE', headers: authHeaders(), cache: 'no-store' });
+      const body = await responsePayload(response);
+      if (!response.ok) throw new Error(body.error || body.message || `HTTP ${response.status}`);
+      return body.result || body.data || body;
+    }
+
+    async function checkBeforeDeletion() {
+      try {
+        setDeletionStatus(isFixture ? '离线夹具：计数操作已阻止，不访问真实存储。' : '正在请求服务端删除前计数…', isFixture ? 'review' : '');
+        const result = await callDeletion(true);
+        renderDeletionResult(result);
+        updateTimeline(0, '服务端已返回', true);
+      } catch (error) {
+        setDeletionStatus(`无法获取删除前计数：${error.message}`, 'failed');
+        updateTimeline(0, '失败：' + error.message, false);
+      }
+    }
+
+    async function executeDeletion() {
+      const check = document.getElementById('confirmCheck');
+      const phrase = document.getElementById('confirmPhrase');
+
+      if (!check.checked) {
+        alert('请勾选确认复选框');
+        return;
+      }
+
+      if (phrase.value.trim() !== `DELETE ${SESSION_ID}`) {
+        alert('确认短语不正确');
+        return;
+      }
+
+      if (isFixture) {
+        setDeletionStatus('离线夹具禁止执行删除；没有任何存储被修改。', 'review');
+        return;
+      }
+      if (!confirm('最后确认：此操作将删除目标作用域数据，并生成验证结果。')) {
+        return;
+      }
+
+      updateTimeline(1, '服务端执行中…', false);
+      setDeletionStatus('正在执行服务端跨存储删除并复核探针…');
+      try {
+        const result = await callDeletion(false);
+        const complete = renderDeletionResult(result);
+        updateTimeline(1, complete ? '服务端已完成' : '服务端返回待复核', complete);
+        updateTimeline(2, complete ? '已完成' : '待复核', complete);
+        updateTimeline(3, result.evidence_sha256 ? '已生成' : '未生成', Boolean(result.evidence_sha256));
+      } catch (error) {
+        setDeletionStatus(`删除请求失败：${error.message}`, 'failed');
+        updateTimeline(1, '失败：' + error.message, false);
+      }
+    }
+
+    function updateTimeline(index, status, completed) {
+      const items = document.querySelectorAll('.timeline-item');
+      if (items[index]) {
+        items[index].querySelector('.timeline-time').textContent = status + ' - ' + new Date().toLocaleTimeString('zh-CN');
+        if (completed) {
+          items[index].classList.add('completed');
+        }
+      }
+    }
+
+    function downloadProofJSON() {
+      setDeletionStatus('证明下载接口尚未配置；请使用页面上服务端返回的 JSON 结果作为证据。', 'review');
+    }
+
+    function downloadProofPDF() {
+      setDeletionStatus('PDF 导出尚未配置；页面不会生成伪造证明文件。', 'review');
+    }
+  </script>
+</body>
+</html>

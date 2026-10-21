@@ -1,0 +1,297 @@
+/* Shared visual system for the public AI Agent memory-security surfaces.
+   Loaded after page-local styles so legacy demos keep their behavior while
+   using the same command-center language. */
+:root {
+  --ms-bg: #04152f;
+  --ms-bg-deep: #020b1e;
+  --ms-panel: rgba(5, 30, 64, .91);
+  --ms-panel-soft: rgba(6, 43, 82, .68);
+  --ms-line: rgba(44, 157, 224, .32);
+  --ms-cyan: #12dfff;
+  --ms-blue: #278cff;
+  --ms-green: #20e6a0;
+  --ms-amber: #ffd166;
+  --ms-red: #ff617d;
+  --ms-text: #eaf7ff;
+  --ms-muted: #88a8c6;
+  --ms-shadow: 0 0 26px rgba(0, 182, 255, .12), inset 0 0 24px rgba(9, 110, 177, .06);
+}
+
+body.memory-security-theme {
+  min-height: 100vh;
+  color: var(--ms-text) !important;
+  background: radial-gradient(circle at 76% -12%, rgba(22, 124, 208, .24), transparent 36%), var(--ms-bg) !important;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif !important;
+}
+
+body.memory-security-theme::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .5;
+  background-image: linear-gradient(rgba(32, 150, 219, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(32, 150, 219, .055) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(to bottom, black, transparent 94%);
+}
+
+body.memory-security-theme::after {
+  content: "";
+  position: fixed;
+  inset: -100% 0 auto;
+  z-index: 0;
+  height: 42vh;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(18, 223, 255, .045), transparent);
+  animation: ms-scan 11s linear infinite;
+}
+
+@keyframes ms-scan { to { transform: translateY(310vh); } }
+
+body.memory-security-theme > header,
+body.memory-security-theme > .container > .header,
+body.memory-security-theme > .shell > .topbar {
+  position: relative;
+  z-index: 1;
+  color: var(--ms-text) !important;
+  border: 1px solid var(--ms-line) !important;
+  border-top: 2px solid var(--ms-cyan) !important;
+  border-bottom: 1px solid var(--ms-line) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(110deg, rgba(5, 32, 70, .98), rgba(5, 22, 50, .92)) !important;
+  box-shadow: var(--ms-shadow) !important;
+}
+
+body.memory-security-theme > header h1,
+body.memory-security-theme .header h1,
+body.memory-security-theme .header-title,
+body.memory-security-theme .title-left h1 { color: var(--ms-text) !important; }
+body.memory-security-theme > header p,
+body.memory-security-theme .subtitle,
+body.memory-security-theme .sub { color: var(--ms-muted) !important; }
+
+body.memory-security-theme > .container,
+body.memory-security-theme > main,
+body.memory-security-theme > .shell {
+  position: relative;
+  z-index: 1;
+}
+
+body.memory-security-theme > .container { width: min(1480px, calc(100% - 32px)); margin: 0 auto; padding: 18px 0 34px !important; }
+body.memory-security-theme > main { width: min(1320px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px !important; }
+
+body.memory-security-theme .panel,
+body.memory-security-theme .section,
+body.memory-security-theme .tech-card,
+body.memory-security-theme .demo-section,
+body.memory-security-theme .card,
+body.memory-security-theme .comparison-item,
+body.memory-security-theme .metrics-panel,
+body.memory-security-theme .threat-panel,
+body.memory-security-theme .pmi-panel {
+  color: var(--ms-text) !important;
+  border: 1px solid var(--ms-line) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(145deg, var(--ms-panel), rgba(3, 19, 45, .9)) !important;
+  box-shadow: var(--ms-shadow) !important;
+}
+
+body.memory-security-theme .section,
+body.memory-security-theme .tech-card,
+body.memory-security-theme .demo-section,
+body.memory-security-theme .card { border-top: 2px solid rgba(18, 223, 255, .58) !important; }
+body.memory-security-theme h1,
+body.memory-security-theme h2,
+body.memory-security-theme h3,
+body.memory-security-theme h4,
+body.memory-security-theme .panel-title,
+body.memory-security-theme .section-title { color: var(--ms-text) !important; }
+body.memory-security-theme p,
+body.memory-security-theme .hint,
+body.memory-security-theme .description,
+body.memory-security-theme .subtitle,
+body.memory-security-theme .section-content { color: var(--ms-muted) !important; }
+
+body.memory-security-theme a.nav-btn,
+body.memory-security-theme a.btn,
+body.memory-security-theme a.back,
+body.memory-security-theme .nav-btn,
+body.memory-security-theme .btn,
+body.memory-security-theme button {
+  min-height: 38px;
+  border: 1px solid var(--ms-line) !important;
+  border-radius: 3px !important;
+  color: var(--ms-text) !important;
+  background: rgba(12, 58, 103, .54) !important;
+  box-shadow: none !important;
+  transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease !important;
+}
+body.memory-security-theme .btn,
+body.memory-security-theme button.primary,
+body.memory-security-theme .nav-btn:not(.secondary) { color: #03162d !important; background: var(--ms-cyan) !important; }
+body.memory-security-theme a.nav-btn:hover,
+body.memory-security-theme a.btn:hover,
+body.memory-security-theme a.back:hover,
+body.memory-security-theme .nav-btn:hover,
+body.memory-security-theme .btn:hover,
+body.memory-security-theme button:hover:not(:disabled) { color: var(--ms-cyan) !important; background: rgba(12, 78, 126, .72) !important; border-color: var(--ms-cyan) !important; transform: translateY(-1px); }
+body.memory-security-theme .btn:hover,
+body.memory-security-theme button.primary:hover { color: #03162d !important; background: #55e9ff !important; }
+
+body.memory-security-theme input,
+body.memory-security-theme textarea,
+body.memory-security-theme select {
+  color: var(--ms-text) !important;
+  border: 1px solid var(--ms-line) !important;
+  border-radius: 3px !important;
+  background: rgba(3, 18, 43, .84) !important;
+}
+body.memory-security-theme input::placeholder,
+body.memory-security-theme textarea::placeholder { color: #6688a8 !important; }
+body.memory-security-theme input:focus,
+body.memory-security-theme textarea:focus,
+body.memory-security-theme select:focus { outline: 0 !important; border-color: var(--ms-cyan) !important; box-shadow: 0 0 0 3px rgba(18, 223, 255, .12) !important; }
+
+body.memory-security-theme pre,
+body.memory-security-theme code,
+body.memory-security-theme .code-block { color: #b9efff !important; background: var(--ms-bg-deep) !important; border-color: var(--ms-line) !important; }
+body.memory-security-theme .tag,
+body.memory-security-theme .badge,
+body.memory-security-theme .status-badge { color: var(--ms-cyan) !important; border-color: var(--ms-line) !important; background: rgba(18, 223, 255, .08) !important; }
+body.memory-security-theme .tag.success,
+body.memory-security-theme .status-badge.online { color: var(--ms-green) !important; border-color: rgba(32, 230, 160, .48) !important; background: rgba(32, 230, 160, .08) !important; }
+body.memory-security-theme .tag.warning { color: var(--ms-amber) !important; border-color: rgba(255, 209, 102, .46) !important; background: rgba(255, 209, 102, .08) !important; }
+body.memory-security-theme .warning-box,
+body.memory-security-theme .confirmation-box { color: var(--ms-amber) !important; border-color: var(--ms-amber) !important; background: rgba(128, 91, 12, .2) !important; }
+body.memory-security-theme .danger,
+body.memory-security-theme .danger-zone { border-color: var(--ms-red) !important; }
+body.memory-security-theme .danger { color: #fff !important; background: var(--ms-red) !important; }
+
+/* Old capability pages use these names; make them read as one dashboard. */
+body.memory-security-theme .storage-step,
+body.memory-security-theme .breakthrough-item,
+body.memory-security-theme .metric-tile,
+body.memory-security-theme .threat-stat,
+body.memory-security-theme .comparison-table,
+body.memory-security-theme .pmi-card,
+body.memory-security-theme .audit-record,
+body.memory-security-theme .stat-card,
+body.memory-security-theme .feature-item,
+body.memory-security-theme .tier-card,
+body.memory-security-theme .layer-card {
+  color: var(--ms-text) !important;
+  border-color: var(--ms-line) !important;
+  background: rgba(5, 35, 73, .78) !important;
+}
+body.memory-security-theme .storage-status,
+body.memory-security-theme .count-row,
+body.memory-security-theme .stat-desc,
+body.memory-security-theme .feature-desc,
+body.memory-security-theme .metric-label,
+body.memory-security-theme .metric-unit { color: var(--ms-muted) !important; }
+body.memory-security-theme .metric-number,
+body.memory-security-theme .stat-value,
+body.memory-security-theme .storage-name,
+body.memory-security-theme .feature-title { color: var(--ms-cyan) !important; }
+body.memory-security-theme .progress-bar,
+body.memory-security-theme .chart-container { background: rgba(4, 19, 43, .8) !important; border-color: var(--ms-line) !important; }
+body.memory-security-theme .knowledge-graph,
+body.memory-security-theme .semantic-cloud,
+body.memory-security-theme .semantic-tag,
+body.memory-security-theme .graph-node,
+body.memory-security-theme .highlight-box,
+body.memory-security-theme .timeline-content,
+body.memory-security-theme .timeline-tag,
+body.memory-security-theme .search-box,
+body.memory-security-theme .comparison-box,
+body.memory-security-theme .compare-item,
+body.memory-security-theme .graph-legend,
+body.memory-security-theme .chart-area {
+  color: var(--ms-text) !important;
+  border-color: var(--ms-line) !important;
+  background: rgba(4, 22, 51, .88) !important;
+  box-shadow: none !important;
+}
+body.memory-security-theme .graph-node,
+body.memory-security-theme .semantic-tag,
+body.memory-security-theme .timeline-tag { border: 1px solid var(--ms-line) !important; }
+body.memory-security-theme .graph-node.node-primary { color: var(--ms-cyan) !important; background: #08284e !important; }
+body.memory-security-theme .graph-node.node-secondary { color: #75caff !important; background: #092344 !important; }
+body.memory-security-theme .graph-node.node-tertiary { color: var(--ms-green) !important; background: #092b3d !important; }
+body.memory-security-theme .graph-node.node-quaternary { color: var(--ms-amber) !important; background: #302b20 !important; }
+body.memory-security-theme .semantic-tag { color: #9befff !important; }
+body.memory-security-theme .graph-line { background: rgba(18, 223, 255, .42) !important; }
+body.memory-security-theme .timeline-content { border-left: 2px solid var(--ms-cyan) !important; }
+body.memory-security-theme .timeline-date,
+body.memory-security-theme .timeline-tag { color: var(--ms-muted) !important; }
+body.memory-security-theme .search-input { color: var(--ms-text) !important; background: rgba(3, 18, 43, .84) !important; border: 1px solid var(--ms-line) !important; }
+body.memory-security-theme [style*="background: #f"],
+body.memory-security-theme [style*="background:#f"],
+body.memory-security-theme [style*="background: linear-gradient(135deg, rgba(240"],
+body.memory-security-theme [style*="background: linear-gradient(135deg, rgba(79"] {
+  color: var(--ms-text) !important;
+  border-color: var(--ms-line) !important;
+  background: rgba(4, 22, 51, .88) !important;
+}
+
+body.memory-security-theme .nav-buttons,
+body.memory-security-theme .header-content { position: relative; z-index: 2; }
+body.memory-security-theme .nav-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+body.memory-security-theme .footer,
+body.memory-security-theme footer { color: var(--ms-muted) !important; border-color: var(--ms-line) !important; }
+
+.memory-nav {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 58px;
+  padding: 8px max(16px, calc((100vw - 1480px) / 2));
+  color: var(--ms-text);
+  border-bottom: 1px solid var(--ms-line);
+  background: rgba(2, 13, 31, .96);
+}
+.memory-nav-brand { display:flex; align-items:center; gap:9px; flex:0 0 auto; text-decoration:none; color:var(--ms-text); }
+.memory-nav-brand b { display:block; font-size:15px; letter-spacing:.8px; }
+.memory-nav-brand small { display:block; color:var(--ms-muted); font-size:8px; letter-spacing:.55px; }
+.memory-nav-mark { width:30px; height:30px; display:grid; place-items:center; color:var(--ms-cyan); border:1px solid var(--ms-line); font-weight:800; }
+.memory-nav-links { display:flex; align-items:center; gap:3px; min-width:0; margin-left:auto; }
+.memory-nav-links a { padding:8px 10px; color:var(--ms-muted); text-decoration:none; font-size:12px; white-space:nowrap; border-bottom:1px solid transparent; }
+.memory-nav-links a:hover,.memory-nav-links a.active { color:var(--ms-cyan); border-bottom-color:var(--ms-cyan); background:rgba(18,223,255,.045); }
+.memory-nav-mode { flex:0 0 auto; padding:4px 7px; color:var(--ms-green); border:1px solid rgba(32,230,160,.35); font:10px ui-monospace,Consolas,monospace; }
+.memory-legacy-note { position:relative; z-index:1; display:flex; gap:9px; align-items:center; padding:7px max(16px, calc((100vw - 1480px) / 2)); color:var(--ms-muted); border-bottom:1px solid var(--ms-line); background:rgba(6,30,58,.72); font-size:11px; }
+.memory-legacy-note strong { color:var(--ms-amber); font-weight:600; }
+/* All page-local navs yield to the shared one to avoid double headers. */
+body.memory-security-theme > header .nav-buttons,
+body.memory-security-theme > header .top-actions { display:none !important; }
+
+@media (max-width: 760px) {
+  .memory-nav { align-items:flex-start; flex-wrap:wrap; gap:8px; padding:9px; }
+  .memory-nav-links { order:3; width:100%; margin:0; overflow-x:auto; }
+  .memory-nav-links a { padding:7px 9px; }
+  .memory-nav-mode { margin-left:auto; }
+  .memory-legacy-note { align-items:flex-start; flex-direction:column; gap:2px; padding:7px 10px; }
+  body.memory-security-theme { overflow-x:hidden !important; }
+  body.memory-security-theme .main-content,
+  body.memory-security-theme .comparison-grid,
+  body.memory-security-theme .capability-grid,
+  body.memory-security-theme .comparison-box,
+  body.memory-security-theme .stats-row { grid-template-columns:minmax(0,1fr) !important; }
+  body.memory-security-theme .main-content > *,
+  body.memory-security-theme .comparison-grid > *,
+  body.memory-security-theme .panel,
+  body.memory-security-theme .comparison-item { min-width:0 !important; max-width:100% !important; }
+  body.memory-security-theme .comparison-item { overflow-wrap:anywhere; }
+  body.memory-security-theme > .container,
+  body.memory-security-theme > main { width: calc(100% - 18px); padding-top: 12px !important; }
+  body.memory-security-theme > header { padding: 16px 14px !important; }
+  body.memory-security-theme .nav-buttons { width: 100%; }
+  body.memory-security-theme .nav-btn { flex: 1 1 130px; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.memory-security-theme::after { animation: none; }
+  body.memory-security-theme *, body.memory-security-theme *::before, body.memory-security-theme *::after { transition-duration: .01ms !important; }
+}
