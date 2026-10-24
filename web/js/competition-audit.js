@@ -5,7 +5,8 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const SOURCE_NAMES = ['vector', 'knowledge', 'timeline'];
+  const REQUIRED_SOURCE_NAMES = ['vector', 'knowledge', 'timeline'];
+  const OPTIONAL_SOURCE_NAMES = ['bm25', 'graph_2hop'];
 
   function object(value) {
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -37,13 +38,14 @@
     const activeSources = stringArray(first(metadata, ['retrieval_active_sources', 'active_sources'], []));
     const emptySources = stringArray(first(metadata, ['retrieval_empty_sources', 'empty_sources'], []));
     const fusionMode = String(first(metadata, ['retrieval_fusion_mode', 'fusion_mode'], 'unknown'));
+    const aliases = object(metadata.retrieval_source_aliases);
     const wallClockLatencyMs = numberOrNull(first(metadata, ['wall_clock_latency_ms', 'retrieval_wall_clock_latency_ms'], null));
     const rawContexts = first(payload, ['contexts', 'retrieved_contexts', 'retrievedContexts'], []);
     const contexts = Array.isArray(rawContexts) ? rawContexts : [];
 
-    const sources = SOURCE_NAMES.map(name => ({
+    const sources = [...REQUIRED_SOURCE_NAMES, ...OPTIONAL_SOURCE_NAMES].map(name => ({
       name,
-      status: typeof statuses[name] === 'string' && statuses[name].trim() ? statuses[name].trim() : 'unknown',
+      status: typeof statuses[name] === 'string' && statuses[name].trim() ? statuses[name].trim() : OPTIONAL_SOURCE_NAMES.includes(name) ? (aliases[name] && aliases[name].status) || 'skipped' : 'unknown',
       latencyMs: numberOrNull(latencies[name]),
       candidateCount: numberOrNull(counts[name]),
       active: activeSources.includes(name),
@@ -62,7 +64,7 @@
       };
     });
 
-    const hasSourceAudit = SOURCE_NAMES.every(name => Object.prototype.hasOwnProperty.call(statuses, name));
+    const hasSourceAudit = REQUIRED_SOURCE_NAMES.every(name => Object.prototype.hasOwnProperty.call(statuses, name));
     const hasFusionAudit = fusionMode !== 'unknown';
     return {
       fusionMode,
@@ -98,7 +100,7 @@
     banner.after(card);
 
     const style = document.createElement('style');
-    style.textContent = '.evidence-level-card{border-top-color:#78a98f}.evidence-level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.evidence-level-grid>div{border:1px solid var(--line);padding:10px;background:#f8fbfc}.evidence-level-grid strong,.evidence-level-grid span{display:block}.evidence-level-grid span{color:var(--muted);font-size:12px;margin-top:4px}.evidence-level-main{color:var(--green)}.evidence-level-prototype{color:var(--amber)}.evidence-level-unavailable{color:var(--red)}@media(max-width:760px){.evidence-level-grid{grid-template-columns:1fr}}';
+    style.textContent = '.evidence-level-card{border-top-color:#78a98f}.evidence-level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.evidence-level-grid>div{border:1px solid var(--line);padding:10px;background:rgba(0,40,70,.82)}.evidence-level-grid strong,.evidence-level-grid span{display:block}.evidence-level-grid span{color:var(--muted);font-size:12px;margin-top:4px}.evidence-level-main{color:var(--green)}.evidence-level-prototype{color:var(--amber)}.evidence-level-unavailable{color:var(--red)}@media(max-width:760px){.evidence-level-grid{grid-template-columns:1fr}}';
     document.head.appendChild(style);
 
     const status = document.getElementById('evidenceLifecycleStatus');
@@ -148,5 +150,5 @@
     else installEvidenceLevelCard();
   }
 
-  return { normalizeRRFResponse, SOURCE_NAMES: SOURCE_NAMES.slice(), installEvidenceLevelCard };
+  return { normalizeRRFResponse, SOURCE_NAMES: [...REQUIRED_SOURCE_NAMES, ...OPTIONAL_SOURCE_NAMES], installEvidenceLevelCard };
 }));

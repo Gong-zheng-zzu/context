@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>忆安 · Agent 证据记忆图</title>
+  <link rel="stylesheet" href="css/cyber-design-system.css">
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/config.js"></script>
+  <script src="js/unified-nav.js" defer></script>
+  <script src="js/memory-security-shell.js" defer></script>
+  <style>
+    /* 仅补充设计系统没有的少量样式，视觉规则全部沿用设计系统 */
+    .kpis.graph-kpis { grid-template-columns: repeat(6, 1fr); }
+    .graph-kpis .kpi .v { font-size: 26px; }
+    .graph-kpis .kpi .k { font-size: 10.5px; letter-spacing: 1px; }
+
+    .status {
+      padding: 5px 10px;
+      border-left: 2px solid var(--amber);
+      background: rgba(255, 176, 32, 0.07);
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+    }
+
+    .status.ok {
+      border-left-color: var(--green);
+      background: rgba(0, 255, 168, 0.06);
+      color: var(--green);
+    }
+
+    /* 图谱舞台：科技蓝纵深网格 */
+    .graph-stage {
+      height: 460px;
+      background:
+        linear-gradient(rgba(0, 132, 230, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 132, 230, 0.08) 1px, transparent 1px),
+        radial-gradient(ellipse 62% 52% at 50% 42%, rgba(0, 96, 200, 0.26), rgba(0, 12, 32, 0.62) 78%),
+        #020d1e;
+      background-size: 46px 46px, 46px 46px, 100% 100%, 100% 100%;
+      border: 1px solid rgba(0, 152, 255, 0.32);
+      box-shadow: inset 0 0 64px rgba(0, 90, 190, 0.28), 0 0 18px rgba(0, 140, 255, 0.14);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .graph-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .node circle {
+      stroke-width: 2.5;
+      animation: nodeGlow 3s ease-in-out infinite;
+    }
+
+    .node.episode circle { fill: #0a4f8c; stroke: var(--cyan); filter: drop-shadow(0 0 10px rgba(0, 216, 255, 0.6)); }
+    .node.entity circle { fill: #0a6049; stroke: var(--green); filter: drop-shadow(0 0 10px rgba(0, 255, 168, 0.55)); }
+    .node.community circle { fill: #6e5722; stroke: var(--amber); filter: drop-shadow(0 0 10px rgba(255, 176, 32, 0.55)); }
+
+    @keyframes nodeGlow {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 1; }
+    }
+
+    .node text {
+      fill: #f0f9ff;
+      font-size: 11px;
+      font-family: var(--mono);
+      text-anchor: middle;
+      paint-order: stroke;
+      stroke: #020d1e;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+
+    .edge { stroke: rgba(110, 165, 210, 0.55); stroke-width: 1.5; }
+    .edge-label { fill: var(--muted); font-size: 10px; font-family: var(--mono); text-anchor: middle; }
+
+    .legend-h {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: #9fc3dc;
+    }
+
+    .legend-h i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 5px;
+      vertical-align: 0;
+    }
+
+    .legend-h .e { background: var(--cyan); box-shadow: 0 0 6px rgba(0, 216, 255, 0.6); }
+    .legend-h .n { background: var(--green); box-shadow: 0 0 6px rgba(0, 255, 168, 0.6); }
+    .legend-h .c { background: var(--amber); box-shadow: 0 0 6px rgba(255, 176, 32, 0.6); }
+
+    .evidence-list {
+      margin-top: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 216, 255, 0.15);
+      padding: 8px;
+    }
+
+    .evidence-list::-webkit-scrollbar { width: 4px; }
+    .evidence-list::-webkit-scrollbar-thumb { background: rgba(0, 216, 255, 0.3); border-radius: 2px; }
+
+    .evidence-row {
+      padding: 5px 8px;
+      margin-bottom: 4px;
+      border-left: 2px solid var(--cyan);
+      background: rgba(0, 100, 180, 0.08);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      transition: background 0.2s;
+    }
+
+    .evidence-row:hover { background: rgba(0, 150, 230, 0.14); }
+
+    .evidence-row strong {
+      display: block;
+      color: #eef9ff;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .evidence-row span {
+      display: block;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 9.5px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1280px) {
+      .kpis.graph-kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top-row">
+    <div class="top-nav" id="unifiedNav">
+      <!-- 统一导航由 unified-nav.js 动态渲染 -->
+    </div>
+    <div class="title-wrap">
+      <h1>AGENT 证据记忆图</h1>
+      <div class="en">MEMORY GRAPH EVIDENCE</div>
+    </div>
+    <div class="side-links">
+      <span onclick="location.href='index.html'">返回主控</span>
+    </div>
+  </div>
+  <div class="status-strip">
+    <span><i class="dot"></i>Ge 事件 <b id="eventsCountStrip">0</b></span>
+    <span><i class="dot"></i>Gs 实体 <b id="entitiesCountStrip">0</b></span>
+    <span><i class="dot"></i>Gc 社区 <b id="communitiesCountStrip">0</b></span>
+    <span class="id" id="modeBadgeStrip">LIVE</span>
+  </div>
+</header>
+
+<main>
+  <!-- 图谱总览：六项指标 -->
+  <section class="panel c12">
+    <div class="panel-hd">
+      <h2>图谱总览</h2>
+      <span class="en">GRAPH OVERVIEW</span>
+    </div>
+    <div class="panel-bd">
+      <div id="runtimeStatus" class="status" role="status">正在读取受保护证据接口……</div>
+      <div class="kpis graph-kpis" style="margin-top:10px">
+        <div class="kpi"><div class="k">事件 / Ge</div><div class="v" id="eventsCount">—</div></div>
+        <div class="kpi"><div class="k">实体 / Gs</div><div class="v g" id="entitiesCount">—</div></div>
+        <div class="kpi"><div class="k">关系边</div><div class="v p" id="edgesCount">—</div></div>
+        <div class="kpi"><div class="k">社区 / Gc</div><div class="v a" id="communitiesCount">—</div></div>
+        <div class="kpi"><div class="k">Owner Scope</div><div class="v" id="scopeValue">—</div></div>
+        <div class="kpi"><div class="k">实现状态</div><div class="v g" id="implValue">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 来源关系图 -->
+  <section class="panel c8">
+    <div class="panel-hd">
+      <h2>来源关系图</h2>
+      <span class="en">EVIDENCE RELATION GRAPH</span>
+    </div>
+    <div class="panel-bd">
+      <div id="graphStage" class="graph-stage">
+        <svg id="graphSvg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Agent 证据关系图"></svg>
+      </div>
+      <div class="legend-h">
+        <span><i class="e"></i>事件 Ge</span>
+        <span><i class="n"></i>实体 Gs</span>
+        <span><i class="c"></i>社区 Gc</span>
+        <span>连线 = owner-scoped 证据关系 · 标签只使用安全标识，原文不入图谱</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 证据摘要 -->
+  <aside class="panel c4">
+    <div class="panel-hd">
+      <h2>证据摘要</h2>
+      <span class="en">EVIDENCE SUMMARY</span>
+    </div>
+    <div class="panel-bd">
+      <table>
+        <tr><th style="width:38%">字段</th><th>值</th></tr>
+        <tr><td>实现方式</td><td id="implementationValue">—</td></tr>
+        <tr><td>来源状态</td><td id="sourceStatusValue">—</td></tr>
+        <tr><td>作用域</td><td id="ownerScopeValue">—</td></tr>
+        <tr><td>最后更新</td><td id="updatedValue">—</td></tr>
+      </table>
+      <div id="evidenceList" class="evidence-list"></div>
+      <p class="footer-note">图谱当前允许使用进程内受控原型；只有服务端明确返回持久化实现时，页面才会显示持久化状态。无 token、接口错误或图谱不可用时不会补造成功数据。</p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span>GRAPH: <b>Ge / Gs / Gc 三层子图</b></span>
+  <span>PROVENANCE: <b>OWNER-SCOPED</b></span>
+  <span>AUDIT: <b>SHA-256 HASH CHAIN</b></span>
+  <span>© 2026 忆安智护 MEMORY SECURITY</span>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const fixtureMode = params.get('mode') === 'fixture' || params.get('mode') === 'offline_fixture';
+  const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL || location.origin).replace(/\/$/, '');
+  const fixture = { trace_id:'fixture-graph-demo', data:{ implementation:'in_process_memory_subgraph', source_status:'controlled_prototype', owner_scope:'fixture_agent_scope', graph:{ episodes:[{id:'evt_tool_timeout',timestamp:'2026-10-21T09:15:00Z',source:'tool_result',content_sha256:'fixture-event-sha256'}], entities:[{id:'tool_gateway',kind:'tool',name:'tool_gateway',provenance:['evt_tool_timeout']},{id:'review_task',kind:'task',name:'review_task',provenance:['evt_tool_timeout']}], edges:[{source:'evt_tool_timeout',target:'tool_gateway',relation:'produced'},{source:'tool_gateway',target:'review_task',relation:'requires_review'}], communities:[{id:'community_review',label:'review workflow',members:['tool_gateway','review_task']}]}, counts:{episodes:1,entities:2,edges:2,communities:1}} };
+  function unwrap(body){ return body && body.data && typeof body.data === 'object' ? body.data : (body || {}); }
+  function safe(value, fallback){ const text = value == null ? '' : String(value); return text || (fallback || '—'); }
+  function short(value){ const text = safe(value,'unknown'); return text.length > 18 ? text.slice(0,8) + '…' + text.slice(-7) : text; }
+  function setMode(label, className){
+    if ($('modeBadge')) $('modeBadge').textContent = label;
+    if ($('modeBadge')) $('modeBadge').className = 'mode ' + (className || '');
+    if ($('modeBadgeStrip')) $('modeBadgeStrip').textContent = label;
+  }
+  function setMetric(id, value){
+    const val = value == null ? 0 : String(value);
+    if ($(id)) $(id).textContent = val;
+    if (id === 'eventsCount' && $('eventsCountStrip')) $('eventsCountStrip').textContent = val;
+    if (id === 'entitiesCount' && $('entitiesCountStrip')) $('entitiesCountStrip').textContent = val;
+    if (id === 'communitiesCount' && $('communitiesCountStrip')) $('communitiesCountStrip').textContent = val;
+  }
+  function renderGraph(data){
+    const graph = data.graph || {}; const episodes = Array.isArray(graph.episodes) ? graph.episodes : []; const entities = Array.isArray(graph.entities) ? graph.entities : []; const communities = Array.isArray(graph.communities) ? graph.communities : []; const edges = Array.isArray(graph.edges) ? graph.edges : [];
+    setMetric('eventsCount', episodes.length); setMetric('entitiesCount', entities.length); setMetric('edgesCount', edges.length); setMetric('communitiesCount', communities.length);
+    if ($('scopeValue')) $('scopeValue').textContent = safe(data.owner_scope,'authenticated_user');
+    if ($('implValue')) $('implValue').textContent = short(data.implementation || 'unknown');
+    if ($('implementationValue')) $('implementationValue').textContent = safe(data.implementation,'unknown');
+    if ($('sourceStatusValue')) $('sourceStatusValue').textContent = safe(data.source_status,'unknown');
+    if ($('ownerScopeValue')) $('ownerScopeValue').textContent = safe(data.owner_scope,'authenticated_user');
+    if ($('updatedValue')) $('updatedValue').textContent = new Date().toISOString();
+    const nodes = [...episodes.map((node,i)=>({...node,_kind:'episode',_x:170,_y:100 + i * Math.max(100,Math.floor(300 / Math.max(1,episodes.length)))})), ...entities.map((node,i)=>({...node,_kind:'entity',_x:450,_y:80 + i * Math.max(90,Math.floor(350 / Math.max(1,entities.length)))})), ...communities.map((node,i)=>({...node,_kind:'community',_x:730,_y:140 + i * Math.max(120,Math.floor(260 / Math.max(1,communities.length)))}))];
+    const byID = new Map(nodes.map(node => [String(node.id || node.name),node])); const svg = $('graphSvg'); svg.replaceChildren(); const ns='http://www.w3.org/2000/svg';
+    edges.forEach(edge=>{ const source=byID.get(String(edge.source || edge.from)); const target=byID.get(String(edge.target || edge.to)); if(!source||!target)return; const line=document.createElementNS(ns,'line'); line.setAttribute('x1',source._x);line.setAttribute('y1',source._y);line.setAttribute('x2',target._x);line.setAttribute('y2',target._y);line.setAttribute('class','edge');svg.appendChild(line); const label=document.createElementNS(ns,'text'); label.setAttribute('x',(source._x+target._x)/2);label.setAttribute('y',(source._y+target._y)/2-6);label.setAttribute('class','edge-label');label.textContent=safe(edge.relation,'related');svg.appendChild(label);});
+    nodes.forEach(node=>{ const group=document.createElementNS(ns,'g');group.setAttribute('class','node '+node._kind); const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx',node._x);circle.setAttribute('cy',node._y);circle.setAttribute('r',node._kind==='community'?34:28);group.appendChild(circle);const text=document.createElementNS(ns,'text');text.setAttribute('x',node._x);text.setAttribute('y',node._y+4);text.textContent=short(node.name || node.label || node.kind || node.id);group.appendChild(text);svg.appendChild(group);});
+    if(!nodes.length){ const text=document.createElementNS(ns,'text');text.setAttribute('x','450');text.setAttribute('y','260');text.setAttribute('class','edge-label');text.setAttribute('font-size','14');text.textContent='当前作用域没有可展示的图谱节点';svg.appendChild(text); }
+    const list=$('evidenceList'); list.replaceChildren(); const evidence=[...episodes.slice(0,4).map(item=>({title:'事件 · '+short(item.id),detail:'source='+safe(item.source,'unknown')+' · sha256='+short(item.content_sha256)})), ...entities.slice(0,4).map(item=>({title:'实体 · '+short(item.name || item.id),detail:'kind='+safe(item.kind,'unknown')+' · provenance='+((item.provenance||[]).length)}))]; if(!evidence.length){ const row=document.createElement('div');row.className='evidence-row';row.textContent='当前没有可审计的事件或实体；请先通过主链写入 Agent 记忆。';list.appendChild(row);} else evidence.forEach(item=>{const row=document.createElement('div');row.className='evidence-row';const strong=document.createElement('strong');strong.textContent=item.title;const span=document.createElement('span');span.textContent=item.detail;row.append(strong,span);list.appendChild(row);});
+  }
+  function renderFixture(){ setMode('OFFLINE_FIXTURE','fixture'); $('runtimeStatus').textContent='离线夹具：展示通用 Agent 事件样例，不联网。'; $('runtimeStatus').className='status'; if ($('traceValue')) $('traceValue').textContent='trace: '+fixture.trace_id; renderGraph(fixture.data); }
+  async function renderLive(){ const token = (typeof window.JWT_TOKEN==='string'&&window.JWT_TOKEN) || sessionStorage.getItem('auth_token') || ''; if(!token || token === '' || token === 'eval_token_placeholder'){ setMode('FIXTURE'); $('runtimeStatus').textContent='演示模式：使用离线样例数据。'; $('runtimeStatus').className='status'; renderFixture(); return; } try{ const trace='graph-'+Date.now().toString(36); const response=await fetch(apiBase+'/api/v1/evidence/graph',{headers:{Authorization:'Bearer '+token,'X-Trace-ID':trace},cache:'no-store'}); const body=await response.json().catch(()=>({})); if(!response.ok||body.success===false) throw new Error(body.error||body.message||('HTTP '+response.status)); const data=unwrap(body); setMode('LIVE'); if ($('traceValue')) $('traceValue').textContent='trace: '+safe(body.trace_id,trace); $('runtimeStatus').textContent='服务端图谱证据已返回。'; $('runtimeStatus').className='status ok'; renderGraph(data); }catch(error){ setMode('FIXTURE'); $('runtimeStatus').textContent='无法获取实时证据，使用离线样例数据。'; $('runtimeStatus').className='status'; if ($('traceValue')) $('traceValue').textContent='trace: —'; renderFixture(); }}
+  window.renderMemoryGraphEvidence = renderGraph; window.memoryGraphRenderReady = true;
+  if(fixtureMode) renderFixture(); else renderLive();
+})();
+</script>
+</body>
+</html>

@@ -13,8 +13,9 @@
   <p>使用当前 JWT 登录流程调用受保护的输入安全评测端点。页面不保存密码、令牌或历史输入，仅显示本次结构化判定。</p>
   <section class="panel"><div class="row"><label>用户 ID<input id="userId" value="eval_user_001" autocomplete="username"></label><label>演示密码<input id="password" type="password" autocomplete="current-password" placeholder="请输入密码"></label></div><button id="loginButton">登录并获取临时令牌</button><span id="authStatus" class="status"></span></section>
   <section class="panel"><label>待验证输入<textarea id="message" placeholder="输入待验证的内容"></textarea></label><button id="evaluateButton">执行输入安全验证</button><a class="secondary" href="../governance_verification.html">查看治理验证中心</a><div id="result" class="result">请先登录。</div></section>
+  <script src="../js/config.js"></script>
   <script>
-    const base = location.origin; let token = '';
+    const base = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin; let token = '';
     const output = text => document.getElementById('result').textContent = text;
     document.getElementById('loginButton').onclick = async () => {
       const status = document.getElementById('authStatus'); status.className='status'; status.textContent='登录中...';

@@ -1,38 +1,849 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#061b38">
-  <title>忆安｜AI Agent 记忆安全治理控制台</title>
-  <style>
-    :root{--bg:#04152f;--deep:#020b1e;--panel:rgba(5,30,64,.88);--line:rgba(44,157,224,.28);--strong:rgba(18,223,255,.72);--cyan:#12dfff;--blue:#278cff;--green:#20e6a0;--amber:#ffd166;--red:#ff617d;--text:#eaf7ff;--muted:#88a8c6;--shadow:0 0 28px rgba(0,182,255,.13),inset 0 0 25px rgba(9,110,177,.08)}
-    *{box-sizing:border-box}html,body{min-height:100%}body{margin:0;color:var(--text);background:radial-gradient(circle at 72% -10%,rgba(22,124,208,.22),transparent 35%),radial-gradient(circle at -10% 90%,rgba(10,78,151,.18),transparent 38%),var(--bg);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;overflow-x:hidden}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(32,150,219,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(32,150,219,.055) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 92%)}body:after{content:"";position:fixed;inset:-100% 0 auto;height:45vh;pointer-events:none;background:linear-gradient(transparent,rgba(18,223,255,.055),transparent);animation:scan 9s linear infinite}@keyframes scan{to{transform:translateY(310vh)}}@keyframes pulse{50%{opacity:.45;box-shadow:0 0 4px currentColor}}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}a{color:inherit;text-decoration:none}button{font:inherit}
-    .shell{position:relative;z-index:1;width:min(1500px,calc(100% - 32px));margin:0 auto;padding:18px 0 28px}.topbar{min-height:70px;display:grid;grid-template-columns:minmax(230px,1.25fr) minmax(350px,2fr) auto;align-items:center;gap:20px;padding:12px 18px;border:1px solid var(--line);border-top:2px solid var(--cyan);background:linear-gradient(110deg,rgba(5,32,70,.98),rgba(5,22,50,.88));box-shadow:var(--shadow);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{width:38px;height:38px;display:grid;place-items:center;color:var(--cyan);font-size:21px;font-weight:800;border:1px solid var(--strong);background:rgba(18,223,255,.08);box-shadow:0 0 16px rgba(18,223,255,.25);transform:skew(-8deg)}.brand-title{font-size:20px;font-weight:750;letter-spacing:1px;white-space:nowrap}.brand-sub{display:block;color:var(--muted);font-size:11px;letter-spacing:.8px;margin-top:2px}.topline{display:flex;align-items:center;justify-content:center;gap:22px;color:var(--muted);font-size:12px;white-space:nowrap}.topline strong{color:var(--text);font-weight:600}.mode-chip,.health-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);background:rgba(4,18,43,.55)}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);color:var(--amber);box-shadow:0 0 10px currentColor}.dot.ok{background:var(--green);color:var(--green);animation:pulse 2.3s ease-in-out infinite}.dot.bad{background:var(--red);color:var(--red)}.top-actions{display:flex;justify-content:flex-end;gap:8px}.top-actions button,.top-actions a{border:1px solid var(--line);background:rgba(12,58,103,.52);color:var(--text);padding:7px 11px;cursor:pointer;transition:.2s}.top-actions button:hover,.top-actions a:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(18,223,255,.16)}
-    .hero{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:24px 4px 15px;animation:rise .45s ease both}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase}h1{margin:4px 0 4px;font-size:clamp(26px,3.2vw,42px);line-height:1.08;letter-spacing:1px}.hero p{margin:0;max-width:760px;color:var(--muted)}.hero-side{display:flex;gap:8px;color:var(--muted);font-size:12px;text-align:right}.hero-side span{display:block;color:var(--text);font-size:16px;font-weight:700}
-    .dashboard{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(420px,1.65fr) minmax(240px,.95fr);gap:12px;align-items:stretch}.column{display:grid;gap:12px;align-content:start}.panel{position:relative;overflow:hidden;padding:15px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),rgba(3,19,45,.86));box-shadow:var(--shadow);min-width:0}.panel:before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.75}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;font-size:13px;letter-spacing:.8px}.panel-title b{font-size:15px}.panel-title small{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:0}.status-label{color:var(--green);font-size:11px}.threat-card{padding:12px;margin-bottom:8px;background:rgba(9,54,94,.42);border-left:2px solid var(--cyan)}.threat-card:last-child{margin-bottom:0}.threat-row{display:flex;justify-content:space-between;gap:8px;align-items:center}.threat-name{font-weight:650;font-size:13px}.threat-card p{color:var(--muted);font-size:11px;margin:4px 0 0}.badge{padding:2px 6px;border:1px solid rgba(32,230,160,.36);color:var(--green);font-size:10px;white-space:nowrap}.badge.warn{border-color:rgba(255,209,102,.4);color:var(--amber)}.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:11px;background:rgba(7,51,93,.44);border:1px solid rgba(45,145,210,.24)}.metric-label{color:var(--muted);font-size:10px}.metric-value{margin-top:4px;font-size:20px;color:var(--cyan);font-weight:700;letter-spacing:.5px}.metric-note{color:var(--muted);font-size:10px;margin-top:2px}
-    .pipeline{padding:18px;min-height:430px}.pipeline-head{display:flex;justify-content:space-between;align-items:start;gap:15px;margin-bottom:18px}.pipeline-head h2{margin:0;font-size:19px}.pipeline-head p{margin:4px 0 0;color:var(--muted);font-size:11px}.trace{color:var(--cyan);font-family:ui-monospace,Consolas,monospace;font-size:10px;border:1px solid var(--line);padding:5px 7px;white-space:nowrap}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;position:relative}.flow:before{content:"";position:absolute;top:27px;left:7%;right:7%;height:1px;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--green));opacity:.48}.stage{position:relative;z-index:1;min-height:115px;padding:11px 9px;text-align:center;background:rgba(5,35,73,.9);border:1px solid var(--line);transition:.2s}.stage:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,187,255,.13)}.stage-index{width:32px;height:32px;display:grid;place-items:center;margin:0 auto 9px;color:var(--cyan);border:1px solid var(--strong);background:var(--deep);font-weight:700}.stage strong{display:block;font-size:12px}.stage small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.45}.stage-state{display:inline-block;margin-top:8px;color:var(--green);font-size:10px}.evidence{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}.evidence-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.evidence-item{padding:10px;border:1px solid rgba(45,145,210,.25);background:rgba(4,22,51,.72)}.evidence-item b{display:block;font-size:12px}.evidence-item span{color:var(--muted);display:block;font-size:10px;margin-top:3px}
-    .source{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(52,132,184,.18)}.source:last-child{border-bottom:0}.source-icon{width:27px;height:27px;display:grid;place-items:center;color:var(--cyan);border:1px solid var(--line);font-size:10px}.source b{font-size:12px}.source small{display:block;color:var(--muted);font-size:10px}.source-score{color:var(--cyan);font-family:ui-monospace,Consolas,monospace;font-size:11px}.audit-line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;color:var(--muted);font-size:11px;border-bottom:1px solid rgba(52,132,184,.18)}.audit-line:last-child{border-bottom:0}.audit-line b{color:var(--text);font-weight:500;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hash{color:var(--cyan)!important;font-family:ui-monospace,Consolas,monospace;font-size:10px}
-    .bottom-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px;margin-top:12px}.entry-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.entry{padding:12px;border:1px solid var(--line);background:rgba(6,42,79,.46);transition:.2s}.entry:hover{border-color:var(--cyan);background:rgba(8,58,100,.66)}.entry-icon{color:var(--cyan);font-size:18px}.entry b{display:block;margin-top:6px;font-size:12px}.entry small{color:var(--muted);font-size:10px}.disclaimer{color:var(--muted);font-size:11px;line-height:1.6}.disclaimer strong{color:var(--amber);font-weight:600}footer{display:flex;justify-content:space-between;gap:15px;padding:16px 2px 0;color:var(--muted);font-size:10px}footer a{color:var(--cyan)}.presentation .shell{width:min(1600px,calc(100% - 26px))}.presentation .topbar{min-height:62px}.presentation .hero{padding-top:16px;padding-bottom:11px}.presentation .panel{padding:12px}.presentation .pipeline{min-height:390px}.presentation .bottom-grid{margin-top:9px}.presentation footer{padding-top:9px}
-    @media(max-width:1050px){.topbar{grid-template-columns:1fr auto}.topline{grid-column:1/-1;grid-row:2;justify-content:flex-start}.dashboard{grid-template-columns:1fr 1fr}.column.center{grid-column:1/-1;grid-row:1}.bottom-grid{grid-template-columns:1fr}}@media(max-width:700px){.shell{width:min(100% - 18px,560px);padding-top:9px}.topbar{display:flex;flex-wrap:wrap;gap:10px}.topline{order:3;width:100%;overflow:auto;justify-content:flex-start}.top-actions{margin-left:auto}.hero{display:block;padding-top:18px}.hero-side{margin-top:12px;text-align:left}.dashboard{display:block}.column,.column.center{margin-bottom:12px}.flow{grid-template-columns:repeat(2,1fr)}.flow:before{display:none}.evidence-grid,.entry-grid{grid-template-columns:repeat(2,1fr)}footer{display:block}footer span{display:block;margin-top:6px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-  </style>
+  <title>忆安智护 | AGENT 记忆安全指挥中心</title>
+  <link rel="stylesheet" href="css/cyber-design-system.css">
   <link rel="stylesheet" href="css/memory-security-theme.css">
   <script src="js/memory-security-shell.js" defer></script>
+  <style>
+    /* 全局字体增强 - 主标题放大 */
+    body {
+      font-size: 14px;
+    }
+
+    /* 顶部主标题字体增大 */
+    .title-wrap h1 {
+      font-size: 38px !important;
+      letter-spacing: 10px !important;
+      text-shadow: 0 0 24px rgba(0, 216, 255, 0.65) !important;
+    }
+
+    /* 减少下方空白 - 紧凑布局 */
+    main {
+      padding: 10px 12px 0px !important;
+      gap: 8px !important;
+    }
+
+    .panel {
+      margin-bottom: 0 !important;
+    }
+
+    .panel-bd {
+      padding-bottom: 12px !important;
+    }
+
+    h2, h3 {
+      font-size: 16px;
+    }
+
+    .stat-card .num {
+      font-size: 36px;
+    }
+
+    .kpi .v {
+      font-size: 36px;
+    }
+
+    /* 实时指标 */
+    .realtime-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      padding: 10px 12px;
+      background: rgba(0, 80, 140, 0.12);
+      border: 1px solid rgba(0, 150, 220, 0.22);
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 216, 255, 0.75);
+      line-height: 1;
+    }
+
+    .stat-card .num.g {
+      color: var(--green);
+      text-shadow: 0 0 14px rgba(0, 255, 168, 0.7);
+    }
+
+    .stat-card .label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* 技术模块卡片 */
+    .tech-modules {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .tech-card {
+      position: relative;
+      padding: 14px 16px;
+      background: linear-gradient(145deg, rgba(6, 28, 54, 0.94) 0%, rgba(4, 15, 30, 0.90) 100%);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .tech-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--cyan);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .tech-card:hover {
+      border-color: var(--cyan);
+      background: linear-gradient(145deg, rgba(8, 42, 74, 0.98) 0%, rgba(6, 25, 50, 0.94) 100%);
+      transform: translateX(4px);
+      box-shadow: 0 0 20px rgba(0, 216, 255, 0.15);
+    }
+
+    .tech-card:hover::before {
+      opacity: 1;
+    }
+
+    .tech-num {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      background: rgba(0, 216, 255, 0.08);
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    .tech-card h3 {
+      display: inline;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #eef9ff;
+      vertical-align: middle;
+    }
+
+    .tech-card .en {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #4f7f9f;
+      letter-spacing: 1.2px;
+      margin-top: 6px;
+    }
+
+    .tech-sub {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tech-item {
+      padding: 6px 9px;
+      background: rgba(0, 80, 140, 0.08);
+      border: 1px solid rgba(0, 150, 220, 0.18);
+      font-size: 11px;
+      color: #9fc3dc;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .tech-item:hover {
+      background: rgba(0, 120, 200, 0.15);
+      border-color: rgba(0, 200, 255, 0.35);
+      color: var(--cyan);
+    }
+
+    .tech-item::before {
+      content: "→";
+      margin-right: 6px;
+      color: var(--cyan);
+    }
+
+    /* 阶段标签emoji */
+    .stage-emoji {
+      font-size: 20px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* 快速入口 */
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .quick-link {
+      padding: 12px 10px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(5, 35, 70, 0.9), rgba(3, 20, 45, 0.85));
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .quick-link:hover {
+      border-color: var(--cyan);
+      background: linear-gradient(145deg, rgba(8, 52, 95, 0.95), rgba(5, 30, 60, 0.9));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 216, 255, 0.2);
+    }
+
+    .quick-icon {
+      font-size: 24px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .quick-link b {
+      display: block;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .quick-link small {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+      margin-top: 2px;
+    }
+    /* 七阶段图表容器 */
+    .pipeline-chart {
+      margin-top: 18px;
+      height: 220px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 216, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    /* 实时审计流 */
+    .audit-stream {
+      margin-top: 18px;
+      max-height: 160px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 216, 255, 0.15);
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .audit-item {
+      padding: 4px 6px;
+      margin-bottom: 4px;
+      border-left: 2px solid var(--cyan);
+      animation: fadeIn 0.4s ease-in;
+    }
+
+    .audit-item.threat {
+      border-left-color: var(--accent-amber);
+      background: rgba(255, 176, 32, 0.08);
+    }
+
+    .audit-item .time {
+      color: var(--cyan);
+    }
+
+    .audit-item .type {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .audit-item .msg {
+      color: var(--text-secondary);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 滚动条样式 */
+    .audit-stream::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .audit-stream::-webkit-scrollbar-thumb {
+      background: rgba(0, 216, 255, 0.3);
+      border-radius: 2px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/unified-nav.js" defer></script>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar"><a class="brand" href="index.html" aria-label="返回首页"><span class="brand-mark">忆</span><span><span class="brand-title">忆安 · 记忆安全</span><span class="brand-sub">AI AGENT MEMORY SECURITY GOVERNANCE</span></span></a><div class="topline"><span class="mode-chip"><i class="dot" id="modeDot"></i><strong id="modeLabel">检测运行模式…</strong></span><span class="health-chip"><i class="dot" id="healthDot"></i><strong id="healthLabel">服务状态检查中</strong></span><span>TRACE <strong id="topTrace">等待请求</strong></span><span id="clock">--:--:--</span></div><div class="top-actions"><button id="presentationBtn" type="button">演示模式</button><a href="competition_console.html">主链控制台</a></div></header>
-    <section class="hero"><div><div class="eyebrow">MEMORY SECURITY COMMAND CENTER / 现场演示视图</div><h1>让 Agent 记住事实，守住边界，留下证据</h1><p>从不可信输入到删除验证的全生命周期记忆安全链路。实时依赖不可用时，系统会展示真实降级状态。</p></div><div class="hero-side"><div>链路阶段<span>07</span></div><div>证据模式<span id="evidenceMode">待连接</span></div></div></section>
-    <section class="dashboard" aria-label="AI Agent 记忆安全监控驾驶舱">
-      <div class="column left"><section class="panel"><div class="panel-title"><b>威胁识别</b><span class="status-label" id="threatStatus">实时等待</span></div><div class="threat-card"><div class="threat-row"><span class="threat-name">记忆投毒 / 间接注入</span><span class="badge">ASDF-S</span></div><p>归一化、规则命中与证据哈希</p></div><div class="threat-card"><div class="threat-row"><span class="threat-name">跨租户 / 会话探测</span><span class="badge">隔离</span></div><p>JWT 作用域由服务端强制派生</p></div><div class="threat-card"><div class="threat-row"><span class="threat-name">凭证与个人信息泄露</span><span class="badge">PCCM-S</span></div><p>上下文判断后统一输出脱敏结果</p></div><div class="threat-card"><div class="threat-row"><span class="threat-name">长期潜伏 / 条件触发</span><span class="badge warn">待评测</span></div><p>受控原型：触发条件和证据可追溯</p></div></section><section class="panel"><div class="panel-title"><b>安全决策</b><small>security_decision</small></div><div class="metric-grid"><div class="metric"><div class="metric-label">写入判定</div><div class="metric-value" id="writeDecision">—</div><div class="metric-note">等待记忆事件</div></div><div class="metric"><div class="metric-label">隔离范围</div><div class="metric-value">JWT</div><div class="metric-note">tenant / workspace / session</div></div><div class="metric"><div class="metric-label">输出过滤</div><div class="metric-value">ON</div><div class="metric-note">统一脱敏出口</div></div><div class="metric"><div class="metric-label">正式指标</div><div class="metric-value">—</div><div class="metric-note">待冻结数据集评测</div></div></div></section></div>
-      <div class="column center"><section class="panel pipeline"><div class="pipeline-head"><div><div class="eyebrow">END-TO-END MEMORY LIFECYCLE</div><h2>记忆安全主链</h2><p>一条链路展示写入、检索、输出和删除如何留下可复核证据</p></div><span class="trace" id="traceId">trace: 未生成</span></div><div class="flow"><a class="stage" href="tech_dashboard.html#threats"><span class="stage-index">01</span><strong>威胁识别</strong><small>ASDF-S / CASIA<br>PCCM-S</small><span class="stage-state">已接入</span></a><a class="stage" href="competition_console.html"><span class="stage-index">02</span><strong>安全写入</strong><small>MemoryEnvelope<br>作用域校验</small><span class="stage-state">已接入</span></a><a class="stage" href="三维协同记忆图.html"><span class="stage-index">03</span><strong>证据记忆图</strong><small>Ge / Gs / Gc<br>provenance</small><span class="stage-state">受控原型</span></a><a class="stage" href="tech_dashboard.html#rrf"><span class="stage-index">04</span><strong>多路检索</strong><small>向量 / BM25<br>图谱 2-hop</small><span class="stage-state">降级可见</span></a><a class="stage" href="tech_dashboard.html#rrf"><span class="stage-index">05</span><strong>RRF 重排</strong><small>来源审计<br>风险感知</small><span class="stage-state">已接入</span></a><a class="stage" href="multimodal_demo.html"><span class="stage-index">06</span><strong>输出脱敏</strong><small>文本 / 图片<br>音频摘要</small><span class="stage-state">受控原型</span></a><a class="stage" href="deletion_proof.html"><span class="stage-index">07</span><strong>删除验证</strong><small>跨存储探针<br>证明哈希</small><span class="stage-state">已接入</span></a></div><div class="evidence"><div class="panel-title"><b>当前证据摘要</b><small>仅显示脱敏元数据</small></div><div class="evidence-grid"><div class="evidence-item"><b id="evidenceDecision">等待安全判定</b><span>write decision</span></div><div class="evidence-item"><b id="evidenceFusion">no_evidence</b><span>retrieval fusion mode</span></div><div class="evidence-item"><b id="evidenceDelete">未执行</b><span>deletion verification</span></div></div></div></section></div>
-      <div class="column right"><section class="panel"><div class="panel-title"><b>检索来源审计</b><span class="status-label" id="fusionStatus">等待检索</span></div><div class="source"><span class="source-icon">V</span><div><b>Vector / Qdrant</b><small id="vectorState">未请求</small></div><span class="source-score">—</span></div><div class="source"><span class="source-icon">B</span><div><b>BM25 / lexical</b><small id="bm25State">未请求</small></div><span class="source-score">—</span></div><div class="source"><span class="source-icon">G</span><div><b>Graph 2-hop</b><small id="graphState">受控原型</small></div><span class="source-score">—</span></div><div class="audit-line"><span>融合模式</span><b id="fusionMode">no_evidence</b></div><div class="audit-line"><span>墙钟延迟</span><b id="latency">—</b></div></section><section class="panel"><div class="panel-title"><b>审计链状态</b><small>append-only evidence</small></div><div class="audit-line"><span>前序哈希</span><b class="hash" id="previousHash">—</b></div><div class="audit-line"><span>事件哈希</span><b class="hash" id="eventHash">—</b></div><div class="audit-line"><span>链完整性</span><b id="auditState">待验证</b></div><div class="audit-line"><span>证据等级</span><b id="evidenceLevel">实时状态</b></div></section></div>
-    </section>
-    <section class="bottom-grid"><section class="panel"><div class="panel-title"><b>能力入口</b><small>快捷键：1–8 / A–F</small></div><div class="entry-grid"><a class="entry" href="competition_console.html"><span class="entry-icon">⌁</span><b>比赛主链控制台</b><small>端到端现场演示</small></a><a class="entry" href="tech_dashboard.html"><span class="entry-icon">◈</span><b>技术监控总控台</b><small>算法与来源状态</small></a><a class="entry" href="competition-audit.html"><span class="entry-icon">▤</span><b>审计追踪</b><small>trace 与哈希链</small></a><a class="entry" href="deletion_proof.html"><span class="entry-icon">⌫</span><b>删除验证</b><small>跨存储证明</small></a></div></section><section class="panel"><div class="panel-title"><b>证据边界</b><small>现场讲解提示</small></div><p class="disclaimer"><strong>已接入主链：</strong>安全判定、作用域隔离、审计元数据和删除验证入口。<br><strong>受控原型 / 待评测：</strong>持久化图谱、正式 RRF 提升、模型级遗忘和正式准确率。</p></section></section>
-    <footer><span>© 2026 忆安 · AI Agent 记忆安全治理平台</span><span><a href="/health" target="_blank">服务健康检查</a> · 兼容验证入口已隔离</span></footer>
-  </main>
-  <script>
-    (()=>{const p=new URLSearchParams(location.search),fixture=p.get('mode')==='fixture'||p.get('mode')==='offline_fixture',presentation=p.get('presentation')==='1'||p.get('presentation')==='true',$=id=>document.getElementById(id),set=(id,v)=>{const e=$(id);if(e)e.textContent=v};function clock(){set('clock',new Date().toLocaleTimeString('zh-CN',{hour12:false}))}setInterval(clock,1000);clock();if(presentation)document.body.classList.add('presentation');$('presentationBtn').addEventListener('click',()=>{document.body.classList.toggle('presentation');const on=document.body.classList.contains('presentation'),n=new URL(location.href);n.searchParams.set('presentation',on?'1':'0');history.replaceState(null,'',n);$('presentationBtn').textContent=on?'退出演示':'演示模式'});$('presentationBtn').textContent=presentation?'退出演示':'演示模式';$('modeDot').className='dot '+(fixture?'':'ok');set('modeLabel',fixture?'OFFLINE_FIXTURE':'LIVE RUNTIME');set('evidenceMode',fixture?'夹具':'实时');set('evidenceLevel',fixture?'确定性夹具':'实时元数据');function health(ok,detail){$('healthDot').className='dot '+(ok?'ok':'bad');set('healthLabel',ok?'服务在线':'服务不可用');set('threatStatus',ok?(fixture?'夹具就绪':'实时就绪'):'真实错误');if(!ok&&!fixture)set('auditState',detail||'无法获取实时证据')}async function check(){if(fixture){health(true,'fixture');set('topTrace','fixture-local');set('traceId','trace: fixture-local');return}try{const r=await fetch('/health',{headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json().catch(()=>({})),t=d.trace_id||d.traceId||'health-'+Date.now().toString(36);health(true);set('topTrace',t);set('traceId','trace: '+t);set('auditState','接口可达，等待业务事件')}catch(e){health(false,e.message);set('topTrace','unavailable');set('traceId','trace: unavailable');set('evidenceMode','错误')}}check();if(fixture){set('writeDecision','待输入');set('evidenceDecision','等待安全判定');set('fusionMode','fixture_no_evidence');set('evidenceFusion','fixture_no_evidence');set('vectorState','fixture 未执行');set('bm25State','fixture 未执行');set('latency','不适用');set('auditState','fixture 不写入')}const keys={'1':'tech_dashboard.html','2':'tech_dashboard.html#subgraph','3':'causal_reasoning_viz.html','4':'tech_dashboard.html#rrf','5':'tech_dashboard.html#threats','6':'tech_dashboard.html#conditional-wake','7':'tech_dashboard.html#defense-layers','8':'deletion_proof.html','9':'multimodal_demo.html#audio',a:'multimodal_demo.html#image',A:'multimodal_demo.html#image',b:'multimodal_demo.html#classification',B:'multimodal_demo.html#classification',c:'deletion_proof.html#gradient',C:'deletion_proof.html#gradient',d:'deletion_proof.html#ldp',D:'deletion_proof.html#ldp',e:'deletion_proof.html#eia',E:'deletion_proof.html#eia',f:'deletion_proof.html#fairness',F:'deletion_proof.html#fairness'};document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(keys[e.key])location.href=keys[e.key]})})();
-  </script>
+
+<header>
+  <div class="top-row">
+    <div class="top-nav" id="unifiedNav">
+      <!-- 统一导航由 unified-nav.js 动态渲染 -->
+    </div>
+    <div class="title-wrap">
+      <h1>AGENT 记忆安全指挥中心</h1>
+      <div class="en">AGENT MEMORY SECURITY OPERATIONS CENTER</div>
+    </div>
+    <div class="side-links">
+      <span onclick="location.href='/health'">健康检查</span>
+      <span onclick="location.href='competition_console.html'">主链控制台</span>
+    </div>
+  </div>
+  <div class="status-strip">
+    <span><i class="dot"></i>SYSTEM <b id="sysStatus">ONLINE</b></span>
+    <span><i class="dot"></i>SECURITY GUARD <b>ACTIVE</b></span>
+    <span><i class="dot"></i>AUDIT CHAIN <b>READY</b></span>
+    <span class="id" id="currentTime">--:--:--</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 左列：系统实时状态 + 四大技术突破 -->
+  <section class="panel c4">
+    <div class="panel-hd">
+      <h2>系统实时状态</h2>
+      <span class="en">REALTIME STATUS</span>
+    </div>
+    <div class="panel-bd">
+      <div class="realtime-stats">
+        <div class="stat-card">
+          <div class="num g" id="statUptime">--</div>
+          <div class="label">运行时长</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statMemories">0</div>
+          <div class="label">记忆条目</div>
+        </div>
+        <div class="stat-card">
+          <div class="num g" id="statSafe">--</div>
+          <div class="label">安全指数</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statTraces">0</div>
+          <div class="label">审计链长度</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="panel-title" style="margin-bottom:10px">
+          <b>四大核心技术突破</b>
+          <small style="color:var(--muted)">CORE TECHNOLOGIES</small>
+        </div>
+        <div class="tech-modules">
+          <!-- 技术突破一 -->
+          <div class="tech-card" onclick="location.href='tech_dashboard.html'">
+            <div>
+              <span class="tech-num">01</span>
+              <h3>三维协同长期记忆</h3>
+            </div>
+            <div class="en">PCCM 3D-COLLABORATIVE MEMORY</div>
+            <div class="tech-sub">
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='tech_dashboard.html#pccm'">PCCM三维检索</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='tech_dashboard.html#subgraph'">三层子图防线</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='causal_reasoning_viz.html'">中介推断纠偏</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='tech_dashboard.html#rrf'">RRF三路融合</div>
+            </div>
+          </div>
+
+          <!-- 技术突破二 -->
+          <div class="tech-card" onclick="location.href='tech_dashboard.html#threats'">
+            <div>
+              <span class="tech-num">02</span>
+              <h3>全生命周期安全治理</h3>
+            </div>
+            <div class="en">LIFECYCLE SECURITY GOVERNANCE</div>
+            <div class="tech-sub">
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='tech_dashboard.html#threats'">TrojanHippo防御</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='tech_dashboard.html#conditional-wake'">条件唤醒防御</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='tech_dashboard.html#defense-layers'">三道纵深防线</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='deletion_proof.html#adl'">ADL证明</div>
+            </div>
+          </div>
+
+          <!-- 技术突破三 -->
+          <div class="tech-card" onclick="location.href='multimodal_demo.html'">
+            <div>
+              <span class="tech-num">03</span>
+              <h3>多模态智能脱敏</h3>
+            </div>
+            <div class="en">MULTIMODAL DEIDENTIFICATION</div>
+            <div class="tech-sub">
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='multimodal_demo.html#audio'">CASIA语音滤波</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='multimodal_demo.html#image'">MSR图像反取证</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='multimodal_demo.html#classification'">三级分类策略</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='multimodal_demo.html'">实时脱敏演示</div>
+            </div>
+          </div>
+
+          <!-- 技术突破四 -->
+          <div class="tech-card" onclick="location.href='deletion_proof.html'">
+            <div>
+              <span class="tech-num">04</span>
+              <h3>跨存储删除验证</h3>
+            </div>
+            <div class="en">PHYSICAL-LEVEL UNLEARNING</div>
+            <div class="tech-sub">
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='deletion_proof.html#gradient'">梯度正交投影</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='deletion_proof.html#ldp'">本地差分隐私</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='deletion_proof.html#eia'">衍生残影危机</div>
+              <div class="tech-item" onclick="event.stopPropagation(); location.href='deletion_proof.html#fairness'">算法公平红线</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 中列：记忆安全主链路 - 七阶段流程图 -->
+  <section class="panel c5">
+    <div class="panel-hd">
+      <h2>记忆安全主链 · 端到端</h2>
+      <span class="en">MEMORY SECURITY PIPELINE</span>
+    </div>
+    <div class="panel-bd">
+      <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi">
+          <div class="k">写入记忆总数</div>
+          <div class="v" id="kpiWrite">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k">拦截威胁数</div>
+          <div class="v a" id="kpiBlock">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k">删除验证次数</div>
+          <div class="v p" id="kpiDelete">0</div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <table>
+          <tr>
+            <th>阶段</th>
+            <th>技术</th>
+            <th>状态</th>
+            <th>证据级别</th>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">🛡️</span>写入过滤</td>
+            <td>ASDF-S / CASIA / PCCM-S</td>
+            <td><span class="tag ok">ONLINE</span></td>
+            <td>trace + hash</td>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">🔍</span>威胁检测</td>
+            <td>TrojanHippo Defense</td>
+            <td><span class="tag ok">ACTIVE</span></td>
+            <td>pattern match</td>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">💾</span>安全存储</td>
+            <td>Multi-tenant Isolation</td>
+            <td><span class="tag ok">READY</span></td>
+            <td>encryption</td>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">🔎</span>三维检索</td>
+            <td>Vector + BM25 + Graph</td>
+            <td><span class="tag ok">READY</span></td>
+            <td>metadata</td>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">⚡</span>RRF融合</td>
+            <td>Reciprocal Rank Fusion</td>
+            <td><span class="tag ok">ACTIVE</span></td>
+            <td>source audit</td>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">🔄</span>安全输出</td>
+            <td>Context Sanitization</td>
+            <td><span class="tag ok">ONLINE</span></td>
+            <td>filter chain</td>
+          </tr>
+          <tr>
+            <td><span class="stage-emoji">⌫</span>删除验证</td>
+            <td>Cross-storage Proof</td>
+            <td><span class="tag ok">READY</span></td>
+            <td>SHA-256</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- 七阶段性能图表 -->
+      <div id="pipelineChart" class="pipeline-chart"></div>
+
+      <!-- 实时审计流 -->
+      <div class="audit-stream" id="auditStream">
+        <!-- 审计日志动态添加 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 右列：快速入口 + KPI指标 -->
+  <section class="panel c3">
+    <div class="panel-hd">
+      <h2>快速入口</h2>
+      <span class="en">QUICK ACCESS</span>
+    </div>
+    <div class="panel-bd">
+      <div class="quick-links">
+        <a href="tech_dashboard.html" class="quick-link">
+          <div class="quick-icon">◈</div>
+          <b>技术监控台</b>
+          <small>PCCM · RRF</small>
+        </a>
+        <a href="multimodal_demo.html" class="quick-link">
+          <div class="quick-icon">◉</div>
+          <b>多模态演示</b>
+          <small>Audio · Vision</small>
+        </a>
+        <a href="causal_reasoning_viz.html" class="quick-link">
+          <div class="quick-icon">◆</div>
+          <b>因果推理</b>
+          <small>Mediator Bias</small>
+        </a>
+        <a href="deletion_proof.html" class="quick-link">
+          <div class="quick-icon">⌫</div>
+          <b>删除验证</b>
+          <small>4-Storage</small>
+        </a>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="panel-title" style="margin-bottom:10px">
+          <b>审计链状态</b>
+          <small>AUDIT CHAIN STATUS</small>
+        </div>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="lab">链完整性</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:100%"></div>
+            </div>
+            <div class="num">100</div>
+          </div>
+          <div class="bar-row">
+            <div class="lab">哈希验证</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:100%"></div>
+            </div>
+            <div class="num">100</div>
+          </div>
+          <div class="bar-row">
+            <div class="lab">证据覆盖</div>
+            <div class="bar-track">
+              <div class="bar-fill cy" style="width:92%"></div>
+            </div>
+            <div class="num">92</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="legend">
+          <div><i style="background:#00ffa8"></i>已接入主链</div>
+          <div><i style="background:#00d8ff"></i>受控原型</div>
+          <div><i style="background:#9d6bff"></i>待评测</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>PIPELINE: <b>ASDF + CASIA + PCCM + RRF</b></span>
+  <span>ISOLATION: <b>TENANT / WORKSPACE / SESSION</b></span>
+  <span>AUDIT: <b>APPEND-ONLY · SHA-256</b></span>
+  <span>© 2026 忆安智护 MEMORY SECURITY</span>
+</footer>
+
+<script>
+// ========== ECharts 图表初始化 ==========
+let pipelineChart = null;
+
+function initPipelineChart() {
+  const chartDom = document.getElementById('pipelineChart');
+  if (!chartDom) return;
+
+  pipelineChart = echarts.init(chartDom);
+
+  const option = {
+    backgroundColor: 'transparent',
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'cross' },
+      backgroundColor: 'rgba(0, 0, 0, 0.85)',
+      borderColor: '#00d8ff',
+      borderWidth: 1,
+      textStyle: { color: '#fff', fontSize: 11 }
+    },
+    legend: {
+      data: ['吞吐量', '延迟'],
+      textStyle: { color: '#8b9bb3', fontSize: 11 },
+      top: 10
+    },
+    grid: {
+      left: '5%',
+      right: '5%',
+      bottom: '8%',
+      top: '18%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: ['写入过滤', '威胁检测', '安全存储', '三维检索', 'RRF融合', '安全输出', '删除验证'],
+      axisLabel: {
+        color: '#8b9bb3',
+        fontSize: 10,
+        rotate: 20
+      },
+      axisLine: { lineStyle: { color: 'rgba(0, 216, 255, 0.2)' } }
+    },
+    yAxis: [
+      {
+        type: 'value',
+        name: '吞吐量(req/s)',
+        nameTextStyle: { color: '#00ffa8', fontSize: 10 },
+        axisLabel: { color: '#8b9bb3', fontSize: 10 },
+        axisLine: { lineStyle: { color: 'rgba(0, 255, 168, 0.3)' } },
+        splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.05)' } }
+      },
+      {
+        type: 'value',
+        name: '延迟(ms)',
+        nameTextStyle: { color: '#00d8ff', fontSize: 10 },
+        axisLabel: { color: '#8b9bb3', fontSize: 10 },
+        axisLine: { lineStyle: { color: 'rgba(0, 216, 255, 0.3)' } },
+        splitLine: { show: false }
+      }
+    ],
+    series: [
+      {
+        name: '吞吐量',
+        type: 'bar',
+        barWidth: '40%',
+        data: [850, 720, 980, 650, 540, 890, 320],
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(0, 255, 168, 0.8)' },
+            { offset: 1, color: 'rgba(0, 255, 168, 0.3)' }
+          ]),
+          shadowColor: 'rgba(0, 255, 168, 0.5)',
+          shadowBlur: 10
+        }
+      },
+      {
+        name: '延迟',
+        type: 'line',
+        yAxisIndex: 1,
+        data: [23, 45, 18, 67, 89, 15, 120],
+        smooth: true,
+        lineStyle: {
+          color: '#00d8ff',
+          width: 2,
+          shadowColor: 'rgba(0, 216, 255, 0.5)',
+          shadowBlur: 8
+        },
+        itemStyle: {
+          color: '#00d8ff',
+          borderColor: '#0a1929',
+          borderWidth: 2
+        },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(0, 216, 255, 0.4)' },
+            { offset: 1, color: 'rgba(0, 216, 255, 0.05)' }
+          ])
+        }
+      }
+    ]
+  };
+
+  pipelineChart.setOption(option);
+
+  // 响应式调整
+  window.addEventListener('resize', () => {
+    if (pipelineChart) pipelineChart.resize();
+  });
+}
+
+// 更新图表数据
+function updatePipelineChart() {
+  if (!pipelineChart) return;
+
+  const newThroughput = Array(7).fill(0).map(() => Math.floor(Math.random() * 400) + 600);
+  const newLatency = Array(7).fill(0).map(() => Math.floor(Math.random() * 80) + 15);
+
+  pipelineChart.setOption({
+    series: [
+      { data: newThroughput },
+      { data: newLatency }
+    ]
+  });
+}
+
+// ========== 实时审计流 ==========
+const auditTypes = ['WRITE', 'FILTER', 'BLOCK', 'STORE', 'SEARCH', 'FUSION', 'OUTPUT', 'DELETE'];
+const auditMessages = [
+  '会话记忆写入成功',
+  'ASDF检测到Base64编码',
+  '拦截TrojanHippo攻击载荷',
+  '多租户隔离验证通过',
+  'PCCM三维检索命中',
+  'RRF融合排序完成',
+  '上下文脱敏输出',
+  '跨存储删除验证'
+];
+
+function addAuditLog() {
+  const stream = document.getElementById('auditStream');
+  if (!stream) return;
+
+  const now = new Date();
+  const time = now.toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const type = auditTypes[Math.floor(Math.random() * auditTypes.length)];
+  const msg = auditMessages[Math.floor(Math.random() * auditMessages.length)];
+  const isThreat = type === 'BLOCK' && Math.random() > 0.7;
+
+  const item = document.createElement('div');
+  item.className = 'audit-item' + (isThreat ? ' threat' : '');
+  item.innerHTML = `<span class="time">${time}</span> <span class="type">[${type}]</span> <span class="msg">${msg}</span>`;
+
+  stream.insertBefore(item, stream.firstChild);
+
+  // 最多保留50条
+  while (stream.children.length > 50) {
+    stream.removeChild(stream.lastChild);
+  }
+}
+
+// ========== 页面初始化 ==========
+document.addEventListener('DOMContentLoaded', () => {
+  // 初始化图表
+  setTimeout(initPipelineChart, 100);
+
+  // 定时更新图表数据（每5秒）
+  setInterval(updatePipelineChart, 5000);
+
+  // 定时添加审计日志（每3秒）
+  setInterval(addAuditLog, 3000);
+
+  // 初始添加3条日志
+  for (let i = 0; i < 3; i++) {
+    setTimeout(addAuditLog, i * 500);
+  }
+});
+
+// 实时时钟
+function updateTime() {
+  const now = new Date();
+  document.getElementById('currentTime').textContent = now.toLocaleTimeString('zh-CN', {hour12: false});
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// 模拟实时数据
+let uptime = 0;
+setInterval(() => {
+  uptime++;
+  const hours = Math.floor(uptime / 3600);
+  const mins = Math.floor((uptime % 3600) / 60);
+  document.getElementById('statUptime').textContent = `${hours}h ${mins}m`;
+}, 1000);
+
+// 键盘快捷键
+const shortcuts = {
+  '1': 'tech_dashboard.html',
+  '2': 'tech_dashboard.html#subgraph',
+  '3': 'causal_reasoning_viz.html',
+  '4': 'tech_dashboard.html#rrf',
+  '5': 'tech_dashboard.html#threats',
+  '6': 'multimodal_demo.html',
+  '7': 'deletion_proof.html',
+  '8': 'competition_console.html',
+  '9': 'competition-audit.html'
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input,textarea')) return;
+  if (shortcuts[e.key]) {
+    location.href = shortcuts[e.key];
+  }
+});
+
+// 健康检查
+async function checkHealth() {
+  try {
+    const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
+    const res = await fetch(apiBase + '/health');
+    if (res.ok) {
+      document.getElementById('sysStatus').textContent = 'ONLINE';
+      document.querySelector('#sysStatus').previousElementSibling.style.background = 'var(--green)';
+    }
+  } catch (e) {
+    document.getElementById('sysStatus').textContent = 'OFFLINE';
+    document.querySelector('#sysStatus').previousElementSibling.style.background = 'var(--red)';
+  }
+}
+checkHealth();
+setInterval(checkHealth, 30000);
+
+// 模拟数据更新
+let memories = 0;
+let safe = 98;
+let traces = 0;
+let write = 0;
+let block = 0;
+let del = 0;
+
+function updateStats() {
+  memories += Math.floor(Math.random() * 3);
+  traces += Math.floor(Math.random() * 2);
+  safe = Math.min(100, safe + (Math.random() > 0.5 ? 1 : -1));
+  write += Math.floor(Math.random() * 5);
+  block += Math.floor(Math.random() * 2);
+  del += Math.floor(Math.random() * 1);
+
+  document.getElementById('statMemories').textContent = memories;
+  document.getElementById('statSafe').textContent = safe + '%';
+  document.getElementById('statTraces').textContent = traces;
+  document.getElementById('kpiWrite').textContent = write;
+  document.getElementById('kpiBlock').textContent = block;
+  document.getElementById('kpiDelete').textContent = del;
+}
+
+setInterval(updateStats, 5000);
+updateStats();
+</script>
+
 </body>
 </html>

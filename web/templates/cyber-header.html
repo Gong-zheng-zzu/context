@@ -1,0 +1,80 @@
+<!-- 赛博朋克风格统一头部模板 -->
+<link rel="stylesheet" href="css/cyber-design-system.css">
+<style>
+  /* 页面特定样式 */
+  body {
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .panel {
+    background: rgba(15, 30, 55, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .panel-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-hd h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-hd h2::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .en {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+
+<div class="top-row">
+  <div class="top-nav">
+    <span onclick="location.href='index.html'">主控台</span>
+    <span class="on" onclick="location.href='#'">当前页</span>
+    <span onclick="location.href='tech_dashboard.html'">技术监控</span>
+    <span onclick="location.href='multimodal_demo.html'">多模态</span>
+    <span onclick="location.href='causal_reasoning_viz.html'">因果证明</span>
+    <span onclick="location.href='deletion_proof.html'">删除验证</span>
+    <span onclick="location.href='competition-audit.html'">审计追踪</span>
+  </div>
+  <div class="title-wrap">
+    <h1>AGENT 记忆安全指挥中心</h1>
+    <small>MEMORY SECURITY OPERATIONS CENTER</small>
+  </div>
+  <div class="side-links">
+    <span onclick="location.href='/health'">健康检查</span>
+    <span onclick="location.href='competition_console.html'">主链控制台</span>
+  </div>
+</div>

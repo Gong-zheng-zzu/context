@@ -39,6 +39,9 @@
     @media(max-width:520px) { .shell { padding:14px; } header { display:block; } .status { justify-content:flex-start; margin-top:12px; } .grid { grid-template-columns:1fr; } nav { grid-template-columns:1fr 1fr; } }
   </style>
   <link rel="stylesheet" href="css/trusted-care-theme.css?v=20260923-2">
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/config.js"></script>
+  <script src="js/memory-security-shell.js" defer></script>
 </head>
 <body>
   <div id="loginView" class="shell login">
@@ -72,7 +75,7 @@
   <script>
     'use strict';
     const qs = new URLSearchParams(location.search);
-    const API = (qs.get('api') || 'http://localhost:8088').replace(/\/$/, '');
+    const API = (qs.get('api') || (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin).replace(/\/$/, '');
     const fixture = qs.get('mode') === 'fixture';
     let token = ''; let serverRole = ''; let dashboard = null; let lastJSON = null; let consoleWindow = null;
     const $ = id => document.getElementById(id);

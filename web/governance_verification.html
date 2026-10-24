@@ -23,8 +23,12 @@
     .note { color:var(--muted); font-size:13px; line-height:1.65; margin:10px 0 0; } .source { font:12px Consolas, monospace; color:#688093; word-break:break-all; margin-top:14px; }
     @media (max-width:760px) { header { align-items:flex-start; flex-direction:column; } main { padding:20px 14px 32px; } .grid { grid-template-columns:1fr; } .card.wide { grid-column:auto; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .steps { grid-template-columns:1fr; } .statusbar { align-items:flex-start; flex-direction:column; } }
   </style>
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/config.js"></script>
+  <script src="js/memory-security-shell.js" defer></script>
+  <script src="js/unified-nav.js" defer></script>
 </head>
-<body>
+<body class="memory-security-theme">
   <header><div><h1>治理验证中心</h1><p class="sub">面向护理智能体的安全记忆、受控工具调用与可验证治理</p></div><a class="back" href="role_selection.html">返回系统入口</a></header>
   <main>
     <div class="statusbar"><div id="healthStatus" class="status">正在检查服务状态</div><div id="updatedAt" class="updated">验证数据加载中</div></div>
@@ -42,7 +46,7 @@
     const pct = value => `${Number(value).toFixed(2)}%`;
     async function refreshHealth() {
       const target = document.getElementById('healthStatus');
-      try { const response = await fetch('/health', {cache:'no-store'}); if (!response.ok) throw new Error(); target.textContent = '服务在线 · /health 通过'; target.classList.add('online'); }
+      try { const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin; const response = await fetch(apiBase + '/health', {cache:'no-store'}); if (!response.ok) throw new Error(); target.textContent = '服务在线 · /health 通过'; target.classList.add('online'); }
       catch (_) { target.textContent = '服务状态不可用 · 请检查后端'; target.classList.remove('online'); }
     }
     async function loadEvidence() {

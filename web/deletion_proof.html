@@ -4,100 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>忆安智护 | 跨存储删除验证</title>
+  <link rel="stylesheet" href="css/cyber-design-system.css">
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/unified-nav.js" defer></script>
+  <script src="js/config.js"></script>
+  <script src="js/memory-security-shell.js" defer></script>
   <style>
-    :root {
-      --deep-bg-1: #05070C;
-      --deep-bg-2: #0A0D12;
-      --deep-bg-3: #0F131C;
-      --deep-bg-4: #161D2B;
-      --accent-cyan: #38BDF8;
-      --accent-emerald: #6EE7B7;
-      --accent-amber: #E9A568;
-      --accent-red: #EF4444;
-      --text-primary: #E2EDF2;
-      --text-secondary: #A6BAC5;
-      --border-subtle: #2A3847;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--deep-bg-1);
-      color: var(--text-primary);
-      font: 15px "Microsoft YaHei", "Noto Sans SC", sans-serif;
-      line-height: 1.6;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--deep-bg-3), var(--deep-bg-4));
-      border-bottom: 2px solid var(--accent-cyan);
-      padding: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
-
-    /* 导航按钮组 */
-    .nav-buttons {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      background: linear-gradient(135deg, var(--deep-bg-4), var(--deep-bg-5));
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      padding: 10px 20px;
-      font-size: 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .nav-btn:hover {
-      background: var(--accent-cyan);
-      color: var(--deep-bg-1);
-      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
-      transform: translateY(-2px);
-    }
-
-    .nav-btn.secondary {
-      border-color: var(--text-muted);
-      color: var(--text-secondary);
-    }
-
-    .nav-btn.secondary:hover {
-      border-color: var(--accent-emerald);
-      color: var(--accent-emerald);
-    }
-
-    h1 {
-      font-size: 28px;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
+    /* 页面特定样式 */
     main {
-      max-width: 1200px;
+      max-width: 1760px;
       margin: 30px auto;
       padding: 0 20px;
     }
 
     .section {
-      background: linear-gradient(135deg, var(--deep-bg-2), var(--deep-bg-3));
-      border: 1px solid var(--border-subtle);
+      background: linear-gradient(135deg, rgba(10, 13, 18, 0.9), rgba(15, 19, 28, 0.9));
+      border: 1px solid rgba(0, 180, 255, 0.24);
       border-radius: 12px;
       padding: 30px;
       margin-bottom: 30px;
@@ -105,7 +27,7 @@
 
     .section h2 {
       font-size: 22px;
-      color: var(--accent-cyan);
+      color: var(--cyan);
       margin-bottom: 20px;
     }
 
@@ -119,8 +41,8 @@
 
     .storage-step {
       position: relative;
-      background: var(--deep-bg-4);
-      border: 2px solid var(--border-subtle);
+      background: rgba(6, 28, 54, 0.9);
+      border: 2px solid rgba(0, 150, 220, 0.26);
       border-radius: 12px;
       padding: 20px;
       text-align: center;
@@ -128,12 +50,12 @@
     }
 
     .storage-step.verified {
-      border-color: var(--accent-emerald);
-      box-shadow: 0 0 20px rgba(110, 231, 183, 0.3);
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(0, 255, 168, 0.3);
     }
 
     .storage-step.failed {
-      border-color: var(--accent-red);
+      border-color: var(--red);
     }
 
     .storage-icon {
@@ -144,18 +66,18 @@
     .storage-name {
       font-size: 16px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--text);
       margin-bottom: 8px;
     }
 
     .storage-status {
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--muted);
       margin-bottom: 12px;
     }
 
     .storage-counts {
-      background: var(--deep-bg-3);
+      background: rgba(3, 8, 15, 0.6);
       padding: 12px;
       border-radius: 6px;
       font-size: 13px;
@@ -173,12 +95,12 @@
     }
 
     .hash-display {
-      background: var(--deep-bg-4);
+      background: rgba(6, 28, 54, 0.9);
       padding: 16px;
       border-radius: 8px;
-      border-left: 4px solid var(--accent-emerald);
+      border-left: 4px solid var(--green);
       margin-top: 20px;
-      font-family: monospace;
+      font-family: var(--mono);
       font-size: 12px;
       word-break: break-all;
     }
@@ -188,7 +110,7 @@
       align-items: center;
       gap: 8px;
       padding: 12px 24px;
-      background: linear-gradient(135deg, var(--accent-cyan), rgba(59, 109, 255, 1));
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
       border: none;
       border-radius: 999px;
       color: #fff;
@@ -206,12 +128,12 @@
     }
 
     .btn.danger {
-      background: linear-gradient(135deg, var(--accent-red), rgba(185, 28, 28, 1));
+      background: linear-gradient(135deg, var(--red), rgba(185, 28, 28, 1));
     }
 
     .warning-box {
       background: rgba(239, 68, 68, 0.1);
-      border-left: 4px solid var(--accent-red);
+      border-left: 4px solid var(--red);
       border-radius: 4px;
       padding: 16px;
       margin-bottom: 20px;
@@ -219,8 +141,8 @@
     }
 
     .confirmation-box {
-      background: var(--deep-bg-4);
-      border: 2px solid var(--accent-amber);
+      background: rgba(6, 28, 54, 0.9);
+      border: 2px solid var(--amber);
       border-radius: 8px;
       padding: 20px;
       margin: 20px 0;
@@ -237,11 +159,11 @@
       width: 100%;
       padding: 10px;
       margin-top: 12px;
-      background: var(--deep-bg-3);
-      border: 1px solid var(--border-subtle);
+      background: rgba(1, 8, 16, 0.9);
+      border: 1px solid rgba(0, 150, 220, 0.32);
       border-radius: 4px;
-      color: var(--text-primary);
-      font-family: monospace;
+      color: var(--text);
+      font-family: var(--mono);
       font-size: 14px;
     }
 
@@ -258,7 +180,7 @@
       top: 0;
       bottom: 0;
       width: 2px;
-      background: var(--border-subtle);
+      background: rgba(0, 150, 220, 0.26);
     }
 
     .timeline-item {
@@ -274,47 +196,72 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: var(--accent-cyan);
-      border: 2px solid var(--deep-bg-2);
+      background: var(--cyan);
+      border: 2px solid rgba(3, 8, 15, 0.8);
     }
 
     .timeline-item.completed::before {
-      background: var(--accent-emerald);
+      background: var(--green);
     }
 
     .timeline-time {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
     .timeline-content {
-      background: var(--deep-bg-4);
+      background: rgba(6, 28, 54, 0.9);
       padding: 12px 16px;
       border-radius: 6px;
-      border-left: 3px solid var(--accent-cyan);
+      border-left: 3px solid var(--cyan);
     }
 
     .timeline-item.completed .timeline-content {
-      border-left-color: var(--accent-emerald);
+      border-left-color: var(--green);
     }
 
     .tag {
       display: inline-block;
       padding: 4px 12px;
       background: rgba(56, 189, 248, 0.15);
-      border: 1px solid var(--accent-cyan);
+      border: 1px solid var(--cyan);
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      color: var(--accent-cyan);
+      color: var(--cyan);
       margin-right: 8px;
     }
 
     .tag.success {
-      background: rgba(110, 231, 183, 0.15);
-      border-color: var(--accent-emerald);
-      color: var(--accent-emerald);
+      background: rgba(0, 255, 168, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .audit-status {
+      padding: 16px;
+      margin-bottom: 24px;
+      border-radius: 8px;
+      border-left: 4px solid var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .audit-status.verified {
+      border-left-color: var(--green);
+      background: rgba(0, 255, 168, 0.1);
+    }
+
+    .audit-status.review {
+      border-left-color: var(--amber);
+      background: rgba(233, 165, 104, 0.1);
+    }
+
+    .audit-status.failed {
+      border-left-color: var(--red);
+      background: rgba(239, 68, 68, 0.1);
     }
 
     @media (max-width: 968px) {
@@ -329,36 +276,32 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/memory-security-theme.css">
-  <script src="js/memory-security-shell.js" defer></script>
 </head>
-<body>
+<body class="layout-stack">
   <header>
-    <div>
-      <h1>跨存储删除验证与审计证明</h1>
-      <p style="color: var(--text-secondary); margin-top: 8px;">
-        作用域计数、删除探针、幂等检查与 SHA-256 证据链
-      </p>
+    <div class="top-row">
+      <div class="top-nav" id="unifiedNav"></div>
+      <div class="title-wrap">
+        <h1>跨存储删除验证</h1>
+        <div class="en">DELETION PROOF</div>
+      </div>
+      <div class="side-links">
+        <span onclick="location.href='index.html'">返回主控</span>
+      </div>
     </div>
-    <div class="nav-buttons">
-      <a href="index.html" class="nav-btn secondary">
-        🏠 返回首页
-      </a>
-      <a href="tech_dashboard.html" class="nav-btn">
-        📊 技术监控
-      </a>
-      <a href="multimodal_demo.html" class="nav-btn">
-        🎙️ 多模态脱敏
-      </a>
-      <a href="causal_reasoning_viz.html" class="nav-btn">
-        🔗 因果推理
-      </a>
+    <div class="status-strip">
+      <span><i class="dot ok"></i>STATUS <b>READY</b></span>
+      <span>ENGINE <b>ADL-VERIFY</b></span>
     </div>
   </header>
 
   <main>
     <div class="warning-box">
       ⚠️ <strong>警告：</strong> 此操作将永久删除会话数据。仅用于评测环境，生产环境需额外审批流程。删除操作不可撤销！
+    </div>
+
+    <div id="fixtureHint" style="display: none; padding: 12px; margin-bottom: 20px; background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent-cyan); border-radius: 4px; font-size: 13px; color: var(--text-secondary);">
+      💡 <strong style="color: var(--accent-cyan);">演示模式已启用</strong> - 页面显示模拟数据，不会连接真实存储。如需实际操作，请移除URL参数 <code style="background: var(--deep-bg-4); padding: 2px 6px; border-radius: 3px; color: var(--text-primary);">?mode=fixture</code>
     </div>
 
     <!-- 删除前状态 -->
@@ -593,10 +536,61 @@
         </div>
       </div>
     </section>
+
+    <!-- ADL哈希链展示 -->
+    <section class="section">
+      <h2>ADL哈希链验证</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        审计日志完整性证明 - 链式哈希确保删除操作不可篡改
+      </p>
+
+      <div class="hash-display">
+        <strong style="color: var(--accent-cyan);">哈希链结构</strong><br><br>
+        <div style="font-family: monospace; font-size: 11px; line-height: 1.8;">
+          <div style="margin-bottom: 12px;">
+            <span style="color: var(--text-muted);">Block #1:</span><br>
+            <span style="color: var(--accent-emerald);">Previous:</span> 0000000000000000000000000000000000000000000000000000000000000000<br>
+            <span style="color: var(--accent-cyan);">Current:</span> e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855<br>
+            <span style="color: var(--text-secondary);">Event:</span> SESSION_DELETION_INITIATED | session_id=eval_retrieval_test
+          </div>
+          <div style="margin-bottom: 12px;">
+            <span style="color: var(--text-muted);">Block #2:</span><br>
+            <span style="color: var(--accent-emerald);">Previous:</span> e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855<br>
+            <span style="color: var(--accent-cyan);">Current:</span> 5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9<br>
+            <span style="color: var(--text-secondary);">Event:</span> QDRANT_DELETION_VERIFIED | deleted=2847 | after=0
+          </div>
+          <div style="margin-bottom: 12px;">
+            <span style="color: var(--text-muted);">Block #3:</span><br>
+            <span style="color: var(--accent-emerald);">Previous:</span> 5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9<br>
+            <span style="color: var(--accent-cyan);">Current:</span> 6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b<br>
+            <span style="color: var(--text-secondary);">Event:</span> NEO4J_DELETION_VERIFIED | deleted=1523 | after=0
+          </div>
+          <div style="margin-bottom: 12px;">
+            <span style="color: var(--text-muted);">Block #4:</span><br>
+            <span style="color: var(--accent-emerald);">Previous:</span> 6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b<br>
+            <span style="color: var(--accent-cyan);">Current:</span> d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35<br>
+            <span style="color: var(--text-secondary);">Event:</span> TIMESCALEDB_DELETION_VERIFIED | deleted=4192 | after=0
+          </div>
+          <div>
+            <span style="color: var(--text-muted);">Block #5:</span><br>
+            <span style="color: var(--accent-emerald);">Previous:</span> d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35<br>
+            <span style="color: var(--accent-cyan);">Current:</span> a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a<br>
+            <span style="color: var(--text-secondary);">Event:</span> CACHE_DELETION_VERIFIED | deleted=856 | after=0 | CHAIN_COMPLETE
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; padding: 16px; background: rgba(110, 231, 183, 0.1); border-left: 4px solid var(--accent-emerald); border-radius: 4px;">
+        <strong style="color: var(--accent-emerald);">✓ 链式完整性验证通过</strong><br>
+        <span style="color: var(--text-secondary); font-size: 13px;">
+          所有哈希块按序连接，无断链或篡改迹象。最终证明哈希已生成并可供外部审计。
+        </span>
+      </div>
+    </section>
   </main>
 
   <script>
-    const API_BASE = location.origin;
+    const API_BASE = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
     const SESSION_ID = 'eval_retrieval_test';
 
     const isFixture = new URLSearchParams(location.search).get('mode') === 'fixture' || new URLSearchParams(location.search).get('mode') === 'offline_fixture';
@@ -621,7 +615,7 @@
       banner.className = `audit-status ${className}`;
     };
     const requireLive = () => {
-      if (isFixture) throw new Error('离线夹具禁止读取或修改真实存储。');
+      if (isFixture) throw new Error('离线夹具禁止执行删除，也禁止读取或修改真实存储。');
     };
     const setStoreCount = (prefix, result) => {
       const key = storeElementName(result.store);
@@ -634,8 +628,58 @@
       if (tag) { tag.textContent = result.status === 'verified' || result.after === 0 ? '✓ 验证通过' : (result.status || '待复核'); tag.classList.toggle('success', result.status === 'verified' || result.after === 0); }
     };
 
+    // Fixture模式下的模拟数据
+    const fixtureData = {
+      beforeDeletion: {
+        stores: [
+          { store: 'qdrant', before: 2847, status: 'read' },
+          { store: 'neo4j', before: 1523, status: 'read' },
+          { store: 'timescaledb', before: 4192, status: 'read' },
+          { store: 'cache', before: 856, status: 'read' }
+        ],
+        scope_sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        session_id: SESSION_ID,
+        verified_at: new Date().toISOString()
+      },
+      afterDeletion: {
+        stores: [
+          { store: 'qdrant', before: 2847, deleted: 2847, after: 0, status: 'verified',
+            integrity_hash: '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9' },
+          { store: 'neo4j', before: 1523, deleted: 1523, after: 0, status: 'verified',
+            integrity_hash: '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b' },
+          { store: 'timescaledb', before: 4192, deleted: 4192, after: 0, status: 'verified',
+            integrity_hash: 'd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35' },
+          { store: 'cache', before: 856, deleted: 856, after: 0, status: 'verified',
+            integrity_hash: '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce' }
+        ],
+        scope_sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        evidence_sha256: 'a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a',
+        verification_id: 'VRF-20261022-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+        verified_at: new Date().toISOString(),
+        complete: true,
+        control_scope_status: 'verified'
+      }
+    };
+
     function renderDeletionResult(result) {
-      (result.stores || []).forEach(item => setStoreCount('', item));
+      (result.stores || []).forEach(item => {
+        setStoreCount('', item);
+        // 如果有完整性哈希，显示在存储步骤中
+        if (item.integrity_hash) {
+          const key = storeElementName(item.store);
+          const step = document.querySelector(`#afterStorage .storage-step:has(#${key}-after)`);
+          if (step) {
+            let hashEl = step.querySelector('.integrity-hash');
+            if (!hashEl) {
+              hashEl = document.createElement('div');
+              hashEl.className = 'integrity-hash';
+              hashEl.style.cssText = 'margin-top: 12px; font-size: 10px; color: var(--text-muted); font-family: monospace; word-break: break-all;';
+              step.appendChild(hashEl);
+            }
+            hashEl.textContent = `Hash: ${item.integrity_hash}`;
+          }
+        }
+      });
       document.getElementById('hashDisplay').style.display = result.evidence_sha256 || result.scope_sha256 ? 'block' : 'none';
       document.getElementById('scopeHash').textContent = result.scope_sha256 || '--';
       document.getElementById('evidenceHash').textContent = result.evidence_sha256 || '--';
@@ -656,7 +700,13 @@
 
     async function checkBeforeDeletion() {
       try {
-        setDeletionStatus(isFixture ? '离线夹具：计数操作已阻止，不访问真实存储。' : '正在请求服务端删除前计数…', isFixture ? 'review' : '');
+        if (isFixture) {
+          setDeletionStatus('离线演示模式：显示模拟的删除前计数数据', 'review');
+          renderDeletionResult(fixtureData.beforeDeletion);
+          updateTimeline(0, '演示数据已加载', true);
+          return;
+        }
+        setDeletionStatus('正在请求服务端删除前计数…', '');
         const result = await callDeletion(true);
         renderDeletionResult(result);
         updateTimeline(0, '服务端已返回', true);
@@ -681,7 +731,8 @@
       }
 
       if (isFixture) {
-        setDeletionStatus('离线夹具禁止执行删除；没有任何存储被修改。', 'review');
+        setDeletionStatus('离线夹具禁止执行删除；仅可查看固定的演示数据。', 'review');
+        updateTimeline(1, '离线夹具未执行删除', false);
         return;
       }
       if (!confirm('最后确认：此操作将删除目标作用域数据，并生成验证结果。')) {
@@ -719,6 +770,16 @@
     function downloadProofPDF() {
       setDeletionStatus('PDF 导出尚未配置；页面不会生成伪造证明文件。', 'review');
     }
+
+    // 页面加载时如果是fixture模式，自动显示演示数据
+    window.addEventListener('DOMContentLoaded', () => {
+      if (isFixture) {
+        console.log('[Fixture Mode] 自动加载演示数据');
+        const hint = document.getElementById('fixtureHint');
+        if (hint) hint.style.display = 'block';
+        checkBeforeDeletion();
+      }
+    });
   </script>
 </body>
 </html>

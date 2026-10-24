@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>probe-role</title>
+</head>
+<body>
+<iframe id="f" src="http://localhost:8090/role_selection.html" style="width:1600px;height:1200px;border:0"></iframe>
+<pre id="out"></pre>
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const doc = document.getElementById('f').contentDocument;
+    const lines = [];
+    lines.push('body: ' + (doc.body ? 'exists' : 'NULL'));
+    if (doc.body) {
+      const rect = doc.body.getBoundingClientRect();
+      lines.push('body.rect: w=' + Math.round(rect.width) + ' h=' + Math.round(rect.height));
+      lines.push('body.bg: ' + getComputedStyle(doc.body).background.slice(0, 90));
+      const container = doc.querySelector('.container');
+      lines.push('container: ' + (container ? 'exists' : 'NULL'));
+      if (container) {
+        const cr = container.getBoundingClientRect();
+        lines.push('container.rect: w=' + Math.round(cr.width) + ' h=' + Math.round(cr.height));
+        lines.push('container.display: ' + getComputedStyle(container).display);
+      }
+      const cards = doc.querySelectorAll('.role-card');
+      lines.push('role-card count: ' + cards.length);
+      cards.forEach((card, i) => {
+        const cr = card.getBoundingClientRect();
+        const title = card.querySelector('.role-title');
+        const titleCS = title ? getComputedStyle(title) : null;
+        lines.push('card[' + i + ']: w=' + Math.round(cr.width) + ' h=' + Math.round(cr.height) + ' bg=' + getComputedStyle(card).background.slice(0, 50));
+        if (titleCS) lines.push('  title[' + i + ']: color=' + titleCS.color + ' fontSize=' + titleCS.fontSize + ' text=' + (title.textContent || '').slice(0, 12));
+      });
+    }
+    // Check CSS load
+    const sheets = Array.from(doc.styleSheets);
+    lines.push('stylesheets: ' + sheets.length);
+    sheets.forEach((s, i) => {
+      try {
+        lines.push('sheet[' + i + ']: rules=' + s.cssRules.length + ' href=' + (s.href || 'inline').slice(-40));
+      } catch (e) {
+        lines.push('sheet[' + i + ']: CORS blocked');
+      }
+    });
+    document.getElementById('out').textContent = lines.join('\n');
+  }, 3500);
+});
+</script>
+</body>
+</html>

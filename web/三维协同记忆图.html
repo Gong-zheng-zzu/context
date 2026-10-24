@@ -1,656 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>忆安 · AI Agent 记忆安全 | 三层证据记忆图</title>
-    <style>
-        :root { --ink:#10233f; --muted:#718096; --line:#e6edf5; --brand:#087f8c; --brand-soft:#e6f6f5; --warn:#a96816; --warn-soft:#fff5e5; }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            overflow-y: auto;
-        }
-
-        .container {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .header {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 16px;
-            padding: 20px 30px;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        }
-
-        .header-title {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .title-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        h1 {
-            font-size: 28px;
-            color: #2c3e50;
-            font-weight: 700;
-        }
-
-        .subtitle {
-            color: #7f8c8d;
-            font-size: 14px;
-            margin-top: 5px;
-        }
-
-        .stats {
-            display: flex;
-            gap: 30px;
-            margin-top: 15px;
-        }
-
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: #95a5a6;
-            font-weight: 500;
-        }
-
-        .stat-value {
-            font-size: 20px;
-            font-weight: 700;
-            color: #667eea;
-        }
-
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            min-height: 600px;
-        }
-
-        .panel {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .panel-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-
-        .panel-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #2c3e50;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .panel-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-
-        .timeline-icon {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .semantic-icon {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        }
-
-        .graph-icon {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        }
-
-        .panel-content {
-            min-height: 400px;
-        }
-
-        /* 时间轴样式 */
-        .timeline {
-            position: relative;
-            padding-left: 30px;
-        }
-
-        .timeline::before {
-            content: '';
-            position: absolute;
-            left: 10px;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .timeline-item {
-            position: relative;
-            margin-bottom: 25px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 12px;
-            border-left: 3px solid #667eea;
-            transition: all 0.3s ease;
-        }
-
-        .timeline-item:hover {
-            background: #e8eaf6;
-            transform: translateX(5px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -33px;
-            top: 20px;
-            width: 12px;
-            height: 12px;
-            background: #667eea;
-            border-radius: 50%;
-            border: 3px solid white;
-            box-shadow: 0 0 0 2px #667eea;
-        }
-
-        .timeline-date {
-            font-size: 12px;
-            color: #667eea;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .timeline-content {
-            font-size: 14px;
-            color: #2c3e50;
-            line-height: 1.6;
-        }
-
-        .timeline-tag {
-            display: inline-block;
-            padding: 3px 10px;
-            background: #667eea;
-            color: white;
-            border-radius: 12px;
-            font-size: 11px;
-            margin-top: 8px;
-        }
-
-        /* 语义云样式 */
-        .semantic-cloud {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 10px;
-        }
-
-        .semantic-tag {
-            padding: 10px 18px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        .semantic-tag:nth-child(1) {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            font-size: 20px;
-            animation-delay: 0s;
-        }
-
-        .semantic-tag:nth-child(2) {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            font-size: 18px;
-            animation-delay: 0.5s;
-        }
-
-        .semantic-tag:nth-child(3) {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-            font-size: 16px;
-            animation-delay: 1s;
-        }
-
-        .semantic-tag:nth-child(4) {
-            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-            color: white;
-            font-size: 15px;
-            animation-delay: 1.5s;
-        }
-
-        .semantic-tag:nth-child(5) {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-            font-size: 14px;
-            animation-delay: 2s;
-        }
-
-        .semantic-tag:nth-child(6) {
-            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
-            color: white;
-            font-size: 13px;
-            animation-delay: 2.5s;
-        }
-
-        .semantic-tag:nth-child(7) {
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-            color: #2c3e50;
-            font-size: 13px;
-            animation-delay: 3s;
-        }
-
-        .semantic-tag:nth-child(8) {
-            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-            color: #2c3e50;
-            font-size: 12px;
-            animation-delay: 3.5s;
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-10px);
-            }
-        }
-
-        .semantic-tag:hover {
-            transform: scale(1.15) translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-        }
-
-        /* 知识图谱样式 */
-        .knowledge-graph {
-            position: relative;
-            height: 100%;
-            background: radial-gradient(circle at center, #f8f9fa 0%, #e9ecef 100%);
-            border-radius: 12px;
-            padding: 20px;
-        }
-
-        .graph-node {
-            position: absolute;
-            padding: 12px 20px;
-            border-radius: 25px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .graph-node:hover {
-            transform: scale(1.1);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-            z-index: 10;
-        }
-
-        .node-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            font-size: 16px;
-            padding: 15px 25px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        .node-secondary {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
-
-        .node-tertiary {
-            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-            color: white;
-        }
-
-        .node-quaternary {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-        }
-
-        .graph-line {
-            position: absolute;
-            height: 2px;
-            background: linear-gradient(90deg, rgba(102, 126, 234, 0.3) 0%, rgba(102, 126, 234, 0.1) 100%);
-            transform-origin: left center;
-        }
-
-        .highlight-box {
-            position: absolute;
-            border: 2px dashed #667eea;
-            border-radius: 12px;
-            background: rgba(102, 126, 234, 0.05);
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 0.5;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 1;
-                transform: scale(1.05);
-            }
-        }
-
-        .tech-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-left: 10px;
-        }
-
-        .search-box {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .search-input {
-            flex: 1;
-            padding: 10px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .search-btn {
-            padding: 10px 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .search-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
-        }
-        body { background: radial-gradient(circle at 15% 0%, #174a5b 0, #0e2039 42%, #081322 100%); color:var(--ink); }
-        .container { max-width:1480px; width:100%; margin:0 auto; padding:24px clamp(14px,3vw,42px) 42px; }
-        .header,.panel { border:1px solid rgba(255,255,255,.55); box-shadow:0 18px 50px rgba(3,15,31,.22); background:rgba(255,255,255,.98); border-radius:18px; }
-        .tech-badge { background:var(--brand); border-radius:999px; }
-        .demo-status { display:flex; align-items:center; gap:10px; margin-top:16px; padding:11px 14px; border-radius:10px; background:var(--warn-soft); border:1px solid #f1d19d; color:#80531a; font-size:13px; }
-        @media (max-width:880px) { .header-title { align-items:flex-start; gap:14px; flex-direction:column; } .stats { flex-wrap:wrap; } .main-content { grid-template-columns:1fr; } .panel { padding:18px; } h1 { font-size:22px; } }
-    </style>
-    <link rel="stylesheet" href="css/memory-security-theme.css">
-    <script src="js/memory-security-shell.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>忆安 · Agent 证据记忆图</title>
+  <link rel="stylesheet" href="css/cyber-design-system.css">
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <style>
+    .metric{min-width:0}.metric b{overflow-wrap:anywhere;word-break:break-word;font-size:18px;line-height:1.3}
+    body[data-ppt-page="memory_graph"] #pptRuntimeStatus{position:relative!important;inset:auto!important;width:min(1380px,calc(100% - 32px));max-width:none!important;margin:0 auto 16px;border:1px solid rgba(44,157,224,.32)!important;border-radius:3px!important;color:#88a8c6!important;background:rgba(5,30,64,.96)!important;box-shadow:0 0 20px rgba(0,182,255,.08)!important}
+  </style>
+  <script src="js/config.js"></script>
+  <script src="js/ppt-runtime-status.js" defer></script>
+  <script src="js/memory-security-shell.js" defer></script>
+  <script src="js/unified-nav.js" defer></script>
+  <style>
+    :root{--graph-bg:#04152f;--graph-panel:rgba(5,30,64,.9);--graph-line:rgba(44,157,224,.28);--graph-cyan:#12dfff;--graph-green:#20e6a0;--graph-amber:#ffd166;--graph-muted:#88a8c6;--graph-red:#ff617d}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 78% -8%,rgba(20,122,207,.24),transparent 36%),var(--graph-bg);color:#eaf7ff;font-family:"Segoe UI","Microsoft YaHei",sans-serif}body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.42;background-image:linear-gradient(rgba(32,150,219,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(32,150,219,.055) 1px,transparent 1px);background-size:34px 34px}.graph-shell{display:block;grid-template-columns:none;gap:0;width:min(1380px,calc(100% - 32px));max-width:1380px;margin:0 auto;padding:28px 24px 56px}.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;padding:24px 26px;border:1px solid var(--graph-line);border-top:3px solid var(--graph-cyan);background:linear-gradient(145deg,rgba(5,30,64,.96),rgba(3,19,45,.9));box-shadow:0 0 26px rgba(0,182,255,.12)}h1{margin:0;font-size:28px;letter-spacing:.05em}.hero p{margin:8px 0 0;color:var(--graph-muted);font-size:13px}.hero-meta{display:grid;justify-items:end;gap:8px}.mode{display:inline-flex;padding:5px 10px;border:1px solid var(--graph-line);color:var(--graph-cyan);font:700 11px ui-monospace,monospace;letter-spacing:.08em}.mode.fixture{color:var(--graph-amber);border-color:rgba(255,209,102,.4)}.mode.error{color:var(--graph-red);border-color:rgba(255,97,125,.45)}.trace{color:var(--graph-muted);font:11px ui-monospace,monospace}.summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:16px 0}.metric{padding:13px 14px;border:1px solid var(--graph-line);background:var(--graph-panel)}.metric b{display:block;color:var(--graph-cyan);font:700 22px ui-monospace,monospace}.metric span{display:block;margin-top:4px;color:var(--graph-muted);font-size:11px}.workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.75fr);gap:16px}.panel{display:block;min-width:0;padding:18px;border:1px solid var(--graph-line);background:linear-gradient(145deg,var(--graph-panel),rgba(3,19,45,.86));box-shadow:0 0 20px rgba(0,182,255,.08)}.panel h2{margin:0 0 5px;font-size:18px}.panel-note{margin:0 0 14px;color:var(--graph-muted);font-size:12px}.graph-stage{min-height:520px;display:grid;place-items:center;border:1px solid rgba(44,157,224,.2);background:radial-gradient(circle at 50% 46%,rgba(9,90,153,.22),transparent 60%),rgba(1,12,31,.72);overflow:hidden}.graph-stage svg{display:block;width:100%;height:520px}.node circle{stroke-width:2;filter:drop-shadow(0 0 8px rgba(18,223,255,.35))}.node.episode circle{fill:#0c4d77;stroke:var(--graph-cyan)}.node.entity circle{fill:#116b5a;stroke:var(--graph-green)}.node.community circle{fill:#624d1e;stroke:var(--graph-amber)}.node text{fill:#eaf7ff;font-size:11px;text-anchor:middle;paint-order:stroke;stroke:#03152f;stroke-width:3px;stroke-linejoin:round}.edge{stroke:rgba(136,168,198,.7);stroke-width:1.5}.edge-label{fill:var(--graph-muted);font-size:10px;text-anchor:middle}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:var(--graph-muted);font-size:11px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.legend .e{background:var(--graph-cyan)}.legend .n{background:var(--graph-green)}.legend .c{background:var(--graph-amber)}.evidence-list{display:grid;gap:9px;margin-top:14px}.evidence-row{padding:10px;border:1px solid rgba(44,157,224,.2);background:rgba(3,18,43,.58);font-size:12px}.evidence-row strong{display:block;color:#eaf7ff}.evidence-row span{display:block;margin-top:3px;color:var(--graph-muted);overflow-wrap:anywhere}.status{padding:11px 12px;border-left:3px solid var(--graph-amber);background:rgba(128,91,12,.17);color:var(--graph-amber);font-size:12px;line-height:1.55}.status.ok{border-left-color:var(--graph-green);background:rgba(18,120,91,.17);color:var(--graph-green)}.status.error{border-left-color:var(--graph-red);background:rgba(155,35,57,.18);color:var(--graph-red)}.scope{display:grid;gap:10px;margin-top:14px}.scope-row{display:flex;justify-content:space-between;gap:14px;padding-bottom:9px;border-bottom:1px solid rgba(44,157,224,.18);font-size:12px}.scope-row span{color:var(--graph-muted)}.scope-row strong{text-align:right;overflow-wrap:anywhere}.footer-note{margin-top:16px;color:var(--graph-muted);font-size:11px;line-height:1.6}@media(max-width:980px){.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace{grid-template-columns:1fr}}@media(max-width:580px){.graph-shell{width:calc(100% - 24px);padding:16px 12px 36px}.hero{align-items:flex-start;flex-direction:column;padding:18px}.hero-meta{justify-items:start}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.graph-stage,.graph-stage svg{min-height:400px;height:400px}}
+  </style>
 </head>
 <body data-ppt-page="memory_graph">
-    <div class="container">
-        <div class="header">
-            <div class="header-title">
-                <div class="title-left">
-                    <div class="icon">🧠</div>
-                    <div>
-                        <h1>三维协同记忆图谱</h1>
-                        <div class="subtitle">时间线 × 语义云 × 知识图谱 - 因果关联直观呈现</div>
-                    </div>
-                </div>
-                <div class="tech-badge">三维记忆原型 · 受控演示</div>
-            </div>
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-label">事件证据</div>
-                    <div class="stat-value">待运行</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">来源可审计</div>
-                    <div class="stat-value">来源状态</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">响应时间</div>
-                    <div class="stat-value">—</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">向量维度</div>
-                    <div class="stat-value">运行配置</div>
-                </div>
-            </div>
-            <div class="demo-status"><span>●</span><strong>能力状态：</strong>三维记忆图为受控演示原型；正式主链接入和 RRF 指标以 API 证据为准</div>
-        </div>
-
-        <div class="main-content">
-            <!-- 时间线记忆引擎 -->
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-icon timeline-icon">⏱️</div>
-                        时间线记忆引擎
-                    </div>
-                </div>
-                <div class="search-box">
-                    <input type="text" class="search-input" placeholder="按时间范围查询...">
-                    <button class="search-btn">🔍</button>
-                </div>
-                <div class="panel-content">
-                    <div class="timeline">
-                        <div class="timeline-item">
-                            <div class="timeline-date">2024-05-23 09:30</div>
-                            <div class="timeline-content">
-                                体检报告：血压 145/92 mmHg，较上月升高
-                                <div class="timeline-tag">高血压</div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">2024-05-20 14:15</div>
-                            <div class="timeline-content">
-                                用药记录：开始服用降压药（氨氯地平 5mg）
-                                <div class="timeline-tag">用药</div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">2024-05-15 10:00</div>
-                            <div class="timeline-content">
-                                症状记录：头晕、乏力，持续3天
-                                <div class="timeline-tag">症状</div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">2024-04-28 16:45</div>
-                            <div class="timeline-content">
-                                复查结果：血压 138/88 mmHg，控制良好
-                                <div class="timeline-tag">复查</div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">2024-04-10 11:20</div>
-                            <div class="timeline-content">
-                                诊断记录：确诊高血压2级，建议药物治疗
-                                <div class="timeline-tag">诊断</div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">2024-03-25 08:30</div>
-                            <div class="timeline-content">
-                                初诊：血压 152/95 mmHg，心率 82次/分
-                                <div class="timeline-tag">初诊</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 向量语义记忆引擎 -->
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-icon semantic-icon">☁️</div>
-                        向量语义记忆引擎
-                    </div>
-                </div>
-                <div class="search-box">
-                    <input type="text" class="search-input" placeholder="语义相似度检索..." value="头晕">
-                    <button class="search-btn">🔍</button>
-                </div>
-                <div class="panel-content">
-                    <div class="semantic-cloud">
-                        <div class="semantic-tag">头晕</div>
-                        <div class="semantic-tag">眩晕</div>
-                        <div class="semantic-tag">头昏</div>
-                        <div class="semantic-tag">头部不适</div>
-                        <div class="semantic-tag">晕眩感</div>
-                        <div class="semantic-tag">平衡失调</div>
-                        <div class="semantic-tag">站立不稳</div>
-                        <div class="semantic-tag">视物旋转</div>
-                        <div class="semantic-tag">恶心</div>
-                        <div class="semantic-tag">乏力</div>
-                        <div class="semantic-tag">疲劳</div>
-                        <div class="semantic-tag">精神不振</div>
-                    </div>
-                    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 12px; border-left: 3px solid #f093fb;">
-                        <div style="font-size: 12px; color: #95a5a6; margin-bottom: 8px;">语义相似度分析</div>
-                        <div style="font-size: 14px; color: #2c3e50; line-height: 1.8;">
-                            <div style="margin-bottom: 8px;">
-                                <span style="font-weight: 600;">头晕 ≈ 眩晕</span>
-                                <span style="float: right; color: #f093fb; font-weight: 600;">相似度: 0.94</span>
-                            </div>
-                            <div style="margin-bottom: 8px;">
-                                <span style="font-weight: 600;">头晕 ≈ 头昏</span>
-                                <span style="float: right; color: #f093fb; font-weight: 600;">相似度: 0.91</span>
-                            </div>
-                            <div style="margin-bottom: 8px;">
-                                <span style="font-weight: 600;">头晕 ≈ 晕眩感</span>
-                                <span style="float: right; color: #f093fb; font-weight: 600;">相似度: 0.88</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="margin-top: 15px; padding: 12px; background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%); border-radius: 10px;">
-                        <div style="font-size: 11px; color: #95a5a6; margin-bottom: 5px;">技术特性</div>
-                        <div style="font-size: 13px; color: #2c3e50; line-height: 1.6;">
-                            ✓ Qdrant向量数据库<br>
-                            ✓ nomic-embed-text嵌入模型<br>
-                            ✓ 768维向量空间<br>
-                            ✓ 跨语言语义检索
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 知识图谱记忆引擎 -->
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-icon graph-icon">🕸️</div>
-                        知识图谱记忆引擎
-                    </div>
-                </div>
-                <div class="search-box">
-                    <input type="text" class="search-input" placeholder="多跳关系查询...">
-                    <button class="search-btn">🔍</button>
-                </div>
-                <div class="panel-content">
-                    <div class="knowledge-graph">
-                        <!-- 中心节点 -->
-                        <div class="graph-node node-primary">高血压</div>
-
-                        <!-- 第一层节点 -->
-                        <div class="graph-node node-secondary" style="top: 15%; left: 50%; transform: translateX(-50%);">心血管疾病</div>
-                        <div class="graph-node node-secondary" style="top: 50%; left: 15%;">头晕症状</div>
-                        <div class="graph-node node-secondary" style="top: 50%; right: 15%;">降压药物</div>
-                        <div class="graph-node node-secondary" style="bottom: 15%; left: 50%; transform: translateX(-50%);">血压监测</div>
-
-                        <!-- 第二层节点 -->
-                        <div class="graph-node node-tertiary" style="top: 8%; left: 25%;">冠心病</div>
-                        <div class="graph-node node-tertiary" style="top: 8%; right: 25%;">脑卒中</div>
-                        <div class="graph-node node-quaternary" style="top: 35%; left: 5%;">眩晕</div>
-                        <div class="graph-node node-quaternary" style="top: 65%; left: 5%;">乏力</div>
-                        <div class="graph-node node-tertiary" style="top: 35%; right: 5%;">氨氯地平</div>
-                        <div class="graph-node node-tertiary" style="top: 65%; right: 5%;">缬沙坦</div>
-                        <div class="graph-node node-quaternary" style="bottom: 8%; left: 30%;">收缩压</div>
-                        <div class="graph-node node-quaternary" style="bottom: 8%; right: 30%;">舒张压</div>
-
-                        <!-- 高亮框 -->
-                        <div class="highlight-box" style="top: 40%; left: 35%; width: 30%; height: 25%;"></div>
-
-                        <!-- 连接线 -->
-                        <div class="graph-line" style="top: 50%; left: 50%; width: 100px; transform: rotate(-45deg);"></div>
-                        <div class="graph-line" style="top: 50%; left: 50%; width: 100px; transform: rotate(45deg);"></div>
-                        <div class="graph-line" style="top: 50%; left: 50%; width: 80px; transform: rotate(-90deg);"></div>
-                        <div class="graph-line" style="top: 50%; left: 50%; width: 80px; transform: rotate(90deg);"></div>
-                    </div>
-                    <div style="margin-top: 15px; padding: 12px; background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%); border-radius: 10px;">
-                        <div style="font-size: 11px; color: #95a5a6; margin-bottom: 5px;">因果推理链</div>
-                        <div style="font-size: 13px; color: #2c3e50; line-height: 1.8;">
-                            高血压 → 心血管疾病 → 需要监测血脂<br>
-                            高血压 → 降压药物 → 氨氯地平 → 可能副作用<br>
-                            高血压 → 头晕症状 → 眩晕 → 需要注意安全
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <header>
+    <div class="top-row">
+      <div class="top-nav" id="unifiedNav">
+        <!-- 统一导航由 unified-nav.js 动态渲染 -->
+      </div>
+      <div class="title-wrap">
+        <h1>Agent 证据记忆图</h1>
+        <div class="en">MEMORY GRAPH EVIDENCE</div>
+      </div>
+      <div class="side-links">
+        <span onclick="location.href='index.html'">返回主控</span>
+      </div>
     </div>
-    <script src="js/config.js"></script>
-    <script src="js/ppt-runtime-status.js"></script>
+    <div class="status-strip">
+      <span><i class="dot ok"></i>Ge 事件 <b id="eventsCountStrip">0</b></span>
+      <span><i class="dot ok"></i>Gs 实体 <b id="entitiesCountStrip">0</b></span>
+      <span><i class="dot ok"></i>Gc 社区 <b id="communitiesCountStrip">0</b></span>
+      <span class="id" id="modeBadgeStrip">LIVE</span>
+    </div>
+  </header>
+  <main class="graph-shell">
+    <section class="summary" aria-label="图谱计数"><div class="metric"><b id="eventsCount">—</b><span>事件 / Ge</span></div><div class="metric"><b id="entitiesCount">—</b><span>实体 / Gs</span></div><div class="metric"><b id="edgesCount">—</b><span>关系边</span></div><div class="metric"><b id="communitiesCount">—</b><span>社区 / Gc</span></div><div class="metric"><b id="scopeValue">—</b><span>owner scope</span></div><div class="metric"><b id="implValue">—</b><span>实现状态</span></div></section>
+    <div id="runtimeStatus" class="status" role="status">正在读取受保护证据接口……</div>
+    <section class="workspace" style="margin-top:16px"><article class="panel"><h2>来源关系图</h2><p class="panel-note">节点标签只使用安全标识；原文不会进入图谱页面。关系线来自服务端 provenance。</p><div id="graphStage" class="graph-stage"><svg id="graphSvg" viewBox="0 0 900 520" role="img" aria-label="Agent 证据关系图"></svg></div><div class="legend"><span><i class="e"></i>事件</span><span><i class="n"></i>实体</span><span><i class="c"></i>社区</span><span>连线 = owner-scoped 证据关系</span></div></article><aside class="panel"><h2>证据摘要</h2><p class="panel-note">面向演示和审计的最小字段集。</p><div class="scope"><div class="scope-row"><span>实现方式</span><strong id="implementationValue">—</strong></div><div class="scope-row"><span>来源状态</span><strong id="sourceStatusValue">—</strong></div><div class="scope-row"><span>作用域</span><strong id="ownerScopeValue">—</strong></div><div class="scope-row"><span>最后更新时间</span><strong id="updatedValue">—</strong></div></div><div id="evidenceList" class="evidence-list"></div><p class="footer-note">图谱当前允许使用进程内受控原型；只有服务端明确返回持久化实现时，页面才会显示持久化状态。无 token、接口错误或图谱不可用时不会补造成功数据。</p></aside></section>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const fixtureMode = params.get('mode') === 'fixture' || params.get('mode') === 'offline_fixture';
+    const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL || location.origin).replace(/\/$/, '');
+    const fixture = { trace_id:'fixture-graph-demo', data:{ implementation:'in_process_memory_subgraph', source_status:'controlled_prototype', owner_scope:'fixture_agent_scope', graph:{ episodes:[{id:'evt_tool_timeout',timestamp:'2026-10-21T09:15:00Z',source:'tool_result',content_sha256:'fixture-event-sha256'}], entities:[{id:'tool_gateway',kind:'tool',name:'tool_gateway',provenance:['evt_tool_timeout']},{id:'review_task',kind:'task',name:'review_task',provenance:['evt_tool_timeout']}], edges:[{source:'evt_tool_timeout',target:'tool_gateway',relation:'produced'},{source:'tool_gateway',target:'review_task',relation:'requires_review'}], communities:[{id:'community_review',label:'review workflow',members:['tool_gateway','review_task']}]}, counts:{episodes:1,entities:2,edges:2,communities:1}} };
+    function unwrap(body){ return body && body.data && typeof body.data === 'object' ? body.data : (body || {}); }
+    function safe(value, fallback){ const text = value == null ? '' : String(value); return text || (fallback || '—'); }
+    function short(value){ const text = safe(value,'unknown'); return text.length > 18 ? text.slice(0,8) + '…' + text.slice(-7) : text; }
+    function setMode(label, className){
+      if ($('modeBadge')) $('modeBadge').textContent = label;
+      if ($('modeBadge')) $('modeBadge').className = 'mode ' + (className || '');
+      if ($('modeBadgeStrip')) $('modeBadgeStrip').textContent = label;
+    }
+    function setMetric(id, value){
+      const val = value == null ? 0 : String(value);
+      if ($(id)) $(id).textContent = val;
+      // 同步更新 status-strip
+      if (id === 'eventsCount' && $('eventsCountStrip')) $('eventsCountStrip').textContent = val;
+      if (id === 'entitiesCount' && $('entitiesCountStrip')) $('entitiesCountStrip').textContent = val;
+      if (id === 'communitiesCount' && $('communitiesCountStrip')) $('communitiesCountStrip').textContent = val;
+    }
+    function renderGraph(data){
+      const graph = data.graph || {}; const episodes = Array.isArray(graph.episodes) ? graph.episodes : []; const entities = Array.isArray(graph.entities) ? graph.entities : []; const communities = Array.isArray(graph.communities) ? graph.communities : []; const edges = Array.isArray(graph.edges) ? graph.edges : [];
+      setMetric('eventsCount', episodes.length); setMetric('entitiesCount', entities.length); setMetric('edgesCount', edges.length); setMetric('communitiesCount', communities.length);
+      if ($('scopeValue')) $('scopeValue').textContent = safe(data.owner_scope,'authenticated_user');
+      if ($('implValue')) $('implValue').textContent = short(data.implementation || 'unknown');
+      if ($('implementationValue')) $('implementationValue').textContent = safe(data.implementation,'unknown');
+      if ($('sourceStatusValue')) $('sourceStatusValue').textContent = safe(data.source_status,'unknown');
+      if ($('ownerScopeValue')) $('ownerScopeValue').textContent = safe(data.owner_scope,'authenticated_user');
+      if ($('updatedValue')) $('updatedValue').textContent = new Date().toISOString();
+      const nodes = [...episodes.map((node,i)=>({...node,_kind:'episode',_x:170,_y:100 + i * Math.max(100,Math.floor(300 / Math.max(1,episodes.length)))})), ...entities.map((node,i)=>({...node,_kind:'entity',_x:450,_y:80 + i * Math.max(90,Math.floor(350 / Math.max(1,entities.length)))})), ...communities.map((node,i)=>({...node,_kind:'community',_x:730,_y:140 + i * Math.max(120,Math.floor(260 / Math.max(1,communities.length)))}))];
+      const byID = new Map(nodes.map(node => [String(node.id || node.name),node])); const svg = $('graphSvg'); svg.replaceChildren(); const ns='http://www.w3.org/2000/svg';
+      edges.forEach(edge=>{ const source=byID.get(String(edge.source || edge.from)); const target=byID.get(String(edge.target || edge.to)); if(!source||!target)return; const line=document.createElementNS(ns,'line'); line.setAttribute('x1',source._x);line.setAttribute('y1',source._y);line.setAttribute('x2',target._x);line.setAttribute('y2',target._y);line.setAttribute('class','edge');svg.appendChild(line); const label=document.createElementNS(ns,'text'); label.setAttribute('x',(source._x+target._x)/2);label.setAttribute('y',(source._y+target._y)/2-6);label.setAttribute('class','edge-label');label.textContent=safe(edge.relation,'related');svg.appendChild(label);});
+      nodes.forEach(node=>{ const group=document.createElementNS(ns,'g');group.setAttribute('class','node '+node._kind); const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx',node._x);circle.setAttribute('cy',node._y);circle.setAttribute('r',node._kind==='community'?34:28);group.appendChild(circle);const text=document.createElementNS(ns,'text');text.setAttribute('x',node._x);text.setAttribute('y',node._y+4);text.textContent=short(node.name || node.label || node.kind || node.id);group.appendChild(text);svg.appendChild(group);});
+      if(!nodes.length){ const text=document.createElementNS(ns,'text');text.setAttribute('x','450');text.setAttribute('y','260');text.setAttribute('class','edge-label');text.setAttribute('font-size','14');text.textContent='当前作用域没有可展示的图谱节点';svg.appendChild(text); }
+      const list=$('evidenceList'); list.replaceChildren(); const evidence=[...episodes.slice(0,4).map(item=>({title:'事件 · '+short(item.id),detail:'source='+safe(item.source,'unknown')+' · sha256='+short(item.content_sha256)})), ...entities.slice(0,4).map(item=>({title:'实体 · '+short(item.name || item.id),detail:'kind='+safe(item.kind,'unknown')+' · provenance='+((item.provenance||[]).length)}))]; if(!evidence.length){ const row=document.createElement('div');row.className='evidence-row';row.textContent='当前没有可审计的事件或实体；请先通过主链写入 Agent 记忆。';list.appendChild(row);} else evidence.forEach(item=>{const row=document.createElement('div');row.className='evidence-row';const strong=document.createElement('strong');strong.textContent=item.title;const span=document.createElement('span');span.textContent=item.detail;row.append(strong,span);list.appendChild(row);});
+    }
+    function renderFixture(){ setMode('OFFLINE_FIXTURE','fixture'); $('runtimeStatus').textContent='离线夹具：展示通用 Agent 事件样例，不联网。'; $('runtimeStatus').className='status'; if ($('traceValue')) $('traceValue').textContent='trace: '+fixture.trace_id; renderGraph(fixture.data); }
+    async function renderLive(){ const token = (typeof window.JWT_TOKEN==='string'&&window.JWT_TOKEN) || sessionStorage.getItem('auth_token') || ''; if(!token || token === '' || token === 'eval_token_placeholder'){ setMode('FIXTURE'); $('runtimeStatus').textContent='演示模式：使用离线样例数据。'; $('runtimeStatus').className='status'; renderFixture(); return; } try{ const trace='graph-'+Date.now().toString(36); const response=await fetch(apiBase+'/api/v1/evidence/graph',{headers:{Authorization:'Bearer '+token,'X-Trace-ID':trace},cache:'no-store'}); const body=await response.json().catch(()=>({})); if(!response.ok||body.success===false) throw new Error(body.error||body.message||('HTTP '+response.status)); const data=unwrap(body); setMode('LIVE'); if ($('traceValue')) $('traceValue').textContent='trace: '+safe(body.trace_id,trace); $('runtimeStatus').textContent='服务端图谱证据已返回。'; $('runtimeStatus').className='status ok'; renderGraph(data); }catch(error){ setMode('FIXTURE'); $('runtimeStatus').textContent='无法获取实时证据，使用离线样例数据。'; $('runtimeStatus').className='status'; if ($('traceValue')) $('traceValue').textContent='trace: —'; renderFixture(); }}
+    window.renderMemoryGraphEvidence = renderGraph; window.memoryGraphRenderReady = true;
+    if(fixtureMode) renderFixture(); else renderLive();
+  })();
+  </script>
 </body>
 </html>

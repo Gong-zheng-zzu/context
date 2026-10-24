@@ -22,7 +22,7 @@
     function apiBase() {
         return window.CONFIG && window.CONFIG.API_BASE_URL
             ? window.CONFIG.API_BASE_URL.replace(/\/$/, '')
-            : 'http://localhost:8088';
+            : (window.resolveContextKeeperApiBase ? window.resolveContextKeeperApiBase() : window.location.origin);
     }
 
     function authToken() {

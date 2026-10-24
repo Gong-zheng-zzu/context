@@ -8,7 +8,7 @@
 
   function apiBase() {
     var configured = window.CONFIG && window.CONFIG.API_BASE_URL;
-    return String(configured || window.location.origin || 'http://localhost:8088').replace(/\/$/, '');
+    return String(configured || (window.resolveContextKeeperApiBase && window.resolveContextKeeperApiBase()) || window.location.origin).replace(/\/$/, '');
   }
 
   function getMode() {
@@ -173,11 +173,14 @@
       panel.innerHTML = '<span class="ppt-runtime-badge">live</span><br><strong>服务端证据已返回</strong><br><span>trace_id: <code>' + escapeHTML(body.trace_id || '响应未提供') + '</code></span><br><span>implementation: <code>' + escapeHTML(implementation) + '</code></span>';
 
       if (page === 'memory_graph') {
-        return fetchJSON('/api/v1/evidence/communities', headers).then(function (communityBody) {
-          var communityData = unwrap(communityBody);
-          var count = Array.isArray(communityData.communities) ? communityData.communities.length : 0;
-          replaceLiveContent(page, '记忆子图实时证据', 'owner-scoped 社区数量：' + count + '。页面不展示未授权的节点原文；详细实体与关系应从受保护 evidence API 获取。');
-          panel.innerHTML += '<br><span>communities: ' + count + ' · owner scope: authenticated_user</span>';
+        return fetchJSON('/api/v1/evidence/graph', headers).then(function (graphBody) {
+          var graphData = unwrap(graphBody);
+          if (typeof window.renderMemoryGraphEvidence === 'function') {
+            window.renderMemoryGraphEvidence(graphData);
+            panel.innerHTML += '<br><span>graph evidence: server response · owner scope: authenticated_user</span>';
+            return;
+          }
+          replaceLiveContent(page, '记忆子图实时证据', 'owner-scoped 图谱证据已返回。页面不展示未授权的节点原文；详细实体与关系应从受保护 evidence API 获取。');
         });
       }
       if (page === 'lifecycle') {

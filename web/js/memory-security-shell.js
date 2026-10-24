@@ -1,8 +1,13 @@
 (() => {
   const root = document.body;
-  if (!root || root.dataset.memorySecurityShell === 'ready') return;
+  if (!root) return;
+  const shellAlreadyMounted = root.dataset.memorySecurityShell === 'ready' || Boolean(root.querySelector('#unifiedNav'));
   root.dataset.memorySecurityShell = 'ready';
   root.classList.add('memory-security-theme');
+
+  // Some legacy pages already render their own navigation. They still need
+  // the shared theme, but must not receive a second navigation bar.
+  if (shellAlreadyMounted) return;
 
   const pages = [
     ['总览', 'index.html'],

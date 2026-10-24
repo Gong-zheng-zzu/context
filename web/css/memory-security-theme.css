@@ -19,6 +19,9 @@
 
 body.memory-security-theme {
   min-height: 100vh;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
   color: var(--ms-text) !important;
   background: radial-gradient(circle at 76% -12%, rgba(22, 124, 208, .24), transparent 36%), var(--ms-bg) !important;
   font-family: "Segoe UI", "Microsoft YaHei", sans-serif !important;
@@ -79,7 +82,14 @@ body.memory-security-theme > .shell {
 }
 
 body.memory-security-theme > .container { width: min(1480px, calc(100% - 32px)); margin: 0 auto; padding: 18px 0 34px !important; }
-body.memory-security-theme > main { width: min(1320px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px !important; }
+body.memory-security-theme > main { width: min(1760px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px !important; }
+
+body.memory-security-theme.layout-stack > main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
 
 body.memory-security-theme .panel,
 body.memory-security-theme .section,
@@ -248,7 +258,8 @@ body.memory-security-theme footer { color: var(--ms-muted) !important; border-co
   align-items: center;
   gap: 18px;
   min-height: 58px;
-  padding: 8px max(16px, calc((100vw - 1480px) / 2));
+  width: 100%;
+  padding: 10px max(18px, calc((100vw - 1480px) / 2));
   color: var(--ms-text);
   border-bottom: 1px solid var(--ms-line);
   background: rgba(2, 13, 31, .96);
@@ -258,9 +269,12 @@ body.memory-security-theme footer { color: var(--ms-muted) !important; border-co
 .memory-nav-brand small { display:block; color:var(--ms-muted); font-size:8px; letter-spacing:.55px; }
 .memory-nav-mark { width:30px; height:30px; display:grid; place-items:center; color:var(--ms-cyan); border:1px solid var(--ms-line); font-weight:800; }
 .memory-nav-links { display:flex; align-items:center; gap:3px; min-width:0; margin-left:auto; }
-.memory-nav-links a { padding:8px 10px; color:var(--ms-muted); text-decoration:none; font-size:12px; white-space:nowrap; border-bottom:1px solid transparent; }
+.memory-nav-links a { padding:10px 13px; color:var(--ms-muted); text-decoration:none; font-size:14px; line-height:1.25; white-space:nowrap; border-bottom:1px solid transparent; }
 .memory-nav-links a:hover,.memory-nav-links a.active { color:var(--ms-cyan); border-bottom-color:var(--ms-cyan); background:rgba(18,223,255,.045); }
 .memory-nav-mode { flex:0 0 auto; padding:4px 7px; color:var(--ms-green); border:1px solid rgba(32,230,160,.35); font:10px ui-monospace,Consolas,monospace; }
+.memory-nav:not(:has(.memory-nav-brand)) { justify-content:center; position:relative; }
+.memory-nav:not(:has(.memory-nav-brand)) .memory-nav-links { margin-left:0; margin-right:0; }
+.memory-nav:not(:has(.memory-nav-brand)) .memory-nav-mode { position:absolute; right:max(18px, calc((100vw - 1480px) / 2)); }
 .memory-legacy-note { position:relative; z-index:1; display:flex; gap:9px; align-items:center; padding:7px max(16px, calc((100vw - 1480px) / 2)); color:var(--ms-muted); border-bottom:1px solid var(--ms-line); background:rgba(6,30,58,.72); font-size:11px; }
 .memory-legacy-note strong { color:var(--ms-amber); font-weight:600; }
 /* All page-local navs yield to the shared one to avoid double headers. */
@@ -268,10 +282,12 @@ body.memory-security-theme > header .nav-buttons,
 body.memory-security-theme > header .top-actions { display:none !important; }
 
 @media (max-width: 760px) {
-  .memory-nav { align-items:flex-start; flex-wrap:wrap; gap:8px; padding:9px; }
+  .memory-nav { align-items:flex-start; flex-wrap:wrap; gap:8px; padding:10px 12px; }
   .memory-nav-links { order:3; width:100%; margin:0; overflow-x:auto; }
-  .memory-nav-links a { padding:7px 9px; }
+  .memory-nav-links a { padding:9px 11px; font-size:14px; }
   .memory-nav-mode { margin-left:auto; }
+  .memory-nav:not(:has(.memory-nav-brand)) { justify-content:flex-start; }
+  .memory-nav:not(:has(.memory-nav-brand)) .memory-nav-mode { position:static; margin-left:auto; }
   .memory-legacy-note { align-items:flex-start; flex-direction:column; gap:2px; padding:7px 10px; }
   body.memory-security-theme { overflow-x:hidden !important; }
   body.memory-security-theme .main-content,
@@ -291,7 +307,273 @@ body.memory-security-theme > header .top-actions { display:none !important; }
   body.memory-security-theme .nav-btn { flex: 1 1 130px; text-align: center; }
 }
 
+/* Role portals keep their own application shell; the shared bar must not
+   change the flex container's viewport sizing or chat panel geometry. */
+body.memory-security-theme[data-legacy-role="true"] > .container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.memory-security-theme::after { animation: none; }
   body.memory-security-theme *, body.memory-security-theme *::before, body.memory-security-theme *::after { transition-duration: .01ms !important; }
+}
+
+/* Shared command-center header.
+   Every public capability page uses the same two-row geometry: navigation
+   first, then a centered page title.  Page-local styles may change colors,
+   but must not move the navigation into the title row. */
+body.memory-security-theme > header:has(> .top-row),
+body.memory-security-theme > .container > header:has(> .top-row),
+body.memory-security-theme > .shell > header:has(> .top-row) {
+  padding: 8px 18px 0 !important;
+  border-radius: 0 !important;
+}
+
+body.memory-security-theme header > .top-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  grid-template-areas: "nav nav nav" "left title right" !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 0 0 9px !important;
+}
+
+body.memory-security-theme header > .top-row > .top-nav,
+body.memory-security-theme header > .top-row > #unifiedNav {
+  grid-area: nav !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 3px 0 8px !important;
+  overflow-x: auto !important;
+  flex-wrap: nowrap !important;
+  border-bottom: 1px solid rgba(0, 150, 230, .18) !important;
+  scrollbar-width: thin;
+}
+
+body.memory-security-theme header > .top-row > .top-nav span,
+body.memory-security-theme header > .top-row > #unifiedNav span {
+  flex: 0 0 auto !important;
+  padding: 7px 13px !important;
+  color: #9dc4e0 !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+}
+
+body.memory-security-theme header > .top-row > .top-nav span.on,
+body.memory-security-theme header > .top-row > #unifiedNav span.on {
+  color: #eafaff !important;
+  border-color: var(--ms-cyan) !important;
+  background: linear-gradient(180deg, rgba(0, 180, 255, .2), rgba(0, 120, 200, .06)) !important;
+  box-shadow: 0 0 12px rgba(0, 200, 255, .28), inset 0 0 10px rgba(0, 180, 255, .12) !important;
+}
+
+body.memory-security-theme header > .top-row > .title-wrap {
+  grid-area: title !important;
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  justify-self: center !important;
+  min-width: min(420px, 100%) !important;
+  text-align: center !important;
+}
+
+body.memory-security-theme header > .top-row > .title-wrap h1 {
+  margin: 0 !important;
+  color: #f2fbff !important;
+  font-size: 40px !important;
+  line-height: 1.18 !important;
+  letter-spacing: 6px !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--ms-cyan), 0 0 34px rgba(0, 180, 255, .75) !important;
+}
+
+body.memory-security-theme header > .top-row > .title-wrap .en {
+  display: block !important;
+  margin-top: 4px !important;
+  color: var(--ms-cyan) !important;
+  font: 10px ui-monospace, Consolas, monospace !important;
+  letter-spacing: 2.6px !important;
+}
+
+body.memory-security-theme header > .top-row > .side-links {
+  grid-area: right !important;
+  grid-column: 3 !important;
+  grid-row: 2 !important;
+  justify-self: end !important;
+  display: flex !important;
+  gap: 4px !important;
+}
+
+/* Pages that do not have the legacy top-row markup get the same nav row from
+   unified-nav.js. */
+.unified-nav-fallback {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 6px 18px 7px;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ms-line);
+  border-top: 2px solid var(--ms-cyan);
+  background: linear-gradient(110deg, rgba(5, 32, 70, .98), rgba(5, 22, 50, .92));
+  box-shadow: var(--ms-shadow);
+}
+.unified-nav-fallback span {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  color: #9dc4e0;
+  font-size: 14px;
+  line-height: 1.25;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.unified-nav-fallback span:hover,
+.unified-nav-fallback span.on {
+  color: #eafaff;
+  border-color: var(--ms-cyan);
+  background: rgba(0, 180, 255, .12);
+  box-shadow: 0 0 12px rgba(0, 200, 255, .22);
+}
+
+/* The role selector is a centered landing surface rather than a dashboard;
+   keep its new navigation fixed so it cannot participate in flex centering. */
+body:not(.memory-security-theme) > .unified-nav-fallback {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+}
+body:not(.memory-security-theme) > .unified-nav-fallback ~ .container {
+  margin-top: 72px;
+}
+body[data-role-selection="true"] > .memory-nav {
+  position: fixed !important;
+  inset: 0 0 auto !important;
+  width: 100% !important;
+}
+body[data-role-selection="true"] .container > .memory-nav {
+  position: fixed !important;
+  inset: 0 0 auto !important;
+  width: 100% !important;
+}
+body[data-role-selection="true"] .container {
+  margin-top: 72px !important;
+}
+
+/* Bring standalone legacy pages into the same dark command-center language. */
+body.memory-security-theme[data-ppt-page] > .container .header {
+  margin: 0 0 20px !important;
+  padding: 24px 30px !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--ms-line) !important;
+  border-top: 2px solid var(--ms-cyan) !important;
+  background: linear-gradient(110deg, rgba(5, 32, 70, .98), rgba(5, 22, 50, .92)) !important;
+  box-shadow: var(--ms-shadow) !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .header h1 {
+  color: var(--ms-text) !important;
+  font-size: 40px !important;
+  line-height: 1.18 !important;
+  letter-spacing: 6px !important;
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--ms-cyan), 0 0 34px rgba(0, 180, 255, .75) !important;
+}
+
+/* Standalone extension headers keep their actions, while the title is
+   centered in the same visual hierarchy as the main console. */
+body.memory-security-theme > header:not(:has(> .top-row)) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 18px !important;
+  padding: 24px max(24px, calc((100vw - 1480px) / 2)) !important;
+}
+body.memory-security-theme > header:not(:has(> .top-row)) > div:first-child {
+  grid-column: 2 !important;
+  text-align: center !important;
+}
+body.memory-security-theme > header:not(:has(> .top-row)) > .back {
+  grid-column: 3 !important;
+  justify-self: end !important;
+}
+body.memory-security-theme > header:not(:has(> .top-row)) h1 {
+  font-size: 40px !important;
+  line-height: 1.18 !important;
+  color: var(--ms-text) !important;
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--ms-cyan), 0 0 34px rgba(0, 180, 255, .75) !important;
+}
+
+body.memory-security-theme[data-ppt-page] > .container .header-title {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .title-left {
+  grid-column: 2 !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .tech-badges {
+  grid-column: 3 !important;
+  justify-self: end !important;
+}
+
+body.memory-security-theme[data-ppt-page] > .container .header-title {
+  position: relative !important;
+  display: block !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .title-left {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .title-left > .icon {
+  position: absolute !important;
+  left: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .title-left > div:not(.icon) {
+  text-align: center !important;
+}
+body.memory-security-theme[data-ppt-page] > .container .tech-badges {
+  position: absolute !important;
+  right: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+body.memory-security-theme[data-audit-shell="true"] .hero h1 {
+  font-size: 40px !important;
+  line-height: 1.18 !important;
+  letter-spacing: 5px !important;
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--ms-cyan), 0 0 34px rgba(0, 180, 255, .75) !important;
+}
+
+@media (max-width: 768px) {
+  body.memory-security-theme header > .top-row > .top-nav,
+  body.memory-security-theme header > .top-row > #unifiedNav { justify-content: flex-start !important; }
+  body.memory-security-theme header > .top-row > .title-wrap h1,
+  body.memory-security-theme[data-ppt-page] > .container .header h1 { font-size: 30px !important; letter-spacing: 3px !important; }
+  body.memory-security-theme header > .top-row { grid-template-columns: 1fr !important; grid-template-areas: "nav" "title" "right" !important; }
+  body.memory-security-theme header > .top-row > .title-wrap,
+  body.memory-security-theme header > .top-row > .side-links { grid-column: 1 !important; grid-row: auto !important; justify-self: center !important; }
+  body.memory-security-theme > header:not(:has(> .top-row)) { display: flex !important; flex-direction: column !important; align-items: center !important; padding: 20px 14px !important; }
+  body.memory-security-theme > header:not(:has(> .top-row)) > div:first-child,
+  body.memory-security-theme > header:not(:has(> .top-row)) > .back { width: 100%; grid-column: auto !important; text-align: center !important; justify-self: center !important; }
+  body.memory-security-theme[data-ppt-page] > .container .header-title { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+  body.memory-security-theme[data-ppt-page] > .container .title-left,
+  body.memory-security-theme[data-ppt-page] > .container .tech-badges { width: 100%; grid-column: auto !important; justify-content: center !important; justify-self: center !important; position: static !important; transform: none !important; }
+  body.memory-security-theme[data-ppt-page] > .container .title-left > .icon { position: static !important; display: inline-grid !important; transform: none !important; margin-right: 8px !important; vertical-align: middle !important; }
+  body.memory-security-theme[data-audit-shell="true"] .hero h1 { font-size: 30px !important; letter-spacing: 3px !important; }
+  .unified-nav-fallback { justify-content: flex-start; padding-inline: 10px; }
 }

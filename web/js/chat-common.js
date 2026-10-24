@@ -3,7 +3,9 @@
 let isFirstMessage = true;
 let currentSessionID = '';
 let messageHistory = [];
-const API_BASE_URL = window.CONFIG ? window.CONFIG.API_BASE_URL : 'http://localhost:8088';
+const API_BASE_URL = window.CONFIG
+    ? window.CONFIG.API_BASE_URL
+    : (window.resolveContextKeeperApiBase ? window.resolveContextKeeperApiBase() : window.location.origin);
 let USER_ID = '';
 let USER_NAME = '';
 let JWT_TOKEN = '';
@@ -143,7 +145,9 @@ function initializeChat(roleConfig) {
     const savedUserId = AUTH_STORAGE.getItem('user_id');
     const savedUserName = AUTH_STORAGE.getItem('user_name');
 
-    if (savedToken && savedUserId && savedUserName) {
+    const tokenMatchesRole = typeof window.isRoleTokenCompatible !== 'function'
+        || window.isRoleTokenCompatible(savedToken, roleConfig.role);
+    if (savedToken && savedUserId && savedUserName && tokenMatchesRole) {
         // 已登录，恢复登录状态
         JWT_TOKEN = savedToken;
         USER_ID = savedUserId;
@@ -163,6 +167,11 @@ function initializeChat(roleConfig) {
         // 初始化会话
         initializeAfterLogin();
     } else {
+        // Do not reuse a token minted by the generic login page on a role page.
+        // It has no role claim and would make later role APIs fail unexpectedly.
+        if (savedToken && !tokenMatchesRole) {
+            clearAuth();
+        }
         // 未登录，显示登录界面
         console.log('未登录，显示登录界面');
         document.getElementById('loginOverlay').style.display = 'flex';

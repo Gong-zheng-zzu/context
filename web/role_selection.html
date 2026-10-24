@@ -18,7 +18,14 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: #f3f6f8;
+            background-color: #03080f;
+            background-image:
+              radial-gradient(ellipse 70% 45% at 18% 0%, rgba(0, 96, 190, 0.30), transparent 62%),
+              radial-gradient(ellipse 60% 40% at 84% 96%, rgba(0, 130, 180, 0.16), transparent 64%),
+              radial-gradient(circle at 50% 42%, rgba(0, 140, 220, 0.10), transparent 55%),
+              linear-gradient(rgba(0, 130, 210, 0.05) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(0, 130, 210, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
             overflow: auto;
         }
 
@@ -74,21 +81,22 @@
         .header {
             text-align: center;
             margin-bottom: 60px;
-            color: #17324d;
+            color: #eef9ff;
         }
 
         .header h1 {
             font-size: 52px;
             font-weight: 700;
             margin-bottom: 16px;
-            letter-spacing: 4px;
-            text-shadow: none;
+            letter-spacing: 6px;
+            color: #f2fbff;
+            text-shadow: 0 0 6px #fff, 0 0 18px #00d8ff, 0 0 34px rgba(0,180,255,.75);
         }
 
         .header p {
-            font-size: 18px;
+            font-size: 15px;
             opacity: 1;
-            color: #526b7c;
+            color: #6b8cad;
             letter-spacing: 2px;
         }
 
@@ -100,62 +108,74 @@
         }
 
         .role-card {
-            background: #fff;
-            border: 1px solid #d8e2e8;
+            background: linear-gradient(168deg, rgba(6, 28, 54, 0.94) 0%, rgba(4, 15, 30, 0.90) 55%, rgba(3, 12, 24, 0.94) 100%);
+            border: 1px solid rgba(0, 168, 255, 0.34);
+            box-shadow:
+              inset 0 1px 0 rgba(120, 220, 255, 0.10),
+              inset 0 0 46px rgba(0, 110, 200, 0.09),
+              0 0 20px rgba(0, 140, 220, 0.10);
             border-radius: 8px;
             padding: 40px 24px 32px;
             text-align: center;
             cursor: pointer;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             text-decoration: none;
-            color: #17324d;
+            color: #d6ecff;
             display: flex;
             flex-direction: column;
             align-items: center;
             position: relative;
-            overflow: hidden;
+            overflow: visible;
         }
 
         .role-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: transparent;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            top: -1px;
+            left: -1px;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 3;
+            border-top: 2px solid #00d8ff;
+            border-left: 2px solid #00d8ff;
+            box-shadow: -2px -2px 10px rgba(0, 216, 255, 0.55);
         }
 
-        .role-card:hover::before {
-            opacity: 1;
+        .role-card::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 3;
+            border-bottom: 2px solid #00d8ff;
+            border-right: 2px solid #00d8ff;
+            box-shadow: 2px 2px 10px rgba(0, 216, 255, 0.55);
         }
 
         .role-card:hover {
             transform: translateY(-4px);
-            border-color: #7fa6ba;
-            box-shadow: 0 10px 20px rgba(23,50,77,0.10);
+            border-color: rgba(0, 216, 255, 0.62);
+            box-shadow:
+              inset 0 1px 0 rgba(120, 220, 255, 0.10),
+              inset 0 0 46px rgba(0, 150, 230, 0.16),
+              0 0 32px rgba(0, 216, 255, 0.28);
         }
 
-        .role-card.caregiver:hover {
-            background: rgba(102, 187, 106, 0.3);
-            box-shadow: 0 20px 60px rgba(102, 187, 106, 0.3), 0 0 40px rgba(102, 187, 106, 0.15);
-        }
-
-        .role-card.doctor:hover {
-            background: rgba(59, 89, 152, 0.35);
-            box-shadow: 0 20px 60px rgba(59, 89, 152, 0.3), 0 0 40px rgba(59, 89, 152, 0.15);
-        }
-
-        .role-card.family:hover {
-            background: rgba(255, 167, 38, 0.3);
-            box-shadow: 0 20px 60px rgba(255, 167, 38, 0.3), 0 0 40px rgba(255, 167, 38, 0.15);
-        }
-
+        .role-card.caregiver:hover,
+        .role-card.doctor:hover,
+        .role-card.family:hover,
         .role-card.elder:hover {
-            background: rgba(171, 71, 188, 0.3);
-            box-shadow: 0 20px 60px rgba(171, 71, 188, 0.3), 0 0 40px rgba(171, 71, 188, 0.15);
+            transform: translateY(-4px);
+            border-color: rgba(0, 216, 255, 0.62);
+            background: linear-gradient(168deg, rgba(8, 38, 68, 0.96) 0%, rgba(6, 20, 42, 0.92) 55%, rgba(5, 16, 32, 0.96) 100%);
+            box-shadow:
+              inset 0 1px 0 rgba(120, 220, 255, 0.16),
+              inset 0 0 56px rgba(0, 160, 240, 0.14),
+              0 0 36px rgba(0, 216, 255, 0.38);
         }
 
         .role-icon {
@@ -182,44 +202,54 @@
         }
 
         .role-icon.caregiver-icon {
-            background: linear-gradient(135deg, #66bb6a, #81c784);
-            box-shadow: 0 8px 24px rgba(102, 187, 106, 0.4);
+            background: linear-gradient(135deg, rgba(0, 255, 168, 0.3), rgba(0, 200, 140, 0.5));
+            box-shadow: 0 8px 24px rgba(0, 255, 168, 0.3);
+            border: 1px solid rgba(0, 255, 168, 0.4);
         }
 
         .role-icon.doctor-icon {
-            background: linear-gradient(135deg, #3B5998, #4A6BA8);
-            box-shadow: 0 8px 24px rgba(59, 89, 152, 0.4);
+            background: linear-gradient(135deg, rgba(0, 216, 255, 0.3), rgba(0, 150, 230, 0.5));
+            box-shadow: 0 8px 24px rgba(0, 216, 255, 0.3);
+            border: 1px solid rgba(0, 216, 255, 0.4);
         }
 
         .role-icon.family-icon {
-            background: linear-gradient(135deg, #ffa726, #ffb74d);
-            box-shadow: 0 8px 24px rgba(255, 167, 38, 0.4);
+            background: linear-gradient(135deg, rgba(255, 176, 32, 0.3), rgba(255, 140, 0, 0.5));
+            box-shadow: 0 8px 24px rgba(255, 176, 32, 0.3);
+            border: 1px solid rgba(255, 176, 32, 0.4);
         }
 
         .role-icon.elder-icon {
-            background: linear-gradient(135deg, #ab47bc, #ba68c8);
-            box-shadow: 0 8px 24px rgba(171, 71, 188, 0.4);
+            background: linear-gradient(135deg, rgba(157, 107, 255, 0.3), rgba(120, 70, 200, 0.5));
+            box-shadow: 0 8px 24px rgba(157, 107, 255, 0.3);
+            border: 1px solid rgba(157, 107, 255, 0.4);
         }
 
         .role-title {
-            font-size: 22px;
-            font-weight: 600;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
             margin-bottom: 10px;
             position: relative;
             z-index: 1;
+            color: #eef9ff;
+            text-shadow: 0 0 12px rgba(0,150,255,.95), 0 0 28px rgba(0,110,255,.45);
         }
 
         .role-desc {
             font-size: 13px;
-            opacity: 0.8;
+            opacity: 0.9;
             line-height: 1.6;
             position: relative;
+            z-index: 1;
+            color: #9fc3dc;
+        }
             z-index: 1;
         }
 
         .footer {
             text-align: center;
-            color: #647b8c;
+            color: #6b8cad;
             font-size: 13px;
             letter-spacing: 1px;
         }
@@ -229,17 +259,29 @@
             align-items: center;
             justify-content: space-between;
             gap: 18px;
-            border: 1px solid #c8dce5;
-            background: #eaf4f7;
+            border: 1px solid rgba(0, 168, 255, 0.34);
+            background: linear-gradient(168deg, rgba(6, 28, 54, 0.94) 0%, rgba(4, 15, 30, 0.90) 55%, rgba(3, 12, 24, 0.94) 100%);
             padding: 18px 22px;
-            color: #17324d;
+            color: #d6ecff;
             text-decoration: none;
             border-radius: 8px;
             margin-bottom: 28px;
+            box-shadow:
+              inset 0 1px 0 rgba(120, 220, 255, 0.10),
+              inset 0 0 46px rgba(0, 110, 200, 0.09),
+              0 0 20px rgba(0, 140, 220, 0.10);
+            transition: all 0.3s ease;
         }
-        .governance-entry strong { display:block; font-size:17px; margin-bottom:5px; }
-        .governance-entry span { color:#526b7c; font-size:13px; }
-        .governance-entry b { white-space:nowrap; color:#176b87; font-size:14px; }
+        .governance-entry:hover {
+            border-color: rgba(0, 216, 255, 0.62);
+            box-shadow:
+              inset 0 1px 0 rgba(120, 220, 255, 0.16),
+              inset 0 0 56px rgba(0, 160, 240, 0.14),
+              0 0 36px rgba(0, 216, 255, 0.38);
+        }
+        .governance-entry strong { display:block; font-size:17px; margin-bottom:5px; color: #eef9ff; text-shadow: 0 0 10px rgba(0, 200, 255, 0.6); }
+        .governance-entry span { color:#9fc3dc; font-size:13px; }
+        .governance-entry b { white-space:nowrap; color:#00d8ff; font-size:14px; }
 
         @media (max-width: 900px) {
             .header h1 {
@@ -281,9 +323,12 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="css/trusted-care-theme.css?v=20260923-2">
+  <link rel="stylesheet" href="css/memory-security-theme.css">
+  <script src="js/config.js"></script>
+  <script src="js/memory-security-shell.js" defer></script>
+<script src="js/unified-nav.js" defer></script>
 </head>
-<body>
+<body data-role-selection="true">
     <!-- Animated background blobs -->
     <div class="bg-blob"></div>
     <div class="bg-blob"></div>

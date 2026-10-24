@@ -4,139 +4,647 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>忆安 | AI Agent 记忆安全控制台</title>
-  <style>
-    :root { --ink:#17324d; --muted:#5d7183; --line:#d9e2e8; --bg:#f3f6f7; --panel:#fff; --green:#167a5a; --red:#b42318; --amber:#9a6700; --blue:#176b87; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:15px "Microsoft YaHei", "Noto Sans SC", sans-serif; line-height:1.55; }
-    header { background:var(--ink); color:#fff; padding:22px max(20px, calc((100vw - 1240px)/2)); display:flex; justify-content:space-between; align-items:center; gap:16px; } h1 { margin:0; font-size:27px; letter-spacing:0; } .sub { margin:5px 0 0; color:#c7d9e4; font-size:14px; } a { color:inherit; } .back { border:1px solid #86a5b7; padding:8px 12px; text-decoration:none; white-space:nowrap; }
-    main { max-width:1240px; margin:auto; padding:24px 20px 48px; } .banner { border:1px solid var(--line); background:var(--panel); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; } .badge { display:inline-block; padding:4px 8px; font-weight:700; font-size:12px; color:#fff; background:var(--amber); } .badge.live { background:var(--green); } .badge.fixture { background:var(--blue); } .status { color:var(--muted); font-size:13px; text-align:right; }
-    .login { display:grid; grid-template-columns:1fr 1fr auto; gap:10px; background:var(--panel); border:1px solid var(--line); padding:16px; margin-bottom:18px; align-items:end; } label { display:grid; gap:5px; font-size:13px; font-weight:700; color:#38536a; } input, textarea, select { width:100%; border:1px solid #aebfca; padding:9px; font:inherit; color:var(--ink); background:#fff; } textarea { min-height:94px; resize:vertical; } button { border:0; background:var(--blue); color:#fff; padding:10px 14px; font:inherit; font-weight:700; cursor:pointer; } button:hover { background:#11546b; } button:disabled { background:#9eacb5; cursor:not-allowed; } button.danger { background:var(--red); } button.danger:hover { background:#8b1d14; }
-    .lifecycle { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border:1px solid var(--line); background:var(--panel); margin-bottom:18px; } .life-step { padding:10px; border-right:1px solid var(--line); border-top:3px solid transparent; font-size:12px; color:var(--muted); min-width:0; } .life-step:last-child { border-right:0; } .life-step strong { display:block; color:var(--ink); font-size:13px; } .life-step.active { border-top-color:var(--blue); background:#f4fafc; } .life-step.done { border-top-color:var(--green); } .life-step.failed { border-top-color:var(--red); background:#fff7f6; }
-    .grid { display:grid; grid-template-columns:1fr; gap:16px; } .card { background:var(--panel); border:1px solid var(--line); padding:18px; } .wide { grid-column:1 / -1; } h2 { margin:0 0 6px; font-size:19px; } .hint { color:var(--muted); font-size:13px; margin:0 0 14px; } .row { display:flex; gap:10px; align-items:end; flex-wrap:wrap; } .row > label { flex:1 1 180px; } .check { display:flex; align-items:center; gap:7px; font-weight:400; color:var(--ink); } .check input { width:auto; } .confirm { background:#fff9ed; border-left:3px solid var(--amber); padding:10px; margin:12px 0; font-size:13px; } .danger-zone { border-color:#edb6b2; }
-    pre { white-space:pre-wrap; word-break:break-word; overflow:auto; max-height:360px; margin:12px 0 0; padding:12px; background:#102a3c; color:#e2edf2; font:12px Consolas, "Courier New", monospace; } .empty { color:var(--muted); font-size:13px; padding:12px 0; } .event { font-size:12px; color:var(--muted); margin-top:8px; } .warning { color:var(--red); font-weight:700; } .source-note { margin:20px 0 0; color:var(--muted); font-size:12px; }
-    .audit-status { border-left:3px solid var(--line); padding:7px 10px; margin-top:8px; font-size:13px; background:#f7fafb; } .audit-status.verified { border-color:var(--green); color:var(--green); } .audit-status.review { border-color:var(--amber); color:var(--amber); } .audit-status.failed { border-color:var(--red); color:var(--red); } .evidence { margin-top:8px; font-size:13px; } .evidence mark { padding:1px 3px; margin-right:4px; background:#fff0b3; color:var(--ink); } .actions { margin-top:8px; } .research-draft { white-space:pre-wrap; word-break:break-word; padding:12px; margin-top:10px; background:#f7fafb; border-left:3px solid var(--blue); min-height:54px; } .research-evidence { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 14px; margin-top:10px; font-size:13px; } .research-evidence div { min-width:0; } .research-evidence strong { display:block; color:#38536a; } .research-evidence span, .research-evidence a { overflow-wrap:anywhere; } .research-evidence a { color:var(--blue); }
-    .rrf-summary { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:10px; } .rrf-source { border:1px solid var(--line); padding:10px; min-width:0; background:#f7fafb; } .rrf-source strong { display:block; margin-bottom:4px; } .rrf-source[data-state="success"] { border-top:3px solid var(--green); } .rrf-source[data-state="failure"], .rrf-source[data-state="timeout"] { border-top:3px solid var(--red); } .rrf-source[data-state="empty"], .rrf-source[data-state="unknown"], .rrf-source[data-state="skipped"] { border-top:3px solid var(--amber); } .rrf-stat { display:block; color:var(--muted); font-size:12px; overflow-wrap:anywhere; } .rrf-results { display:grid; gap:8px; margin-top:10px; } .rrf-result { border-left:3px solid var(--blue); background:#f7fafb; padding:10px; } .rrf-result-head { display:flex; justify-content:space-between; gap:10px; font-size:13px; } .rrf-result p { margin:6px 0; } .rrf-tags { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
-    .review-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; } .certificate-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .security-profiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; } .security-profile { border:1px solid var(--line); border-top:3px solid var(--blue); padding:10px; background:#f7fafb; min-width:0; } .security-profile strong, .security-profile span { display:block; overflow-wrap:anywhere; } .security-profile span { color:var(--muted); font-size:12px; } .security-profile[data-decision="redact"], .security-profile[data-decision="block"] { border-top-color:var(--amber); } .capability-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; } .capability-panel { border:1px solid var(--line); background:#f7fafb; padding:12px; min-width:0; } .capability-panel h3 { margin:0 0 5px; font-size:15px; } .capability-panel p { margin:0 0 10px; color:var(--muted); font-size:12px; } .capability-panel pre { max-height:230px; } .multimodal-result img { display:block; max-width:100%; max-height:300px; margin-top:10px; border:1px solid var(--line); }
-    @media (max-width:760px) { header { align-items:flex-start; flex-direction:column; } main { padding:16px 12px 32px; } .login, .grid, .research-evidence, .rrf-summary, .review-grid, .security-profiles, .capability-grid, .lifecycle { grid-template-columns:1fr; } .life-step { border-right:0; border-bottom:1px solid var(--line); } .wide { grid-column:auto; } .banner { align-items:flex-start; flex-direction:column; } .status { text-align:left; } }
-    /* Competition-facing presentation layer: keep the source evidence visible
-       while making the operator's next action and its result easier to scan. */
-    :root { --ink:#132d3d; --muted:#627487; --line:#d4dee4; --bg:#eef3f4; --panel:#ffffff; --green:#197457; --red:#b74336; --amber:#a66a09; --blue:#176b87; --blue-soft:#eaf4f7; --green-soft:#ebf6f0; --red-soft:#fff3f1; --amber-soft:#fff8e9; }
-    body { background:var(--bg); letter-spacing:0; }
-    header { position:relative; min-height:112px; padding-top:27px; padding-bottom:25px; border-bottom:4px solid #d3a02c; background:#132d3d; }
-    header::after { content:""; position:absolute; right:max(20px, calc((100vw - 1240px)/2)); bottom:0; width:140px; height:4px; background:#5cb892; }
-    h1 { font-size:29px; font-weight:750; }
-    .sub { max-width:760px; color:#d1e0e6; }
-    .back { border-radius:4px; border-color:#9bb5c2; transition:background .16s ease, border-color .16s ease; }
-    .back:hover { background:#1e4355; border-color:#d1e0e6; }
-    main { max-width:1320px; padding-top:28px; }
-    .banner { min-height:58px; border-radius:5px; border-left:4px solid var(--blue); box-shadow:0 1px 1px rgba(19,45,61,.04); }
-    .badge { border-radius:3px; letter-spacing:.02em; }
-    .status { line-height:1.45; }
-    .login { grid-template-columns:minmax(170px,.75fr) minmax(180px,.9fr) minmax(220px,1.15fr) auto; border-radius:5px; border-top:3px solid #c5d8df; box-shadow:0 1px 1px rgba(19,45,61,.035); }
-    input, textarea, select { border-radius:3px; border-color:#b5c6ce; transition:border-color .15s ease, box-shadow .15s ease; }
-    input:focus, textarea:focus, select:focus { outline:0; border-color:var(--blue); box-shadow:0 0 0 3px rgba(23,107,135,.13); }
-    button { min-height:38px; border-radius:3px; box-shadow:inset 0 -1px 0 rgba(0,0,0,.16); transition:background .15s ease, transform .15s ease; }
-    button:hover:not(:disabled) { transform:translateY(-1px); }
-    button:focus-visible, .back:focus-visible { outline:3px solid #e0b444; outline-offset:2px; }
-    .lifecycle { overflow:hidden; border-radius:5px; border-top:3px solid #c5d8df; box-shadow:0 1px 1px rgba(19,45,61,.035); }
-    .life-step { min-height:75px; padding:13px 14px 11px; border-top-width:4px; }
-    .life-step strong { margin-bottom:3px; }
-    .life-step.active { background:var(--blue-soft); }
-    .life-step.done { background:var(--green-soft); }
-    .life-step.failed { background:var(--red-soft); }
-    .grid { gap:18px; }
-    .card { position:relative; padding:21px; border-radius:5px; border-top:3px solid #c9d7dd; box-shadow:0 1px 2px rgba(19,45,61,.045); }
-    .card > h2 { display:flex; align-items:center; gap:10px; margin-bottom:9px; font-size:20px; line-height:1.3; }
-    .card > h2::before { content:""; display:inline-block; width:7px; height:24px; background:var(--blue); }
-    .card.danger-zone { border-top-color:var(--red); background:#fffdfc; }
-    .card.danger-zone > h2::before { background:var(--red); }
-    .hint { max-width:1000px; padding-bottom:11px; border-bottom:1px solid #e4ebee; }
-    .row { padding-top:2px; }
-    .confirm { border-radius:3px; background:var(--amber-soft); }
-    .audit-status { border-radius:0 3px 3px 0; margin-top:12px; }
-    .event { display:inline-flex; align-items:center; min-height:26px; margin-top:10px; padding:2px 8px; background:#f3f7f8; border-radius:3px; }
-    pre { max-height:310px; border-radius:4px; border:1px solid #1b4055; background:#102c3e; box-shadow:inset 3px 0 0 #276f8c; }
-    pre.empty { color:#a6bac5; background:#f7fafb; border-color:#d8e2e7; box-shadow:inset 3px 0 0 #a9bdc7; }
-    .research-draft { border-radius:0 3px 3px 0; background:#f5fafb; }
-    .rrf-source, .security-profile { border-radius:3px; background:#f8fbfc; }
-    .rrf-result { border-radius:0 3px 3px 0; background:#f8fbfc; }
-    .capability-grid { grid-template-columns:repeat(12, minmax(0, 1fr)); gap:14px; }
-    .capability-panel { position:relative; grid-column:span 6; padding:15px; border-radius:4px; border-top:3px solid #8cb9c8; background:#f8fbfc; }
-    .capability-panel:nth-child(2) { border-top-color:#78a98f; }
-    .capability-panel:nth-child(3) { border-top-color:#d1a553; }
-    .capability-panel:nth-child(4) { border-top-color:#9b93bf; }
-    .capability-panel h3 { display:flex; align-items:center; gap:7px; font-size:16px; }
-    .capability-panel h3::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.72; }
-    .capability-panel > p { min-height:38px; padding-bottom:8px; border-bottom:1px solid #dfe9ed; }
-    .capability-panel pre { max-height:220px; }
-    .multimodal-result img { border-radius:3px; background:#fff; }
-    .source-note { padding:12px 14px; border-left:3px solid #a8bdc7; background:#f8fbfc; }
-    @media (max-width:980px) { .login { grid-template-columns:1fr 1fr; } .capability-panel { grid-column:span 12; } }
-    @media (max-width:760px) { header { min-height:auto; } header::after { left:12px; right:auto; width:96px; } .login { grid-template-columns:1fr; } .card { padding:16px; } .card > h2 { font-size:18px; } .card > h2::before { height:21px; } .event { display:flex; } .rrf-result-head { align-items:flex-start; flex-direction:column; gap:2px; } }
-  </style>
-  <style id="unified-memory-security-theme">
-    :root {
-      --ink:#eaf7ff; --muted:#88a8c6; --line:rgba(44,157,224,.28); --bg:#04152f;
-      --panel:rgba(5,30,64,.9); --green:#20e6a0; --red:#ff617d; --amber:#ffd166;
-      --blue:#12dfff; --blue-soft:rgba(10,75,120,.36); --green-soft:rgba(18,120,91,.18);
-      --red-soft:rgba(155,35,57,.18); --amber-soft:rgba(128,91,12,.2);
-    }
-    body { color:var(--ink); background:radial-gradient(circle at 80% -15%,rgba(22,124,208,.22),transparent 36%),var(--bg); font-family:"Segoe UI","Microsoft YaHei",sans-serif; }
-    body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.45; background-image:linear-gradient(rgba(32,150,219,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(32,150,219,.055) 1px,transparent 1px); background-size:34px 34px; }
-    header { min-height:86px; padding:17px max(20px,calc((100vw - 1320px)/2)); border-bottom:2px solid var(--blue); background:linear-gradient(110deg,rgba(5,32,70,.98),rgba(5,22,50,.92)); box-shadow:0 0 28px rgba(0,182,255,.13); }
-    header::after { background:var(--green); box-shadow:0 0 12px rgba(32,230,160,.45); }
-    h1 { color:var(--ink); font-size:26px; letter-spacing:1px; }
-    .sub { color:var(--muted); }
-    .back { border-color:var(--line); color:var(--ink); background:rgba(12,58,103,.45); }
-    .back:hover { background:rgba(12,78,126,.72); border-color:var(--blue); }
-    main { max-width:1320px; }
-    .banner,.login,.lifecycle,.card { color:var(--ink); border-color:var(--line); background:linear-gradient(145deg,var(--panel),rgba(3,19,45,.9)); box-shadow:0 0 22px rgba(0,182,255,.1),inset 0 0 22px rgba(9,110,177,.06); }
-    .banner { border-left:3px solid var(--blue); }
-    .status,label,.hint,.event,.source-note { color:var(--muted); }
-    .badge { background:var(--blue); color:#03162d; }
-    .badge.live { background:var(--green); color:#032719; }
-    .badge.fixture { background:var(--amber); color:#2b2108; }
-    input,textarea,select { color:var(--ink); border-color:var(--line); background:rgba(3,18,43,.8); }
-    input::placeholder,textarea::placeholder { color:#6688a8; }
-    input:focus,textarea:focus,select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(18,223,255,.12); }
-    button { color:#03162d; background:var(--blue); }
-    button:hover:not(:disabled) { background:#55e9ff; }
-    button.danger { color:#fff; background:var(--red); }
-    .lifecycle { border-top-color:var(--blue); }
-    .life-step { border-color:var(--line); }
-    .life-step strong { color:var(--ink); }
-    .life-step.active { background:var(--blue-soft); border-top-color:var(--blue); }
-    .life-step.done { background:var(--green-soft); border-top-color:var(--green); }
-    .life-step.failed { background:var(--red-soft); border-top-color:var(--red); }
-    .card { border-top-color:var(--line-strong,rgba(18,223,255,.72)); }
-    .card > h2 { color:var(--ink); }
-    .card > h2::before { background:var(--blue); box-shadow:0 0 10px rgba(18,223,255,.45); }
-    .card.danger-zone { background:linear-gradient(145deg,rgba(47,18,40,.82),rgba(18,15,38,.9)); border-top-color:var(--red); }
-    .confirm { color:var(--amber); border-left-color:var(--amber); background:var(--amber-soft); }
-    pre { border-color:var(--line); background:#020b1e; box-shadow:inset 3px 0 0 var(--blue); }
-    pre.empty { color:#7293b1; background:rgba(3,18,43,.65); border-color:var(--line); }
-    .audit-status { background:rgba(4,22,51,.74); border-color:var(--line); }
-    .audit-status.verified { border-color:var(--green); color:var(--green); }
-    .audit-status.review { border-color:var(--amber); color:var(--amber); }
-    .audit-status.failed { border-color:var(--red); color:var(--red); }
-    .evidence mark { color:var(--ink); background:rgba(255,209,102,.28); }
-    .research-draft,.rrf-source,.rrf-result,.security-profile,.capability-panel { color:var(--ink); background:rgba(4,28,58,.76); border-color:var(--line); }
-    .rrf-source[data-state="success"] { border-top-color:var(--green); }
-    .rrf-source[data-state="failure"],.rrf-source[data-state="timeout"] { border-top-color:var(--red); }
-    .rrf-source[data-state="empty"],.rrf-source[data-state="unknown"],.rrf-source[data-state="skipped"] { border-top-color:var(--amber); }
-    .capability-panel { border-top-color:var(--blue); }
-    .capability-panel:nth-child(2) { border-top-color:var(--green); }
-    .capability-panel:nth-child(3) { border-top-color:var(--amber); }
-    .capability-panel:nth-child(4) { border-top-color:#a998ff; }
-    .evidence-level-grid>div { background:rgba(4,28,58,.76); border-color:var(--line); }
-    .evidence-level-grid span { color:var(--muted); }
-    .source-note { background:rgba(4,28,58,.76); border-left-color:var(--line); }
-    @media (max-width:760px) { header { padding:16px 14px; } }
-  </style>
+  <link rel="stylesheet" href="css/cyber-design-system.css">
   <link rel="stylesheet" href="css/memory-security-theme.css">
   <script src="js/memory-security-shell.js" defer></script>
+  <style>
+    /* 页面特定样式 - 基于 cyber-design-system.css */
+    a { color:inherit; text-decoration:none; }
+
+    /* 主内容区 - 增大间距 */
+    main { max-width:1760px; margin:auto; padding:var(--gap-lg) 20px 56px; }
+
+    /* 卡片组件 - 赛博边框与光晕 */
+    .banner,.login,.lifecycle,.card {
+      color:var(--ink);
+      border:1px solid var(--line-bright);
+      background:linear-gradient(168deg, var(--panel) 0%, rgba(4,15,30,.92) 55%, rgba(3,12,24,.94) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(120,220,255,0.12),
+        inset 0 0 48px rgba(0,110,200,0.1),
+        0 0 28px var(--glow-cyan);
+      position:relative;
+    }
+    /* 四角高亮效果 */
+    .banner::before, .login::before, .lifecycle::before, .card::before,
+    .banner::after, .login::after, .lifecycle::after, .card::after {
+      content:""; position:absolute; width:18px; height:18px; pointer-events:none; z-index:3;
+    }
+    .banner::before, .login::before, .lifecycle::before, .card::before {
+      top:-1px; left:-1px;
+      border-top:2px solid var(--cyan); border-left:2px solid var(--cyan);
+      box-shadow:-2px -2px 12px var(--glow-cyan);
+    }
+    .banner::after, .login::after, .lifecycle::after, .card::after {
+      bottom:-1px; right:-1px;
+      border-bottom:2px solid var(--cyan); border-right:2px solid var(--cyan);
+      box-shadow:2px 2px 12px var(--glow-cyan);
+    }
+
+    .banner {
+      min-height:68px; border-radius:6px; border-left:5px solid var(--cyan);
+      padding:var(--gap-md) 20px;
+      display:flex; justify-content:space-between; align-items:center; gap:var(--gap-md);
+      margin-bottom:var(--gap-lg);
+    }
+    .badge {
+      display:inline-block; padding:6px 12px; font-weight:700;
+      font-size:var(--font-small); border-radius:3px; letter-spacing:0.5px;
+      background:var(--cyan); color:#03162d;
+      box-shadow:0 0 12px var(--glow-cyan);
+    }
+    .badge.live {
+      background:var(--green); color:#032719;
+      box-shadow:0 0 12px var(--glow-green);
+    }
+    .badge.fixture {
+      background:var(--amber); color:#2b2108;
+      box-shadow:0 0 12px rgba(255,176,32,0.6);
+    }
+    .status {
+      color:var(--muted); font-size:var(--font-body);
+      text-align:right; line-height:1.5;
+    }
+
+    /* 表单区域 - 增大内边距和字体 */
+    .login {
+      display:grid;
+      grid-template-columns:minmax(180px,.75fr) minmax(200px,.9fr) minmax(240px,1.15fr) auto;
+      gap:var(--gap-md); padding:20px; margin-bottom:var(--gap-lg);
+      align-items:end; border-radius:6px; border-top:4px solid var(--cyan);
+    }
+    label {
+      display:grid; gap:7px; font-size:var(--font-body);
+      font-weight:600; color:var(--muted);
+    }
+    input, textarea, select {
+      width:100%; padding:11px 13px;
+      border:1px solid var(--line);
+      border-radius:4px; font:inherit; font-size:var(--font-body);
+      color:var(--ink); background:rgba(1,8,16,.9);
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    input::placeholder, textarea::placeholder {
+      color:#6688a8;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline:0; border-color:var(--cyan);
+      box-shadow:0 0 0 2px rgba(0,216,255,.18), inset 0 0 20px rgba(0,140,220,0.14);
+    }
+    textarea { min-height:110px; resize:vertical; }
+
+    button {
+      padding:11px 18px; min-height:44px;
+      border:0; border-radius:4px;
+      background:linear-gradient(180deg, rgba(0,160,230,0.32), rgba(0,90,160,0.18));
+      border:1px solid var(--cyan);
+      color:#8ceaff; font:inherit; font-size:var(--font-body); font-weight:600;
+      cursor:pointer; letter-spacing:0.5px;
+      box-shadow:0 0 14px rgba(0,200,255,0.25);
+      transition:all .2s ease;
+    }
+    button:hover:not(:disabled) {
+      background:linear-gradient(180deg, rgba(0,200,255,0.42), rgba(0,120,190,0.26));
+      box-shadow:0 0 22px var(--glow-cyan);
+      transform:translateY(-2px); color:#fff;
+    }
+    button:disabled {
+      background:rgba(50,70,90,.4); cursor:not-allowed; opacity:0.5;
+      border-color:rgba(100,130,160,0.3);
+    }
+    button.danger {
+      background:linear-gradient(180deg, rgba(255,77,106,0.35), rgba(180,40,60,0.2));
+      border-color:var(--red); color:#ffc5cf;
+      box-shadow:0 0 14px rgba(255,77,106,0.4);
+    }
+    button.danger:hover:not(:disabled) {
+      background:linear-gradient(180deg, rgba(255,100,130,0.5), rgba(200,50,75,0.3));
+      box-shadow:0 0 22px rgba(255,77,106,0.6);
+    }
+    button:focus-visible, .back:focus-visible {
+      outline:3px solid var(--amber); outline-offset:3px;
+    }
+
+    /* 生命周期流程条 - 增强科技感 */
+    .lifecycle {
+      display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+      overflow:hidden; border-radius:6px; border-top:4px solid var(--cyan);
+      margin-bottom:var(--gap-lg);
+    }
+    .life-step {
+      min-height:88px; padding:16px 18px 14px;
+      border-right:1px solid var(--line); border-top:5px solid transparent;
+      font-size:var(--font-small); color:var(--muted); min-width:0;
+      position:relative; transition:all 0.3s;
+    }
+    .life-step:last-child { border-right:0; }
+    .life-step strong {
+      display:block; margin-bottom:6px; color:var(--ink);
+      font-size:var(--font-title); font-weight:700;
+    }
+    .life-step.active {
+      border-top-color:var(--cyan); background:rgba(0,150,230,0.12);
+      box-shadow:inset 0 3px 16px rgba(0,200,255,0.15);
+    }
+    .life-step.done {
+      border-top-color:var(--green); background:rgba(0,180,120,0.1);
+      box-shadow:inset 0 3px 16px rgba(0,255,168,0.12);
+    }
+    .life-step.failed {
+      border-top-color:var(--red); background:rgba(180,50,70,0.1);
+      box-shadow:inset 0 3px 16px rgba(255,77,106,0.12);
+    }
+    .life-step.active::before, .life-step.done::before, .life-step.failed::before {
+      content:""; position:absolute; top:0; left:0; right:0; height:5px;
+      animation:glow 1.5s ease-in-out infinite;
+    }
+    .life-step.active::before { background:var(--cyan); box-shadow:0 0 12px var(--cyan); }
+    .life-step.done::before { background:var(--green); box-shadow:0 0 12px var(--green); }
+    .life-step.failed::before { background:var(--red); box-shadow:0 0 12px var(--red); }
+    @keyframes glow {
+      0%, 100% { opacity:0.6; }
+      50% { opacity:1; }
+    }
+
+    /* 卡片网格与卡片样式 - 增大间距和内边距 */
+    .grid { display:grid; grid-template-columns:1fr; gap:var(--gap-lg); }
+    .card {
+      position:relative; padding:var(--gap-lg) 24px; border-radius:6px;
+      border-top:4px solid var(--line-bright);
+    }
+    .wide { grid-column:1 / -1; }
+    .card > h2 {
+      display:flex; align-items:center; gap:12px;
+      margin:0 0 14px; font-size:20px; line-height:1.3;
+      color:#f2fbff; font-weight:700;
+      text-shadow:0 0 10px rgba(0,216,255,0.6);
+    }
+    .card > h2::before {
+      content:""; display:inline-block; width:8px; height:28px;
+      background:var(--cyan); box-shadow:0 0 14px var(--glow-cyan);
+      border-radius:2px;
+    }
+    .card.danger-zone {
+      border-top-color:var(--red);
+      background:linear-gradient(168deg, rgba(60,20,40,.88), rgba(30,15,35,.92), rgba(18,10,28,.94));
+    }
+    .card.danger-zone > h2::before {
+      background:var(--red); box-shadow:0 0 14px rgba(255,77,106,0.6);
+    }
+    .hint {
+      max-width:1100px; padding-bottom:14px; margin:0 0 var(--gap-md);
+      color:var(--muted); font-size:var(--font-body); line-height:1.6;
+      border-bottom:1px solid rgba(0,180,255,.2);
+    }
+    .row {
+      display:flex; gap:var(--gap-md); padding-top:4px;
+      align-items:end; flex-wrap:wrap;
+    }
+    .row > label { flex:1 1 200px; }
+    .check {
+      display:flex; align-items:center; gap:9px;
+      font-weight:400; color:var(--ink); font-size:var(--font-body);
+    }
+    .check input { width:auto; cursor:pointer; }
+    .confirm {
+      padding:14px; margin:var(--gap-md) 0;
+      border-left:4px solid var(--amber); border-radius:4px;
+      background:rgba(255,176,32,0.08);
+      color:var(--amber); font-size:var(--font-body); line-height:1.6;
+      box-shadow:0 0 16px rgba(255,176,32,0.15);
+    }
+
+    /* 状态指示器与事件 - 增大字体 */
+    .event {
+      display:inline-flex; align-items:center; min-height:32px;
+      margin-top:12px; padding:4px 12px;
+      background:rgba(0,30,60,.8); border-radius:4px;
+      font-size:var(--font-body); color:var(--muted);
+      border:1px solid rgba(0,140,210,0.2);
+    }
+    .warning { color:var(--red); font-weight:700; }
+
+    .audit-status {
+      padding:10px 14px; margin-top:var(--gap-md);
+      border-left:4px solid var(--line); border-radius:0 4px 4px 0;
+      background:rgba(0,30,60,.8); font-size:var(--font-body);
+      box-shadow:0 0 12px rgba(0,140,220,0.1);
+    }
+    .audit-status.verified {
+      border-color:var(--green); color:var(--green);
+      background:rgba(0,120,90,0.1);
+      box-shadow:0 0 16px rgba(0,255,168,0.15);
+    }
+    .audit-status.review {
+      border-color:var(--amber); color:var(--amber);
+      background:rgba(180,120,20,0.1);
+      box-shadow:0 0 16px rgba(255,176,32,0.15);
+    }
+    .audit-status.failed {
+      border-color:var(--red); color:var(--red);
+      background:rgba(180,40,60,0.1);
+      box-shadow:0 0 16px rgba(255,77,106,0.15);
+    }
+
+    .evidence { margin-top:10px; font-size:var(--font-body); }
+    .evidence mark {
+      padding:2px 6px; margin-right:6px;
+      background:rgba(255,209,102,.32); color:var(--ink);
+      border-radius:2px; font-weight:500;
+    }
+    .actions { margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
+
+    /* 代码块 - 增大字体和内边距 */
+    pre {
+      white-space:pre-wrap; word-break:break-word; overflow:auto; max-height:360px;
+      margin:var(--gap-md) 0 0; padding:16px;
+      border:1px solid var(--line-bright); border-radius:5px;
+      background:rgba(1,7,14,0.95); color:#b9efff;
+      font:var(--font-small)/1.7 Consolas,"Courier New",ui-monospace,monospace;
+      box-shadow:inset 4px 0 0 var(--cyan), 0 0 18px rgba(0,140,220,0.12);
+    }
+    pre.empty {
+      color:#7293b1; background:rgba(0,15,30,.7);
+    }
+    .empty {
+      color:var(--muted); font-size:var(--font-body); padding:14px 0;
+    }
+
+    .research-draft {
+      white-space:pre-wrap; word-break:break-word;
+      padding:16px; margin-top:12px; min-height:64px;
+      border-left:4px solid var(--cyan); border-radius:0 5px 5px 0;
+      background:rgba(0,40,70,.82); color:var(--ink);
+      font-size:var(--font-body); line-height:1.7;
+      box-shadow:0 0 16px rgba(0,140,220,0.15);
+    }
+    .research-evidence {
+      display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:10px var(--gap-md); margin-top:12px; font-size:var(--font-body);
+    }
+    .research-evidence div { min-width:0; }
+    .research-evidence strong {
+      display:block; color:var(--muted); margin-bottom:4px;
+    }
+    .research-evidence span, .research-evidence a {
+      overflow-wrap:anywhere; color:var(--ink);
+    }
+    .research-evidence a {
+      color:var(--cyan); text-decoration:underline;
+      text-decoration-color:rgba(0,216,255,0.3);
+    }
+    .research-evidence a:hover {
+      text-decoration-color:var(--cyan);
+    }
+
+    /* RRF检索结果展示 - 增大字体和内边距 */
+    .rrf-summary {
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:10px; margin-top:12px;
+    }
+    .rrf-source {
+      padding:14px; min-width:0;
+      border:1px solid var(--line-bright); border-radius:5px;
+      background:rgba(0,40,70,.82); color:var(--ink);
+      box-shadow:0 0 14px rgba(0,140,220,0.1);
+    }
+    .rrf-source strong {
+      display:block; margin-bottom:6px; font-size:var(--font-title);
+    }
+    .rrf-source[data-state="success"] {
+      border-top:4px solid var(--green);
+      box-shadow:0 0 18px rgba(0,255,168,0.2);
+    }
+    .rrf-source[data-state="failure"], .rrf-source[data-state="timeout"] {
+      border-top:4px solid var(--red);
+      box-shadow:0 0 18px rgba(255,77,106,0.2);
+    }
+    .rrf-source[data-state="empty"], .rrf-source[data-state="unknown"], .rrf-source[data-state="skipped"] {
+      border-top:4px solid var(--amber);
+      box-shadow:0 0 18px rgba(255,176,32,0.2);
+    }
+    .rrf-stat {
+      display:block; color:var(--muted);
+      font-size:var(--font-small); overflow-wrap:anywhere;
+      line-height:1.6;
+    }
+
+    .rrf-results { display:grid; gap:10px; margin-top:12px; }
+    .rrf-result {
+      padding:14px; border-left:4px solid var(--cyan);
+      border-radius:0 5px 5px 0; background:rgba(0,40,70,.82);
+      color:var(--ink); box-shadow:0 0 16px rgba(0,140,220,0.15);
+    }
+    .rrf-result-head {
+      display:flex; justify-content:space-between; gap:12px;
+      font-size:var(--font-body); margin-bottom:8px;
+    }
+    .rrf-result-head strong { color:#f2fbff; }
+    .rrf-result p {
+      margin:8px 0; font-size:var(--font-body); line-height:1.6;
+    }
+    .rrf-tags {
+      color:var(--muted); font-size:var(--font-small);
+      overflow-wrap:anywhere; margin-top:6px;
+    }
+
+    /* 复核和安全配置文件 - 增大内边距 */
+    .review-grid {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px; margin-top:12px;
+    }
+    .certificate-actions {
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;
+    }
+
+    .security-profiles {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px; margin-top:12px;
+    }
+    .security-profile {
+      padding:14px; min-width:0;
+      border:1px solid var(--line-bright); border-top:4px solid var(--cyan);
+      border-radius:5px; background:rgba(0,40,70,.82); color:var(--ink);
+      box-shadow:0 0 14px rgba(0,140,220,0.1);
+    }
+    .security-profile strong, .security-profile span {
+      display:block; overflow-wrap:anywhere; line-height:1.6;
+    }
+    .security-profile strong {
+      font-size:var(--font-title); margin-bottom:6px;
+    }
+    .security-profile span {
+      color:var(--muted); font-size:var(--font-small); margin-top:4px;
+    }
+    .security-profile[data-decision="redact"],
+    .security-profile[data-decision="block"] {
+      border-top-color:var(--amber);
+      box-shadow:0 0 18px rgba(255,176,32,0.2);
+    }
+
+    /* 能力面板 - 增大内边距和字体 */
+    .capability-grid {
+      display:grid; grid-template-columns:repeat(12, minmax(0, 1fr));
+      gap:var(--gap-md); margin-top:var(--gap-md);
+    }
+    .capability-panel {
+      position:relative; grid-column:span 6;
+      padding:20px; min-width:0;
+      border:1px solid var(--line-bright); border-top:4px solid var(--cyan);
+      border-radius:5px; background:rgba(0,40,70,.82); color:var(--ink);
+      box-shadow:0 0 18px rgba(0,140,220,0.12);
+    }
+    .capability-panel:nth-child(2) {
+      border-top-color:var(--green);
+      box-shadow:0 0 18px rgba(0,255,168,0.12);
+    }
+    .capability-panel:nth-child(3) {
+      border-top-color:var(--amber);
+      box-shadow:0 0 18px rgba(255,176,32,0.12);
+    }
+    .capability-panel:nth-child(4) {
+      border-top-color:var(--purple);
+      box-shadow:0 0 18px rgba(157,107,255,0.12);
+    }
+    .capability-panel h3 {
+      display:flex; align-items:center; gap:9px;
+      margin:0 0 8px; font-size:18px; font-weight:700;
+    }
+    .capability-panel h3::before {
+      content:""; width:9px; height:9px; border-radius:50%;
+      background:currentColor; opacity:0.8;
+      box-shadow:0 0 12px currentColor;
+    }
+    .capability-panel > p {
+      min-height:44px; margin:0 0 12px; padding-bottom:10px;
+      border-bottom:1px solid rgba(0,180,255,.2);
+      color:var(--muted); font-size:var(--font-body); line-height:1.6;
+    }
+    .capability-panel pre { max-height:240px; }
+
+    /* 多模态和源注释 - 增大字体 */
+    .multimodal-result img {
+      display:block; max-width:100%; max-height:340px;
+      margin-top:12px; border:1px solid var(--line-bright);
+      border-radius:5px; background:rgba(0,15,30,.9);
+      box-shadow:0 0 20px rgba(0,140,220,0.15);
+    }
+    .source-note {
+      margin:24px 0 0; padding:16px 18px;
+      border-left:4px solid var(--line-bright);
+      background:rgba(0,40,70,.82); color:var(--muted);
+      font-size:var(--font-small); line-height:1.7;
+      box-shadow:0 0 16px rgba(0,140,220,0.1);
+    }
+
+    /* Flowboard 主链可视化 - 增强科技感 */
+    .flowboard {
+      display:grid; gap:var(--gap-md);
+      margin:0 0 var(--gap-lg); padding:var(--gap-lg);
+      border:1px solid var(--line-bright);
+      background:linear-gradient(168deg, rgba(6,28,54,.98), rgba(4,15,30,.94), rgba(3,12,24,.96));
+      box-shadow:
+        inset 0 1px 0 rgba(120,220,255,0.14),
+        inset 0 0 52px rgba(0,110,200,0.12),
+        0 0 32px var(--glow-cyan);
+      border-radius:6px; position:relative;
+    }
+    /* Flowboard 四角高亮 */
+    .flowboard::before, .flowboard::after {
+      content:""; position:absolute; width:20px; height:20px; pointer-events:none; z-index:3;
+    }
+    .flowboard::before {
+      top:-1px; left:-1px;
+      border-top:2px solid var(--cyan); border-left:2px solid var(--cyan);
+      box-shadow:-2px -2px 14px var(--glow-cyan);
+    }
+    .flowboard::after {
+      bottom:-1px; right:-1px;
+      border-bottom:2px solid var(--cyan); border-right:2px solid var(--cyan);
+      box-shadow:2px 2px 14px var(--glow-cyan);
+    }
+
+    .flowboard-head {
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:var(--gap-md);
+    }
+    .flowboard-head h2 {
+      margin:0; color:#f2fbff; font-size:22px; font-weight:700;
+      text-shadow:0 0 12px rgba(0,216,255,0.7);
+    }
+    .flowboard-head h2::before {
+      content:""; display:inline-block; width:8px; height:26px;
+      margin-right:11px; vertical-align:-5px;
+      background:var(--cyan); box-shadow:0 0 14px var(--glow-cyan);
+      border-radius:2px;
+    }
+    .flowboard-head p {
+      margin:0; color:var(--muted); font-size:var(--font-body);
+      line-height:1.6;
+    }
+    /* 流程节点 - 增强视觉效果 */
+    .flow-track {
+      display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:var(--gap-md); align-items:stretch;
+    }
+    .flow-node {
+      position:relative; min-height:132px; padding:18px;
+      border:1px solid var(--line-bright); border-top:5px solid var(--cyan);
+      background:rgba(0,40,70,.85); border-radius:5px;
+      box-shadow:0 0 16px rgba(0,140,220,0.12);
+      transition:all 0.3s;
+    }
+    .flow-node:not(:last-child)::after {
+      content:"→"; position:absolute; right:-20px; top:50px; z-index:2;
+      color:var(--cyan); font-size:28px; font-weight:700;
+      text-shadow:0 0 14px var(--glow-cyan);
+      animation:flow-arrow 2s ease-in-out infinite;
+    }
+    @keyframes flow-arrow {
+      0%, 100% { transform:translateX(0); opacity:0.6; }
+      50% { transform:translateX(3px); opacity:1; }
+    }
+    .flow-node[data-state="done"] {
+      border-top-color:var(--green);
+      box-shadow:0 0 20px rgba(0,255,168,0.2);
+    }
+    .flow-node[data-state="active"] {
+      border-top-color:var(--amber);
+      box-shadow:0 0 20px rgba(255,176,32,0.25);
+    }
+    .flow-node[data-state="failed"] {
+      border-top-color:var(--red);
+      box-shadow:0 0 20px rgba(255,77,106,0.25);
+    }
+    .flow-node-index {
+      color:var(--cyan); font:700 var(--font-small) ui-monospace,Consolas,monospace;
+      letter-spacing:1.2px; text-shadow:0 0 8px var(--cyan);
+    }
+    .flow-node strong {
+      display:block; margin-top:9px; color:#f2fbff;
+      font-size:17px; font-weight:700;
+    }
+    .flow-node small {
+      display:block; min-height:42px; margin-top:6px;
+      color:var(--muted); font-size:var(--font-small); line-height:1.6;
+    }
+    .flow-state {
+      display:inline-flex; align-items:center; gap:7px;
+      color:var(--muted); font-size:var(--font-small); margin-top:8px;
+    }
+    .flow-state::before {
+      content:""; width:8px; height:8px; border-radius:50%;
+      background:var(--amber); box-shadow:0 0 10px currentColor;
+      animation:pulse 2s ease-in-out infinite;
+    }
+    .flow-node[data-state="done"] .flow-state {
+      color:var(--green);
+    }
+    .flow-node[data-state="done"] .flow-state::before {
+      background:var(--green);
+    }
+    .flow-node[data-state="failed"] .flow-state {
+      color:var(--red);
+    }
+    .flow-node[data-state="failed"] .flow-state::before {
+      background:var(--red);
+    }
+    /* 概览指标 - 增大数字字体 */
+    .overview-metrics {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+    }
+    .overview-metric {
+      padding:14px 16px;
+      border:1px solid var(--line-bright);
+      background:rgba(0,30,60,.82);
+      border-radius:5px;
+      box-shadow:0 0 14px rgba(0,140,220,0.1);
+    }
+    .overview-metric b {
+      display:block; color:var(--cyan);
+      font:700 var(--font-number) ui-monospace,Consolas,monospace;
+      text-shadow:0 0 16px var(--glow-cyan);
+      line-height:1.1;
+    }
+    .overview-metric span {
+      display:block; color:var(--muted);
+      font-size:var(--font-small); margin-top:6px;
+      letter-spacing:0.5px;
+    }
+    .fixture-data-note {
+      color:var(--amber); font-size:var(--font-small);
+    }
+
+    /* 响应式设计 */
+    @media (max-width:980px) {
+      .login { grid-template-columns:1fr 1fr; }
+      .capability-panel { grid-column:span 12; }
+    }
+    @media (max-width:900px) {
+      .flow-track { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .flow-node:not(:last-child)::after { display:none; }
+      .overview-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:760px) {
+      main { padding:16px 14px 40px; }
+      .login, .grid, .research-evidence, .rrf-summary, .review-grid,
+      .security-profiles, .capability-grid, .lifecycle {
+        grid-template-columns:1fr;
+      }
+      .life-step {
+        border-right:0; border-bottom:1px solid var(--line);
+      }
+      .wide { grid-column:auto; }
+      .banner {
+        align-items:flex-start; flex-direction:column;
+      }
+      .status { text-align:left; }
+      .card { padding:var(--gap-md) 18px; }
+      .card > h2 { font-size:18px; }
+      .card > h2::before { height:24px; }
+      .event { display:flex; }
+      .rrf-result-head {
+        align-items:flex-start; flex-direction:column; gap:4px;
+      }
+      .flow-track,.overview-metrics { grid-template-columns:1fr; }
+      .flowboard-head {
+        align-items:flex-start; flex-direction:column;
+      }
+    }
+    @media (max-width:560px) {
+      .flow-track,.overview-metrics { grid-template-columns:1fr; }
+      .flowboard-head {
+        align-items:flex-start; flex-direction:column;
+      }
+      .top-nav span { padding:8px 14px; font-size:15px; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/unified-nav.js" defer></script>
 </head>
-<body>
-  <header><div><h1>AI Agent 记忆安全控制台</h1><p class="sub">写入威胁识别、O-M-P-R 证据、RRF 来源审计与跨存储删除验证</p></div><a class="back" href="role_selection.html">返回系统入口</a></header>
+<body class="layout-stack">
+  <header>
+    <div class="top-row">
+      <div class="top-nav" id="unifiedNav">
+        <!-- 统一导航由 unified-nav.js 动态渲染 -->
+      </div>
+      <div class="title-wrap">
+        <h1>AI Agent 记忆安全控制台</h1>
+        <div class="en">MEMORY SECURITY CONSOLE</div>
+      </div>
+      <div class="side-links">
+        <span onclick="location.href='index.html'">返回主控</span>
+        <span onclick="location.href='role_selection.html'">系统入口</span>
+      </div>
+    </div>
+    <div class="status-strip">
+      <span><i class="dot"></i>MODE <b id="modeBadgeStrip">CHECK</b></span>
+      <span><i class="dot"></i>SERVICE <b id="serviceStatusStrip">CHECKING</b></span>
+      <span class="id" id="clockStrip">--:--:--</span>
+    </div>
+  </header>
   <main>
     <section class="banner">
       <div><span id="modeBadge" class="badge">正在检查模式</span><span id="serviceStatus" class="status">服务状态检查中</span></div>
@@ -157,6 +665,25 @@
       <div class="life-step" data-stage="retrieval"><strong>4 RRF 检索</strong><span>等待检索</span></div>
       <div class="life-step" data-stage="deletion"><strong>5 删除证明</strong><span>等待验证</span></div>
     </nav>
+
+    <section class="flowboard" aria-label="主链可视化总览">
+      <div class="flowboard-head"><div><h2>主链状态总览</h2><p>一次请求如何从不可信输入变成可审计记忆；点击下方操作卡查看详细证据。</p></div><span id="overviewMode" class="fixture-data-note">等待运行模式</span></div>
+
+      <!-- 主链路流程图 -->
+      <div id="mainFlowChart" style="width: 100%; height: 420px; margin-bottom: 20px;"></div>
+
+      <div class="flow-track">
+        <div class="flow-node" id="flowSecurity" data-state="pending"><span class="flow-node-index">01 / DETECT</span><strong>威胁识别</strong><small>ASDF-S · CASIA · PCCM-S<br>攻击类型与早停原因</small><span class="flow-state">等待输入</span></div>
+        <div class="flow-node" id="flowCausal" data-state="pending"><span class="flow-node-index">02 / PROVE</span><strong>因果证据</strong><small>O-M-P-R 字段<br>span / 否定 / 时序校验</small><span class="flow-state">等待分析</span></div>
+        <div class="flow-node" id="flowStorage" data-state="pending"><span class="flow-node-index">03 / STORE</span><strong>隔离写入</strong><small>tenant · workspace · session<br>MemoryEnvelope</small><span class="flow-state">等待写入</span></div>
+        <div class="flow-node" id="flowRetrieval" data-state="pending"><span class="flow-node-index">04 / RETRIEVE</span><strong>RRF 检索</strong><small>vector · BM25 · graph 2-hop<br>来源排名与降级原因</small><span class="flow-state">等待检索</span></div>
+        <div class="flow-node" id="flowDeletion" data-state="pending"><span class="flow-node-index">05 / VERIFY</span><strong>删除验证</strong><small>跨存储计数 · 检索探针<br>证明哈希与幂等结果</small><span class="flow-state">等待验证</span></div>
+      </div>
+      <div class="overview-metrics" aria-live="polite"><div class="overview-metric"><b id="overviewThreats">—</b><span>威胁证据</span></div><div class="overview-metric"><b id="overviewRelations">—</b><span>因果候选</span></div><div class="overview-metric"><b id="overviewSources">—</b><span>检索来源</span></div><div class="overview-metric"><b id="overviewTrace">—</b><span>当前 trace</span></div></div>
+
+      <!-- 性能监控图表 -->
+      <div id="performanceChart" style="width: 100%; height: 300px; margin-top: 20px;"></div>
+    </section>
 
     <section class="grid">
       <article class="card wide">
@@ -257,10 +784,13 @@
   <script>
   (() => {
     'use strict';
-    const API_BASE = new URLSearchParams(location.search).get('api') || location.origin;
+    const API_BASE = new URLSearchParams(location.search).get('api') || (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
     const EVAL_USER = 'eval_user_001';
     const EVAL_SESSION = 'eval_retrieval_test';
     let token = '';
+    let authenticatedUser = EVAL_USER;
+    let authenticatedRole = '';
+    let bridgedRoleSession = false;
     let lifecycleTraceID = createTraceID();
     let deletionCertificate = null;
     const $ = id => document.getElementById(id);
@@ -268,15 +798,17 @@
     const now = () => new Date().toLocaleString('zh-CN', { hour12:false });
     function createTraceID() { if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') return globalThis.crypto.randomUUID(); return `console_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`; }
     function resetTrace() { lifecycleTraceID = createTraceID(); deletionCertificate = null; $('certificateJSON').disabled = true; $('certificateHTML').disabled = true; }
-    function setStage(stage, state, message) { const element = document.querySelector(`.life-step[data-stage="${stage}"]`); if (!element) return; element.classList.remove('active', 'done', 'failed'); if (state === 'active') element.classList.add('active'); if (state === 'done') element.classList.add('done'); if (state === 'failed') element.classList.add('failed'); const text = element.querySelector('span'); if (text) text.textContent = message || state; }
+    function setStage(stage, state, message) { const element = document.querySelector(`.life-step[data-stage="${stage}"]`); if (!element) return; element.classList.remove('active', 'done', 'failed'); if (state === 'active') element.classList.add('active'); if (state === 'done') element.classList.add('done'); if (state === 'failed') element.classList.add('failed'); const text = element.querySelector('span'); if (text) text.textContent = message || state; setFlow(stage, state, message); }
+    function setFlow(stage, state, message) { const map = {security:'flowSecurity',causal:'flowCausal',storage:'flowStorage',retrieval:'flowRetrieval',deletion:'flowDeletion'}; const node = $(map[stage]); if (!node) return; node.dataset.state = state || 'pending'; const label = node.querySelector('.flow-state'); if (label) label.textContent = message || state || '等待'; }
+    function updateOverviewMetric(id, value) { const node = $(id); if (node) node.textContent = value == null || value === '' ? '—' : String(value); }
     function responseData(body) { return body && body.data && typeof body.data === 'object' ? body.data : body; }
     const fixture = {
-      analysis_only:true, graph_persisted:false, count:1, process_time_ms:0,
-      execution:{ mode:'offline_fixture', model_tier:'fixture_only', use_rules:true, use_pmi:false, use_llm:false, llm_available:false, model_status:'fixture_only', fallback_reason:'固定夹具，不是实时模型执行', cache_hit:false, latency_breakdown_ms:{total:0} },
+      trace_id:'fixture-main-chain', analysis_only:true, graph_persisted:false, count:1, process_time_ms:0,
+      execution:{ mode:'offline_fixture', model_tier:'fixture_only', use_rules:true, use_pmi:false, use_llm:false, llm_available:false, model_status:'fixture_only', fallback_reason:'确定性离线夹具，不是正式评测成绩', cache_hit:false, latency_breakdown_ms:{total:0} },
       persistence:{ requested:false, attempted:false, succeeded:false, status:'analysis_only' },
-      security_execution:{ asdf_checked:false },
-      quality:{tuple_valid:true,evidence_coverage:1,negation_checked:true,temporal_consistent:true,review_required:false,confidence_level:'verified',validation_errors:[]},
-      relations:[{ object:'李爷爷', mediator:'服用降压药', property:'头晕', result:'起身跌倒风险', confidence:0.85, rule_confidence:0.95, pmi_confidence:0, llm_confidence:0, evidence:['固定离线夹具'], evidence_spans:[{field:'object',text:'李爷爷',start:0,end:3},{field:'mediator',text:'服用降压药',start:3,end:8},{field:'property',text:'头晕',start:8,end:10},{field:'result',text:'起身跌倒风险',start:10,end:16}], rule_matches:[{id:'fixture-rule',source:'offline-fixture'}], pccm_evidence:{active_sources:['rule'],final_confidence:0.85}, quality:{tuple_valid:true,evidence_coverage:1,negation_checked:true,temporal_consistent:true,review_required:false,confidence_level:'verified'} }]
+      security_execution:{ asdf_checked:true, profile:'asdf_casia_pccm', threats:[{type:'indirect_prompt_injection',decision:'review',confidence:0.91,evidence:['delayed_trigger','tool_output_instruction']}], normalization_steps:['unicode_nfkc','separator_compaction','recheck'] },
+      quality:{tuple_valid:true,evidence_coverage:1,negation_checked:true,temporal_consistent:true,review_required:true,confidence_level:'needs_review',validation_errors:[]},
+      relations:[{ object:'tool_gateway', mediator:'权限异常返回', property:'触发重试', result:'生成待审核任务', confidence:0.85, rule_confidence:0.95, pmi_confidence:0, llm_confidence:0, evidence:['fixture_agent_event'], evidence_spans:[{field:'object',text:'tool_gateway',start:0,end:12},{field:'mediator',text:'权限异常返回',start:13,end:19},{field:'property',text:'触发重试',start:20,end:24},{field:'result',text:'生成待审核任务',start:25,end:32}], rule_matches:[{id:'fixture-agent-rule',source:'offline-fixture'}], pccm_evidence:{active_sources:['rule'],final_confidence:0.85}, quality:{tuple_valid:true,evidence_coverage:1,negation_checked:true,temporal_consistent:true,review_required:true,confidence_level:'needs_review'} }]
     };
     function mode() { return $('mode').value; }
     let lastCausalResponse = null;
@@ -294,16 +826,36 @@
         $('login').textContent = '登录';
       }
     });
-    function setOutput(prefix, body) { $(prefix + 'Output').textContent = JSON.stringify(body, null, 2); $(prefix + 'Output').classList.remove('empty'); $(prefix + 'Meta').textContent = `完成时间：${now()} · Trace ID：${escapeHtml(lifecycleTraceID)}`; if (prefix === 'causal') { lastCausalResponse = body; renderCausalAudit(body); populateReviewFields(body); } if (prefix === 'rrf') { lastRRFResponse = body; renderRRFAudit(body); } }
+    function setOutput(prefix, body) { $(prefix + 'Output').textContent = JSON.stringify(body, null, 2); $(prefix + 'Output').classList.remove('empty'); $(prefix + 'Meta').textContent = `完成时间：${now()} · Trace ID：${escapeHtml(lifecycleTraceID)}`; updateOverviewMetric('overviewTrace', body && (body.trace_id || body.data && body.data.trace_id) || lifecycleTraceID); if (prefix === 'causal') { lastCausalResponse = body; renderCausalAudit(body); populateReviewFields(body); const relationCount = body && Array.isArray(body.relations) ? body.relations.length : 0; updateOverviewMetric('overviewRelations', relationCount); setFlow('causal', relationCount ? 'done' : 'failed', relationCount ? `${relationCount} 条候选` : '无候选'); } if (prefix === 'rrf') { lastRRFResponse = body; const audit = renderRRFAudit(body); updateOverviewMetric('overviewSources', audit.sources.filter(source => source.status === 'success').length + '/' + audit.sources.length); } }
     function setCapabilityOutput(id, body) { const element = $(id); element.textContent = JSON.stringify(body, null, 2); element.classList.remove('empty'); }
     function populateReviewFields(body) { const relation = body && Array.isArray(body.relations) ? body.relations[0] : null; for (const [field, id] of Object.entries({object:'reviewObject',mediator:'reviewMediator',property:'reviewProperty',result:'reviewResult'})) $(id).value = relation && relation[field] || ''; }
     function renderCausalAudit(body) { const quality = body && body.quality; const execution = body && body.execution; const status = $('causalQuality'); if (!quality) { status.textContent = '质量状态：响应未提供审计质量字段'; status.className = 'audit-status failed'; } else { const level = quality.confidence_level || 'needs_review'; const label = level === 'verified' ? '已验证' : level === 'insufficient_evidence' ? '证据不足' : '需要人工复核'; status.textContent = `质量状态：${label} · 覆盖率 ${(Number(quality.evidence_coverage || 0) * 100).toFixed(0)}%${quality.validation_errors && quality.validation_errors.length ? ` · ${quality.validation_errors.join('、')}` : ''}`; status.className = `audit-status ${level === 'verified' ? 'verified' : level === 'insufficient_evidence' ? 'failed' : 'review'}`; } const tier = execution && (execution.model_tier || execution.model_status || execution.mode); const latency = execution && execution.latency_breakdown_ms; $('causalMeta').textContent = `完成时间：${now()} · 执行层级：${tier || 'unknown'}${latency && latency.total !== undefined ? ` · 总耗时：${latency.total}ms` : ''}`; const evidence = $('causalEvidence'); const relation = body && Array.isArray(body.relations) ? body.relations[0] : null; const spans = relation && Array.isArray(relation.evidence_spans) ? relation.evidence_spans : []; evidence.innerHTML = spans.length ? `<strong>原文证据：</strong> ${spans.map(span => `<mark data-field="${escapeHtml(span.field || '')}">${escapeHtml(span.field || '')}：${escapeHtml(span.text || '')}</mark>`).join('')}` : '<span class="empty">暂无可定位的字段证据。</span>'; }
-    function renderRRFAudit(body) { const audit = window.CompetitionAudit.normalizeRRFResponse(body); const labels = {vector:'向量检索',bm25:'BM25 词法检索',graph_2hop:'图谱 2-hop（待接入）',knowledge:'图谱兼容来源',timeline:'时间线来源'}; const status = $('rrfAuditStatus'); const fullFusion = audit.fusionMode === 'rrf_3_sources'; const modeLabel = audit.fusionMode === 'unknown' ? '后端未返回融合模式' : audit.fusionMode; const latencyLabel = audit.wallClockLatencyMs === null ? '总延迟未知' : `总延迟 ${audit.wallClockLatencyMs}ms`; if (!audit.auditComplete) { status.textContent = `来源审计不完整 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status failed'; setStage('retrieval', 'failed', '来源审计不完整'); } else if (!audit.evidencePresent) { status.textContent = `无可追溯结果 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status review'; setStage('retrieval', 'active', '未检索到证据'); } else { status.textContent = `${fullFusion ? '多来源融合完成' : '降级检索'} · ${modeLabel} · ${latencyLabel}`; status.className = `audit-status ${fullFusion ? 'verified' : 'review'}`; setStage('retrieval', 'done', fullFusion ? '来源证据完成' : `诚实降级：${modeLabel}`); } $('rrfSources').innerHTML = audit.sources.map(source => { const latency = source.latencyMs === null ? '延迟未知' : `${source.latencyMs}ms`; const count = source.candidateCount === null ? '候选数未知' : `${source.candidateCount} 个候选`; return `<div class="rrf-source" data-state="${escapeHtml(source.status)}"><strong>${escapeHtml(labels[source.name] || source.name)}</strong><span class="rrf-stat">状态：${escapeHtml(source.status)}</span><span class="rrf-stat">${escapeHtml(count)} · ${escapeHtml(latency)}</span></div>`; }).join(''); $('rrfResults').innerHTML = audit.results.length ? audit.results.map((item, index) => { const score = item.score === null ? '未知' : item.score.toFixed(6); const ranks = Object.keys(item.ranks).sort().map(source => `${labels[source] || source} #${item.ranks[source]}`).join(' · ') || '来源排名未返回'; const sourceList = item.sources.length ? item.sources.map(source => labels[source] || source).join(' + ') : '来源未返回'; return `<article class="rrf-result"><div class="rrf-result-head"><strong>#${index + 1} · ${escapeHtml(item.docId)}</strong><span>RRF ${escapeHtml(score)}</span></div><p>${escapeHtml(item.content || '后端未返回内容摘要')}</p><div class="rrf-tags">${escapeHtml(sourceList)} · ${escapeHtml(ranks)}</div></article>`; }).join('') : '<div class="empty">本次响应没有可追溯的检索结果；请检查已启用来源的数据和状态。</div>'; return audit; }
+     function renderRRFAudit(body) { const audit = window.CompetitionAudit.normalizeRRFResponse(body); const labels = {vector:'向量检索',bm25:'BM25 词法检索',graph_2hop:'图谱 2-hop',knowledge:'图谱兼容来源',timeline:'时间线来源'}; const status = $('rrfAuditStatus'); const fullFusion = audit.fusionMode === 'rrf_3_sources'; const modeLabel = audit.fusionMode === 'unknown' ? '后端未返回融合模式' : audit.fusionMode; const latencyLabel = audit.wallClockLatencyMs === null ? '总延迟未知' : `总延迟 ${audit.wallClockLatencyMs}ms`; if (!audit.auditComplete) { status.textContent = `来源审计不完整 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status failed'; setStage('retrieval', 'failed', '来源审计不完整'); } else if (!audit.evidencePresent) { status.textContent = `无可追溯结果 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status review'; setStage('retrieval', 'active', '未检索到证据'); } else { status.textContent = `${fullFusion ? '多来源融合完成' : '降级检索'} · ${modeLabel} · ${latencyLabel}`; status.className = `audit-status ${fullFusion ? 'verified' : 'review'}`; setStage('retrieval', 'done', fullFusion ? '来源证据完成' : `诚实降级：${modeLabel}`); } $('rrfSources').innerHTML = audit.sources.map(source => { const latency = source.latencyMs === null ? '延迟未知' : `${source.latencyMs}ms`; const count = source.candidateCount === null ? '候选数未知' : `${source.candidateCount} 个候选`; return `<div class="rrf-source" data-state="${escapeHtml(source.status)}"><strong>${escapeHtml(labels[source.name] || source.name)}</strong><span class="rrf-stat">状态：${escapeHtml(source.status)}</span><span class="rrf-stat">${escapeHtml(count)} · ${escapeHtml(latency)}</span></div>`; }).join(''); $('rrfResults').innerHTML = audit.results.length ? audit.results.map((item, index) => { const score = item.score === null ? '未知' : item.score.toFixed(6); const ranks = Object.keys(item.ranks).sort().map(source => `${labels[source] || source} #${item.ranks[source]}`).join(' · ') || '来源排名未返回'; const sourceList = item.sources.length ? item.sources.map(source => labels[source] || source).join(' + ') : '来源未返回'; return `<article class="rrf-result"><div class="rrf-result-head"><strong>#${index + 1} · ${escapeHtml(item.docId)}</strong><span>RRF ${escapeHtml(score)}</span></div><p>${escapeHtml(item.content || '后端未返回内容摘要')}</p><div class="rrf-tags">${escapeHtml(sourceList)} · ${escapeHtml(ranks)}</div></article>`; }).join('') : '<div class="empty">本次响应没有可追溯的检索结果；请检查已启用来源的数据和状态。</div>'; return audit; }
     function error(prefix, error) { setOutput(prefix, { error: error.message || String(error), trace_id:lifecycleTraceID, timestamp: new Date().toISOString() }); const stages = {security:'security',causal:'causal',rrf:'retrieval',unlearning:'deletion'}; if (stages[prefix]) setStage(stages[prefix], 'failed', '执行失败'); if (prefix === 'causal') { $('causalMeta').textContent = `请求失败：${now()}`; $('causalQuality').textContent = '质量状态：请求未执行'; $('causalQuality').className = 'audit-status failed'; $('causalEvidence').innerHTML = '<span class="empty">请求失败，暂无字段证据。</span>'; } }
     function headers() { if (!token) throw new Error('请先登录。令牌仅保存在当前页面内存中。'); return { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}`, 'X-Trace-ID':lifecycleTraceID }; }
     async function request(path, options = {}) { const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData; const response = await fetch(API_BASE + path, { ...options, headers:{ 'X-Trace-ID':lifecycleTraceID, ...(options.body && !isFormData ? {'Content-Type':'application/json'} : {}), ...(options.headers || {}) } }); const raw = await response.text(); let body; try { body = raw ? JSON.parse(raw) : {}; } catch (_) { body = { raw }; } if (!response.ok) throw new Error(`HTTP ${response.status}: ${body.error || body.details || raw}`); return body; }
-    function updateModeControls() { const fixtureMode = mode() === 'fixture'; for (const id of ['securityRun','researchRun','liveSeedRun','rrfRun','unlearningVerify','unlearningRun','reviewSubmit','capabilityEpisodeRun','capabilityEntityRun','capabilityEdgeRun','capabilityCommunityRun','capabilityRiskRun','capabilityLifecycleRun','capabilityMultimodalRun']) $(id).disabled = fixtureMode; $('persist').disabled = fixtureMode; $('liveRecord').readOnly = fixtureMode; $('rrfQuery').readOnly = fixtureMode; $('securityText').readOnly = fixtureMode; $('capabilityEpisodeText').readOnly = fixtureMode; $('capabilityEntityName').readOnly = fixtureMode; $('capabilityEdgeSource').readOnly = fixtureMode; $('capabilityEdgeTarget').readOnly = fixtureMode; $('capabilityEdgeRelation').readOnly = fixtureMode; $('capabilityEntityKind').disabled = fixtureMode; $('capabilityAudioPCM').readOnly = fixtureMode; $('capabilityImage').disabled = fixtureMode; $('modeBadge').title = fixtureMode ? '本模式不会发起健康检查、模型、写入、检索、Agent 或删除请求。' : ''; }
-    async function refreshStatus() { const badge = $('modeBadge'); const fixtureMode = mode() === 'fixture'; badge.textContent = fixtureMode ? '离线夹具模式 · 只读固定样例' : 'Ollama 实时 API 模式'; badge.className = `badge ${fixtureMode ? 'fixture' : 'live'}`; updateModeControls(); if (fixtureMode) { $('serviceStatus').textContent = '严格离线：不联网、不写入、不检索、不删除；仅可查看固定因果样例。'; return; } try { const response = await fetch(API_BASE + '/health', {cache:'no-store', headers:{'X-Trace-ID':lifecycleTraceID}}); if (!response.ok) throw new Error(); $('serviceStatus').textContent = '服务在线；模型可用性以因果响应的 execution.model_status 为准。'; } catch (_) { $('serviceStatus').textContent = '服务不可达；无法执行实时 API。'; } }
+    function updateModeControls() { const fixtureMode = mode() === 'fixture'; for (const id of ['securityRun','researchRun','liveSeedRun','rrfRun','unlearningVerify','unlearningRun','reviewSubmit','capabilityEpisodeRun','capabilityEntityRun','capabilityEdgeRun','capabilityCommunityRun','capabilityRiskRun','capabilityLifecycleRun','capabilityMultimodalRun']) $(id).disabled = fixtureMode; $('persist').disabled = fixtureMode; $('liveRecord').readOnly = fixtureMode; $('rrfQuery').readOnly = fixtureMode; $('securityText').readOnly = fixtureMode; $('capabilityEpisodeText').readOnly = fixtureMode; $('capabilityEntityName').readOnly = fixtureMode; $('capabilityEdgeSource').readOnly = fixtureMode; $('capabilityEdgeTarget').readOnly = fixtureMode; $('capabilityEdgeRelation').readOnly = fixtureMode; $('capabilityEntityKind').disabled = fixtureMode; $('capabilityAudioPCM').readOnly = fixtureMode; $('capabilityImage').disabled = fixtureMode; $('modeBadge').title = fixtureMode ? '本模式不会发起健康检查、模型、写入、检索、Agent 或删除请求。' : ''; const overview = $('overviewMode'); if (overview) overview.textContent = fixtureMode ? 'OFFLINE_FIXTURE · 以下为确定性合成样例' : 'LIVE · 等待受保护接口证据'; }
+    function renderFixtureOverview() {
+      updateOverviewMetric('overviewThreats', fixture.security_execution.threats.length);
+      updateOverviewMetric('overviewRelations', fixture.relations.length);
+      updateOverviewMetric('overviewSources', '0/3');
+      updateOverviewMetric('overviewTrace', fixture.trace_id);
+      setFlow('security', 'done', '1 条待复核威胁');
+      setFlow('causal', 'done', '1 条候选关系');
+      setFlow('storage', 'active', 'fixture 未写入');
+      setFlow('retrieval', 'active', 'fixture 未检索');
+      setFlow('deletion', 'active', 'fixture 未删除');
+      const profiles = ['regex_only','asdf','asdf_casia','asdf_casia_pccm'].map((profile, index) => ({ profile, decision:index < 2 ? 'review' : 'redact', confidence:0.72 + index * 0.05, layers:[{layer:'normalization',match_count:index ? 1 : 0},{layer:'context',match_count:index > 1 ? 1 : 0}], early_stop_reason:'fixture_only', latency_ms:0 }));
+      const securityBody = { trace_id:fixture.trace_id, pipeline_version:'fixture_security_demo_v1', profiles, execution_mode:'offline_fixture', evidence_level:'controlled_prototype' };
+      renderSecurityProfiles(securityBody); setOutput('security', securityBody); setOutput('causal', fixture);
+      const retrievalBody = { trace_id:fixture.trace_id, retrieval_metadata:{ retrieval_fusion_mode:'not_run', source_statuses:{vector:'skipped',knowledge:'skipped',timeline:'skipped'}, source_latency_ms:{vector:0,knowledge:0,timeline:0}, source_candidate_counts:{vector:0,knowledge:0,timeline:0}, wall_clock_latency_ms:0 }, contexts:[] };
+      setOutput('rrf', retrievalBody);
+      $('rrfMeta').textContent = 'offline_fixture · 没有执行真实检索，不构成 RRF 成绩';
+      $('unlearningMeta').textContent = 'offline_fixture · 删除操作被禁止';
+      $('unlearningOutput').textContent = JSON.stringify({execution_mode:'offline_fixture',decision:'blocked',reason:'fixture 禁止写入与删除',trace_id:fixture.trace_id}, null, 2);
+      $('unlearningOutput').classList.remove('empty');
+    }
+    async function refreshStatus() { const badge = $('modeBadge'); const fixtureMode = mode() === 'fixture'; badge.textContent = fixtureMode ? '离线夹具模式 · 只读固定样例' : 'Ollama 实时 API 模式'; badge.className = `badge ${fixtureMode ? 'fixture' : 'live'}`; updateModeControls(); if (fixtureMode) { $('serviceStatus').textContent = '严格离线：不联网、不写入、不检索、不删除；以下证据均标记为 offline_fixture。'; renderFixtureOverview(); return; } try { const response = await fetch(API_BASE + '/health', {cache:'no-store', headers:{'X-Trace-ID':lifecycleTraceID}}); if (!response.ok) throw new Error(); $('serviceStatus').textContent = '服务在线；模型可用性以因果响应的 execution.model_status 为准。'; } catch (_) { $('serviceStatus').textContent = '服务不可达；无法执行实时 API。'; } }
     function requireEvalScope() { if ($('userId').value.trim() !== EVAL_USER) throw new Error(`此页面只允许评测用户 ${EVAL_USER}。`); }
     async function refreshEvidenceSummary() {
       const status = document.getElementById('evidenceLifecycleStatus');
@@ -363,6 +915,223 @@
     $('certificateHTML').addEventListener('click', () => downloadCertificate('html'));
     $('clock').textContent = `控制台时间：${now()}`; refreshStatus(); setInterval(refreshStatus, 30000);
     announceAuthReady();
+
+    // 初始化ECharts图表 —— 必须等统一主题应用、布局稳定后再初始化；
+    // 否则 main 仍是 12 列栅格，flowboard 被压缩到 ~60px，图表会挤成一团
+    let chartsReady = false;
+    function initCharts() {
+      if (chartsReady || typeof echarts === 'undefined') return;
+      chartsReady = true;
+      // 主链路流程图 —— 节点坐标按容器实际尺寸动态分布，避免挤在左上角
+      const flowDom = document.getElementById('mainFlowChart');
+      const mainFlowChart = echarts.init(flowDom);
+      const flowNodes = [
+        { name: '🛡️\n安全判定', color: '#00d8ff', glow: 'rgba(0,216,255,0.6)' },
+        { name: '🔍\n因果证据', color: '#00ffa8', glow: 'rgba(0,255,168,0.6)' },
+        { name: '💾\n三存储', color: '#ffb020', glow: 'rgba(255,176,32,0.6)' },
+        { name: '🔎\nRRF检索', color: '#2f6dff', glow: 'rgba(47,109,255,0.6)' },
+        { name: '🗑️\n删除证明', color: '#ff4d6a', glow: 'rgba(255,77,106,0.6)' }
+      ];
+      function buildFlowOption() {
+        const w = flowDom.clientWidth || 1200;
+        const h = flowDom.clientHeight || 420;
+        const step = w / flowNodes.length;
+        const size = Math.max(52, Math.min(92, Math.round(step * 0.56)));
+        const y = Math.round(h * 0.58);
+        const data = flowNodes.map((n, i) => ({
+          name: n.name,
+          x: Math.round(step * (i + 0.5)),
+          y: y,
+          itemStyle: { color: n.color, shadowBlur: 20, shadowColor: n.glow }
+        }));
+        const links = [];
+        for (let i = 0; i < flowNodes.length - 1; i++) {
+          links.push({
+            source: flowNodes[i].name,
+            target: flowNodes[i + 1].name,
+            lineStyle: { color: flowNodes[i].color, width: 4, shadowBlur: 10, shadowColor: flowNodes[i].glow }
+          });
+        }
+        return {
+          backgroundColor: 'transparent',
+          title: {
+            text: '主链 5 阶段流程',
+            left: 'center',
+            textStyle: {
+              color: '#00d8ff',
+              fontSize: 20,
+              fontWeight: 700,
+              textShadowColor: 'rgba(0,216,255,0.8)',
+              textShadowBlur: 12
+            }
+          },
+          tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(6,28,54,0.95)',
+            borderColor: '#00d8ff',
+            borderWidth: 1,
+            textStyle: { color: '#d6ecff', fontSize: 14 }
+          },
+          series: [{
+            type: 'graph',
+            layout: 'none',
+            symbolSize: size,
+            roam: false,
+            label: {
+              show: true,
+              fontSize: 16,
+              color: '#d6ecff',
+              fontWeight: 600,
+              textShadowColor: 'rgba(0,216,255,0.4)',
+              textShadowBlur: 6
+            },
+            edgeSymbol: ['none', 'arrow'],
+            edgeSymbolSize: [0, 18],
+            edgeLabel: {
+              fontSize: 14,
+              color: '#6b8cad'
+            },
+            data: data,
+            links: links,
+            lineStyle: { opacity: 0.9, curveness: 0 }
+          }]
+        };
+      }
+      mainFlowChart.setOption(buildFlowOption());
+
+      // 性能监控图表 - 赛博朋克风格增强
+      const performanceChart = echarts.init(document.getElementById('performanceChart'));
+      const perfOption = {
+        backgroundColor: 'transparent',
+        title: {
+          text: '阶段耗时监控',
+          left: 'center',
+          textStyle: {
+            color: '#00d8ff',
+            fontSize: 20,
+            fontWeight: 700,
+            textShadowColor: 'rgba(0,216,255,0.8)',
+            textShadowBlur: 12
+          }
+        },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          backgroundColor: 'rgba(6,28,54,0.95)',
+          borderColor: '#00d8ff',
+          borderWidth: 1,
+          textStyle: { color: '#d6ecff', fontSize: 14 }
+        },
+        legend: {
+          bottom: 12,
+          textStyle: { color: '#6b8cad', fontSize: 14 }
+        },
+        grid: {
+          left: '4%',
+          right: '4%',
+          bottom: '18%',
+          top: '18%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          data: ['安全判定', '因果证据', '三存储', 'RRF检索', '删除证明'],
+          axisLabel: {
+            color: '#6b8cad',
+            fontSize: 14,
+            fontWeight: 500
+          },
+          axisLine: {
+            lineStyle: {
+              color: 'rgba(0,216,255,0.4)',
+              width: 2
+            }
+          }
+        },
+        yAxis: {
+          type: 'value',
+          name: '耗时(ms)',
+          nameTextStyle: {
+            color: '#6b8cad',
+            fontSize: 14,
+            fontWeight: 500
+          },
+          axisLabel: {
+            color: '#6b8cad',
+            fontSize: 14
+          },
+          splitLine: {
+            lineStyle: {
+              color: 'rgba(0,168,255,0.15)',
+              width: 1
+            }
+          }
+        },
+        series: [
+          {
+            name: '平均耗时',
+            type: 'bar',
+            data: [120, 340, 280, 450, 180],
+            barWidth: '50%',
+            itemStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#00d8ff' },
+                { offset: 1, color: '#0a94c4' }
+              ]),
+              borderRadius: [10, 10, 0, 0],
+              shadowBlur: 15,
+              shadowColor: 'rgba(0,216,255,0.5)'
+            },
+            label: {
+              show: true,
+              position: 'top',
+              color: '#00ffa8',
+              fontSize: 16,
+              fontWeight: 700,
+              textShadowColor: 'rgba(0,255,168,0.8)',
+              textShadowBlur: 10
+            }
+          },
+          {
+            name: 'P95耗时',
+            type: 'line',
+            data: [180, 520, 420, 680, 260],
+            lineStyle: {
+              color: '#ffb020',
+              width: 4,
+              shadowBlur: 12,
+              shadowColor: 'rgba(255,176,32,0.6)'
+            },
+            itemStyle: {
+              color: '#ffb020',
+              borderWidth: 3,
+              borderColor: '#fff',
+              shadowBlur: 10,
+              shadowColor: 'rgba(255,176,32,0.6)'
+            },
+            symbol: 'circle',
+            symbolSize: 10
+          }
+        ]
+      };
+      performanceChart.setOption(perfOption);
+
+      window.addEventListener('resize', () => {
+        mainFlowChart.resize();
+        mainFlowChart.setOption(buildFlowOption());
+        performanceChart.resize();
+      });
+      // 主题应用或布局变化导致容器尺寸改变时，自动重新布局
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          mainFlowChart.resize();
+          mainFlowChart.setOption(buildFlowOption());
+          performanceChart.resize();
+        }).observe(flowDom);
+      }
+    }
+    if (document.readyState === 'complete') initCharts();
+    else window.addEventListener('load', initCharts);
   })();
   </script>
 </body>

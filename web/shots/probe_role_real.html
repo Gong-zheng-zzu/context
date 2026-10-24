@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DOM Probe - role_selection</title></head>
+<body style="margin:0;padding:20px;font-family:monospace;font-size:12px;background:#000;color:#0f0">
+<pre id="out">Loading...</pre>
+<iframe id="f" src="../role_selection.html" style="position:absolute;left:-9999px;width:1600px;height:1400px"></iframe>
+<script>
+setTimeout(() => {
+  const f = document.getElementById('f').contentDocument;
+  const cards = f.querySelectorAll('.role-card');
+  const titles = f.querySelectorAll('.role-title');
+  const descs = f.querySelectorAll('.role-desc');
+  const body = f.body;
+  let r = '';
+  r += 'body: ' + JSON.stringify({
+    bg: getComputedStyle(body).backgroundColor,
+    color: getComputedStyle(body).color,
+    w: body.getBoundingClientRect().width,
+    h: body.getBoundingClientRect().height
+  }) + '\n\n';
+  cards.forEach((c, i) => {
+    const cs = getComputedStyle(c);
+    const box = c.getBoundingClientRect();
+    r += `card${i}: bg=${cs.backgroundColor}, color=${cs.color}, box=${box.width}x${box.height}, top=${Math.round(box.top)}\n`;
+  });
+  r += '\n';
+  titles.forEach((t, i) => {
+    const cs = getComputedStyle(t);
+    const box = t.getBoundingClientRect();
+    r += `title${i}: text="${t.textContent.trim()}", fontSize=${cs.fontSize}, color=${cs.color}, box=${box.width}x${box.height}\n`;
+  });
+  r += '\n';
+  descs.forEach((d, i) => {
+    const cs = getComputedStyle(d);
+    const box = d.getBoundingClientRect();
+    r += `desc${i}: text="${d.textContent.trim().slice(0,20)}...", fontSize=${cs.fontSize}, color=${cs.color}, opacity=${cs.opacity}\n`;
+  });
+  document.getElementById('out').textContent = r;
+}, 3500);
+</script>
+</body>
+</html>

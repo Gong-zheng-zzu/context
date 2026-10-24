@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGENT 记忆安全指挥中心</title>
+<style>
+  :root {
+    --bg: #03080f;
+    --cyan: #4aa8d4;
+    --cyan-dim: #0a94c4;
+    --blue: #2f6dff;
+    --green: #45b98a;
+    --green-dim: #0fa86e;
+    --purple: #8a7bb8;
+    --amber: #c9963f;
+    --red: #c25d6f;
+    --text: #d6ecff;
+    --muted: #6b8cad;
+    --line: rgba(0, 168, 255, 0.34);
+    --line-bright: rgba(0, 214, 255, 0.62);
+    --mono: Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 70% 45% at 18% 0%, rgba(0, 96, 190, 0.30), transparent 62%),
+      radial-gradient(ellipse 60% 40% at 84% 96%, rgba(0, 130, 180, 0.16), transparent 64%),
+      radial-gradient(circle at 50% 42%, rgba(0, 140, 220, 0.10), transparent 55%),
+      linear-gradient(rgba(0, 130, 210, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 130, 210, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 13px;
+    overflow-x: hidden;
+  }
+  /* 背景星点 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 22%, rgba(0,214,255,.85), transparent),
+      radial-gradient(1.2px 1.2px at 78% 14%, rgba(0,214,255,.6), transparent),
+      radial-gradient(1.6px 1.6px at 34% 76%, rgba(120,200,255,.5), transparent),
+      radial-gradient(1.2px 1.2px at 62% 88%, rgba(69, 185, 138,.45), transparent),
+      radial-gradient(1.3px 1.3px at 90% 58%, rgba(0,214,255,.55), transparent),
+      radial-gradient(1.1px 1.1px at 46% 34%, rgba(138, 123, 184,.4), transparent),
+      radial-gradient(1.5px 1.5px at 8% 62%, rgba(0,214,255,.4), transparent),
+      radial-gradient(1.1px 1.1px at 70% 42%, rgba(120,200,255,.45), transparent);
+  }
+
+  /* ================= 顶部 ================= */
+  header {
+    position: relative; z-index: 10;
+    padding: 8px 18px 0;
+    background: linear-gradient(180deg, rgba(0, 70, 130, 0.42), rgba(3, 8, 15, 0.6));
+    border-bottom: 1px solid var(--line);
+  }
+  .top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "nav nav nav" "left title right";
+    align-items: center;
+    gap: 8px 14px;
+    padding-bottom: 8px;
+  }
+  .top-nav {
+    grid-area: nav;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 4px 0 9px;
+    border-bottom: 1px solid rgba(0, 150, 230, .18);
+  }
+  .top-nav span {
+    font-size: 15px; color: #9dc4e0; padding: 7px 13px;
+    cursor: default; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .top-nav span.on {
+    color: #eafaff; border-color: var(--line-bright);
+    background: linear-gradient(180deg, rgba(0,180,255,.20), rgba(0,120,200,.06));
+    box-shadow: 0 0 12px rgba(0,200,255,.28), inset 0 0 10px rgba(0,180,255,.12);
+  }
+  .title-wrap { grid-area: title; grid-column: 2; grid-row: 2; text-align: center; min-width: 240px; }
+  .title-wrap h1 {
+    margin: 0; font-size: 21px; letter-spacing: 6px; font-weight: 700;
+    color: #f2fbff;
+    text-shadow: 0 0 6px #fff, 0 0 18px var(--cyan), 0 0 34px rgba(0,180,255,.75);
+  }
+  .title-wrap .en {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 2.6px;
+    color: var(--cyan-dim); margin-top: 2px;
+  }
+  .side-links { grid-area: right; grid-column: 3; grid-row: 2; justify-self: end; display: flex; gap: 4px; }
+  .side-links span {
+    font-size: 11.5px; color: #8fb6d1; padding: 3px 8px; cursor: default; white-space: nowrap;
+  }
+  .side-links span:hover { color: var(--cyan); }
+  /* 状态条 */
+  .status-strip {
+    display: flex; gap: 26px; flex-wrap: wrap; align-items: center;
+    padding: 5px 0 7px;
+    border-top: 1px solid rgba(0, 150, 230, 0.16);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 1px; color: #7fa8c6;
+  }
+  .status-strip b { color: var(--green); font-weight: 500; text-shadow: 0 0 8px rgba(69, 185, 138,.7); }
+  .status-strip .id { margin-left: auto; color: var(--cyan-dim); }
+  .dot {
+    display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 7px var(--green); margin-right: 6px;
+    vertical-align: 1px;
+  }
+
+  /* ================= 网格 ================= */
+  main {
+    position: relative; z-index: 5;
+    display: grid; gap: 10px; padding: 10px 12px 6px;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: stretch;
+  }
+  .panel {
+    position: relative;
+    background: linear-gradient(168deg, rgba(6, 28, 54, 0.94) 0%, rgba(4, 15, 30, 0.90) 55%, rgba(3, 12, 24, 0.94) 100%);
+    border: 1px solid var(--line);
+    box-shadow:
+      inset 0 1px 0 rgba(120, 220, 255, 0.10),
+      inset 0 0 46px rgba(0, 110, 200, 0.09),
+      0 0 20px rgba(0, 140, 220, 0.10);
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  /* 四角 */
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 3;
+  }
+  .panel::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan);
+    box-shadow: -2px -2px 10px rgba(74, 168, 212, 0.55);
+  }
+  .panel::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan);
+    box-shadow: 2px 2px 10px rgba(74, 168, 212, 0.55);
+  }
+  /* 标题栏：渐变色块 + 底部高亮条 */
+  .panel-hd {
+    position: relative;
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 6px 12px 7px;
+    background: linear-gradient(90deg, rgba(0, 150, 230, 0.30) 0%, rgba(0, 105, 180, 0.12) 58%, transparent 100%);
+    border-bottom: 1px solid rgba(0, 180, 255, 0.24);
+    flex-shrink: 0;
+  }
+  .panel-hd::after {
+    content: ""; position: absolute; left: 0; bottom: -1px;
+    width: 92px; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    box-shadow: 0 0 9px var(--cyan);
+  }
+  .panel-hd h2 {
+    margin: 0; font-size: 13px; font-weight: 600; color: #eef9ff;
+    text-shadow: 0 0 10px rgba(0, 200, 255, 0.6);
+    white-space: nowrap;
+  }
+  .panel-hd .en {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; color: #4f7f9f;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .panel-bd { padding: 10px 12px 12px; flex: 1; min-height: 0; overflow: auto; }
+
+  /* ================= 通用数据元素 ================= */
+  .flip-row { display: flex; gap: 7px; justify-content: center; align-items: center; }
+  .flip {
+    width: 40px; height: 50px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(0, 130, 210, 0.30), rgba(0, 45, 90, 0.50));
+    border: 1px solid rgba(0, 210, 255, 0.52);
+    border-radius: 2px;
+    font-family: var(--mono); font-size: 30px; font-weight: 700;
+    color: #86ecff;
+    text-shadow: 0 0 14px rgba(74, 168, 212, 0.95);
+    box-shadow: 0 0 12px rgba(0, 190, 255, 0.28), inset 0 0 16px rgba(74, 168, 212, 0.16);
+  }
+  .flip.unit { font-size: 20px; color: var(--cyan); }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kpi {
+    padding: 7px 10px; min-width: 0;
+    border: 1px solid rgba(0, 150, 220, 0.26);
+    background: linear-gradient(180deg, rgba(0, 120, 200, 0.14), rgba(2, 10, 20, 0.55));
+    position: relative;
+  }
+  .kpi::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: var(--cyan); opacity: .45;
+  }
+  .kpi .k {
+    font-size: 10px; color: var(--muted); letter-spacing: .5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kpi .v {
+    font-family: var(--mono); font-size: 22px; font-weight: 700; line-height: 1.2;
+    color: var(--cyan); text-shadow: 0 0 14px rgba(74, 168, 212, 0.75);
+  }
+  .kpi .v.g { color: var(--green); text-shadow: 0 0 14px rgba(69, 185, 138, .7); }
+  .kpi .v.a { color: var(--amber); text-shadow: 0 0 14px rgba(201, 150, 63, .7); }
+  .kpi .v.p { color: var(--purple); text-shadow: 0 0 14px rgba(138, 123, 184, .7); }
+
+  /* 横向条形图 */
+  .bars { display: flex; flex-direction: column; gap: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 7px; }
+  .bar-row .lab {
+    width: 74px; flex-shrink: 0; font-size: 10.5px; color: #8fb6d1;
+    text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bar-track {
+    flex: 1; height: 8px; position: relative;
+    background: rgba(0, 60, 105, 0.45);
+    border: 1px solid rgba(0, 140, 210, 0.24);
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(69, 185, 138, 0.30), var(--green));
+    box-shadow: 0 0 10px rgba(69, 185, 138, 0.6);
+    transition: width .5s ease;
+  }
+  .bar-fill.cy { background: linear-gradient(90deg, rgba(74, 168, 212, .28), var(--cyan)); box-shadow: 0 0 10px rgba(74, 168, 212,.6); }
+  .bar-row .num {
+    width: 26px; flex-shrink: 0; text-align: right;
+    font-family: var(--mono); font-size: 10.5px; color: var(--cyan);
+  }
+
+  /* 柱状图 */
+  .cols {
+    display: flex; align-items: flex-end; gap: 6px;
+    height: 92px; padding-top: 6px;
+    border-bottom: 1px solid rgba(0, 150, 220, 0.28);
+  }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .col .bar {
+    width: 100%; max-width: 22px;
+    background: linear-gradient(180deg, var(--cyan), rgba(0, 120, 200, 0.22));
+    box-shadow: 0 0 10px rgba(74, 168, 212, 0.5);
+    position: relative; min-height: 2px;
+    transition: height .5s ease;
+  }
+  .col .bar.g { background: linear-gradient(180deg, var(--green), rgba(0, 130, 90, 0.2)); box-shadow: 0 0 10px rgba(69, 185, 138,.5); }
+  .col .x { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 4px; }
+
+  /* 环形图 */
+  .donut-wrap { display: flex; align-items: center; gap: 12px; }
+  .donut { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+  .donut svg { transform: rotate(-90deg); display: block; }
+  .donut .center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .donut .center .n {
+    font-family: var(--mono); font-size: 19px; font-weight: 700; color: #eafaff;
+    text-shadow: 0 0 12px rgba(74, 168, 212, .8);
+  }
+  .donut .center .t { font-size: 9px; color: var(--muted); letter-spacing: .5px; }
+  .legend { display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; min-width: 0; }
+  .legend div { display: flex; align-items: center; gap: 6px; color: #9fc3dc; white-space: nowrap; }
+  .legend i { width: 8px; height: 8px; flex-shrink: 0; display: inline-block; }
+
+  /* 仪表盘 */
+  .gauge { position: relative; width: 100%; max-width: 190px; margin: 0 auto; }
+  .gauge .val {
+    position: absolute; left: 0; right: 0; bottom: 6px; text-align: center;
+    font-family: var(--mono); font-size: 26px; font-weight: 700;
+    color: #eafaff; text-shadow: 0 0 18px rgba(74, 168, 212, .9);
+  }
+  .gauge .lbl {
+    position: absolute; left: 0; right: 0; bottom: -8px; text-align: center;
+    font-size: 9.5px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th {
+    text-align: left; padding: 4px 6px; font-weight: 500; font-size: 9.5px;
+    color: var(--muted); letter-spacing: .8px; border-bottom: 1px solid rgba(0, 150, 220, .26);
+  }
+  td {
+    padding: 4px 6px; border-bottom: 1px solid rgba(0, 110, 180, .16);
+    font-family: var(--mono); font-size: 10.5px;
+  }
+  tr:hover td { background: rgba(0, 150, 230, .08); }
+
+  .tag {
+    display: inline-block; padding: 0 6px; font-size: 9.5px; font-family: var(--mono);
+    border: 1px solid; border-radius: 2px; line-height: 16px;
+  }
+  .tag.ok { color: var(--green); border-color: rgba(69, 185, 138,.45); background: rgba(69, 185, 138,.08); }
+  .tag.warn { color: var(--amber); border-color: rgba(201, 150, 63,.45); background: rgba(201, 150, 63,.08); }
+  .tag.bad { color: var(--red); border-color: rgba(194, 93, 111,.45); background: rgba(194, 93, 111,.08); }
+  .tag.info { color: var(--cyan); border-color: rgba(74, 168, 212,.45); background: rgba(74, 168, 212,.08); }
+
+  /* 控件 */
+  textarea, input[type=text] {
+    width: 100%; padding: 6px 9px;
+    background: rgba(1, 8, 16, 0.9);
+    border: 1px solid rgba(0, 150, 220, 0.32);
+    color: var(--text); font-family: inherit; font-size: 11.5px;
+    border-radius: 2px; resize: vertical;
+  }
+  textarea:focus, input:focus {
+    outline: none; border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(74, 168, 212, .22), inset 0 0 16px rgba(0, 140, 220, .14);
+  }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  button {
+    padding: 5px 14px; font-size: 11.5px; font-family: inherit; cursor: pointer;
+    color: #8ceaff; background: linear-gradient(180deg, rgba(0, 150, 220, .26), rgba(0, 80, 150, .14));
+    border: 1px solid rgba(0, 210, 255, 0.44);
+    border-radius: 2px; letter-spacing: .4px; transition: all .16s;
+  }
+  button:hover {
+    color: #fff; background: linear-gradient(180deg, rgba(0, 200, 255, .38), rgba(0, 120, 190, .22));
+    box-shadow: 0 0 16px rgba(74, 168, 212, .45);
+  }
+  button.ghost {
+    color: #7fa8c6; border-color: rgba(0, 130, 200, .3); background: transparent;
+  }
+  button.ghost:hover { color: var(--cyan); border-color: rgba(0, 210, 255, .5); }
+
+  .out {
+    margin-top: 8px; padding: 8px 10px;
+    background: rgba(1, 7, 14, 0.8);
+    border: 1px solid rgba(0, 140, 210, 0.22);
+    border-left: 2px solid var(--cyan);
+    font-size: 11px; white-space: pre-wrap; word-break: break-word;
+    display: none; max-height: 190px; overflow: auto;
+    font-family: var(--mono);
+  }
+  .out.show { display: block; }
+
+  .imgs { display: flex; gap: 8px; margin-top: 8px; }
+  .imgs figure { margin: 0; flex: 1; min-width: 0; }
+  .imgs img { width: 100%; display: block; border: 1px solid rgba(0, 150, 220, .3); background: #010810; }
+  .imgs figcaption {
+    font-family: var(--mono); font-size: 9px; color: var(--muted);
+    margin-top: 3px; letter-spacing: .6px; text-align: center;
+  }
+
+  /* 底部 */
+  footer {
+    position: relative; z-index: 5;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 5px 18px 8px;
+    border-top: 1px solid rgba(0, 150, 230, .20);
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: .9px; color: #5d86a6;
+  }
+  footer b { color: var(--cyan); font-weight: 500; }
+
+  /* 栅格跨度 */
+  .c3 { grid-column: span 3; }
+  .c4 { grid-column: span 4; }
+  .c5 { grid-column: span 5; }
+  .c6 { grid-column: span 6; }
+  .c7 { grid-column: span 7; }
+  .c8 { grid-column: span 8; }
+
+  @media (max-width: 1280px) {
+    .c3, .c4, .c5 { grid-column: span 6; }
+    .c6, .c7, .c8 { grid-column: span 12; }
+    .top-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: "nav nav nav" "left title right";
+      gap: 8px 14px;
+    }
+    .top-nav {
+      grid-area: nav;
+      width: 100%;
+      justify-content: flex-start;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding: 4px 0 9px;
+      border-bottom: 1px solid rgba(0, 150, 230, .18);
+    }
+    .top-nav span { flex: 0 0 auto; font-size: 15px; padding: 7px 13px; }
+    .title-wrap { grid-area: title; grid-column: 2; grid-row: 2; }
+    .title-wrap h1 { font-size: 18px; letter-spacing: 3px; }
+    .side-links { grid-area: right; grid-column: 3; grid-row: 2; justify-self: end; }
+  }
+
+  @media (max-width: 768px) {
+    .top-row { grid-template-columns: 1fr; grid-template-areas: "nav" "title" "right"; }
+    .title-wrap, .side-links { grid-column: 1; grid-row: auto; justify-self: center; }
+    .side-links { width: 100%; justify-content: center; }
+  }
+</style>
+<script src="js/unified-nav.js" defer></script>
+<script src="js/config.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="top-nav" id="unifiedNav">
+      <span class="on">记忆防护</span>
+      <span>写入过滤</span>
+      <span>作用域隔离</span>
+      <span>多模态脱敏</span>
+      <span>遗忘审计</span>
+      <span>链路取证</span>
+    </div>
+    <div class="title-wrap">
+      <h1>AGENT 记忆安全指挥中心</h1>
+      <div class="en">AGENT MEMORY-PATH SECURITY OPERATIONS CENTER</div>
+    </div>
+    <div class="side-links">
+      <span>记忆写入</span>
+      <span>影像脱敏</span>
+      <span>声纹剥离</span>
+      <span>归档验证</span>
+      <span>用户中心</span>
+    </div>
+  </div>
+  <div class="status-strip">
+    <span><i class="dot"></i>WRITE GUARD <b>ONLINE</b></span>
+    <span><i class="dot"></i>JWT SCOPE <b>ENFORCED</b></span>
+    <span><i class="dot"></i>ASDF ARCHIVE <b>READY</b></span>
+    <span class="id">ID: PHYSICIAN (USER)</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 左：逐层命中分布 -->
+  <section class="panel c3">
+    <div class="panel-hd">
+      <h2>写入过滤 · 逐层命中</h2>
+      <span class="en">LAYER HITS</span>
+    </div>
+    <div class="panel-bd">
+      <div id="layerBars" class="bars">
+        <div class="bar-row"><div class="lab">待检测</div><div class="bar-track"><div class="bar-fill cy" style="width:4%"></div></div><div class="num">-</div></div>
+      </div>
+      <textarea id="filterText" rows="2" style="margin-top:9px" placeholder="待写入记忆的文本...">联系张阿姨 13812345678，病历在 192.168.1.20，令牌 eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.abc</textarea>
+      <div class="row">
+        <button onclick="runFilter()">执行写入检测</button>
+        <button class="ghost" onclick="clearFilter()">清空</button>
+      </div>
+      <div id="filterResult" class="out"></div>
+    </div>
+  </section>
+
+  <!-- 中：核心指标 + 安全指数 -->
+  <section class="panel c6">
+    <div class="panel-hd">
+      <h2>记忆安全核心指标</h2>
+      <span class="en">CORE SECURITY METRICS</span>
+    </div>
+    <div class="panel-bd">
+      <div class="flip-row" style="margin-bottom:10px">
+        <div class="flip" id="f1">0</div>
+        <div class="flip" id="f2">0</div>
+        <div class="flip" id="f3">0</div>
+        <div class="flip" id="f4">0</div>
+        <div class="flip unit">条</div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">今日写入记忆</div><div class="v" id="kWrite">0</div></div>
+        <div class="kpi"><div class="k">拦截敏感条目</div><div class="v a" id="kBlock">0</div></div>
+        <div class="kpi"><div class="k">冷层归档</div><div class="v p" id="kCold">0</div></div>
+        <div class="kpi"><div class="k">归档校验一致</div><div class="v g" id="kOk">0</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:10px;margin-top:8px">
+        <div class="gauge" style="flex:1">
+          <svg viewBox="0 0 200 108" width="100%">
+            <defs>
+              <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#45b98a"/>
+                <stop offset="55%" stop-color="#4aa8d4"/>
+                <stop offset="100%" stop-color="#8a7bb8"/>
+              </linearGradient>
+            </defs>
+            <path d="M18,98 A82,82 0 0,1 182,98" fill="none" stroke="rgba(0,90,150,.30)" stroke-width="13"/>
+            <path id="gaugeArc" d="M18,98 A82,82 0 0,1 182,98" fill="none"
+                  stroke="url(#gg)" stroke-width="13" stroke-linecap="round"
+                  stroke-dasharray="258" stroke-dashoffset="60"
+                  style="filter:drop-shadow(0 0 8px rgba(74, 168, 212,.7))"/>
+          </svg>
+          <div class="val" id="gaugeVal">--</div>
+          <div class="lbl">SECURITY INDEX</div>
+        </div>
+        <div class="legend" style="flex:1;padding-bottom:12px">
+          <div><i style="background:#45b98a"></i>写入防护</div>
+          <div><i style="background:#4aa8d4"></i>作用域隔离</div>
+          <div><i style="background:#8a7bb8"></i>遗忘与归档</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：风险类型 TOP -->
+  <section class="panel c3">
+    <div class="panel-hd">
+      <h2>命中类型 TOP</h2>
+      <span class="en">RISK TYPES</span>
+    </div>
+    <div class="panel-bd">
+      <div id="riskBars" class="bars">
+        <div class="bar-row"><div class="lab">暂无数据</div><div class="bar-track"><div class="bar-fill cy" style="width:4%"></div></div><div class="num">-</div></div>
+      </div>
+      <div style="margin-top:11px">
+        <div class="legend">
+          <div><i style="background:#45b98a"></i>PII 证件 / 号码</div>
+          <div><i style="background:#4aa8d4"></i>凭证 / 密钥</div>
+          <div><i style="background:#8a7bb8"></i>内网 / 路径</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 图像脱敏 -->
+  <section class="panel c4">
+    <div class="panel-hd">
+      <h2>多模态脱敏</h2>
+      <span class="en">VISION REDACTION</span>
+    </div>
+    <div class="panel-bd">
+      <div class="row" style="margin-top:0">
+        <button onclick="runVision()">生成并脱敏</button>
+        <span class="tag info" id="visionMethod" style="display:none"></span>
+      </div>
+      <div id="visionResult" class="out"></div>
+      <div class="imgs" id="visionImages"></div>
+    </div>
+  </section>
+
+  <!-- 声纹剥离 -->
+  <section class="panel c4">
+    <div class="panel-hd">
+      <h2>声纹剥离 · 可链接性</h2>
+      <span class="en">VOICEPRINT STRIPPING</span>
+    </div>
+    <div class="panel-bd">
+      <div class="row" style="margin-top:0"><button onclick="runAudio()">运行分析</button></div>
+      <div class="donut-wrap" style="margin-top:10px">
+        <div class="donut">
+          <svg width="104" height="104" viewBox="0 0 104 104">
+            <circle cx="52" cy="52" r="42" fill="none" stroke="rgba(0,90,150,.28)" stroke-width="10"/>
+            <circle id="donutArc" cx="52" cy="52" r="42" fill="none"
+                    stroke="#45b98a" stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="264" stroke-dashoffset="264"
+                    style="filter:drop-shadow(0 0 7px rgba(69, 185, 138,.75))"/>
+          </svg>
+          <div class="center">
+            <div class="n" id="donutVal">--</div>
+            <div class="t">可链接性</div>
+          </div>
+        </div>
+        <div class="legend" id="audioLegend">
+          <div>匿名化前 <b id="beforeVal" style="color:#4aa8d4;font-family:var(--mono)">--</b></div>
+          <div>匿名化后 <b id="afterVal" style="color:#45b98a;font-family:var(--mono)">--</b></div>
+          <div>下降 <b id="reductionVal" style="color:#c9963f;font-family:var(--mono)">--</b></div>
+        </div>
+      </div>
+      <div id="audioResult" class="out"></div>
+    </div>
+  </section>
+
+  <!-- 记忆分层 -->
+  <section class="panel c4">
+    <div class="panel-hd">
+      <h2>记忆生命周期</h2>
+      <span class="en">TIERED LIFECYCLE</span>
+    </div>
+    <div class="panel-bd">
+      <input type="text" id="memoryText" placeholder="记忆内容" value="老人今日晨练后血压 138/86，主诉轻度头晕">
+      <div class="row">
+        <button onclick="addMemory()">登记</button>
+        <button class="ghost" onclick="runCycle()">调度一轮</button>
+        <button class="ghost" onclick="refreshState()">刷新</button>
+      </div>
+      <div class="cols" id="tierCols" style="margin-top:10px"></div>
+      <div id="tieredTable" style="margin-top:8px"></div>
+      <div id="tieredResult" class="out"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>PIPELINE: <b>ASDF + CASIA + PCCM</b></span>
+  <span>SCOPE: <b>TENANT / WORKSPACE / SESSION</b></span>
+  <span>ARCHIVE: <b>ASDF · LZ4 · SHA-256</b></span>
+  <span>© 2026 AGENT MEMORY SECURITY</span>
+</footer>
+
+<script>
+const API = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
+const state = { written: 0, blocked: 0, cold: 0, ok: 0 };
+
+async function post(p, body) {
+  const r = await fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function get(p) {
+  const r = await fetch(API + p);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function show(id, html) { const el = document.getElementById(id); el.innerHTML = html; el.classList.add('show'); }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+/* 翻牌数字 */
+function setFlip(n) {
+  const s = String(Math.min(9999, n)).padStart(4, '0');
+  for (let i = 0; i < 4; i++) document.getElementById('f' + (i + 1)).textContent = s[i];
+}
+/* 仪表盘：offset = 258 * (1 - ratio) */
+function setGauge(ratio) {
+  const arc = document.getElementById('gaugeArc');
+  arc.setAttribute('stroke-dashoffset', String(258 * (1 - Math.max(0, Math.min(1, ratio)))));
+  document.getElementById('gaugeVal').textContent = Math.round(ratio * 100) + '%';
+}
+function refreshKPI() {
+  setFlip(state.written + state.blocked);
+  document.getElementById('kWrite').textContent = state.written;
+  document.getElementById('kBlock').textContent = state.blocked;
+  document.getElementById('kCold').textContent = state.cold;
+  document.getElementById('kOk').textContent = state.ok;
+  const total = state.written + state.blocked;
+  setGauge(total === 0 ? 1 : Math.max(0.02, state.ok / Math.max(1, state.cold || 1)));
+}
+
+/* ---------- 1. 过滤 ---------- */
+async function runFilter() {
+  const text = document.getElementById('filterText').value;
+  try {
+    const d = await post('/api/security/filter', { text });
+    state.written += 1;
+    if (d.blocked) state.blocked += 1;
+    refreshKPI();
+
+    let h = '<span style="color:#6b8cad">总命中</span> ' + d.totalMatches +
+            '  <span style="color:#6b8cad">耗时</span> ' + d.elapsed + '<br>';
+    h += d.blocked ? '<span class="tag bad">已拦截</span>' : '<span class="tag ok">未拦截</span>';
+    h += '<br><br><span style="color:#6b8cad">脱敏后</span><br>' + esc(d.filtered);
+    show('filterResult', h);
+
+    const hits = (d.layers || []).filter(l => l.matches > 0);
+    const max = Math.max(1, ...hits.map(l => l.matches));
+    document.getElementById('layerBars').innerHTML = hits.length
+      ? hits.map(l => '<div class="bar-row"><div class="lab" title="' + esc(l.name) + '">第' + l.id + '层</div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(8, Math.round(l.matches / max * 100)) + '%"></div></div>' +
+          '<div class="num">' + l.matches + '</div></div>').join('')
+      : '<div class="bar-row"><div class="lab">无命中</div><div class="bar-track"><div class="bar-fill" style="width:5%"></div></div><div class="num">0</div></div>';
+
+    const sortHits = hits.slice().sort((a, b) => b.matches - a.matches).slice(0, 6);
+    const m2 = Math.max(1, ...sortHits.map(l => l.matches));
+    document.getElementById('riskBars').innerHTML = sortHits.length
+      ? sortHits.map((l, i) => '<div class="bar-row"><div class="lab">' + esc(l.name) + '</div>' +
+          '<div class="bar-track"><div class="bar-fill cy" style="width:' + Math.max(8, Math.round(l.matches / m2 * 100)) + '%"></div></div>' +
+          '<div class="num">' + l.matches + '</div></div>').join('')
+      : '<div class="bar-row"><div class="lab">无命中</div><div class="bar-track"><div class="bar-fill cy" style="width:5%"></div></div><div class="num">0</div></div>';
+  } catch (e) {
+    show('filterResult', '<span class="tag bad">失败</span> ' + esc(e.message));
+  }
+}
+function clearFilter() {
+  document.getElementById('filterText').value = '';
+  document.getElementById('filterResult').classList.remove('show');
+}
+
+/* ---------- 2. 图像 ---------- */
+async function runVision() {
+  try {
+    const d = await post('/api/vision/deidentify', {});
+    const tag = document.getElementById('visionMethod');
+    tag.textContent = (d.methods || []).join(' + ') || 'unknown';
+    tag.style.display = 'inline-block';
+
+    let h = '<span style="color:#6b8cad">区域</span> ' + d.regions.length +
+            '  <span style="color:#6b8cad">已脱敏</span> ' + d.applied +
+            '  <span style="color:#6b8cad">耗时</span> ' + d.elapsed;
+    if (d.degraded) h += '  <span class="tag warn">降级</span>';
+    show('visionResult', h);
+
+    document.getElementById('visionImages').innerHTML =
+      '<figure><img src="' + d.original + '" alt="原图"><figcaption>ORIGINAL</figcaption></figure>' +
+      '<figure><img src="' + d.deidentified + '" alt="脱敏"><figcaption>REDACTED</figcaption></figure>';
+  } catch (e) {
+    show('visionResult', '<span class="tag bad">失败</span> ' + esc(e.message));
+  }
+}
+
+/* ---------- 3. 音频 ---------- */
+async function runAudio() {
+  try {
+    const d = await post('/api/audio/anonymize', {});
+    const ratio = Math.max(0, Math.min(1, d.before.diagonalDominance > 0
+      ? d.after.diagonalDominance / d.before.diagonalDominance : 1));
+    document.getElementById('donutArc').setAttribute('stroke-dashoffset', String(264 * (1 - ratio)));
+    document.getElementById('donutVal').textContent = ratio.toFixed(3);
+    document.getElementById('beforeVal').textContent = d.before.diagonalDominance.toFixed(4);
+    document.getElementById('afterVal').textContent = d.after.diagonalDominance.toFixed(4);
+    document.getElementById('reductionVal').textContent = d.reductionPercent.toFixed(2) + '%';
+
+    let h = d.reductionPercent >= 0
+      ? '<span class="tag ok">可链接性下降</span>'
+      : '<span class="tag warn">未下降</span>';
+    h += '<br><span style="color:#6b8cad">同人相似度</span> ' + d.before.sameSpeakerMean.toFixed(4) +
+         ' → ' + d.after.sameSpeakerMean.toFixed(4) +
+         '<br><span style="color:#6b8cad">跨人相似度</span> ' + d.before.crossSpeakerMean.toFixed(4) +
+         ' → ' + d.after.crossSpeakerMean.toFixed(4);
+    show('audioResult', h);
+  } catch (e) {
+    show('audioResult', '<span class="tag bad">失败</span> ' + esc(e.message));
+  }
+}
+
+/* ---------- 4. 分层 ---------- */
+async function addMemory() {
+  const content = document.getElementById('memoryText').value;
+  if (!content) return;
+  try { await post('/api/tiered/memory', { content }); await refreshState(); }
+  catch (e) { show('tieredResult', '<span class="tag bad">失败</span> ' + esc(e.message)); }
+}
+async function runCycle() {
+  try {
+    const d = await post('/api/tiered/cycle', {});
+    let h = '<span style="color:#6b8cad">本轮迁移</span> ' + d.count + ' 条';
+    if (d.transitions.length) {
+      d.transitions.forEach(t => {
+        h += '<br>' + esc(t.id) + ' &nbsp;' + (t.from ? esc(t.from) + ' → ' + esc(t.to) : '') +
+             (t.reason ? '  <span style="color:#6b8cad">' + esc(t.reason) + '</span>' : '');
+      });
+    }
+    show('tieredResult', h);
+    await refreshState();
+  } catch (e) {
+    show('tieredResult', '<span class="tag bad">失败</span> ' + esc(e.message));
+  }
+}
+async function refreshState() {
+  try {
+    const d = await get('/api/tiered/state');
+    const items = d.items || [];
+    state.cold = items.filter(i => i.tier === 'Cold' || i.tier === '冷').length;
+    state.ok = items.filter(i => i.archivedOK === true).length;
+    refreshKPI();
+
+    // 柱状图：按阶段统计
+    const order = ['热', '温', '冷', '冻结', '遗忘', 'Hot', 'Warm', 'Cold', 'Frozen', 'Forgotten'];
+    const label = { '热': 'HOT', '温': 'WARM', '冷': 'COLD', '冻结': 'FROZEN', '遗忘': 'GONE' };
+    const en = { Hot: 'HOT', Warm: 'WARM', Cold: 'COLD', Frozen: 'FROZEN', Forgotten: 'GONE' };
+    const counts = {};
+    items.forEach(i => { const k = en[i.tier] || label[i.tier] || i.tier; counts[k] = (counts[k] || 0) + 1; });
+    const keys = ['HOT', 'WARM', 'COLD', 'FROZEN', 'GONE'].filter(k => counts[k] !== undefined);
+    const maxC = Math.max(1, ...keys.map(k => counts[k]));
+    document.getElementById('tierCols').innerHTML = keys.length
+      ? keys.map(k => {
+          const hp = Math.round(counts[k] / maxC * 100);
+          const cls = (k === 'COLD' || k === 'FROZEN') ? 'bar g' : 'bar';
+          return '<div class="col"><div class="' + cls + '" style="height:' + Math.max(6, hp) + '%"></div>' +
+                 '<div class="x">' + k + '</div></div>';
+        }).join('')
+      : '<div style="color:#5d86a6;font-size:10px;padding:6px">暂无记忆，请先登记</div>';
+
+    if (!items.length) { document.getElementById('tieredTable').innerHTML = ''; return; }
+    let h = '<table><tr><th>记忆</th><th>阶段</th><th>访问</th><th>归档</th></tr>';
+    items.forEach(it => {
+      let tagCls = 'info', arch = '<span style="color:#5d86a6">—</span>';
+      if (it.tier === 'Cold' || it.tier === '冷') tagCls = 'warn';
+      if (it.tier === 'Forgotten' || it.tier === '遗忘') tagCls = 'bad';
+      if (it.archivedOK === true) arch = '<span class="tag ok">一致</span>';
+      else if (it.archivedOK === false) arch = '<span class="tag bad">未落盘</span>';
+      h += '<tr><td>' + esc(it.id) + '</td><td><span class="tag ' + tagCls + '">' + esc(it.tier) + '</span></td><td>' +
+           it.accessCount + '</td><td>' + arch + '</td></tr>';
+    });
+    h += '</table>';
+    document.getElementById('tieredTable').innerHTML = h;
+  } catch (e) {
+    document.getElementById('tieredTable').innerHTML =
+      '<div class="out show"><span class="tag bad">服务未连接</span> ' + esc(e.message) + '</div>';
+  }
+}
+
+refreshKPI();
+refreshState();
+</script>
+</body>
+</html>
