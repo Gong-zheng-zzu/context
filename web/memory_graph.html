@@ -148,6 +148,28 @@
     @media (max-width: 1280px) {
       .kpis.graph-kpis { grid-template-columns: repeat(3, 1fr); }
     }
+
+    /* ============================================================
+     * 全页字号统一（统一基准：21px，与「核心技术监控」标题一致）
+     *
+     * 强制覆盖所有后代元素的 font-size，含导航、面板标题、
+     * 卡片数值(26px)、图例(10~11px)、页脚说明(9.5px)。
+     * 与 tech_dashboard.html 使用同一套规则，保证两页视觉一致。
+     * 回退方式：git revert 本次提交，或删除本段。
+     * ============================================================ */
+    body,
+    body * {
+      font-size: 21px !important;
+    }
+
+    body {
+      line-height: 1.7;
+    }
+
+    .top-nav,
+    .side-links {
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
