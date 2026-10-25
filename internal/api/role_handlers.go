@@ -75,6 +75,7 @@ func RegisterRoleRoutes(_ *Handler, router gin.IRouter) {
 
 	public := router.Group("/")
 	public.POST("/role/login", RoleLoginHandler)
+	public.GET("/role/demo-accounts", RoleDemoAccountsHandler)
 
 	protected := router.Group("/")
 	protected.Use(middleware.JWTAuth())

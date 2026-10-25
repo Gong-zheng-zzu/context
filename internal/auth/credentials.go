@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 )
 
@@ -122,6 +123,36 @@ func roleMatchesUserID(userID, role string) bool {
 func isKnownDemoUser(userID string) bool {
 	_, exists := knownDemoUsers[userID]
 	return exists
+}
+
+// AvailableDemoRoleUsers advertises only public demo identities that can
+// authenticate under the current configuration. It never adds credentials or
+// falls back around an explicit allowlist, and never enumerates privileged users.
+func AvailableDemoRoleUsers(role string) []string {
+	users := make([]string, 0)
+	switch Role(role) {
+	case LegacyRoleCaregiver, LegacyRoleDoctor, LegacyRoleFamily, LegacyRoleElder:
+	default:
+		return users
+	}
+	passwords := make(map[string]string)
+	configured := loadCredentials("DEMO_AUTH_CREDENTIALS", false)
+	if len(configured) > 0 {
+		for _, cred := range configured {
+			passwords[cred.UserID] = cred.Password
+		}
+	} else if shared := strings.TrimSpace(os.Getenv("DEMO_AUTH_PASSWORD")); shared != "" {
+		for userID := range knownDemoUsers {
+			passwords[userID] = shared
+		}
+	}
+	for userID, password := range passwords {
+		if isKnownDemoUser(userID) && roleMatchesUserID(userID, role) && ValidateRoleCredentials(userID, password, role) == nil {
+			users = append(users, userID)
+		}
+	}
+	sort.Strings(users)
+	return users
 }
 
 var knownDemoUsers = map[string]struct{}{

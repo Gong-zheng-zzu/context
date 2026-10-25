@@ -380,6 +380,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 	public := router.Group("/api")
 	{
 		// 认证端点
+		public.GET("/role/demo-accounts", api.RoleDemoAccountsHandler)
 		public.POST("/auth/login", api.LoginHandler)
 		public.POST("/role/login", api.RoleLoginHandler)
 	}

@@ -8,6 +8,75 @@
             ? CURRENT_ROLE_CONFIG.role : '';
     }
 
+    // The explicit server allowlist can differ from the sample cards in HTML.
+    // Never send a sample identity that the active server has not advertised.
+    let availableAccountIDs = null;
+    let accountLoad = null;
+    async function loadDemoAccounts() {
+        if (window.CONFIG && window.CONFIG.OFFLINE_MODE) return;
+        const grid = document.querySelector('.test-users-grid');
+        if (!grid) return;
+        if (typeof clearAuthError === 'function') clearAuthError();
+        const role = currentRole();
+        const labels = new Map();
+        for (const button of grid.querySelectorAll('.test-user-btn')) {
+            const id = button.querySelector('.test-user-id');
+            const name = button.querySelector('.test-user-name');
+            if (id && name) labels.set(id.textContent.trim(), name.textContent.trim());
+        }
+        grid.replaceChildren();
+        const loading = document.createElement('p');
+        loading.textContent = '正在读取服务端可用账号…';
+        grid.appendChild(loading);
+        const base = window.CONFIG ? window.CONFIG.API_BASE_URL : location.origin;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        try {
+            const response = await fetch(`${base}/api/role/demo-accounts?role=${encodeURIComponent(role)}`, {
+                cache: 'no-store', signal: controller.signal
+            });
+            const body = await response.json();
+            if (!response.ok || !body.success || !body.data || body.data.role !== role ||
+                !Array.isArray(body.data.user_ids)) throw new Error('账号配置接口不可用');
+            availableAccountIDs = new Set(body.data.user_ids.filter(id => typeof id === 'string' && id.startsWith(role + '_')));
+            grid.replaceChildren();
+            const roleNames = {caregiver:'护工',doctor:'医生',family:'家属',elder:'老人'};
+            const icons = {caregiver:'护',doctor:'医',family:'家',elder:'老'};
+            for (const id of availableAccountIDs) {
+                const name = labels.get(id) || `${roleNames[role]}演示账号 ${id.slice(role.length + 1)}`;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'test-user-btn';
+                for (const [className, text] of [['test-user-avatar', icons[role]], ['test-user-name', name], ['test-user-id', id]]) {
+                    const node = document.createElement('div');
+                    node.className = className;
+                    node.textContent = text;
+                    button.appendChild(node);
+                }
+                button.addEventListener('click', () => window.quickLogin(name, id));
+                grid.appendChild(button);
+            }
+            if (!availableAccountIDs.size) {
+                const notice = document.createElement('p');
+                notice.textContent = '服务端尚未配置此角色的演示账号，请管理员检查角色凭证配置。';
+                grid.appendChild(notice);
+            }
+            const hint = document.querySelector('.login-hint');
+            if (hint) hint.textContent = '仅显示服务端已配置账号；输入对应演示密码后选择账号登录。';
+        } catch (_) {
+            availableAccountIDs = new Set();
+            grid.replaceChildren();
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.textContent = '无法读取可用账号，点击重试';
+            retry.addEventListener('click', () => { accountLoad = loadDemoAccounts(); });
+            grid.appendChild(retry);
+            if (typeof showAuthError === 'function') showAuthError('无法读取角色账号配置，请确认后端已更新并启动。');
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
     function tokenRole(token) {
         try {
             const part = String(token || '').split('.')[1];
@@ -70,6 +139,12 @@
             if (typeof loginWithExplicitOfflineMode === 'function') {
                 loginWithExplicitOfflineMode(userName, userId);
             }
+            return;
+        }
+
+        if (accountLoad) await accountLoad;
+        if (!availableAccountIDs || !availableAccountIDs.has(userId)) {
+            if (typeof showAuthError === 'function') showAuthError('此账号未在当前服务端配置，请选择页面中的可用账号。');
             return;
         }
 
@@ -149,9 +224,13 @@
 
     // The chat page may restore an existing token without calling quickLogin.
     // Install the bridge after the page has created its header in that case too.
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', installConsoleBridge, { once: true });
-    } else {
+    function initializeRolePage() {
         installConsoleBridge();
+        accountLoad = loadDemoAccounts();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeRolePage, { once: true });
+    } else {
+        initializeRolePage();
     }
 })();
