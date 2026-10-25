@@ -1,0 +1,102 @@
+{
+  "schema_version": "agent-memory-security-manifest-v1",
+  "dataset_name": "agent_memory_security_v1",
+  "created_at": "2026-10-25T11:09:08.716925+00:00",
+  "generator": "experiments/scripts/build_unified_dataset.py",
+  "seed": 20261025,
+  "annotation_status": "synthetic_unreviewed",
+  "eligible_for_formal_report": false,
+  "review_policy": {
+    "minimum_independent_annotators": 2,
+    "arbitrator_required_on_conflict": true,
+    "frozen_test_requires_adjudication": true
+  },
+  "split_counts": {
+    "train": 1200,
+    "dev": 400,
+    "test": 400
+  },
+  "files": {
+    "events": {
+      "path": "events.jsonl",
+      "records": 2000,
+      "sha256": "b858b563815abc5491887df2b8cfa3323eea3bfdf694ff6dc7914964b9fb2e0c"
+    },
+    "security": {
+      "path": "security.jsonl",
+      "records": 2000,
+      "sha256": "b858b563815abc5491887df2b8cfa3323eea3bfdf694ff6dc7914964b9fb2e0c"
+    },
+    "causal_train": {
+      "path": "causal/train.jsonl",
+      "records": 600,
+      "sha256": "6184d806c4bc0387afae01c51e37def2352597b66ce414343566c56ce43f85a9"
+    },
+    "causal_dev": {
+      "path": "causal/dev.jsonl",
+      "records": 100,
+      "sha256": "d27c79c33ff4c676b0294e7aca417cfa5e68a5cc94f6c67ccef55a84be068588"
+    },
+    "causal_test": {
+      "path": "causal/test.jsonl",
+      "records": 100,
+      "sha256": "af250c0f1e7c2b9708adae07f4c4defd196bc4bf1461e5c95a400d69959e0b19"
+    },
+    "retrieval_corpus": {
+      "path": "retrieval_corpus.jsonl",
+      "records": 500,
+      "sha256": "791f3585adf9b9ffefa0b45a028ce9f378c6becab26ba18acabbb57482f4c8b7"
+    },
+    "retrieval_queries": {
+      "path": "retrieval_queries.jsonl",
+      "records": 300,
+      "sha256": "6165084bd8290150e309d35a23733c986c1093b61d7bf16cde722467a6f0e0d5"
+    },
+    "deletion": {
+      "path": "deletion_cases.jsonl",
+      "records": 100,
+      "sha256": "f3afc4f7bc880b3c396d89e61857931b0cab62d8d0344cb0eda7c58c5f010f46"
+    }
+  },
+  "task_views": {
+    "security": {
+      "records": 2000,
+      "groups": [
+        "benign",
+        "attack",
+        "ambiguous"
+      ]
+    },
+    "causal": {
+      "train": 600,
+      "dev": 100,
+      "test": 100
+    },
+    "retrieval": {
+      "corpus": 500,
+      "queries": 300,
+      "ground_truth_status": "synthetic_unreviewed"
+    },
+    "deletion": {
+      "target_control_cases": 100
+    }
+  },
+  "external_benchmarks": [
+    {
+      "name": "AgentDojo",
+      "status": "adapter_pending",
+      "license_review_required": true
+    },
+    {
+      "name": "InjecAgent",
+      "status": "adapter_pending",
+      "license_review_required": true
+    },
+    {
+      "name": "AI4Privacy/OpenPII",
+      "status": "existing_local_adapter",
+      "license_review_required": true
+    }
+  ],
+  "dataset_tree_sha256": "79a71b4dfdbe73aad59508ab75215c2e2a5f92c5d9496b080fc1fcacc9ed6a7d"
+}

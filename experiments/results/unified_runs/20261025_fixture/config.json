@@ -1,0 +1,18 @@
+{
+  "schema_version": "unified-benchmark-run-v1",
+  "mode": "offline_fixture",
+  "seed": 20261025,
+  "suites": [
+    "causal",
+    "deletion",
+    "retrieval",
+    "security"
+  ],
+  "dataset_manifest": "D:\\context\\context-keeper-main\\experiments\\datasets\\agent_memory_security_v1\\manifest.json",
+  "dataset_tree_sha256": "79a71b4dfdbe73aad59508ab75215c2e2a5f92c5d9496b080fc1fcacc9ed6a7d",
+  "model_calls": 0,
+  "network_calls": 0,
+  "writes": 0,
+  "deletions": 0,
+  "evidence_level": "controlled_prototype"
+}

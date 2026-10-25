@@ -1,0 +1,34 @@
+{
+  "schema_version": "unified-benchmark-summary-v1",
+  "mode": "offline_fixture",
+  "passed_contract": true,
+  "formal_report_eligible": false,
+  "dataset_tree_sha256": "79a71b4dfdbe73aad59508ab75215c2e2a5f92c5d9496b080fc1fcacc9ed6a7d",
+  "suites": [
+    {
+      "suite": "security",
+      "records": 2000,
+      "status": "not_run",
+      "reason": "offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+    },
+    {
+      "suite": "causal",
+      "records": 800,
+      "status": "not_run",
+      "reason": "offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+    },
+    {
+      "suite": "retrieval",
+      "records": 800,
+      "status": "not_run",
+      "reason": "offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+    },
+    {
+      "suite": "deletion",
+      "records": 100,
+      "status": "not_run",
+      "reason": "offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+    }
+  ],
+  "note": "No algorithm score is produced in fixture mode."
+}

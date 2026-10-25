@@ -1,0 +1,5 @@
+suite,metric,value,status,evidence_level,reason
+security,primary_metrics,,not_run,controlled_prototype,"offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+causal,primary_metrics,,not_run,controlled_prototype,"offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+retrieval,primary_metrics,,not_run,controlled_prototype,"offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
+deletion,primary_metrics,,not_run,controlled_prototype,"offline_fixture validates linkage only; no model, storage, retrieval, or deletion was executed"
