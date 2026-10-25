@@ -356,6 +356,9 @@ async function sendMessage() {
 
     if (!message && selectedFiles.length === 0) return;
 
+    if (typeof window.routeCaregiverMemoryMessage === 'function' &&
+        await window.routeCaregiverMemoryMessage(message)) return;
+
     // 隐藏欢迎界面
     if (isFirstMessage) dismissWelcomeScreen();
 
@@ -990,7 +993,7 @@ function newChat() {
 function getWelcomeDesc() {
     switch (CURRENT_ROLE_CONFIG.role) {
         case 'caregiver':
-            return '我可以帮您快速记录老人的生命体征数据、护理情况、用药信息等。只需用对话方式告诉我，我会自动识别并保存到系统中。';
+            return '输入先经过安全检查；保存记忆需要确认，查询只读取当前授权会话。每次操作都会展示真实证据。';
         case 'doctor':
             return '我可以帮您查询和分析老人的健康数据，生成趋势图表和健康报告。您可以通过对话方式询问任何健康相关的问题。';
         case 'family':

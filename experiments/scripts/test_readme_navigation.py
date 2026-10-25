@@ -14,17 +14,21 @@ class ReadmeNavigationTest(unittest.TestCase):
             "experiments/scripts/smoke_test.py",
             "不得生成伪造结果",
             "effective.env",
-            "competition_portal.html?mode=fixture",
+            "AI Agent 记忆安全控制台",
             "experiments/training/prepare_causal_dataset.py",
         ):
             self.assertIn(required, readme)
 
     def test_role_selection_exposes_only_verified_competition_entries(self):
         page = (ROOT / "web" / "role_selection.html").read_text(encoding="utf-8")
-        self.assertIn("competition_portal.html?mode=fixture", page)
-        self.assertIn("competition_console.html?mode=fixture", page)
-        for extension in ("三维协同记忆图.html?mode=fixture", "数据调度.html?mode=fixture", "隐私保护.html?mode=fixture", "黑匣子.html?mode=fixture"):
-            self.assertIn(extension, page)
+        for entry in (
+            "competition_console.html?mode=fixture#securityStatus",
+            "三维协同记忆图.html?mode=fixture",
+            "competition_console.html?mode=fixture#rrfAuditStatus",
+            "deletion_proof.html?mode=fixture",
+        ):
+            self.assertIn(entry, page)
+        self.assertNotIn('受控扩展能力', page)
 
 
 if __name__ == "__main__":

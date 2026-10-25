@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>忆安智护 - 身份选择</title>
+    <title>忆安 · 角色入口与安全工作台</title>
+    <link rel="stylesheet" href="css/trusted-care-theme.css?v=20261025">
     <style>
         * {
             margin: 0;
@@ -244,9 +245,6 @@
             z-index: 1;
             color: #9fc3dc;
         }
-            z-index: 1;
-        }
-
         .footer {
             text-align: center;
             color: #6b8cad;
@@ -327,6 +325,26 @@
   <script src="js/config.js"></script>
   <script src="js/memory-security-shell.js" defer></script>
 <script src="js/unified-nav.js" defer></script>
+<style id="agent-role-selection-theme">
+  /* Keep the launcher on the same dark operational surface as the main console. */
+  body[data-role-selection="true"] { background:#03152d !important; color:#eaf7ff !important; }
+  body[data-role-selection="true"] .container { max-width:1080px !important; }
+  body[data-role-selection="true"] .header { margin-bottom:34px !important; }
+  body[data-role-selection="true"] .header h1 { color:#effbff !important; text-shadow:0 0 8px #fff,0 0 22px rgba(18,223,255,.78) !important; }
+  body[data-role-selection="true"] .header p { color:#8eabc7 !important; }
+  body[data-role-selection="true"] .role-card,
+  body[data-role-selection="true"] .governance-entry { background:linear-gradient(145deg,rgba(7,35,70,.94),rgba(3,20,43,.96)) !important; border-color:rgba(53,177,228,.42) !important; color:#eaf7ff !important; box-shadow:0 0 18px rgba(0,168,255,.09), inset 0 1px 0 rgba(151,226,255,.08) !important; }
+  body[data-role-selection="true"] .role-card:hover,
+  body[data-role-selection="true"] .governance-entry:hover { background:linear-gradient(145deg,rgba(10,52,91,.98),rgba(4,25,52,.98)) !important; border-color:#12dfff !important; box-shadow:0 0 26px rgba(18,223,255,.2), inset 0 0 30px rgba(0,143,216,.1) !important; }
+  body[data-role-selection="true"] .role-title,
+  body[data-role-selection="true"] .governance-entry strong { color:#eaf7ff !important; text-shadow:0 0 10px rgba(18,223,255,.52) !important; }
+  body[data-role-selection="true"] .role-desc,
+  body[data-role-selection="true"] .governance-entry span { color:#8eabc7 !important; }
+  body[data-role-selection="true"] .governance-entry b,
+  body[data-role-selection="true"] .governance-entry a { color:#12dfff !important; }
+  body[data-role-selection="true"] .footer { color:#6e8eac !important; }
+  @media (max-width:760px) { body[data-role-selection="true"] .governance-entry { align-items:flex-start; flex-direction:column; } body[data-role-selection="true"] .governance-entry b { white-space:normal; } }
+</style>
 </head>
 <body data-role-selection="true">
     <!-- Animated background blobs -->
@@ -337,7 +355,7 @@
     <div class="container">
         <div class="header">
             <h1>忆安智护</h1>
-            <p>面向护理智能体的安全记忆、受控工具调用与可验证治理</p>
+            <p>AI Agent 记忆安全治理 · 写入、检索、输出与删除全链路可审计</p>
         </div>
 
         <div class="role-grid">
@@ -383,38 +401,29 @@
             </a>
         </div>
 
-        <a class="governance-entry" href="pccm.html">
-            <div><strong>PCCM 因果分析</strong><span>独立分析护理文本中的 O-C-P-R 因果结构；登录后调用真实接口，分析结果不写入共享图谱。</span></div>
-            <b>进入因果分析 →</b>
+        <a class="governance-entry" href="competition_console.html?mode=fixture#securityStatus">
+            <div><strong>记忆威胁检测</strong><span>对 Agent 记忆执行 ASDF 归一化、CASIA 上下文判定和 PCCM-S 风险决策，展示规则证据与 trace。</span></div>
+            <b>进入安全主链 →</b>
         </a>
 
-        <a class="governance-entry" href="governance_verification.html">
-            <div><strong>治理验证中心</strong><span>查看受控 Agent 执行边界，以及通过验收的安全输入和因果结构化证据。</span></div>
-            <b>进入验证中心 →</b>
+        <a class="governance-entry" href="三维协同记忆图.html?mode=fixture">
+            <div><strong>证据记忆图谱</strong><span>查看 owner-scoped 事件、实体、关系和社区；页面只展示安全标识，原文不进入图谱视图。</span></div>
+            <b>查看证据图 →</b>
         </a>
 
-        <a class="governance-entry" href="competition_portal.html?mode=fixture">
-            <div><strong>比赛多角色门户</strong><span>护工、医生、家属和老人使用统一的合成数据演示入口；实时模式由服务端 JWT 决定权限。</span></div>
-            <b>进入角色门户 →</b>
+        <a class="governance-entry" href="competition_console.html?mode=fixture#rrfAuditStatus">
+            <div><strong>检索来源审计</strong><span>查看向量、BM25 和图谱来源的排名、延迟、融合模式与降级原因，不把兼容来源冒充三路成功。</span></div>
+            <b>进入来源审计 →</b>
         </a>
 
-        <a class="governance-entry" href="competition_console.html?mode=fixture">
-            <div><strong>比赛审计控制台</strong><span>集中展示因果证据、RRF 来源审计、受控资料 Agent 和隔离会话删除验证。</span></div>
-            <b>进入审计台 →</b>
+        <a class="governance-entry" href="deletion_proof.html?mode=fixture">
+            <div><strong>跨存储删除验证</strong><span>展示删除前后计数、检索探针、控制作用域保留和幂等结果；仅验证用户/会话删除，不宣称模型遗忘。</span></div>
+            <b>查看删除证明 →</b>
         </a>
-
-        <div class="governance-entry" aria-label="PPT扩展能力">
-            <div><strong>PPT 扩展能力</strong><span>以下页面读取实时/夹具状态；记忆子图、冷热分层和多模态均按服务端证据显示，不把原型结果当正式指标。</span></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-                <a href="三维协同记忆图.html?mode=fixture">三维记忆</a>
-                <a href="数据调度.html?mode=fixture">数据调度</a>
-                <a href="隐私保护.html?mode=fixture">隐私处理</a>
-                <a href="黑匣子.html?mode=fixture">黑匣子</a>
-            </div>
-        </div>
 
         <div class="footer">
-            <p>忆安智护 · 护理智能体安全治理平台</p>
+            <p>忆安 · AI Agent 记忆安全治理平台</p>
+            <p style="margin-top:8px;font-size:12px;line-height:1.7">护理角色保留为验证场景入口。下方功能默认打开离线夹具；实时操作请在比赛主链切换 live 并登录。</p>
         </div>
     </div>
 </body>

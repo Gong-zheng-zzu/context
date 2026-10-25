@@ -23,12 +23,10 @@ class CaregiverTrustedWorkflowTests(unittest.TestCase):
         cls.workflow = WORKFLOW.read_text(encoding="utf-8")
 
     def test_caregiver_page_loads_the_trusted_workflow_and_has_compact_controls(self):
-        self.assertIn('js/caregiver-trusted-workflow.js', self.caregiver)
-        for identifier in ('trustedCareAutoCausal', 'trustedCareRetrieve', 'trustedCareImage'):
-            self.assertIn(f'id="{identifier}"', self.caregiver)
-        self.assertIn('可信护理辅助', self.caregiver)
-        self.assertIn('.input-container { align-items: stretch; flex-direction: column;', self.caregiver)
-        self.assertIn('.agent-toggle-row { width: 100%; flex-wrap: wrap;', self.caregiver)
+        self.assertIn('js/caregiver-memory-workflow.js', self.caregiver)
+        self.assertIn('id="memoryAction"', self.caregiver)
+        self.assertNotIn('id="trustedCareWorkflow"', self.caregiver)
+        self.assertNotIn('id="agentToggle"', self.caregiver)
 
     def test_saved_records_emit_an_in_memory_event_for_optional_risk_analysis(self):
         self.assertIn("new CustomEvent('caregiver:record-saved'", self.chat_common)

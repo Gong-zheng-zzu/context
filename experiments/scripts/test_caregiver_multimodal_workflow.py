@@ -16,11 +16,13 @@ class CaregiverMultimodalWorkflowTest(unittest.TestCase):
         cls.html = HTML.read_text(encoding="utf-8")
         cls.script = SCRIPT.read_text(encoding="utf-8")
 
-    def test_caregiver_exposes_image_and_audio_privacy_actions(self):
-        self.assertIn('id="trustedCareImage"', self.html)
-        self.assertIn('id="trustedCareAudio"', self.html)
+    def test_privacy_adapters_remain_available_without_cluttering_chat(self):
+        self.assertNotIn('id="trustedCareImage"', self.html)
+        self.assertNotIn('id="trustedCareAudio"', self.html)
         self.assertIn('/api/v1/multimodal/image/deidentify', self.script)
         self.assertIn('/api/v1/multimodal/audio/privacy-analysis', self.script)
+        shell = (ROOT / 'web/js/memory-security-shell.js').read_text(encoding='utf-8')
+        self.assertIn('multimodal_demo.html', shell)
 
     def test_audio_contract_requires_memory_only_response(self):
         self.assertIn('payload.persisted !== false', self.script)
