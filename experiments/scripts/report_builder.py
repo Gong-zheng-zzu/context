@@ -11,6 +11,7 @@
 
 import json
 import argparse
+import math
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Tuple
@@ -30,6 +31,11 @@ matplotlib.rcParams["axes.unicode_minus"] = False
 
 
 RETRIEVAL_MIN_COMPLETE_QUERIES = 300
+LEGACY_RETRIEVAL_SOURCE_CONTRACT = "legacy_vector_knowledge_timeline_v1"
+RETRIEVAL_SOURCE_CONTRACTS = {
+    LEGACY_RETRIEVAL_SOURCE_CONTRACT: ("vector", "knowledge", "timeline"),
+    "agent_memory_v1": ("vector", "bm25", "graph_2hop"),
+}
 SECURITY_REQUIRED_REQUESTS = 600
 SECURITY_BENIGN_REQUIRED_REQUESTS = 100
 SECURITY_AMBIGUOUS_REQUIRED_REQUESTS = 100
@@ -58,6 +64,21 @@ class ReportBuilder:
     @staticmethod
     def _is_sha256(value) -> bool:
         return isinstance(value, str) and len(value) == 64 and all(char in "0123456789abcdef" for char in value.lower())
+
+    @staticmethod
+    def _retrieval_contract(data: Dict):
+        # Missing versions preserve the historical protocol; source names must
+        # never silently upgrade an archived result to the Agent protocol.
+        name = data.get("retrieval_source_contract", LEGACY_RETRIEVAL_SOURCE_CONTRACT)
+        if not isinstance(name, str) or name not in RETRIEVAL_SOURCE_CONTRACTS:
+            return None, ()
+        return name, RETRIEVAL_SOURCE_CONTRACTS[name]
+
+    @staticmethod
+    def _valid_latency(value) -> bool:
+        return type(value) in (int, float) and value >= 0 and (
+            not isinstance(value, float) or math.isfinite(value)
+        )
 
     @staticmethod
     def _is_formally_reviewed(metadata: Dict) -> bool:
@@ -133,6 +154,9 @@ class ReportBuilder:
                 return False, gate_reason
             if data.get("evaluation_mode") != "multi_source_rrf_evaluation_only":
                 return False, "retrieval formal report requires the audited multi-source RRF mode"
+            contract, sources = self._retrieval_contract(data)
+            if contract is None:
+                return False, "retrieval_source_contract is unsupported"
             metrics = data.get("aggregated_metrics")
             config_name = configuration.get("name")
             total_queries = data.get("total_queries")
@@ -161,21 +185,31 @@ class ReportBuilder:
                 if not isinstance(audit, dict) or audit.get("retrieval_fusion_mode") != "rrf_3_sources":
                     return False, f"retrieval row {index} lacks successful three-source audit metadata"
                 statuses = audit.get("source_statuses")
-                if not isinstance(statuses, dict) or any(
-                    statuses.get(source) != "success" for source in ("vector", "knowledge", "timeline")
+                if (
+                    not isinstance(statuses, dict)
+                    or set(statuses) != set(sources)
+                    or any(statuses[source] != "success" for source in sources)
                 ):
                     return False, f"retrieval row {index} has a source failure or missing source status"
                 latencies = audit.get("source_latency_ms")
                 rankings = audit.get("source_rankings")
                 if (
                     not isinstance(latencies, dict)
-                    or any(not isinstance(latencies.get(source), (int, float)) or latencies[source] < 0 for source in ("vector", "knowledge", "timeline"))
-                    or not isinstance(audit.get("wall_clock_latency_ms"), (int, float))
-                    or audit["wall_clock_latency_ms"] < 0
+                    or set(latencies) != set(sources)
+                    or any(not self._valid_latency(latencies[source]) for source in sources)
+                    or not self._valid_latency(audit.get("wall_clock_latency_ms"))
                     or not isinstance(rankings, dict)
-                    or any(not isinstance(rankings.get(source), dict) or not rankings[source] for source in ("vector", "knowledge", "timeline"))
+                    or set(rankings) != set(sources)
+                    or any(not isinstance(rankings[source], dict) or not rankings[source] for source in sources)
                 ):
                     return False, f"retrieval row {index} lacks source rank/latency audit evidence"
+                for source in sources:
+                    if any(
+                        not isinstance(doc_id, str) or not doc_id.strip()
+                        or type(rank) is not int or rank < 1
+                        for doc_id, rank in rankings[source].items()
+                    ):
+                        return False, f"retrieval row {index} contains an invalid document ID or source rank"
         elif experiment == "security":
             if data.get("execution_mode") != "live_api" or not isinstance(data.get("dataset_manifest"), list):
                 return False, "security result lacks live API dataset evidence"
@@ -787,6 +821,14 @@ class ReportBuilder:
         if not data:
             return self._unavailable_section(4, "检索融合评估", "retrieval")
 
+        contract, sources = self._retrieval_contract(data)
+        if contract is None:
+            return self._unavailable_section(4, "检索融合评估", "retrieval")
+        protocol_note = (
+            "历史来源协议（legacy），不代表当前 Agent 三路 RRF。"
+            if contract == LEGACY_RETRIEVAL_SOURCE_CONTRACT
+            else "Agent 记忆检索来源协议。"
+        )
         metrics = data.get("aggregated_metrics", {})
 
         rows = ""
@@ -811,6 +853,7 @@ class ReportBuilder:
         return f"""
     <div class="section">
         <h2>4. 检索融合评估</h2>
+        <p>来源协议：{contract}；{' + '.join(sources)}。{protocol_note}</p>
         <h3>核心指标</h3>
         <table>
             <tr>

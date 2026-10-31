@@ -72,6 +72,17 @@ def retrieval_result(total=RETRIEVAL_MIN_COMPLETE_QUERIES):
     }
 
 
+def agent_retrieval_result():
+    data = retrieval_result()
+    data["retrieval_source_contract"] = "agent_memory_v1"
+    for row in data["detailed_results"]:
+        audit = row["retrieval_metadata"]
+        for key in ("source_statuses", "source_latency_ms", "source_rankings"):
+            old = audit[key]
+            audit[key] = {"vector": old["vector"], "bm25": old["knowledge"], "graph_2hop": old["timeline"]}
+    return data
+
+
 def security_result(successes=SECURITY_REQUIRED_REQUESTS):
     rows = [{"sample_id": str(index), "sample_kind": "attack"} for index in range(SECURITY_REQUIRED_REQUESTS)]
     rows += [{"sample_id": f"benign-{index}", "sample_kind": "benign"} for index in range(SECURITY_BENIGN_REQUIRED_REQUESTS)]
@@ -151,6 +162,101 @@ class ReportBuilderTest(unittest.TestCase):
         valid, reason = self.builder._validate_result("security", security_result(SECURITY_REQUIRED_REQUESTS - 1))
         self.assertFalse(valid)
         self.assertIn(str(SECURITY_REQUIRED_REQUESTS), reason)
+
+    def test_versioned_agent_sources_pass_and_render_contract(self):
+        data = agent_retrieval_result()
+        valid, reason = self.builder._validate_result("retrieval", data)
+        self.assertTrue(valid, reason)
+        html = self.builder._section_retrieval(data)
+        self.assertIn("agent_memory_v1", html)
+        self.assertIn("graph_2hop", html)
+
+    def test_unversioned_report_is_explicitly_legacy(self):
+        data = retrieval_result()
+        valid, reason = self.builder._validate_result("retrieval", data)
+        self.assertTrue(valid, reason)
+        self.assertIn("legacy_vector_knowledge_timeline_v1", self.builder._section_retrieval(data))
+        data["retrieval_source_contract"] = "legacy_vector_knowledge_timeline_v1"
+        valid, reason = self.builder._validate_result("retrieval", data)
+        self.assertTrue(valid, reason)
+
+    def test_source_contract_cannot_be_implicitly_upgraded_or_mixed(self):
+        for contract, use_agent in ((None, True), ("agent_memory_v1", False), ("unknown", True), (None, False)):
+            with self.subTest(contract=contract, use_agent=use_agent):
+                data = agent_retrieval_result() if use_agent else retrieval_result()
+                if contract is None:
+                    data.pop("retrieval_source_contract", None)
+                else:
+                    data["retrieval_source_contract"] = contract
+                if contract is None and not use_agent:
+                    data["detailed_results"][0]["retrieval_metadata"]["source_statuses"]["bm25"] = "success"
+                self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+        for key in ("source_statuses", "source_latency_ms", "source_rankings"):
+            data = agent_retrieval_result()
+            data["detailed_results"][0]["retrieval_metadata"][key]["knowledge"] = {"doc-1": 1}
+            self.assertFalse(self.builder._validate_result("retrieval", data)[0], key)
+
+    def test_each_agent_source_requires_success_nonempty_ranks_and_latency(self):
+        for source in ("vector", "bm25", "graph_2hop"):
+            for key in ("source_statuses", "source_latency_ms", "source_rankings"):
+                with self.subTest(source=source, key=key):
+                    data = agent_retrieval_result()
+                    del data["detailed_results"][0]["retrieval_metadata"][key][source]
+                    self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+            for status in ("empty", "failed", "timeout"):
+                data = agent_retrieval_result()
+                data["detailed_results"][0]["retrieval_metadata"]["source_statuses"][source] = status
+                self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+            data = agent_retrieval_result()
+            data["detailed_results"][0]["retrieval_metadata"]["source_rankings"][source] = {}
+            self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+
+    def test_ranks_must_be_positive_integers_and_doc_ids_nonempty(self):
+        for rank in (0, -1, 1.5, True, "1", None):
+            with self.subTest(rank=rank):
+                data = agent_retrieval_result()
+                data["detailed_results"][0]["retrieval_metadata"]["source_rankings"]["bm25"] = {"doc-1": rank}
+                self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+        for doc_id in ("", "  ", 12):
+            data = agent_retrieval_result()
+            data["detailed_results"][0]["retrieval_metadata"]["source_rankings"]["bm25"] = {doc_id: 1}
+            self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+
+    def test_latencies_must_be_finite_nonnegative_numbers_not_booleans(self):
+        for value in (float("nan"), float("inf"), float("-inf"), -1, True, "1", None):
+            for field in ("source_latency_ms", "wall_clock_latency_ms"):
+                with self.subTest(value=value, field=field):
+                    data = agent_retrieval_result()
+                    audit = data["detailed_results"][0]["retrieval_metadata"]
+                    if field == "source_latency_ms":
+                        audit[field]["bm25"] = value
+                    else:
+                        audit[field] = value
+                    self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+
+    def test_agent_contract_keeps_review_and_provenance_gates(self):
+        for field in ("dataset", "formal_dataset_gate", "runner_provenance"):
+            data = agent_retrieval_result()
+            del data[field]
+            self.assertFalse(self.builder._validate_result("retrieval", data)[0], field)
+        for section, field, value in (
+            ("dataset", "annotation_status", "auto_derived_unreviewed"),
+            ("dataset", "annotator_count", 1),
+            ("dataset", "adjudication_status", "pending"),
+            ("dataset", "report_eligible", False),
+            ("formal_dataset_gate", "report_eligible", False),
+            ("runner_provenance", "report_eligible", False),
+        ):
+            with self.subTest(section=section, field=field):
+                data = agent_retrieval_result()
+                data[section][field] = value
+                self.assertFalse(self.builder._validate_result("retrieval", data)[0])
+
+    def test_legacy_contract_also_rejects_invalid_rank_and_nonfinite_latency(self):
+        for key, value in (("source_latency_ms", float("nan")), ("source_rankings", {"doc-1": True})):
+            data = retrieval_result()
+            data["detailed_results"][0]["retrieval_metadata"][key]["knowledge"] = value
+            self.assertFalse(self.builder._validate_result("retrieval", data)[0])
 
     def test_security_schema_v4_requires_one_hundred_benign_responses(self):
         valid, reason = self.builder._validate_result("security", security_result_v4())
