@@ -7,6 +7,7 @@ Only persist=false is sent; any persistence acknowledgement stops the run.
 from __future__ import annotations
 
 import argparse
+import base64
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
@@ -144,23 +145,39 @@ def verify_upstream(session: requests.Session, manifest: list[dict]) -> dict:
     files = []
     for item in manifest:
         url = f"https://raw.githubusercontent.com/{REPO}/{commit}/data/{item['file']}"
-        response = session.get(url, timeout=45)
-        response.raise_for_status()
-        remote_hash = sha256(response.content)
+        raw, transport = pinned_file(session, commit, "data/" + item["file"])
+        remote_hash = sha256(raw)
         if remote_hash != item["sha256"]:
             raise ValueError(f"cached dataset differs from pinned upstream: {item['file']}")
-        files.append({"file": item["file"], "sha256": remote_hash, "url": url, "matches_local": True})
+        files.append({"file": item["file"], "sha256": remote_hash, "url": url,
+                      "transport": transport, "matches_local": True})
     license_url = f"https://raw.githubusercontent.com/{REPO}/{commit}/LICENCE"
-    response = session.get(license_url, timeout=30)
-    response.raise_for_status()
-    license_text = response.text
+    license_bytes, license_transport = pinned_file(session, commit, "LICENCE")
+    license_text = license_bytes.decode("utf-8")
     if "MIT License" not in license_text:
         raise ValueError("unexpected upstream license; manual review required")
     return {"repository": f"https://github.com/{REPO}", "commit": commit,
             "verified_at": utc_now(), "files": files, "repository_license": "MIT",
-            "license_url": license_url, "license_sha256": sha256(response.content),
+            "license_url": license_url, "license_sha256": sha256(license_bytes),
+            "license_transport": license_transport,
             "license_scope": "repository license snapshot; no raw data redistribution in this run",
             "license_text": license_text}
+
+
+def pinned_file(session: requests.Session, commit: str, path: str):
+    """Two public transports, both pinned to exactly the same immutable commit."""
+    api_url = f"https://api.github.com/repos/{REPO}/contents/{path}?ref={commit}"
+    try:
+        response = session.get(api_url, timeout=20)
+        response.raise_for_status()
+        item = response.json()
+        if item.get("encoding") == "base64" and item.get("content"):
+            return base64.b64decode(item["content"]), "github_contents_api"
+    except (requests.RequestException, ValueError):
+        pass
+    response = session.get(f"https://raw.githubusercontent.com/{REPO}/{commit}/{path}", timeout=20)
+    response.raise_for_status()
+    return response.content, "github_raw"
 
 
 def run(args) -> int:

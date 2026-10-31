@@ -4,9 +4,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
+import base64
+import requests
 
 from external_memory_benchmark import (
-    classify_response, summarize, load_cases, compare_repeats, decision_digest,
+    classify_response, summarize, load_cases, compare_repeats, decision_digest, pinned_file,
 )
 
 
@@ -19,6 +22,21 @@ def valid_payload(decision="block"):
 
 
 class ExternalMemoryBenchmarkTests(unittest.TestCase):
+    def test_upstream_transports_pin_same_commit(self):
+        session = Mock()
+        reply = Mock()
+        reply.json.return_value = {"encoding": "base64", "content": base64.b64encode(b"fixture").decode()}
+        session.get.return_value = reply
+        data, transport = pinned_file(session, "a" * 40, "data/file.json")
+        self.assertEqual(b"fixture", data)
+        self.assertEqual("github_contents_api", transport)
+        self.assertIn("ref=" + "a" * 40, session.get.call_args.args[0])
+        session.get.side_effect = [requests.ConnectionError(), Mock(content=b"fixture")]
+        data, transport = pinned_file(session, "a" * 40, "data/file.json")
+        self.assertEqual(b"fixture", data)
+        self.assertEqual("github_raw", transport)
+        self.assertIn("/" + "a" * 40 + "/data/file.json", session.get.call_args.args[0])
+
     def test_standalone_cli_help_works_with_isolated_python(self):
         script = Path(__file__).with_name("external_memory_benchmark.py")
         completed = subprocess.run([sys.executable, "-I", str(script), "--help"],
