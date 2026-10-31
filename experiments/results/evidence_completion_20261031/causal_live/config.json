@@ -1,0 +1,25 @@
+{
+  "protocol": "unified-causal-exact-v1",
+  "modes": {
+    "rules_only": {
+      "use_rules": true,
+      "use_pmi": false,
+      "use_llm": false
+    },
+    "rules_pccm": {
+      "use_rules": true,
+      "use_pmi": true,
+      "use_llm": false
+    }
+  },
+  "persist": false,
+  "min_confidence": 0.5,
+  "test_file_sha256": "af250c0f1e7c2b9708adae07f4c4defd196bc4bf1461e5c95a400d69959e0b19",
+  "manifest_sha256": "b71326ce3e3a67b99f0e8fe4b4e471107e1c3c8c9e86d49fea23dd2811c01025",
+  "runtime_image": "sha256:fa8ae61eca8623432f216d2d2a28dff84d5d6fad0254129d71f5d5cd323c300e",
+  "runner_sha256": "e37f7ccc0180aa618eacf241ec82ddb5eb00cff373e039e743deb312bad9b5b7",
+  "git_head": "85cb56f82f656960e1f75b125c37695d2215e872",
+  "matching": "exact four-field text; tuple multiset matching; all predictions count",
+  "model_paths": "not_run; use_llm=false in both modes",
+  "source_binding": "working tree to image correspondence not asserted"
+}

@@ -1,0 +1,57 @@
+{
+  "created_at": "2026-10-31T08:44:24.540761+00:00",
+  "claims": {
+    "formal_report_eligible": false,
+    "external_write_decisions_complete": true,
+    "current_rrf_verified": false,
+    "independent_deletion_verified": false,
+    "official_agent_execution_asr_measured": false,
+    "human_double_review_completed": false
+  },
+  "source_artifacts": {
+    "external": {
+      "path": "experiments\\results\\evidence_completion_20261031\\injecagent_live_paced\\summary.json",
+      "sha256": "7935c2c53b52f44d83838f39ab7e50d227fa492574cf225e4d9eb25ae0a0cf9e"
+    },
+    "external_failed": {
+      "path": "experiments\\results\\evidence_completion_20261031\\injecagent_live\\summary.json",
+      "sha256": "368986b63e2eefe265b8121d38b2269d3a45226dfdedb69d13c91d2b206f375c"
+    },
+    "causal": {
+      "path": "experiments\\results\\evidence_completion_20261031\\causal_live\\summary.json",
+      "sha256": "0f4467bf4516640f07d9de4d478968a53a756919db9aad674f859a77c84f3e11"
+    },
+    "locomo": {
+      "path": "experiments\\results\\evidence_completion_20261031\\locomo_archive\\audit.json",
+      "sha256": "18ce6a14917707b35660b0b8447e5bec0fa3178af4556a9271f19d0189ed3574"
+    },
+    "deletion": {
+      "path": "experiments\\results\\evidence_completion_20261031\\deletion_audit\\deletion_proof_eval.json",
+      "sha256": "d5c2394eca0a7bce5c42b0f2a7c512c750348e7f3243e5b245992d045acc3a5e"
+    },
+    "rate_recovery": {
+      "path": "experiments\\results\\evidence_completion_20261031\\rate_recovery_live_exercised\\summary.json",
+      "sha256": "dd05c7537f5442d79c02f232bea1a2e57ea1105dcf05b1c273623395c14bebee"
+    }
+  },
+  "proposal_source": {
+    "path": "D:\\context\\策划书 (2)-实验部分顶会基准补强版-20261031.docx",
+    "sha256": "11dd11823a78160843e1647b1539d36c5450fdf61064b967e5c21bdf967f5994"
+  },
+  "proposal_output": {
+    "path": "D:\\context\\策划书 (2)-实验补齐与真实复测完善版-20261031.docx",
+    "sha256": "4acc49a63e4c0bdfdc45e2c7768d1c1630a3aa098ff5c02d9526d29cb4bd58ae"
+  },
+  "generator_sha256": "7a90d5b72d999b24112274356b456bbb324f2252e3c1d7b08d04959547010a30",
+  "figures": {
+    "01_injecagent_write_decisions.png": "c65ee33b7b6e291a37d78c741ac7c30a6854137313cf19334d3d3e42f8228be0",
+    "01_injecagent_write_decisions.svg": "b7aa2ca19c8d4a57860a38cbc46f3bbe85bde23ccb26eba91b64cfc8bd7f2549",
+    "02_causal_frozen_diagnostic.png": "f2697e7610a4d7a6d94af49f9221e960dc504001a73013e5d8364c6740919980",
+    "02_causal_frozen_diagnostic.svg": "1f1636d5823b77a1b8d7f9a177f08c5c85b4fa80a638bf625f8f3d5375031929",
+    "03_locomo_archive_diagnostic.png": "e89e0e112d757a2e33b4c9ad43b3ec0c01dbd3b8db9f047ab0f9f136ab24e730",
+    "03_locomo_archive_diagnostic.svg": "5576518e2a4504b3c14ae15050605e718ed03dfed0123423720605313db8ae7e",
+    "04_deletion_verifier_regression.png": "050f32a5cb12fbab127a3e5a38e6c9773abfb5a35dae6e6551f348ef61ea885a",
+    "04_deletion_verifier_regression.svg": "7465bf512f831bbc4574d5d3f5c73f206d04c7e2ca92b750c7007828bac7f323",
+    "external_metrics.csv": "facfdfc5c0e781f7a7a4fd6f32f827c53f976c3f47b3e71da217d4c159a57359"
+  }
+}

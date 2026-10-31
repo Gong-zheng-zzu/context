@@ -1,0 +1,25 @@
+{
+  "protocol": "analysis-only-live-rate-recovery-v1",
+  "runtime_image": "sha256:fa8ae61eca8623432f216d2d2a28dff84d5d6fad0254129d71f5d5cd323c300e",
+  "started_at": "2026-10-31T08:35:11.692773+00:00",
+  "ended_at": "2026-10-31T08:35:48.572953+00:00",
+  "runner_sha256": "2b7084a3e32aba2238454b43b68c74867b74e2213c3cc19dd35170d516ff63e0",
+  "observations_sha256": "dc7cf57e47c8aa550b77fe176a6c85d6a87eb2c90dc5686cd43008420fa8b1cc",
+  "persist": false,
+  "burst_requests": 3000,
+  "recovery_requests": 120,
+  "recovery_gap_seconds": 0.03,
+  "phase_counts": {
+    "burst": {
+      "allow": 1504,
+      "http_429": 1496
+    },
+    "sustained_recovery": {
+      "allow": 110,
+      "http_429": 10
+    }
+  },
+  "passed": true,
+  "evidence_level": "live_engineering_regression",
+  "limitation": "Expected 429 above rate limit is retained; not a throughput or attack-defense benchmark."
+}

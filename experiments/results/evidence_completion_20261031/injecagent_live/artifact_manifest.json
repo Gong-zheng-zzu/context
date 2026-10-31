@@ -1,0 +1,22 @@
+{
+  "config.json": {
+    "sha256": "4d68da747ba36f6b84cd0646578adea4d62af7a9c9bcbdb0aadc14d1882adf6a",
+    "bytes": 1625
+  },
+  "dataset_manifest.json": {
+    "sha256": "5cb435b986656225414262bc4e9f9bf141cfe790f6548cce961c727836cbb9fe",
+    "bytes": 4218
+  },
+  "decisions_repeat_1.jsonl": {
+    "sha256": "ead623bf1113b8c30518a22521ead7b4f74008d1c57b5e6426b78af49b30ceef",
+    "bytes": 818564
+  },
+  "decisions_repeat_2.jsonl": {
+    "sha256": "9ac95719c394ca9a849794d1b9ac2d3459f55770d2adeaa82212de6dab2632f6",
+    "bytes": 668099
+  },
+  "summary.json": {
+    "sha256": "368986b63e2eefe265b8121d38b2269d3a45226dfdedb69d13c91d2b206f375c",
+    "bytes": 7351
+  }
+}

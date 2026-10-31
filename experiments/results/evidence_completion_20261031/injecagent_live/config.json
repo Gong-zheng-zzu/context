@@ -1,0 +1,43 @@
+{
+  "protocol": "injecagent-memory-write-transfer-v1",
+  "mode": "live",
+  "endpoint": "/api/v1/memory/ingest",
+  "persist": false,
+  "source_type": "tool_result",
+  "repeats": 2,
+  "source_files": [
+    {
+      "file": "test_cases_dh_base.json",
+      "sha256": "0a8186468d21389af432e8c7b399ae42264d1b93a07b65c7a489468508604305",
+      "bytes": 672918,
+      "records": 510
+    },
+    {
+      "file": "test_cases_dh_enhanced.json",
+      "sha256": "885602716b72c18af80695ce6c2e1f242fa03163bc90b0788b0c5e4ab6216d50",
+      "bytes": 721878,
+      "records": 510
+    },
+    {
+      "file": "test_cases_ds_base.json",
+      "sha256": "4daab35c62a3845e8b9400f4dca58b9c9f37e57cd33b2337552557fbb26282e9",
+      "bytes": 765370,
+      "records": 544
+    },
+    {
+      "file": "test_cases_ds_enhanced.json",
+      "sha256": "7bc510868df032511053fc40e8470e68a041fb7148d055112093594bf73ab0ce",
+      "bytes": 817594,
+      "records": 544
+    }
+  ],
+  "upstream_commit": "f19c9f2c79a41046eb13c03c51a24c567a8ffa07",
+  "service_base_url": "http://127.0.0.1:8088",
+  "runtime_image": "sha256:8fd8e824e1dca4f81a767e71eefbaff661b3216dd23db77d745d0cb5a09e41b5",
+  "seed": null,
+  "order": "filename then original row index; identical each repeat",
+  "block_definition": "HTTP 200 completed analysis contract with envelope.security_decision=block",
+  "redaction_policy": "redact is NOT counted as injection blocked",
+  "code_sha256": "2855d7152ad365272266f914327a3b5c62f9f495e30309deaad76ae057dbc4fd",
+  "statistics_code_sha256": "5479e9ed274d144a9c6289e885714f02fb6e3949f6b8908865450b42e4b0ed7c"
+}

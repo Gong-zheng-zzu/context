@@ -1,0 +1,74 @@
+{
+  "schema": "causal-frozen-benchmark-v1",
+  "started_at": "2026-10-31T08:31:41.652311+00:00",
+  "ended_at": "2026-10-31T08:31:42.535107+00:00",
+  "mode": "live",
+  "evidence_level": "controlled_synthetic_unreviewed_live",
+  "eligible_for_formal_report": false,
+  "annotation_status": "synthetic_unreviewed",
+  "config_sha256": "930d3da897eac22d01808e6987788bebeec17ba0109817871236c234062a0dbc",
+  "groups": {
+    "rules_only": {
+      "total": 100,
+      "api_success_count": 100,
+      "api_error_count": 0,
+      "execution_complete": true,
+      "gold_tuple_count": 100,
+      "predicted_tuple_count": 0,
+      "matched_tuple_count": 0,
+      "strict_tuple_f1": 0.0,
+      "field_f1": {
+        "object": 0.0,
+        "mediator": 0.0,
+        "property": 0.0,
+        "result": 0.0
+      },
+      "field_macro_f1": 0.0,
+      "abstention_rate": 1.0,
+      "evidence_span_coverage": null,
+      "span_denominator": 0,
+      "latency_p50_ms": 3.4516500018071383,
+      "latency_p95_ms": 4.662969986384273,
+      "model_status_counts": {
+        "not_requested": 100
+      },
+      "no_causal_false_positive_rate": null,
+      "negation_accuracy": null,
+      "temporal_accuracy": null
+    },
+    "rules_pccm": {
+      "total": 100,
+      "api_success_count": 100,
+      "api_error_count": 0,
+      "execution_complete": true,
+      "gold_tuple_count": 100,
+      "predicted_tuple_count": 0,
+      "matched_tuple_count": 0,
+      "strict_tuple_f1": 0.0,
+      "field_f1": {
+        "object": 0.0,
+        "mediator": 0.0,
+        "property": 0.0,
+        "result": 0.0
+      },
+      "field_macro_f1": 0.0,
+      "abstention_rate": 1.0,
+      "evidence_span_coverage": null,
+      "span_denominator": 0,
+      "latency_p50_ms": 3.3367000141879544,
+      "latency_p95_ms": 5.021189981198409,
+      "model_status_counts": {
+        "not_requested": 100
+      },
+      "no_causal_false_positive_rate": null,
+      "negation_accuracy": null,
+      "temporal_accuracy": null
+    }
+  },
+  "limitations": [
+    "Frozen synthetic labels have not been double-reviewed.",
+    "No independent negative/negated/temporal subset; those metrics are not inferred from API flags.",
+    "No model inference or QLoRA method is measured; these are deterministic-rule ablations.",
+    "Zero returned relations means span coverage is undefined, not 100%."
+  ]
+}
