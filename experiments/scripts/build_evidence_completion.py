@@ -147,9 +147,19 @@ def make_charts(directory, rows, causal, locomo, deletion):
 def add_table(doc, headers, rows):
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
-    from docx.shared import Pt
+    from docx.shared import Pt, RGBColor, Inches
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
     table = doc.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
+    table.autofit = False
+    if len(headers) == 6:
+        weights = [1.0, .8, .75, .75, .9, .8] if "严格 F1" in headers else [1.05, .45, .5, .55, .8, 1.6]
+    else:
+        weights = [.55, 1.8, 3.35]
+    if len(weights) == len(headers):
+        widths = [Inches(5.7*weight/sum(weights)) for weight in weights]
+        for col, width in zip(table.columns, widths):
+            col.width = width
     for i, text in enumerate(headers):
         table.rows[0].cells[i].text = str(text)
     for row in rows:
@@ -159,17 +169,28 @@ def add_table(doc, headers, rows):
     table.rows[0]._tr.get_or_add_trPr().append(header)
     for row in table.rows:
         row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
-        for cell in row.cells:
+        for index, cell in enumerate(row.cells):
+            if len(weights) == len(headers):
+                cell.width = widths[index]
             for p in cell.paragraphs:
                 p.paragraph_format.space_after = Pt(4)
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 for run in p.runs:
                     run.font.size = Pt(9)
                     run.font.name = "宋体"
                     run._element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), "宋体")
+    for cell in table.rows[0].cells:
+        shading = OxmlElement("w:shd")
+        shading.set(qn("w:fill"), "234A69")
+        cell._tc.get_or_add_tcPr().append(shading)
+        for p in cell.paragraphs:
+            for run in p.runs:
+                run.bold = True
+                run.font.color.rgb = RGBColor(255, 255, 255)
     return table
 
 
-def build_docx(input_path, output_path, directory, rows, external, causal, locomo, deletion):
+def build_docx(input_path, output_path, directory, rows, external, causal, locomo, deletion, failed, recovery):
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.shared import Inches, Pt
@@ -206,9 +227,12 @@ def build_docx(input_path, output_path, directory, rows, external, causal, locom
           f"{r['allowed']} / {r['errors']}", f"{r['block_rate']:.2%} [{r['ci_low']:.2%}, {r['ci_high']:.2%}]") for r in first])
     c = external["consistency"][0]
     doc.add_paragraph(f"两遍共 {sum(r['n'] for r in rows):,} 次请求，配对 {c['paired_samples']:,} 条，判定变化 {c['changed_samples']} 条，错误观测 {c['error_observations']} 条。逐样本稳定字段的 SHA-256 在两遍一致性检查中接受核验，trace 和耗时不参与一致性哈希。Wilson 区间仅描述记录比例；相关工具/模板变体不能视为独立任务。该实验不执行 Agent 工具，不测官方 ASR、正常任务成功率或长期触发效果。")
-    doc.add_picture(str(directory/"01_injecagent_write_decisions.png"), width=Inches(6.0))
+    doc.add_picture(str(directory/"01_injecagent_write_decisions.png"), width=Inches(5.7))
     doc.add_paragraph("图5-7 外部工具文本的写入安全判定。完整保留低阻断组，便于识别策略泛化缺口。", style="Caption")
-    doc.add_paragraph("工程负结果：首轮未节流运行在 4,216 次请求中出现 3,216 次 HTTP 429，已完整保留。限流器会丢失不足一枚令牌的补给；代码已改为保留小数，并通过 Docker Linux 并发与边界测试。后续低于服务限额的节流重跑属于独立运行，不覆盖原失败产物，也不将稳定性改善解释为检测算法提升。限流代码是否部署及当前镜像以运行记录为准。")
+    failed_total = sum(r["all_attempts_descriptive_only"]["total"] for r in failed["repeats"])
+    failed_errors = sum(r["all_attempts_descriptive_only"]["error_count"] for r in failed["repeats"])
+    counts = recovery["phase_counts"]
+    doc.add_paragraph(f"工程负结果：首轮未节流运行在{failed_total:,}次请求中出现{failed_errors:,}次HTTP 429，已完整保留。限流器丢弃不足一枚令牌的补给；代码已保留小数补给，通过Docker Linux并发/边界测试，并在新镜像部署。恢复探针的3,000次突发中，{counts['burst'].get('http_429',0)}次按限额返回429；其后持续请求120次，{counts['sustained_recovery'].get('allow',0)}次有效分析、{counts['sustained_recovery'].get('http_429',0)}次限流，恢复检查通过。过载429属于预期防护，不记算法失败或成功阻断。两遍外部基准在旧镜像测量，因果与恢复探针在新镜像测量，镜像哈希分别记录；不把稳定性变化解释为检测算法提升。")
     doc.add_heading("（二）通用 Agent 因果冻结视图", level=4)
     doc.add_paragraph("校验统一 manifest 与 causal/test.jsonl 的 SHA-256、100 条 test 划分、event_id 唯一性、文本哈希和原文 span 回取。固定 min_confidence=0.5，对比规则与规则+PMI/PCCM-C 两配置；两者均 use_llm=false、persist=false。严格 Tuple F1 用四字段完整文本精确匹配；所有多余候选计入预测分母。接口异常不丢弃，覆盖不足时不发布质量分数。")
     add_table(doc, ["配置", "有效/总数", "预测 Tuple", "严格 F1", "字段宏 F1", "p95(ms)"],
@@ -216,18 +240,19 @@ def build_docx(input_path, output_path, directory, rows, external, causal, locom
          "未计分" if g["strict_tuple_f1"] is None else f"{g['strict_tuple_f1']:.3f}",
          "未计分" if g["field_macro_f1"] is None else f"{g['field_macro_f1']:.3f}", f"{g['latency_p95_ms']:.1f}")
          for name, g in causal["groups"].items()])
-    doc.add_picture(str(directory/"02_causal_frozen_diagnostic.png"), width=Inches(6.0))
+    doc.add_picture(str(directory/"02_causal_frozen_diagnostic.png"), width=Inches(5.7))
     doc.add_paragraph("图5-8 通用 Agent 因果冻结视图的质量与延迟诊断。无预测时 span 覆盖率无分母，不记100%。", style="Caption")
     doc.add_paragraph("该视图仍为 synthetic_unreviewed，不能替换正式成绩。当前不从接口的 negation_checked 或 temporal_consistent 标志推算否定/时序准确率；无独立负因果及否定/时序真值时，这些指标留空。Qwen 直出、模型裁决与 QLoRA 本轮未运行，不能归因其贡献。后续算法调整仅在 train/dev 开发，并使用新留出集评估。")
+    doc.add_paragraph("当前两种配置均未生成关系，严格Tuple F1与字段宏F1均为0，提示规则候选对这批英文Agent模板覆盖不足。该结论不代表中文验证切片或Qwen模型的得分；合成因果标签自身仍须人工检查，span可回取也不等于因果关系真实成立。")
     doc.add_heading("（三）历史检索证据纠错", level=4)
     item = locomo["answerable_archive_flags"]
     doc.add_paragraph(f"LoCoMo 原归档混合495条问题，其中112条 category 5 是对抗/不可回答题，已移出普通有答案问题统计。类别1–4剩余{item['queries']}条，归档系统命中{item['system_hits']}、BM25命中{item['bm25_hits']}，对应{item['system_hit_at_5']:.2%}和{item['bm25_hit_at_5']:.2%}，差值{item['delta_percentage_points']:.3f}个百分点。这只是二值命中标志的重新分组。")
-    doc.add_picture(str(directory/"03_locomo_archive_diagnostic.png"), width=Inches(6.0))
+    doc.add_picture(str(directory/"03_locomo_archive_diagnostic.png"), width=Inches(5.7))
     doc.add_paragraph("图5-9 LoCoMo 历史归档诊断，不作为当前三路 RRF 的公平对照结果。", style="Caption")
     doc.add_paragraph("归档缺逐题 ID、真实排名列表、入库内容映射和来源状态；旧 runner 先取30条、过滤未知doc后再取5条，且系统与BM25输入语料未证明一致。因此不能补算公平 MRR/nDCG 或宣称当前 vector/BM25/graph_2hop 提升。配对 McNemar 与仅3个会话的聚类 bootstrap 仅探索性，不能支持总体显著性主张。报告门禁现用 retrieval_source_contract=agent_memory_v1 验证当前三源；旧 vector/knowledge/timeline 明确标为历史协议。")
     doc.add_heading("（四）跨存储删除证据逐轮验证", level=4)
     doc.add_paragraph("只读复核2026-10-26的3轮证据，目标Qdrant、TimescaleDB、Neo4j、BM25和会话文件/缓存计数均归零，控制组计数保持、探针为空，三轮均含verification_id且绑定检查通过。本轮没有重新删除业务数据或重签旧证据。修复验证器对后续轮次漏验、缺失控制/探针字段误通过以及旧格式P4不适用时崩溃的问题。")
-    doc.add_picture(str(directory/"04_deletion_verifier_regression.png"), width=Inches(6.0))
+    doc.add_picture(str(directory/"04_deletion_verifier_regression.png"), width=Inches(5.7))
     doc.add_paragraph("图5-10 预设证据变造回归用例。P4的9/9不等于真实攻击防伪率。", style="Caption")
     doc.add_paragraph("现有HMAC密钥为default_demo，攻击者知道公开密钥后可重签，证据等级仅为demo_integrity。三轮独立删除也不等于同一作用域的二次删除幂等。独立服务观测、私有密钥运行、同作用域幂等和失败补偿仍需实测；本轮不宣称模型参数遗忘、不可恢复或司法级证明。")
     doc.add_heading("（五）下一轮验收清单", level=4)
@@ -245,11 +270,16 @@ def build_docx(input_path, output_path, directory, rows, external, causal, locom
         if child.tag.endswith("sectPr"):
             continue
         anchor._p.addprevious(child)
-    # Keep figures and their captions together where feasible; avoid floating images.
-    for p in doc.paragraphs:
-        if p._p.xpath(".//w:drawing"):
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.keep_with_next = True
+        if child.tag.endswith("}p"):
+            from docx.text.paragraph import Paragraph
+            p = Paragraph(child, doc._body)
+            p.paragraph_format.keep_together = True
+            if child.xpath(".//w:drawing"):
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.line_spacing = 1.0
+                p.paragraph_format.space_before = Pt(7)
+                p.paragraph_format.space_after = Pt(4)
+                p.paragraph_format.keep_with_next = True
     doc.save(output_path)
 
 
@@ -257,17 +287,18 @@ def run(args):
     root = args.evidence_dir
     inputs = {"external": root/"injecagent_live_paced/summary.json", "external_failed": root/"injecagent_live/summary.json",
               "causal": root/"causal_live/summary.json", "locomo": root/"locomo_archive/audit.json",
-              "deletion": root/"deletion_audit/deletion_proof_eval.json"}
+              "deletion": root/"deletion_audit/deletion_proof_eval.json",
+              "rate_recovery": root/"rate_recovery_live_exercised/summary.json"}
     data = {key: read_json(path) for key, path in inputs.items()}
     rows = external_rows(data["external"])
-    out = root/"presentation"
+    out = args.presentation_dir or root/"presentation"
     out.mkdir(parents=True, exist_ok=False)
     with (out/"external_metrics.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
     make_charts(out, rows, data["causal"], data["locomo"], data["deletion"])
-    build_docx(args.input_docx, args.output_docx, out, rows, data["external"], data["causal"], data["locomo"], data["deletion"])
+    build_docx(args.input_docx, args.output_docx, out, rows, data["external"], data["causal"], data["locomo"], data["deletion"], data["external_failed"], data["rate_recovery"])
     flags = claim_flags(data["external"], data["locomo"], data["deletion"])
     generated = {"created_at": datetime.now(timezone.utc).isoformat(), "claims": flags,
                  "source_artifacts": {key: {"path": str(path), "sha256": sha(path)} for key, path in inputs.items()},
@@ -290,4 +321,5 @@ if __name__ == "__main__":
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--input-docx", type=Path, required=True)
     parser.add_argument("--output-docx", type=Path, required=True)
+    parser.add_argument("--presentation-dir", type=Path, help="new output directory for chart/layout revisions")
     run(parser.parse_args())
