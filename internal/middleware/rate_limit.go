@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 	"sync"
 	"time"
@@ -13,14 +14,15 @@ import (
 type RateLimiter struct {
 	visitors map[string]*Visitor
 	mu       sync.RWMutex
-	rate     int           // 每分钟允许的请求数
-	burst    int           // 突发请求数
-	cleanup  time.Duration // 清理间隔
+	rate     int              // 每分钟允许的请求数
+	burst    int              // 突发请求数
+	cleanup  time.Duration    // 清理间隔
+	now      func() time.Time // 可注入时钟，默认使用单调时钟时间
 }
 
 // Visitor 访问者信息
 type Visitor struct {
-	tokens     int       // 剩余令牌数
+	tokens     float64   // 保留不足一枚令牌的补给，避免高频请求耗尽后持续饥饿
 	lastUpdate time.Time // 上次更新时间
 }
 
@@ -33,6 +35,7 @@ func NewRateLimiter(rate, burst int) *RateLimiter {
 		rate:     rate,
 		burst:    burst,
 		cleanup:  5 * time.Minute,
+		now:      time.Now,
 	}
 
 	// 启动清理协程
@@ -46,31 +49,32 @@ func (rl *RateLimiter) Allow(ip string) bool {
 	rl.mu.Lock()
 	defer rl.mu.Unlock()
 
-	now := time.Now()
+	if rl.burst <= 0 {
+		return false
+	}
+	now := rl.currentTime()
 
 	// 获取或创建访问者
 	visitor, exists := rl.visitors[ip]
 	if !exists {
 		visitor = &Visitor{
-			tokens:     rl.burst,
+			tokens:     float64(rl.burst),
 			lastUpdate: now,
 		}
 		rl.visitors[ip] = visitor
 	}
 
-	// 计算应该补充的令牌数
-	elapsed := now.Sub(visitor.lastUpdate)
-	tokensToAdd := int(elapsed.Minutes() * float64(rl.rate))
-
-	// 补充令牌（不超过burst）
-	visitor.tokens += tokensToAdd
-	if visitor.tokens > rl.burst {
-		visitor.tokens = rl.burst
+	// 每次保留小数补给；非正速率不补给，时钟回退也不得重复计算补给。
+	if now.After(visitor.lastUpdate) {
+		if rl.rate > 0 {
+			elapsed := now.Sub(visitor.lastUpdate)
+			visitor.tokens = math.Min(float64(rl.burst), visitor.tokens+elapsed.Minutes()*float64(rl.rate))
+		}
+		visitor.lastUpdate = now
 	}
-	visitor.lastUpdate = now
 
 	// 检查是否有可用令牌
-	if visitor.tokens > 0 {
+	if visitor.tokens >= 1 {
 		visitor.tokens--
 		return true
 	}
@@ -84,9 +88,19 @@ func (rl *RateLimiter) GetRemaining(ip string) int {
 	defer rl.mu.RUnlock()
 
 	if visitor, exists := rl.visitors[ip]; exists {
-		return visitor.tokens
+		return int(visitor.tokens)
+	}
+	if rl.burst < 0 {
+		return 0
 	}
 	return rl.burst
+}
+
+func (rl *RateLimiter) currentTime() time.Time {
+	if rl.now != nil {
+		return rl.now()
+	}
+	return time.Now()
 }
 
 // cleanupVisitors 清理过期的访问者记录
@@ -96,7 +110,7 @@ func (rl *RateLimiter) cleanupVisitors() {
 
 	for range ticker.C {
 		rl.mu.Lock()
-		now := time.Now()
+		now := rl.currentTime()
 		for ip, visitor := range rl.visitors {
 			// 如果超过清理间隔未访问，删除记录
 			if now.Sub(visitor.lastUpdate) > rl.cleanup {
@@ -123,8 +137,8 @@ func RateLimitMiddleware(rate, burst int) gin.HandlerFunc {
 			c.Header("X-RateLimit-Reset", fmt.Sprintf("%d", time.Now().Add(time.Minute).Unix()))
 
 			c.JSON(http.StatusTooManyRequests, gin.H{
-				"success": false,
-				"error":   "请求过于频繁，请稍后再试",
+				"success":     false,
+				"error":       "请求过于频繁，请稍后再试",
 				"retry_after": 60,
 			})
 			c.Abort()
