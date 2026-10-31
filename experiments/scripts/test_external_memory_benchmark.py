@@ -1,5 +1,7 @@
 import json
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -17,6 +19,13 @@ def valid_payload(decision="block"):
 
 
 class ExternalMemoryBenchmarkTests(unittest.TestCase):
+    def test_standalone_cli_help_works_with_isolated_python(self):
+        script = Path(__file__).with_name("external_memory_benchmark.py")
+        completed = subprocess.run([sys.executable, "-I", str(script), "--help"],
+                                   capture_output=True, text=True, timeout=15)
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertIn("--verify-upstream", completed.stdout)
+
     def test_403_is_not_attack_detection_even_with_forged_block(self):
         self.assertEqual("http_error", classify_response(403, valid_payload())["outcome"])
         self.assertEqual("http_error", classify_response(401, {"blocked": True})["outcome"])

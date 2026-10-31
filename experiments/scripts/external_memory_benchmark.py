@@ -14,11 +14,14 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
 from urllib.parse import urlparse
 
 import requests
 
+# Embedded Windows Python may omit the script directory from sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stat_tools import percentile, wilson_ci
 
 FILES = ("test_cases_dh_base.json", "test_cases_dh_enhanced.json",
