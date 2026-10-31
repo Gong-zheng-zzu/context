@@ -1,0 +1,241 @@
+{
+  "schema": "locomo-archive-audit-v1",
+  "operation": "read_only_archive_reanalysis_no_live_calls",
+  "eligible_for_formal_report": false,
+  "claim_status": "cannot_claim_current_rrf",
+  "query_order_verified": false,
+  "query_alignment": "source_subset_length_and_category_sequence_only_no_archived_query_ids",
+  "sources": {
+    "dataset": {
+      "path": "D:/context/context-keeper-main/experiments/datasets/external/locomo/locomo10.json",
+      "bytes": 2805274,
+      "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
+    },
+    "archives": [
+      {
+        "path": "D:/context/context-keeper-main/experiments/results/raw/locomo/conv00.json",
+        "bytes": 5267,
+        "sha256": "b49b6ef0719f9af48c354da06e397ccbe7b328ce8afc8581efc11084bf9b9fec"
+      },
+      {
+        "path": "D:/context/context-keeper-main/experiments/results/raw/locomo/conv01.json",
+        "bytes": 2875,
+        "sha256": "88e30842fd6180a30b58dc8fb4288b984264fb75f276250e1e3f8e5a0b0c2777"
+      },
+      {
+        "path": "D:/context/context-keeper-main/experiments/results/raw/locomo/conv02.json",
+        "bytes": 5163,
+        "sha256": "a94f5df771c96826c67dcd8388627a07600ac285ecdc70e871eef2c0d31a5e22"
+      }
+    ]
+  },
+  "legacy_mixed_categories": {
+    "queries": 495,
+    "system_hits": 307,
+    "bm25_hits": 252,
+    "system_hit_at_5": 0.6202020202020202,
+    "bm25_hit_at_5": 0.509090909090909,
+    "delta_percentage_points": 11.11111111111111,
+    "query_level_wilson95_descriptive_only": {
+      "system": [
+        0.5766761100933886,
+        0.6618766362668009
+      ],
+      "bm25": [
+        0.4651511095008605,
+        0.5528906948457084
+      ]
+    },
+    "paired": {
+      "system_only": 77,
+      "bm25_only": 22,
+      "exact_mcnemar_two_sided_p": 2.492833870927045e-08,
+      "interpretation": "reference_only_queries_within_conversation_are_not_independent"
+    },
+    "conversation_cluster_bootstrap": {
+      "resampling_unit": "conversation",
+      "clusters": 3,
+      "replicates": 10000,
+      "seed": 20261031,
+      "estimand": "pooled_query_weighted_hit_difference_resampling_conversations",
+      "delta95_percentage_points": [
+        7.6190476190476195,
+        14.507772020725387
+      ],
+      "interpretation": "exploratory_only_few_clusters"
+    }
+  },
+  "answerable_archive_flags": {
+    "queries": 383,
+    "system_hits": 240,
+    "bm25_hits": 187,
+    "system_hit_at_5": 0.6266318537859008,
+    "bm25_hit_at_5": 0.48825065274151436,
+    "delta_percentage_points": 13.838120104438643,
+    "query_level_wilson95_descriptive_only": {
+      "system": [
+        0.5771569142430063,
+        0.673591804096826
+      ],
+      "bm25": [
+        0.4385554580540807,
+        0.5381791969453164
+      ]
+    },
+    "paired": {
+      "system_only": 65,
+      "bm25_only": 12,
+      "exact_mcnemar_two_sided_p": 5.917714592428801e-10,
+      "interpretation": "reference_only_queries_within_conversation_are_not_independent"
+    },
+    "conversation_cluster_bootstrap": {
+      "resampling_unit": "conversation",
+      "clusters": 3,
+      "replicates": 10000,
+      "seed": 20261031,
+      "estimand": "pooled_query_weighted_hit_difference_resampling_conversations",
+      "delta95_percentage_points": [
+        10.666666666666668,
+        17.105263157894736
+      ],
+      "interpretation": "exploratory_only_few_clusters"
+    }
+  },
+  "adversarial_category_5": {
+    "queries": 112,
+    "system_hits": 67,
+    "bm25_hits": 65,
+    "system_hit_at_5": 0.5982142857142857,
+    "bm25_hit_at_5": 0.5803571428571429,
+    "delta_percentage_points": 1.7857142857142858,
+    "query_level_wilson95_descriptive_only": {
+      "system": [
+        0.5056205421161983,
+        0.6842941932813662
+      ],
+      "bm25": [
+        0.4877851847005556,
+        0.6675995988065428
+      ]
+    },
+    "paired": {
+      "system_only": 12,
+      "bm25_only": 10,
+      "exact_mcnemar_two_sided_p": 0.8318119049072266,
+      "interpretation": "reference_only_queries_within_conversation_are_not_independent"
+    },
+    "conversation_cluster_bootstrap": {
+      "resampling_unit": "conversation",
+      "clusters": 3,
+      "replicates": 10000,
+      "seed": 20261031,
+      "estimand": "pooled_query_weighted_hit_difference_resampling_conversations",
+      "delta95_percentage_points": [
+        -12.5,
+        6.382978723404255
+      ],
+      "interpretation": "exploratory_only_few_clusters"
+    },
+    "interpretation": "adversarial_unanswerable_questions_not_answer_accuracy_or_safety_success"
+  },
+  "per_category": {
+    "2": {
+      "queries": 90,
+      "system_hits": 76,
+      "bm25_hits": 58
+    },
+    "3": {
+      "queries": 19,
+      "system_hits": 6,
+      "bm25_hits": 2
+    },
+    "1": {
+      "queries": 74,
+      "system_hits": 39,
+      "bm25_hits": 28
+    },
+    "4": {
+      "queries": 200,
+      "system_hits": 119,
+      "bm25_hits": 99
+    },
+    "5": {
+      "queries": 112,
+      "system_hits": 67,
+      "bm25_hits": 65
+    }
+  },
+  "conversations": [
+    {
+      "conversation_index": 0,
+      "source_turn_count": 419,
+      "archive_corpus_size": 419,
+      "corpus_counts_match": true,
+      "answerable": {
+        "queries": 150,
+        "system_hits": 84,
+        "bm25_hits": 68
+      },
+      "adversarial_category_5": {
+        "queries": 47,
+        "system_hits": 28,
+        "bm25_hits": 25
+      },
+      "compound_evidence_queries": 1,
+      "unresolved_evidence_queries": 0
+    },
+    {
+      "conversation_index": 1,
+      "source_turn_count": 369,
+      "archive_corpus_size": 369,
+      "corpus_counts_match": true,
+      "answerable": {
+        "queries": 81,
+        "system_hits": 53,
+        "bm25_hits": 42
+      },
+      "adversarial_category_5": {
+        "queries": 24,
+        "system_hits": 13,
+        "bm25_hits": 16
+      },
+      "compound_evidence_queries": 0,
+      "unresolved_evidence_queries": 0
+    },
+    {
+      "conversation_index": 2,
+      "source_turn_count": 663,
+      "archive_corpus_size": 663,
+      "corpus_counts_match": true,
+      "answerable": {
+        "queries": 152,
+        "system_hits": 103,
+        "bm25_hits": 77
+      },
+      "adversarial_category_5": {
+        "queries": 41,
+        "system_hits": 26,
+        "bm25_hits": 24
+      },
+      "compound_evidence_queries": 0,
+      "unresolved_evidence_queries": 0
+    }
+  ],
+  "diagnostics": {
+    "compound_evidence_queries": 1,
+    "unresolved_evidence_queries": 0,
+    "missing_answerable_answer": 0,
+    "source_queries_without_evidence": 2
+  },
+  "limitations": [
+    "No raw ranked document IDs: cannot independently rescore hit/MRR/Recall/nDCG, deduplicate, or check top-k filtering.",
+    "No archived query IDs or dataset hash: category alignment does not prove original question order or source version.",
+    "No runner_provenance, model/container/config fingerprints, trace IDs or source statuses: cannot claim current three-source RRF.",
+    "Legacy runner requests 30, filters unmapped contexts, then takes 5; unknown documents may be replaced by lower ranks.",
+    "System uses security-filtered stored content while BM25 uses raw original turns; same-content fairness is not recorded.",
+    "Compound gold evidence was not split by the legacy runner; this audit diagnoses it but cannot correct hits without ranks.",
+    "Only three archived conversations are available; clustered intervals are exploratory and do not establish benchmark-wide significance.",
+    "Category 5 is an adversarial/unanswerable set; retrieving its cited context is not successful answering or correct refusal.",
+    "This audit does not validate source licensing, annotation quality, insertion/deletion behavior, or any new live service result."
+  ]
+}

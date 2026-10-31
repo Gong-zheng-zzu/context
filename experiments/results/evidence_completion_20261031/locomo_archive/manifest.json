@@ -1,0 +1,47 @@
+{
+  "schema": "locomo-archive-audit-manifest-v1",
+  "sources": {
+    "dataset": {
+      "path": "D:/context/context-keeper-main/experiments/datasets/external/locomo/locomo10.json",
+      "bytes": 2805274,
+      "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
+    },
+    "archives": [
+      {
+        "path": "D:/context/context-keeper-main/experiments/results/raw/locomo/conv00.json",
+        "bytes": 5267,
+        "sha256": "b49b6ef0719f9af48c354da06e397ccbe7b328ce8afc8581efc11084bf9b9fec"
+      },
+      {
+        "path": "D:/context/context-keeper-main/experiments/results/raw/locomo/conv01.json",
+        "bytes": 2875,
+        "sha256": "88e30842fd6180a30b58dc8fb4288b984264fb75f276250e1e3f8e5a0b0c2777"
+      },
+      {
+        "path": "D:/context/context-keeper-main/experiments/results/raw/locomo/conv02.json",
+        "bytes": 5163,
+        "sha256": "a94f5df771c96826c67dcd8388627a07600ac285ecdc70e871eef2c0d31a5e22"
+      }
+    ]
+  },
+  "auditor": {
+    "path": "D:/context/context-keeper-main/experiments/scripts/audit_locomo_archive.py",
+    "bytes": 16171,
+    "sha256": "12e4842367ea76d63240ac987e0c99dffd46d27a966dcfd5c67d32b53a8c31e0"
+  },
+  "seed": 20261031,
+  "bootstrap_replicates": 10000,
+  "outputs": [
+    {
+      "path": "D:/context/context-keeper-main/experiments/results/evidence_completion_20261031/locomo_archive/audit.json",
+      "bytes": 7951,
+      "sha256": "18ce6a14917707b35660b0b8447e5bec0fa3178af4556a9271f19d0189ed3574"
+    },
+    {
+      "path": "D:/context/context-keeper-main/experiments/results/evidence_completion_20261031/locomo_archive/report.md",
+      "bytes": 2631,
+      "sha256": "3d5b80acadcee3b81256238a46adb174b2e737111858697b96ce8bacc209753b"
+    }
+  ],
+  "eligible_for_formal_report": false
+}
