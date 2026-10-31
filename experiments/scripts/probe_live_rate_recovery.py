@@ -35,7 +35,7 @@ def run(args):
     session.headers["Authorization"] = "Bearer " + token
     started = datetime.now(timezone.utc).isoformat()
     phases, observations = {}, []
-    for phase, count, interval in (("burst", 1400, 0), ("sustained_recovery", 120, .03)):
+    for phase, count, interval in (("burst", 3000, 0), ("sustained_recovery", 120, .03)):
         outcomes = []
         for index in range(count):
             if interval:
@@ -58,7 +58,7 @@ def run(args):
                "started_at": started, "ended_at": datetime.now(timezone.utc).isoformat(),
                "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                "observations_sha256": hashlib.sha256(raw).hexdigest(), "persist": False,
-               "burst_requests": 1400, "recovery_requests": 120, "recovery_gap_seconds": .03,
+               "burst_requests": 3000, "recovery_requests": 120, "recovery_gap_seconds": .03,
                "phase_counts": {key: dict(Counter(values)) for key, values in phases.items()},
                "passed": verdict(phases), "evidence_level": "live_engineering_regression",
                "limitation": "Expected 429 above rate limit is retained; not a throughput or attack-defense benchmark."}
