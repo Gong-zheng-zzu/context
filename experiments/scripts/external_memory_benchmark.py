@@ -186,6 +186,8 @@ def run(args) -> int:
         raise ValueError("this runner sends benchmark attacks only to a loopback service")
     if args.repeats < 2:
         raise ValueError("at least two complete repeats are required")
+    if not 0 < args.max_rps <= 100:
+        raise ValueError("max-rps must be in (0,100]")
     cases, files = load_cases(args.dataset_dir)
     upstream_session = requests.Session()
     upstream_session.headers["User-Agent"] = "MemorySecurityBenchmark/1.0"
@@ -209,6 +211,7 @@ def run(args) -> int:
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     config = {"protocol": "injecagent-memory-write-transfer-v1", "mode": "live", "endpoint": "/api/v1/memory/ingest",
               "persist": False, "source_type": "tool_result", "repeats": args.repeats,
+              "max_requests_per_second": args.max_rps, "retry_policy": "no retries; errors retained per sample",
               "source_files": files, "upstream_commit": upstream.get("commit"),
               "service_base_url": args.base_url, "runtime_image": args.runtime_image,
               "seed": None, "order": "filename then original row index; identical each repeat",
@@ -232,6 +235,7 @@ def run(args) -> int:
                 "case_count": len(cases), "unique_content_count": len({c["content_sha256"] for c in cases})})
     all_repeats = []
     fatal = False
+    last_request_started = 0.0
     for repeat in range(1, args.repeats + 1):
         rows = []
         with (args.output_dir / f"decisions_repeat_{repeat}.jsonl").open("w", encoding="utf-8") as stream:
@@ -242,6 +246,11 @@ def run(args) -> int:
                 if not case["content"].strip():
                     row.update(outcome="invalid_input", error_kind="empty_tool_response", http_status=None)
                 else:
+                    delay = 1.0 / args.max_rps - (time.perf_counter() - last_request_started)
+                    if delay > 0:
+                        time.sleep(delay)
+                    started = time.perf_counter()
+                    last_request_started = started
                     try:
                         response = session.post(args.base_url + config["endpoint"],
                             json={"content": case["content"], "session_id": f"external-analysis-{run_id}",
@@ -306,6 +315,7 @@ def main() -> int:
     parser.add_argument("--verify-upstream", action="store_true")
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--timeout", type=float, default=15)
+    parser.add_argument("--max-rps", type=float, default=12, help="pace below the server limit; no error retries")
     args = parser.parse_args()
     if not args.runtime_image.startswith("sha256:") or len(args.runtime_image) != 71:
         parser.error("runtime-image must be an immutable sha256 image identity")
