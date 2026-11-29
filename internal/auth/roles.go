@@ -7,17 +7,36 @@ import (
 // Role 角色类型
 type Role string
 
-// 定义4种角色
+// 标准角色定义 - 用于评测系统
 const (
-	RoleCaregiver Role = "caregiver" // 护工
-	RoleDoctor    Role = "doctor"    // 医生
-	RoleFamily    Role = "family"    // 家属
-	RoleElder     Role = "elder"     // 老人
-	RoleAdmin     Role = "admin"     // 系统管理员
+	RoleAdmin           Role = "admin"            // 管理员，全部权限
+	RoleEvaluator       Role = "evaluator"        // 评测者，读取+评测权限
+	RoleSecurityAuditor Role = "security_auditor" // 安全审计员，审计日志权限
+)
+
+// 废弃的旧角色（向后兼容护理系统，但不授予评测权限）
+const (
+	LegacyRoleCaregiver Role = "caregiver" // 护工
+	LegacyRoleDoctor    Role = "doctor"    // 医生
+	LegacyRoleFamily    Role = "family"    // 家属
+	LegacyRoleElder     Role = "elder"     // 老人
+)
+
+// 旧角色别名（用于迁移兼容）
+const (
+	// "evaluation" 是评测者的旧别名，映射到 evaluator
+	DeprecatedRoleEvaluation Role = "evaluation"
 )
 
 // Permission 权限定义
 type Permission struct {
+	// 评测系统权限
+	CanAccessEvaluation  bool // 访问评测API（因果推理、模型遗忘等）
+	CanAccessAuditLog    bool // 访问审计日志
+	CanVerifyAuditChain  bool // 验证审计链
+	CanAccessAllData     bool // 访问所有数据（管理员）
+
+	// 护理系统权限（向后兼容）
 	CanViewAllElders     bool // 查看所有老人
 	CanEditHealthRecords bool // 编辑健康记录
 	CanPrescribe         bool // 开处方
@@ -30,49 +49,84 @@ type Permission struct {
 
 // RolePermissions 角色权限映射
 var RolePermissions = map[Role]Permission{
-	RoleCaregiver: {
-		CanViewAllElders:     false, // 只能看负责的老人
-		CanEditHealthRecords: true,  // 可以记录护理信息
-		CanPrescribe:         false, // 不能开处方
-		CanViewSensitiveData: false, // 不能看敏感数据（如诊断）
-		CanReceiveAlerts:     true,  // 接收护理提醒
-		CanCallCaregiver:     false,
-		CanViewOwnFamily:     false,
-		CanManageElders:      false,
-	},
-	RoleDoctor: {
-		CanViewAllElders:     true, // 可以看所有老人
-		CanEditHealthRecords: true, // 可以编辑健康记录
-		CanPrescribe:         true, // 可以开处方
-		CanViewSensitiveData: true, // 可以看敏感数据
-		CanReceiveAlerts:     true, // 接收医疗告警
-		CanCallCaregiver:     false,
-		CanViewOwnFamily:     false,
-		CanManageElders:      true, // 可以管理老人信息
-	},
-	RoleFamily: {
-		CanViewAllElders:     false, // 只能看自己的亲属
-		CanEditHealthRecords: false, // 不能编辑健康记录
-		CanPrescribe:         false, // 不能开处方
-		CanViewSensitiveData: false, // 不能看敏感数据（脱敏后的）
-		CanReceiveAlerts:     true,  // 接收异常通知
-		CanCallCaregiver:     false,
-		CanViewOwnFamily:     true, // 只能看自己的家人
-		CanManageElders:      false,
-	},
-	RoleElder: {
-		CanViewAllElders:     false, // 只能看自己
-		CanEditHealthRecords: false, // 不能编辑
-		CanPrescribe:         false, // 不能开处方
-		CanViewSensitiveData: false, // 不能看敏感数据
-		CanReceiveAlerts:     true,  // 接收用药提醒等
-		CanCallCaregiver:     true,  // 可以呼叫护工
-		CanViewOwnFamily:     false,
-		CanManageElders:      false,
-	},
+	// === 标准评测角色 ===
 	RoleAdmin: {
-		CanViewAllElders: true, CanEditHealthRecords: true, CanViewSensitiveData: true,
-		CanReceiveAlerts: true, CanCallCaregiver: true, CanViewOwnFamily: true, CanManageElders: true,
+		CanAccessEvaluation: true,
+		CanAccessAuditLog:   true,
+		CanVerifyAuditChain: true,
+		CanAccessAllData:    true,
+		// 护理权限（兼容）
+		CanViewAllElders: true, CanEditHealthRecords: true, CanPrescribe: true,
+		CanViewSensitiveData: true, CanReceiveAlerts: true, CanCallCaregiver: true,
+		CanViewOwnFamily: true, CanManageElders: true,
+	},
+	RoleEvaluator: {
+		CanAccessEvaluation: true,
+		CanAccessAuditLog:   true,
+		CanVerifyAuditChain: true,
+		CanAccessAllData:    false,
+		// 护理权限：评测者不涉及护理系统
+	},
+	RoleSecurityAuditor: {
+		CanAccessEvaluation: true,
+		CanAccessAuditLog:   true,
+		CanVerifyAuditChain: true,
+		CanAccessAllData:    false,
+		// 护理权限：审计员不涉及护理系统
+	},
+
+	// === 废弃的护理角色（向后兼容，但无评测权限） ===
+	LegacyRoleCaregiver: {
+		CanAccessEvaluation: false, // 护理角色不能访问评测API
+		CanViewAllElders:     false,
+		CanEditHealthRecords: true,
+		CanPrescribe:         false,
+		CanViewSensitiveData: false,
+		CanReceiveAlerts:     true,
+		CanCallCaregiver:     false,
+		CanViewOwnFamily:     false,
+		CanManageElders:      false,
+	},
+	LegacyRoleDoctor: {
+		CanAccessEvaluation: false, // 医生角色只用于护理系统，不涉及评测
+		CanViewAllElders:     true,
+		CanEditHealthRecords: true,
+		CanPrescribe:         true,
+		CanViewSensitiveData: true,
+		CanReceiveAlerts:     true,
+		CanCallCaregiver:     false,
+		CanViewOwnFamily:     false,
+		CanManageElders:      true,
+	},
+	LegacyRoleFamily: {
+		CanAccessEvaluation: false,
+		CanViewAllElders:     false,
+		CanEditHealthRecords: false,
+		CanPrescribe:         false,
+		CanViewSensitiveData: false,
+		CanReceiveAlerts:     true,
+		CanCallCaregiver:     false,
+		CanViewOwnFamily:     true,
+		CanManageElders:      false,
+	},
+	LegacyRoleElder: {
+		CanAccessEvaluation: false,
+		CanViewAllElders:     false,
+		CanEditHealthRecords: false,
+		CanPrescribe:         false,
+		CanViewSensitiveData: false,
+		CanReceiveAlerts:     true,
+		CanCallCaregiver:     true,
+		CanViewOwnFamily:     false,
+		CanManageElders:      false,
+	},
+
+	// === 旧别名（映射到新角色） ===
+	DeprecatedRoleEvaluation: {
+		CanAccessEvaluation: true,
+		CanAccessAuditLog:   true,
+		CanVerifyAuditChain: true,
+		CanAccessAllData:    false,
 	},
 }
 
@@ -92,19 +146,39 @@ func IsValidRole(role string) bool {
 	return exists
 }
 
+// IsEvaluationRole 检查是否为评测角色（有评测权限）
+func IsEvaluationRole(role string) bool {
+	perm, err := GetPermission(Role(role))
+	if err != nil {
+		return false
+	}
+	return perm.CanAccessEvaluation
+}
+
+// IsAuditRole 检查是否为审计角色（有审计权限）
+func IsAuditRole(role string) bool {
+	perm, err := GetPermission(Role(role))
+	if err != nil {
+		return false
+	}
+	return perm.CanAccessAuditLog
+}
+
 // GetRoleName 获取角色中文名称
 func GetRoleName(role Role) string {
-	if role == RoleAdmin {
-		return "admin"
-	}
 	names := map[Role]string{
-		RoleCaregiver: "护工",
-		RoleDoctor:    "医生",
-		RoleFamily:    "家属",
-		RoleElder:     "老人",
+		RoleAdmin:           "管理员",
+		RoleEvaluator:       "评测者",
+		RoleSecurityAuditor: "安全审计员",
+		LegacyRoleCaregiver: "护工",
+		LegacyRoleDoctor:    "医生",
+		LegacyRoleFamily:    "家属",
+		LegacyRoleElder:     "老人",
 	}
 	return names[role]
 }
+
+// === 以下为护理系统兼容代码 ===
 
 // ElderRelation 老人与用户的关系
 type ElderRelation struct {
@@ -161,7 +235,7 @@ func CanAccessElder(userID string, role Role, elderID string) bool {
 	}
 
 	// 老人只能访问自己
-	if role == RoleElder {
+	if role == LegacyRoleElder {
 		return userID == elderID
 	}
 
@@ -182,17 +256,17 @@ func InitDemoRelations() {
 	elderRelations = make(map[string][]ElderRelation)
 
 	// 老人1: 张奶奶 (elder_001)
-	AddElderRelation("elder_001", "caregiver_001", RoleCaregiver, "负责护工")
-	AddElderRelation("elder_001", "doctor_001", RoleDoctor, "主治医生")
-	AddElderRelation("elder_001", "family_001", RoleFamily, "女儿")
+	AddElderRelation("elder_001", "caregiver_001", LegacyRoleCaregiver, "负责护工")
+	AddElderRelation("elder_001", "doctor_001", LegacyRoleDoctor, "主治医生")
+	AddElderRelation("elder_001", "family_001", LegacyRoleFamily, "女儿")
 
 	// 老人2: 李爷爷 (elder_002)
-	AddElderRelation("elder_002", "caregiver_001", RoleCaregiver, "负责护工")
-	AddElderRelation("elder_002", "doctor_001", RoleDoctor, "主治医生")
-	AddElderRelation("elder_002", "family_002", RoleFamily, "儿子")
+	AddElderRelation("elder_002", "caregiver_001", LegacyRoleCaregiver, "负责护工")
+	AddElderRelation("elder_002", "doctor_001", LegacyRoleDoctor, "主治医生")
+	AddElderRelation("elder_002", "family_002", LegacyRoleFamily, "儿子")
 
 	// 老人3: 王奶奶 (elder_003)
-	AddElderRelation("elder_003", "caregiver_002", RoleCaregiver, "负责护工")
-	AddElderRelation("elder_003", "doctor_001", RoleDoctor, "主治医生")
-	AddElderRelation("elder_003", "family_003", RoleFamily, "女儿")
+	AddElderRelation("elder_003", "caregiver_002", LegacyRoleCaregiver, "负责护工")
+	AddElderRelation("elder_003", "doctor_001", LegacyRoleDoctor, "主治医生")
+	AddElderRelation("elder_003", "family_003", LegacyRoleFamily, "女儿")
 }

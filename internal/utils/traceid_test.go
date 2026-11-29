@@ -23,7 +23,12 @@ func TestTraceIDMiddlewareAcceptsOnlyBoundedSafeIdentifiers(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			router := gin.New()
 			router.Use(TraceIDMiddleware())
-			router.GET("/", func(c *gin.Context) { c.Status(http.StatusNoContent) })
+			router.GET("/", func(c *gin.Context) {
+				if GetTraceIDFromContext(c.Request.Context()) == "" || GetTraceIDFromContext(c.Request.Context()) != GetTraceIDFromGin(c) {
+					t.Error("service context and HTTP audit trace must agree")
+				}
+				c.Status(http.StatusNoContent)
+			})
 			request := httptest.NewRequest(http.MethodGet, "/", nil)
 			request.Header.Set("X-Trace-ID", test.provided)
 			response := httptest.NewRecorder()

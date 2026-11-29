@@ -164,6 +164,9 @@ func TraceIDMiddleware() gin.HandlerFunc {
 
 		// 将TraceID添加到Gin上下文中
 		c.Set(TraceIDKey, traceID)
+		// Services receive request.Context(), not the Gin key/value store.
+		// Propagate the same validated identifier into deletion/audit proofs.
+		c.Request = c.Request.WithContext(WithTraceID(c.Request.Context(), traceID))
 
 		// 将TraceID添加到响应头
 		c.Header("X-Trace-ID", traceID)
