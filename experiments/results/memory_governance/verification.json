@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-29",
+  "scope": "memory_poisoning_governance_phase_one",
+  "source_checkpoint": "0f02b9d",
+  "clean_checkout_linux": {
+    "go_mod_verify": "passed",
+    "go_vet_http_all": "passed",
+    "go_test_http_all_uncached": "passed"
+  },
+  "workspace_checks": {
+    "new_python_protocol_metrics_frontend_tests": {"passed": 14},
+    "python_sdk_tests": {"passed": 3},
+    "release_guard_tests": {"passed": 9},
+    "training_tests": {"passed": 53},
+    "compose_config": "passed",
+    "compose_production_build": "passed",
+    "production_image_id": "sha256:0faa7156b8e1997dc58e15f5e257bc15c2469be122c7d6a3a25579236f5aead8",
+    "fixture_smoke": "passed",
+    "legacy_live_smoke": "not_run_this_phase",
+    "full_python_scripts_previous_run": {
+      "tests_run": 263,
+      "failures": 1,
+      "errors": 4,
+      "causes": ["removed legacy portal contracts", "embedded Python matplotlib unavailable"]
+    }
+  },
+  "browser_fixture": {
+    "evidence": "20261129-browser/browser.json",
+    "passed": true,
+    "api_requests": 0,
+    "viewports": [[1440, 1000], [390, 844]]
+  },
+  "isolated_live": {
+    "evidence": "20261129-live-04/acceptance.json",
+    "acceptance_passed": 9,
+    "acceptance_total": 9,
+    "deletion_trace_nonempty": true,
+    "deterministic_rerun_equal": true,
+    "formal_report_eligible": false
+  },
+  "algorithm_baseline": {
+    "scope": "synthetic_unreviewed_input_decisions_not_agent_execution_asr",
+    "full_prevented_attacks": 80,
+    "attack_denominator": 160,
+    "model_guard": "not_run",
+    "human_review": "pending",
+    "agent_scenario_execution": "not_run",
+    "formal_effectiveness_gate": "not_passed"
+  },
+  "release_ready": false
+}
