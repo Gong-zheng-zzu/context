@@ -117,7 +117,7 @@ func RoleLoginHandler(c *gin.Context) {
 		return
 	}
 
-	token, err := middleware.GenerateTokenWithRole(req.UserID, req.WorkspaceID, req.Role)
+	token, err := middleware.GenerateIdentityToken(req.UserID, req.Role)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, APIResponse{
 			Success: false,
@@ -125,6 +125,7 @@ func RoleLoginHandler(c *gin.Context) {
 		})
 		return
 	}
+	claims, _ := middleware.ParseTokenVerified(token)
 
 	c.JSON(http.StatusOK, APIResponse{
 		Success: true,
@@ -133,7 +134,7 @@ func RoleLoginHandler(c *gin.Context) {
 			UserID:      req.UserID,
 			Role:        req.Role,
 			RoleName:    auth.GetRoleName(auth.Role(req.Role)),
-			WorkspaceID: req.WorkspaceID,
+			WorkspaceID: claims.WorkspaceID,
 			ExpiresIn:   86400,
 		},
 	})
@@ -285,10 +286,10 @@ func getEldersByRole(userID, role string) []ElderInfo {
 	}
 
 	elderIDs := auth.GetUserElders(userID, auth.Role(role))
-	if role == string(auth.RoleDoctor) && len(elderIDs) == 0 {
+	if role == string(auth.LegacyRoleDoctor) && len(elderIDs) == 0 {
 		elderIDs = []string{"elder_001", "elder_002", "elder_003"}
 	}
-	if role == string(auth.RoleElder) && len(elderIDs) == 0 {
+	if role == string(auth.LegacyRoleElder) && len(elderIDs) == 0 {
 		elderIDs = []string{userID}
 	}
 

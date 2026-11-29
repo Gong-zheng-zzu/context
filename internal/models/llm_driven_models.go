@@ -98,7 +98,8 @@ type MultiDimensionalQuery struct {
 	VectorQueries    []string `json:"vector_queries"`
 
 	// 🔥 新增：用户和工作空间信息
-	UserID      string `json:"user_id,omitempty"`      // 用户ID
+	UserID      string `json:"user_id,omitempty"` // 用户ID
+	TenantID    string `json:"tenant_id,omitempty"`
 	SessionID   string `json:"session_id,omitempty"`   // 会话ID（用于时间线检索隔离）
 	WorkspaceID string `json:"workspace_id,omitempty"` // 工作空间ID
 

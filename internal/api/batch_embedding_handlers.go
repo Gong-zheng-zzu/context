@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/pkg/aliyun"
 	"github.com/gin-gonic/gin"
 )
@@ -68,20 +69,42 @@ type QueueStatusResponse struct {
 
 // RegisterBatchEmbeddingRoutes 注册批量embedding路由
 func (h *BatchEmbeddingHandler) RegisterBatchEmbeddingRoutes(router *gin.Engine) {
-	// 批量embedding接口组
+	// 批量embedding接口组。
+	// submit 接受外部 file_url 并触发服务端抓取，属于高权限操作：
+	// 必须鉴权且限制在管理角色，否则既是匿名资源消耗入口，也是 SSRF 跳板。
 	batch := router.Group("/api/batch-embedding")
+
+	// 服务未配置时仍要注册路由：返回 503 比 404 更准确，
+	// 调用方能区分"能力未开启"与"路径写错"，也不会绕过鉴权中间件。
+	if h == nil || h.batchService == nil {
+		unavailable := func(c *gin.Context) {
+			c.JSON(http.StatusServiceUnavailable, gin.H{
+				"success": false,
+				"error":   "batch_embedding_unavailable",
+				"message": "批量 embedding 服务未配置（需要 BATCH_EMBEDDING_API_URL 与 BATCH_EMBEDDING_API_KEY）",
+			})
+		}
+		batch.POST("/submit", middleware.JWTAuth(), middleware.RequireRole("admin", "security_auditor"), unavailable)
+		batch.POST("/status", middleware.JWTAuth(), unavailable)
+		batch.GET("/status/:task_id", middleware.JWTAuth(), unavailable)
+		batch.GET("/queue-status", middleware.JWTAuth(), unavailable)
+		batch.GET("/health", unavailable)
+		log.Println("批量Embedding路由已注册（服务未配置，统一返回 503）")
+		return
+	}
+
 	{
 		// 提交批量embedding任务
-		batch.POST("/submit", h.HandleSubmitBatchEmbedding)
+		batch.POST("/submit", middleware.JWTAuth(), middleware.RequireRole("admin", "security_auditor"), h.HandleSubmitBatchEmbedding)
 
-		// 查询任务状态
-		batch.POST("/status", h.HandleQueryTaskStatus)
-		batch.GET("/status/:task_id", h.HandleQueryTaskStatusGET)
+		// 查询任务状态（任务含文件路径等元信息，同样不对外匿名开放）
+		batch.POST("/status", middleware.JWTAuth(), h.HandleQueryTaskStatus)
+		batch.GET("/status/:task_id", middleware.JWTAuth(), h.HandleQueryTaskStatusGET)
 
 		// 获取队列状态
-		batch.GET("/queue-status", h.HandleGetQueueStatus)
+		batch.GET("/queue-status", middleware.JWTAuth(), h.HandleGetQueueStatus)
 
-		// 健康检查
+		// 健康检查保持公开：只返回可用性，不含任务内容
 		batch.GET("/health", h.HandleBatchEmbeddingHealth)
 	}
 

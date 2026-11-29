@@ -51,6 +51,27 @@ func TestRRFFusionFormula(t *testing.T) {
 	}
 }
 
+func TestRRFFusionActivatesOptionalBM25Source(t *testing.T) {
+	candidates := []SourcedCandidate{
+		{DocID: "doc-vector", Content: "vector", Score: 0.9, Source: "vector"},
+		{DocID: "doc-lexical", Content: "lexical", Score: 3.0, Source: "bm25"},
+	}
+
+	fused, audit := Fuse(candidates, DefaultRRFConfig())
+	if len(fused) != 2 {
+		t.Fatalf("fused candidates = %d, want 2", len(fused))
+	}
+	if audit.FusionMode != "rrf_2_sources" {
+		t.Fatalf("fusion mode = %q, want rrf_2_sources", audit.FusionMode)
+	}
+	if !containsString(audit.ActiveSources, "bm25") {
+		t.Fatalf("active sources = %#v, want bm25", audit.ActiveSources)
+	}
+	if audit.SourceCandidateCounts["bm25"] != 1 {
+		t.Fatalf("bm25 candidate count = %d, want 1", audit.SourceCandidateCounts["bm25"])
+	}
+}
+
 // TestRRFFusionSourceWeight 校验来源权重生效：同一 rank 下 knowledge(1.2) 贡献大于 vector(1.0)
 func TestRRFFusionSourceWeight(t *testing.T) {
 	candidates := []SourcedCandidate{

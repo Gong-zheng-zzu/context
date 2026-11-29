@@ -84,6 +84,17 @@ const (
 	EntityCareAction EntityKind = "care_action"
 	// EntityOther 其他
 	EntityOther EntityKind = "other"
+
+	// 以下类别用于 Agent 记忆安全评测场景（工具调用、任务、风险等），
+	// 与护理领域实体共用同一套溯源约束。
+	// EntityAgentEvent Agent 事件
+	EntityAgentEvent EntityKind = "agent_event"
+	// EntityTool 工具/接口调用
+	EntityTool EntityKind = "tool"
+	// EntityTask 任务
+	EntityTask EntityKind = "task"
+	// EntityRisk 风险项
+	EntityRisk EntityKind = "risk"
 )
 
 // SemanticEntity 语义实体子图节点。每个实体必须携带来源情景事件 ID 集合，

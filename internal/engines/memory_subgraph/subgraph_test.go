@@ -123,6 +123,30 @@ func TestOwnerMismatchIsRejected(t *testing.T) {
 	}
 }
 
+func TestEpisodeIDCannotBeReclaimedByAnotherOwner(t *testing.T) {
+	g := NewMemorySubgraph(DefaultConfig())
+	if err := g.AddEpisode(&EpisodicNode{ID: "shared-doc", OwnerID: "tenant-a", Content: "a"}); err != nil {
+		t.Fatalf("seed episode: %v", err)
+	}
+	if err := g.AddEpisode(&EpisodicNode{ID: "shared-doc", OwnerID: "tenant-b", Content: "b"}); !errors.Is(err, ErrOwnerMismatch) {
+		t.Fatalf("expected cross-owner episode overwrite to be rejected, got %v", err)
+	}
+	snapshot := g.OwnerSnapshot("tenant-a")
+	if len(snapshot.Episodes) != 1 || snapshot.Episodes[0].Content != "a" {
+		t.Fatalf("original owner evidence was changed: %#v", snapshot.Episodes)
+	}
+}
+
+func TestEpisodeIDCannotMoveBetweenSessions(t *testing.T) {
+	g := NewMemorySubgraph(DefaultConfig())
+	if err := g.AddEpisode(&EpisodicNode{ID: "doc", OwnerID: "owner", Metadata: map[string]interface{}{"session_id": "session-a"}}); err != nil {
+		t.Fatalf("seed episode: %v", err)
+	}
+	if err := g.AddEpisode(&EpisodicNode{ID: "doc", OwnerID: "owner", Metadata: map[string]interface{}{"session_id": "session-b"}}); err == nil {
+		t.Fatal("expected episode reuse across sessions to be rejected")
+	}
+}
+
 // TestFactEdgeAcrossOwnersIsRejected 跨老人事实边必须被拒绝。
 func TestFactEdgeAcrossOwnersIsRejected(t *testing.T) {
 	g := NewMemorySubgraph(DefaultConfig())

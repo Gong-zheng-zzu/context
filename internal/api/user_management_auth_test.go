@@ -61,7 +61,7 @@ func TestUserManagementRejectsCrossUserCaregiverRead(t *testing.T) {
 	}
 }
 
-func TestUserManagementRejectsCaregiverWriteAndCreateBeforeRepositoryAccess(t *testing.T) {
+func TestUserManagementRejectsCaregiverCrossUserWriteAndCreate(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	h := &Handler{} // nil repository proves authorization runs first.
 	router := userManagementRouter(h, "caregiver-a", "caregiver")
@@ -70,9 +70,51 @@ func TestUserManagementRejectsCaregiverWriteAndCreateBeforeRepositoryAccess(t *t
 	if update.Code != http.StatusForbidden {
 		t.Fatalf("cross-user update status=%d body=%s", update.Code, update.Body.String())
 	}
-	create := userManagementRequest(router, http.MethodPost, "/api/users", `not-json`)
+	create := userManagementRequest(router, http.MethodPost, "/api/users", `{"userId":"resident-b"}`)
 	if create.Code != http.StatusForbidden {
-		t.Fatalf("create status=%d body=%s", create.Code, create.Body.String())
+		t.Fatalf("cross-user create status=%d body=%s", create.Code, create.Body.String())
+	}
+}
+
+func TestUserManagementAllowsSelfServiceWrite(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	h := seededUserManagementHandler(t)
+
+	response := userManagementRequest(userManagementRouter(h, "caregiver-a", "caregiver"), http.MethodPut, "/api/users/caregiver-a", `{"lastActive":"2026-01-02T00:00:00Z"}`)
+	if response.Code != http.StatusOK {
+		t.Fatalf("self update status=%d body=%s", response.Code, response.Body.String())
+	}
+}
+
+func TestUserManagementAllowsSelfServiceCreate(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	h := &Handler{userRepository: store.NewMemoryUserRepository()}
+
+	response := userManagementRequest(userManagementRouter(h, "caregiver-new", "caregiver"), http.MethodPost, "/api/users", `{"userId":"caregiver-new"}`)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("self create status=%d body=%s", response.Code, response.Body.String())
+	}
+}
+
+func TestUserManagementCreateChecksIdentityBeforeParsing(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	h := &Handler{}
+
+	// Malformed body still yields 401: identity is validated before parsing, so
+	// anonymous callers cannot probe the request contract.
+	response := userManagementRequest(userManagementRouter(h, "", ""), http.MethodPost, "/api/users", `not-json`)
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous create status=%d body=%s", response.Code, response.Body.String())
+	}
+}
+
+func TestUserManagementAuthenticatedMalformedCreateIsBadRequest(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	h := &Handler{}
+
+	response := userManagementRequest(userManagementRouter(h, "caregiver-a", "caregiver"), http.MethodPost, "/api/users", `not-json`)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("malformed create status=%d body=%s", response.Code, response.Body.String())
 	}
 }
 

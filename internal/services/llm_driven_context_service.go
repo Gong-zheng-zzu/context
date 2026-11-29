@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/contextkeeper/service/internal/engines"
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/knowledge"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/timeline"
 	"github.com/contextkeeper/service/internal/llm"
@@ -26,8 +27,12 @@ type LLMDrivenContextService struct {
 	contextService *ContextService
 
 	// LLM驱动组件
-	semanticAnalyzer   *engines.SemanticAnalysisEngine
-	multiRetriever     MultiDimensionalRetriever
+	semanticAnalyzer *engines.SemanticAnalysisEngine
+	multiRetriever   MultiDimensionalRetriever
+	bm25Index        *bm25.Index
+	// Installed once at startup. Generic memory replicas must pass this durable
+	// approval/version gate before participating in source ranking or fusion.
+	memoryVisibility   func(context.Context, knowledge.AgentMemoryScope, string, string) bool
 	contentSynthesizer ContentSynthesisEngine
 
 	// 🆕 上下文管理器（关键闭环组件）
@@ -255,9 +260,12 @@ func (adapter *MultiDimensionalRetrieverAdapter) ParallelRetrieve(ctx context.Co
 		workspaceID = queries.WorkspaceID
 	}
 	if workspaceID == "" {
-		// API retrievals have no filesystem workspace. Keep their scope aligned
-		// with the deterministic default used by timeline and graph ingestion.
-		workspaceID = "default"
+		// Keep the default aligned with memory ingestion, which derives an
+		// isolated workspace from the authenticated user when JWT has none.
+		workspaceID = "workspace-" + queries.UserID
+		if queries.UserID == "" {
+			workspaceID = "default"
+		}
 	}
 	queries.WorkspaceID = workspaceID
 	// TODO: 填充KeyConcepts字段从上层LLM分析结果
@@ -266,6 +274,13 @@ func (adapter *MultiDimensionalRetrieverAdapter) ParallelRetrieve(ctx context.Co
 	engineResults, err := adapter.Impl.ParallelRetrieve(ctx, queries)
 	if err != nil {
 		return nil, err
+	}
+	sourceStatuses := make(map[string]string, len(engineResults.SourceStatuses)+1)
+	for source, status := range engineResults.SourceStatuses {
+		sourceStatuses[source] = status
+	}
+	if _, exists := sourceStatuses["bm25"]; !exists {
+		sourceStatuses["bm25"] = "skipped"
 	}
 
 	// 转换结果格式
@@ -276,13 +291,15 @@ func (adapter *MultiDimensionalRetrieverAdapter) ParallelRetrieve(ctx context.Co
 			"timeline":  engineResults.TimelineCount,
 			"knowledge": engineResults.KnowledgeCount,
 			"vector":    engineResults.VectorCount,
+			"bm25":      engineResults.BM25Count,
 		},
 		SourceLatencyMs: map[string]int64{
 			"timeline":  engineResults.TimelineLatencyMs,
 			"knowledge": engineResults.KnowledgeLatencyMs,
 			"vector":    engineResults.VectorLatencyMs,
+			"bm25":      engineResults.BM25LatencyMs,
 		},
-		SourceStatuses:     engineResults.SourceStatuses,
+		SourceStatuses:     sourceStatuses,
 		WallClockLatencyMs: engineResults.RetrievalTime,
 	}
 
@@ -302,6 +319,14 @@ func (adapter *MultiDimensionalRetrieverAdapter) ParallelRetrieve(ctx context.Co
 	for _, result := range engineResults.VectorResults {
 		results.Results = append(results.Results, result)
 		results.Sources = append(results.Sources, "vector")
+	}
+
+	// BM25 is optional. Preserve the legacy response when the index is absent,
+	// but send real lexical candidates into the same production RRF path when
+	// the runtime has configured the index.
+	for _, result := range engineResults.BM25Results {
+		results.Results = append(results.Results, result)
+		results.Sources = append(results.Sources, "bm25")
 	}
 
 	return results, nil
@@ -379,16 +404,33 @@ func NewLLMDrivenContextServiceWithEngines(contextService *ContextService, stora
 
 	service := &LLMDrivenContextService{
 		contextService: contextService,
+		bm25Index:      bm25.NewIndex(),
 		config:         cfg,
 		enabled:        cfg.Enabled,
 		metrics: &LLMDrivenMetrics{
 			LastUpdated: time.Now(),
 		},
 	}
+	if suppliedIndex, ok := storageEngines["bm25_index"].(*bm25.Index); ok && suppliedIndex != nil {
+		service.bm25Index = suppliedIndex
+	}
+	if contextService != nil {
+		contextService.SetBM25Index(service.bm25Index)
+	}
+
+	log.Printf("BM25 runtime index initialized; lexical retrieval is available after writes")
 
 	// 初始化LLM驱动组件（如果启用）
 	if cfg.Enabled {
 		service.initializeLLMComponentsWithEngines(storageEngines)
+	}
+	if service.multiRetriever == nil {
+		if configured, ok := storageEngines["multi_retriever"].(MultiDimensionalRetriever); ok && configured != nil {
+			service.multiRetriever = configured
+			if adapter, ok := configured.(*MultiDimensionalRetrieverAdapter); ok && adapter.Impl != nil {
+				adapter.Impl.SetBM25Index(service.bm25Index)
+			}
+		}
 	}
 
 	log.Printf("🚀 [LLM驱动服务] 初始化完成（带存储引擎），状态: %v", cfg.Enabled)
@@ -550,6 +592,9 @@ func (lds *LLMDrivenContextService) initializeLLMComponentsWithEngines(storageEn
 
 			// 🔥 延迟赋值：直接基于MultiDimensionalRetriever的vectorAdapter进行赋值
 			if adapter, ok := lds.multiRetriever.(*MultiDimensionalRetrieverAdapter); ok {
+				if adapter.Impl != nil && adapter.Impl.BM25Index() == nil {
+					adapter.Impl.SetBM25Index(lds.bm25Index)
+				}
 				if vectorStore := lds.contextService.GetVectorStore(); vectorStore != nil {
 					adapter.Impl.SetVectorStoreEngine(vectorStore)
 					log.Printf("✅ [延迟赋值] 成功设置MultiDimensionalRetriever的vectorAdapter.Engine")
@@ -1167,7 +1212,7 @@ func buildEvaluationRRFResponse(retrieval *RetrievalResults, limit int) models.C
 			continue
 		}
 		source := retrieval.Sources[index]
-		if _, supported := rrfConfig.SourceWeights[source]; !supported {
+		if _, supported := rrfConfig.SourceWeights[source]; !supported && source != "bm25" && source != "graph_2hop" {
 			continue
 		}
 		for _, candidate := range evaluationCandidatesFromResult(source, result) {
@@ -1232,10 +1277,18 @@ func buildEvaluationRRFResponse(retrieval *RetrievalResults, limit int) models.C
 			"retrieval_empty_sources":  fusionAudit.EmptySources,
 			"retrieval_fusion_mode":    fusionAudit.FusionMode,
 			"source_candidate_counts":  fusionAudit.SourceCandidateCounts,
-			"source_statuses":          sourceStatuses,
-			"source_latency_ms":        sourceLatencies,
-			"wall_clock_latency_ms":    retrieval.WallClockLatencyMs,
-			"candidate_output_limit":   limit,
+			"retrieval_source_aliases": map[string]interface{}{
+				"graph_2hop": map[string]interface{}{
+					"legacy_source":      "knowledge",
+					"status":             "compatibility_only",
+					"path_evidence":      "unavailable",
+					"verified_max_depth": 0,
+				},
+			},
+			"source_statuses":        sourceStatuses,
+			"source_latency_ms":      sourceLatencies,
+			"wall_clock_latency_ms":  retrieval.WallClockLatencyMs,
+			"candidate_output_limit": limit,
 		},
 	}
 }
@@ -1252,12 +1305,24 @@ func evaluationSourceStatuses(statuses map[string]string) map[string]string {
 			result[source] = status
 		}
 	}
+	// Optional sources are added only when the runtime actually reports them,
+	// preserving the legacy response contract for deployments without BM25.
+	for _, source := range []string{"bm25", "graph_2hop"} {
+		if status := strings.TrimSpace(statuses[source]); status != "" {
+			result[source] = status
+		}
+	}
 	return result
 }
 
 func evaluationSourceLatencies(latencies map[string]int64) map[string]int64 {
 	result := map[string]int64{"vector": 0, "knowledge": 0, "timeline": 0}
 	for _, source := range []string{"vector", "knowledge", "timeline"} {
+		if latency, exists := latencies[source]; exists && latency >= 0 {
+			result[source] = latency
+		}
+	}
+	for _, source := range []string{"bm25", "graph_2hop"} {
 		if latency, exists := latencies[source]; exists && latency >= 0 {
 			result[source] = latency
 		}
@@ -1373,6 +1438,65 @@ func minEvaluationLimit(left, right int) int {
 // StoreContext 代理到基础ContextService
 func (lds *LLMDrivenContextService) StoreContext(ctx context.Context, req models.StoreContextRequest) (string, error) {
 	return lds.contextService.StoreContext(ctx, req)
+}
+
+// StoreContextDeterministic keeps the Agent memory security write path bounded
+// by bypassing legacy LLM intent analysis after deterministic screening.
+func (lds *LLMDrivenContextService) StoreContextDeterministic(ctx context.Context, req models.StoreContextRequest) (string, error) {
+	if lds == nil || lds.contextService == nil {
+		return "", fmt.Errorf("context service is unavailable")
+	}
+	return lds.contextService.StoreContextDeterministic(ctx, req)
+}
+
+// UpsertBM25Document updates the optional in-process lexical lane after a
+// durable memory write. It is deliberately best-effort and returns false when
+// the lane is not enabled, so callers can expose a truthful degraded status.
+func (lds *LLMDrivenContextService) UpsertBM25Document(doc bm25.Document) bool {
+	if lds == nil || lds.bm25Index == nil {
+		return false
+	}
+	if adapter, ok := lds.multiRetriever.(*MultiDimensionalRetrieverAdapter); ok && adapter != nil && adapter.Impl != nil && adapter.Impl.BM25Index() != lds.bm25Index {
+		adapter.Impl.SetBM25Index(lds.bm25Index)
+	}
+	lds.bm25Index.Upsert(doc)
+	return true
+}
+
+// RemoveBM25SessionByUser keeps the lexical lane consistent with verified
+// cross-store session deletion.
+func (lds *LLMDrivenContextService) RemoveBM25SessionByUser(userID, sessionID string) int {
+	if lds == nil {
+		return 0
+	}
+	if lds.bm25Index != nil {
+		return lds.bm25Index.RemoveSessionByUser(userID, sessionID)
+	}
+	return 0
+}
+
+func (lds *LLMDrivenContextService) CountBM25SessionByUser(userID, sessionID string) int {
+	if lds == nil {
+		return 0
+	}
+	if lds.bm25Index != nil {
+		return lds.bm25Index.CountSessionByUser(userID, sessionID)
+	}
+	return 0
+}
+
+func (lds *LLMDrivenContextService) BM25Enabled() bool {
+	if lds == nil {
+		return false
+	}
+	return lds.bm25Index != nil
+}
+
+func (lds *LLMDrivenContextService) BM25Index() *bm25.Index {
+	if lds == nil {
+		return nil
+	}
+	return lds.bm25Index
 }
 
 // RetrieveConversation 代理到基础ContextService

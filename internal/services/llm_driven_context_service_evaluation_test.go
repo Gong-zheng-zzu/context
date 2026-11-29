@@ -94,11 +94,29 @@ func TestEvaluationRetrievalOnlyUsesDirectRRFPath(t *testing.T) {
 	if got, want := response.RetrievalMetadata["wall_clock_latency_ms"], int64(12); got != want {
 		t.Fatalf("wall_clock_latency_ms = %#v, want %#v", got, want)
 	}
+	aliases, ok := response.RetrievalMetadata["retrieval_source_aliases"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("retrieval_source_aliases missing or invalid: %#v", response.RetrievalMetadata["retrieval_source_aliases"])
+	}
+	graphAlias, ok := aliases["graph_2hop"].(map[string]interface{})
+	if !ok || graphAlias["status"] != "compatibility_only" || graphAlias["path_evidence"] != "unavailable" {
+		t.Fatalf("graph_2hop compatibility metadata must not imply verified 2-hop retrieval: %#v", aliases["graph_2hop"])
+	}
 	if got, want := contextItem.Metadata["doc_id"], "doc-1"; got != want {
 		t.Fatalf("context doc_id metadata = %#v, want %#v", got, want)
 	}
 	if got, want := contextItem.Metadata["retrieval_wall_clock_latency_ms"], int64(12); got != want {
 		t.Fatalf("context wall-clock latency = %#v, want %#v", got, want)
+	}
+}
+
+func TestEvaluationSourceStatusesIncludesReportedBM25Status(t *testing.T) {
+	statuses := evaluationSourceStatuses(map[string]string{"vector": "success", "bm25": "skipped"})
+	if statuses["bm25"] != "skipped" {
+		t.Fatalf("bm25 status = %q, want skipped", statuses["bm25"])
+	}
+	if _, exists := statuses["graph_2hop"]; exists {
+		t.Fatal("legacy knowledge retrieval must not be reported as an active graph_2hop source")
 	}
 }
 

@@ -10,7 +10,8 @@ import (
 
 // authorizeUserManagement protects the user-management endpoints from being
 // used as a cross-tenant profile or account administration API. Doctors and
-// admins may manage users; ordinary roles may read only their own profile.
+// admins may manage any user; every authenticated role may read and write its
+// own profile so the desktop extension can self-enroll without an admin.
 func authorizeUserManagement(c *gin.Context, targetUserID, operation string) bool {
 	requester := authenticatedUserID(c)
 	if requester == "" {
@@ -21,10 +22,8 @@ func authorizeUserManagement(c *gin.Context, targetUserID, operation string) boo
 	privileged := role == "doctor" || role == "admin"
 	allowed := false
 	switch strings.ToLower(operation) {
-	case "read":
+	case "read", "write", "create":
 		allowed = privileged || requester == targetUserID
-	case "write", "create":
-		allowed = privileged
 	}
 	if !allowed {
 		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "user management access is not permitted"})

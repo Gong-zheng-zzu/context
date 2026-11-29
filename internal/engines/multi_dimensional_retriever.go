@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/models"
 )
 
@@ -19,6 +20,7 @@ type MultiDimensionalRetrieverImpl struct {
 	timelineStore  TimelineStore  // 时间线存储
 	knowledgeStore KnowledgeStore // 知识图谱存储
 	vectorStore    VectorStore    // 向量存储
+	bm25Index      *bm25.Index
 
 	// === 配置 ===
 	config *MultiDimensionalConfig
@@ -29,6 +31,7 @@ type MultiDimensionalRetrieverImpl struct {
 
 // MultiDimensionalConfig 多维度检索配置
 type MultiDimensionalConfig struct {
+	BM25MaxResults      int
 	TimelineTimeout     int     // 时间线检索超时（秒）
 	KnowledgeTimeout    int     // 知识图谱检索超时（秒）
 	VectorTimeout       int     // 向量检索超时（秒）
@@ -67,6 +70,9 @@ type VectorStore interface {
 
 // RetrievalResults 检索结果集合
 type RetrievalResults struct {
+	BM25Results        []*models.VectorMatch   `json:"bm25_results,omitempty"`
+	BM25Count          int                     `json:"bm25_count,omitempty"`
+	BM25LatencyMs      int64                   `json:"bm25_latency_ms,omitempty"`
 	TimelineResults    []*models.TimelineEvent `json:"timeline_results"`
 	KnowledgeResults   []*models.KnowledgeNode `json:"knowledge_results"`
 	VectorResults      []*models.VectorMatch   `json:"vector_results"`
@@ -107,6 +113,13 @@ type VectorRetrievalResult struct {
 	Error    error                 `json:"error,omitempty"`
 }
 
+type BM25RetrievalResult struct {
+	Results  []*models.VectorMatch `json:"results"`
+	Status   string                `json:"status"`
+	Duration int64                 `json:"duration_ms"`
+	Error    error                 `json:"error,omitempty"`
+}
+
 // NewMultiDimensionalRetriever 创建多维度检索器
 func NewMultiDimensionalRetriever(timelineStore TimelineStore, knowledgeStore KnowledgeStore, vectorStore VectorStore) *MultiDimensionalRetrieverImpl {
 	return &MultiDimensionalRetrieverImpl{
@@ -115,6 +128,20 @@ func NewMultiDimensionalRetriever(timelineStore TimelineStore, knowledgeStore Kn
 		vectorStore:    vectorStore,
 		config:         getDefaultMultiDimensionalConfig(),
 	}
+}
+
+// SetBM25Index enables the optional deterministic lexical retrieval lane.
+func (mdr *MultiDimensionalRetrieverImpl) SetBM25Index(index *bm25.Index) {
+	mdr.mu.Lock()
+	defer mdr.mu.Unlock()
+	mdr.bm25Index = index
+}
+
+// BM25Index returns the configured lexical index for seed and health tooling.
+func (mdr *MultiDimensionalRetrieverImpl) BM25Index() *bm25.Index {
+	mdr.mu.RLock()
+	defer mdr.mu.RUnlock()
+	return mdr.bm25Index
 }
 
 // ParallelRetrieve 并行检索（直接复制WideRecallService.executeParallelRetrieval的逻辑）
@@ -163,6 +190,7 @@ func (mdr *MultiDimensionalRetrieverImpl) ParallelRetrieve(ctx context.Context, 
 	timelineResultChan := make(chan *TimelineRetrievalResult, 1)
 	knowledgeResultChan := make(chan *KnowledgeRetrievalResult, 1)
 	vectorResultChan := make(chan *VectorRetrievalResult, 1)
+	bm25ResultChan := make(chan *BM25RetrievalResult, 1)
 
 	// 启动并行检索
 	var wg sync.WaitGroup
@@ -190,20 +218,38 @@ func (mdr *MultiDimensionalRetrieverImpl) ParallelRetrieve(ctx context.Context, 
 		result := mdr.executeVectorRetrieval(ctx, queries.VectorQueries, queries.UserID)
 		vectorResultChan <- result
 	}()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		bm25ResultChan <- mdr.executeBM25Retrieval(ctx, queries)
+	}()
 
 	// 等待所有检索完成
 	wg.Wait()
 	close(timelineResultChan)
 	close(knowledgeResultChan)
 	close(vectorResultChan)
+	close(bm25ResultChan)
 
 	// 收集结果
 	timelineResult := <-timelineResultChan
 	knowledgeResult := <-knowledgeResultChan
 	vectorResult := <-vectorResultChan
+	bm25Result := <-bm25ResultChan
 	wallClockDuration := time.Since(startedAt).Milliseconds()
 
 	// 构建汇总结果（与WideRecallService保持一致）
+	sourceStatuses := map[string]string{
+		"timeline":  timelineResult.Status,
+		"knowledge": knowledgeResult.Status,
+		"vector":    vectorResult.Status,
+	}
+	// BM25 is an optional compatibility lane. Do not change the legacy
+	// response shape when it has not been configured, but expose its status as
+	// soon as the operator enables the index.
+	if bm25Result.Status != "skipped" {
+		sourceStatuses["bm25"] = bm25Result.Status
+	}
 	retrievalResults := &RetrievalResults{
 		TimelineResults:  timelineResult.Results,
 		TimelineCount:    len(timelineResult.Results),
@@ -211,7 +257,10 @@ func (mdr *MultiDimensionalRetrieverImpl) ParallelRetrieve(ctx context.Context, 
 		KnowledgeCount:   len(knowledgeResult.Results),
 		VectorResults:    vectorResult.Results,
 		VectorCount:      len(vectorResult.Results),
-		TotalResults:     len(timelineResult.Results) + len(knowledgeResult.Results) + len(vectorResult.Results),
+		BM25Results:      bm25Result.Results,
+		BM25Count:        len(bm25Result.Results),
+		BM25LatencyMs:    bm25Result.Duration,
+		TotalResults:     len(timelineResult.Results) + len(knowledgeResult.Results) + len(vectorResult.Results) + len(bm25Result.Results),
 		OverallQuality:   mdr.calculateOverallQuality(timelineResult, knowledgeResult, vectorResult),
 		// The three lanes execute concurrently. This is end-to-end elapsed time,
 		// while the individual fields below retain the per-source durations.
@@ -219,12 +268,8 @@ func (mdr *MultiDimensionalRetrieverImpl) ParallelRetrieve(ctx context.Context, 
 		TimelineLatencyMs:  timelineResult.Duration,
 		KnowledgeLatencyMs: knowledgeResult.Duration,
 		VectorLatencyMs:    vectorResult.Duration,
-		SourceStatuses: map[string]string{
-			"timeline":  timelineResult.Status,
-			"knowledge": knowledgeResult.Status,
-			"vector":    vectorResult.Status,
-		},
-		Results: []interface{}{}, // 兼容性字段
+		SourceStatuses:     sourceStatuses,
+		Results:            []interface{}{}, // 兼容性字段
 	}
 
 	log.Printf("✅ [多维度检索] 并行检索完成，总结果: %d, 耗时: %dms",
@@ -234,6 +279,41 @@ func (mdr *MultiDimensionalRetrieverImpl) ParallelRetrieve(ctx context.Context, 
 }
 
 // executeTimelineRetrieval 执行时间线检索（直接复制WideRecallService的逻辑）
+func (mdr *MultiDimensionalRetrieverImpl) executeBM25Retrieval(ctx context.Context, queries *models.MultiDimensionalQuery) *BM25RetrievalResult {
+	started := time.Now()
+	mdr.mu.RLock()
+	index := mdr.bm25Index
+	limit := mdr.config.BM25MaxResults
+	mdr.mu.RUnlock()
+	if limit <= 0 {
+		limit = mdr.config.VectorMaxResults
+	}
+	if index == nil {
+		return &BM25RetrievalResult{Results: []*models.VectorMatch{}, Status: "skipped", Duration: time.Since(started).Milliseconds()}
+	}
+	query := ""
+	if len(queries.KeyConcepts) > 0 {
+		query = strings.Join(queries.KeyConcepts, " ")
+	} else if len(queries.VectorQueries) > 0 {
+		query = strings.Join(queries.VectorQueries, " ")
+	}
+	tenantID, _ := ctx.Value("tenant_id").(string)
+	tenantID = strings.TrimSpace(tenantID)
+	if tenantID == "" {
+		tenantID = queries.UserID
+	}
+	matches := index.Search(ctx, bm25.SearchRequest{Query: query, TenantID: tenantID, WorkspaceID: queries.WorkspaceID, Limit: limit})
+	results := make([]*models.VectorMatch, 0, len(matches))
+	for _, match := range matches {
+		results = append(results, &models.VectorMatch{ID: match.DocID, Score: match.Score, Title: match.Title, Content: match.Content, UserID: match.TenantID, WorkspaceID: match.WorkspaceID, SourceType: "bm25", Metadata: match.Metadata})
+	}
+	status := "success"
+	if len(results) == 0 {
+		status = "empty"
+	}
+	return &BM25RetrievalResult{Results: results, Status: status, Duration: time.Since(started).Milliseconds()}
+}
+
 func (mdr *MultiDimensionalRetrieverImpl) executeTimelineRetrieval(ctx context.Context, retrievalQueries *models.MultiDimensionalQuery) *TimelineRetrievalResult {
 	startTime := time.Now()
 	queries := retrievalQueries.TimelineQueries

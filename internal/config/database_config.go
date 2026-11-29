@@ -1,8 +1,10 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -54,9 +56,10 @@ type VectorConfig struct {
 
 // LoadDatabaseConfig 加载数据库配置
 func LoadDatabaseConfig() (*DatabaseConfig, error) {
-	// 加载.env文件（必须存在）
-	if err := godotenv.Load("config/.env"); err != nil {
-		return nil, fmt.Errorf("❌ 配置文件 config/.env 不存在或加载失败: %w", err)
+	// Container deployments inject environment variables without mounting a
+	// credential file. A local .env is optional; malformed/unreadable files fail.
+	if err := godotenv.Load("config/.env"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("database environment file could not be loaded: %w", err)
 	}
 
 	// 辅助函数：从环境变量获取必需的字符串值
@@ -78,7 +81,11 @@ func LoadDatabaseConfig() (*DatabaseConfig, error) {
 		if value == "" {
 			return false, fmt.Errorf("❌ 必需的环境变量 %s 未设置", key)
 		}
-		return getEnvAsBool(key, false), nil
+		parsed, err := strconv.ParseBool(value)
+		if err != nil {
+			return false, fmt.Errorf("invalid boolean for %s", key)
+		}
+		return parsed, nil
 	}
 
 	// 辅助函数：从环境变量获取整数值

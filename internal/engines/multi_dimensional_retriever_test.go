@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/models"
 )
 
@@ -178,6 +179,57 @@ func TestParallelRetrievePreservesAuthenticatedContextTenant(t *testing.T) {
 	knowledge.mu.Unlock()
 	if knowledgeUserID != "authenticated-user" {
 		t.Fatalf("knowledge user_id = %q, want authenticated context tenant", knowledgeUserID)
+	}
+}
+
+func TestParallelRetrieveIncludesConfiguredBM25Lane(t *testing.T) {
+	timeline := &recordingTimelineStore{}
+	knowledge := &recordingKnowledgeStore{}
+	vector := &recordingVectorStore{}
+	retriever := NewMultiDimensionalRetriever(timeline, knowledge, vector)
+	index := bm25.NewIndex()
+	index.Add(bm25.Document{
+		DocID:       "doc-lexical",
+		TenantID:    "user-1",
+		WorkspaceID: "workspace-1",
+		Title:       "memory security",
+		Content:     "agent memory poisoning evidence",
+	})
+	retriever.SetBM25Index(index)
+
+	results, err := retriever.ParallelRetrieve(context.Background(), &models.MultiDimensionalQuery{
+		VectorQueries: []string{"memory poisoning"},
+		KeyConcepts:   []string{"memory poisoning"},
+		UserID:        "user-1",
+		WorkspaceID:   "workspace-1",
+	})
+	if err != nil {
+		t.Fatalf("ParallelRetrieve() error = %v", err)
+	}
+	if results.BM25Count != 1 || len(results.BM25Results) != 1 {
+		t.Fatalf("BM25 results = count:%d rows:%d, want one", results.BM25Count, len(results.BM25Results))
+	}
+	if results.SourceStatuses["bm25"] != "success" {
+		t.Fatalf("BM25 status = %q, want success", results.SourceStatuses["bm25"])
+	}
+	if results.BM25Results[0].Metadata["retrieval_source"] != "bm25" {
+		t.Fatalf("BM25 metadata = %#v, want retrieval_source=bm25", results.BM25Results[0].Metadata)
+	}
+}
+
+func TestParallelRetrieveUsesAuthenticatedTenantForBM25(t *testing.T) {
+	retriever := NewMultiDimensionalRetriever(&recordingTimelineStore{}, &recordingKnowledgeStore{}, &recordingVectorStore{})
+	index := bm25.NewIndex()
+	index.Add(bm25.Document{DocID: "same", UserID: "user-a", TenantID: "tenant-a", WorkspaceID: "workspace-a", Content: "shared token"})
+	index.Add(bm25.Document{DocID: "same", UserID: "user-b", TenantID: "tenant-b", WorkspaceID: "workspace-a", Content: "shared token"})
+	retriever.SetBM25Index(index)
+	ctx := context.WithValue(context.Background(), "tenant_id", "tenant-b")
+	results, err := retriever.ParallelRetrieve(ctx, &models.MultiDimensionalQuery{VectorQueries: []string{"shared token"}, UserID: "user-b", WorkspaceID: "workspace-a"})
+	if err != nil {
+		t.Fatalf("ParallelRetrieve() error = %v", err)
+	}
+	if len(results.BM25Results) != 1 || results.BM25Results[0].Content != "shared token" || results.BM25Results[0].UserID != "tenant-b" {
+		t.Fatalf("tenant-scoped BM25 results = %#v", results.BM25Results)
 	}
 }
 

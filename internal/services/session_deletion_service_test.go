@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/models"
 	"github.com/contextkeeper/service/internal/store"
 	"github.com/contextkeeper/service/internal/utils"
@@ -125,6 +126,37 @@ func TestSessionDeletionDeletesAllReplicasBeforeLocalArtifacts(t *testing.T) {
 	}
 	if _, err := os.Stat(auditPath); err != nil {
 		t.Fatalf("audit chain was not persisted: %v", err)
+	}
+}
+
+func TestSessionDeletionVerifiesBM25ReplicaAndIncludesItInEvidence(t *testing.T) {
+	sessionStore := newOwnedSessionStore(t, "owner", "session-bm25")
+	index := bm25.NewIndex()
+	index.Add(bm25.Document{DocID: "doc-a", UserID: "owner", TenantID: "tenant-owner", WorkspaceID: "workspace-owner", SessionID: "session-bm25", Content: "agent memory"})
+	index.Add(bm25.Document{DocID: "doc-control", UserID: "control", TenantID: "tenant-control", WorkspaceID: "workspace-control", SessionID: "session-control", Content: "agent memory"})
+	service := NewSessionDeletionService(sessionStore)
+	service.AddBM25IndexReplica(index)
+
+	preview, err := service.Delete(context.Background(), "owner", "session-bm25", true)
+	if err != nil || preview.Complete {
+		t.Fatalf("dry-run result=%#v err=%v", preview, err)
+	}
+	if preview.Stores[0].Before != 1 || preview.Stores[0].After != 1 || index.CountSessionByUser("owner", "session-bm25") != 1 {
+		t.Fatalf("dry-run changed BM25 index: result=%#v", preview)
+	}
+
+	result, err := service.Delete(context.Background(), "owner", "session-bm25", false)
+	if err != nil || !result.Complete {
+		t.Fatalf("delete result=%#v err=%v", result, err)
+	}
+	if len(result.Stores) != 2 || result.Stores[0].Store != "bm25_index" || result.Stores[0].Before != 1 || result.Stores[0].Deleted != 1 || result.Stores[0].After != 0 {
+		t.Fatalf("BM25 replica missing from deletion evidence: %#v", result.Stores)
+	}
+	if index.CountSessionByUser("owner", "session-bm25") != 0 || index.CountSessionByUser("control", "session-control") != 1 {
+		t.Fatal("BM25 deletion did not remove exactly the target session")
+	}
+	if result.EvidenceSHA256 == "" {
+		t.Fatal("deletion evidence hash missing")
 	}
 }
 

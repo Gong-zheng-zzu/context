@@ -2,14 +2,20 @@ package multi_dimensional_storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/knowledge"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/timeline"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/vector"
 )
+
+// ErrGraphWriteNotImplemented 图写入能力缺失。
+// 用哨兵错误与"写入失败"区分：调用方可用 errors.Is 判断是能力问题还是瞬时故障。
+var ErrGraphWriteNotImplemented = errors.New("graph_write_not_implemented")
 
 // TimelineStorageAdapterImpl 时间线存储适配器实现
 type TimelineStorageAdapterImpl struct {
@@ -71,8 +77,17 @@ func (a *KnowledgeStorageAdapterImpl) StoreKnowledgeData(userID, sessionID strin
 	if data == nil {
 		return "", fmt.Errorf("知识图谱数据为空")
 	}
+	if a.engine == nil {
+		return "", ErrGraphWriteNotImplemented
+	}
+
+	// 接口没有 ctx 参数，但写图不能无限等：给整批写入一个上限，
+	// 避免 Neo4j 不可达时把 ingest 请求一起拖死。
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
 
 	var storedNodeIDs []string
+	var graphErrors []string
 
 	// 1. 存储概念节点
 	for _, concept := range data.Concepts {
@@ -97,10 +112,22 @@ func (a *KnowledgeStorageAdapterImpl) StoreKnowledgeData(userID, sessionID strin
 		node.Properties["session_id"] = sessionID
 		node.Properties["created_at"] = time.Now().Unix()
 
-		// 这里需要实现CreateNode方法，暂时跳过
+		// 名字按用户加前缀再 MERGE：CreateConcept 以 name 作为唯一键，
+		// 直接用“高血压”这种通用词会把不同老人的节点合并成同一个，
+		// 等于在图上制造跨租户共享。
+		if err := a.engine.CreateConcept(ctx, &knowledge.Concept{
+			Name:        scopedGraphName(userID, concept.Name),
+			Description: node.Description,
+			Category:    concept.Type,
+			Keywords:    []string{concept.Name},
+			Importance:  concept.Importance,
+		}); err != nil {
+			graphErrors = append(graphErrors, fmt.Sprintf("concept %s: %v", concept.Name, err))
+			continue
+		}
 		nodeID := node.ID
 		storedNodeIDs = append(storedNodeIDs, nodeID)
-		log.Printf("✅ 知识节点准备完成 - ID: %s, 名称: %s", nodeID, concept.Name)
+		log.Printf("✅ 知识节点已写入 - 名称: %s", concept.Name)
 	}
 
 	// 2. 存储关系
@@ -122,17 +149,39 @@ func (a *KnowledgeStorageAdapterImpl) StoreKnowledgeData(userID, sessionID strin
 			},
 		}
 
-		// 这里需要实现CreateRelation方法，暂时跳过
+		if err := a.engine.CreateRelationship(ctx, &knowledge.Relationship{
+			FromName:    scopedGraphName(userID, rel.Source),
+			ToName:      scopedGraphName(userID, rel.Target),
+			Type:        rel.Type,
+			Strength:    rel.Strength,
+			Description: rel.Description,
+		}); err != nil {
+			graphErrors = append(graphErrors, fmt.Sprintf("relation %s->%s: %v", rel.Source, rel.Target, err))
+			continue
+		}
 		relationID := relationship.ID
 		storedRelationIDs = append(storedRelationIDs, relationID)
-		log.Printf("✅ 知识关系准备完成 - ID: %s, 关系: %s -> %s", relationID, rel.Source, rel.Target)
+		log.Printf("✅ 知识关系已写入 - %s -> %s", rel.Source, rel.Target)
 	}
 
-	// 返回存储的节点和关系ID的组合
-	result := fmt.Sprintf("nodes:%d,relations:%d", len(storedNodeIDs), len(storedRelationIDs))
-	log.Printf("✅ 知识图谱数据存储完成 - %s", result)
+	if len(graphErrors) > 0 {
+		return "", fmt.Errorf("知识图谱部分写入失败 (%d 处): %s",
+			len(graphErrors), strings.Join(graphErrors, "; "))
+	}
 
+	result := fmt.Sprintf("nodes:%d,relations:%d", len(storedNodeIDs), len(storedRelationIDs))
+	log.Printf("✅ 知识图谱写入完成 - %s", result)
 	return result, nil
+}
+
+// scopedGraphName 给图节点名加用户前缀。
+// CreateConcept/CreateRelationship 以 name 为唯一键，不加前缀会把不同老人的
+// 同名概念合并成同一节点，既是数据串号也是越权读取的入口。
+func scopedGraphName(userID, name string) string {
+	if userID == "" {
+		return name
+	}
+	return userID + "::" + name
 }
 
 // VectorStorageAdapterImpl 向量存储适配器实现

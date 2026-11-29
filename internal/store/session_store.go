@@ -2,6 +2,7 @@ package store
 
 import (
 	"crypto/md5"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"github.com/contextkeeper/service/internal/cryptoutil"
 	"github.com/contextkeeper/service/internal/models"
 	"github.com/contextkeeper/service/internal/security"
+	"github.com/google/uuid"
 )
 
 var ErrSessionNotFound = errors.New("session not found")
@@ -161,7 +163,7 @@ func (s *SessionStore) GetSessionOwner(sessionID string) (string, error) {
 // ID. The check and initial claim must share the same lock to prevent two
 // concurrent users from overwriting each other's ownership metadata.
 func (s *SessionStore) EnsureSessionOwner(sessionID, userID string) error {
-	if strings.TrimSpace(sessionID) == "" || filepath.Base(sessionID) != sessionID || strings.ContainsAny(sessionID, `\\/`) {
+	if !validSessionPathID(sessionID) {
 		return fmt.Errorf("invalid session ID")
 	}
 	if strings.TrimSpace(userID) == "" {
@@ -197,6 +199,9 @@ func (s *SessionStore) EnsureSessionOwner(sessionID, userID string) error {
 
 // SessionArtifactCount reports the persisted and in-memory artifacts for one existing session.
 func (s *SessionStore) SessionArtifactCount(sessionID string) (int64, error) {
+	if !validSessionPathID(sessionID) {
+		return 0, fmt.Errorf("invalid session ID")
+	}
 	s.mu.RLock()
 	_, exists := s.sessions[sessionID]
 	s.mu.RUnlock()
@@ -219,7 +224,7 @@ func (s *SessionStore) SessionArtifactCount(sessionID string) (int64, error) {
 // on-disk artifacts even when the session has already been removed. It is used
 // by deletion verification, where an absent session is the expected state.
 func (s *SessionStore) SessionArtifactCountAfterDeletion(sessionID string) (int64, error) {
-	if sessionID == "" || filepath.Base(sessionID) != sessionID || strings.ContainsAny(sessionID, `\\/`) {
+	if !validSessionPathID(sessionID) {
 		return 0, fmt.Errorf("invalid session ID")
 	}
 
@@ -244,7 +249,7 @@ func (s *SessionStore) SessionArtifactCountAfterDeletion(sessionID string) (int6
 // DeleteSession removes the session cache and its two on-disk artifacts. Callers are
 // expected to delete durable replicas first so a failed replica delete remains retryable.
 func (s *SessionStore) DeleteSession(sessionID string) (int64, error) {
-	if sessionID == "" || filepath.Base(sessionID) != sessionID || strings.ContainsAny(sessionID, `\\/`) {
+	if !validSessionPathID(sessionID) {
 		return 0, fmt.Errorf("invalid session ID")
 	}
 
@@ -256,7 +261,19 @@ func (s *SessionStore) DeleteSession(sessionID string) (int64, error) {
 
 	var removed int64 = 1 // In-memory cache entry.
 	for _, path := range s.sessionArtifactPaths(sessionID) {
-		err := os.Remove(path)
+		info, statErr := os.Lstat(path)
+		if errors.Is(statErr, os.ErrNotExist) {
+			continue
+		}
+		if statErr != nil {
+			return removed, fmt.Errorf("inspect session artifact %s: %w", path, statErr)
+		}
+		var err error
+		if info.IsDir() {
+			err = os.RemoveAll(path)
+		} else {
+			err = os.Remove(path)
+		}
 		switch {
 		case err == nil:
 			removed++
@@ -276,7 +293,44 @@ func (s *SessionStore) sessionArtifactPaths(sessionID string) []string {
 	return []string{
 		filepath.Join(s.storePath, "sessions", sessionID+".json"),
 		filepath.Join(s.storePath, "histories", sessionID+".json"),
+		filepath.Join(s.storePath, "session-artifacts", sessionID),
 	}
+}
+
+// SaveSessionImageDerivative stores only a server-generated de-identified PNG
+// under the session scope. The API must verify ownership before calling it.
+// A random artifact identifier is generated server-side; user filenames are
+// never used as filesystem paths.
+func (s *SessionStore) SaveSessionImageDerivative(sessionID string, pngData []byte) (string, string, error) {
+	if s == nil || !validSessionPathID(sessionID) {
+		return "", "", fmt.Errorf("invalid session ID")
+	}
+	if len(pngData) == 0 {
+		return "", "", fmt.Errorf("image derivative is empty")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, exists := s.sessions[sessionID]; !exists {
+		return "", "", fmt.Errorf("%w: %s", ErrSessionNotFound, sessionID)
+	}
+	artifactID, err := uuid.NewRandom()
+	if err != nil {
+		return "", "", fmt.Errorf("generate artifact ID: %w", err)
+	}
+	directory := filepath.Join(s.storePath, "session-artifacts", sessionID)
+	if err := os.MkdirAll(directory, 0o700); err != nil {
+		return "", "", fmt.Errorf("create session artifact directory: %w", err)
+	}
+	path := filepath.Join(directory, artifactID.String()+".png")
+	if err := os.WriteFile(path, pngData, 0o600); err != nil {
+		return "", "", fmt.Errorf("write de-identified image derivative: %w", err)
+	}
+	digest := sha256.Sum256(pngData)
+	return artifactID.String(), fmt.Sprintf("%x", digest[:]), nil
+}
+
+func validSessionPathID(sessionID string) bool {
+	return sessionID != "" && sessionID != "." && sessionID != ".." && filepath.Base(sessionID) == sessionID && !strings.ContainsAny(sessionID, `\\/`)
 }
 
 // SetSessionMetadata 设置会话元数据（确保会话存在）

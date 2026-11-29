@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"unicode"
 )
 
 // ContextRuleEngine 上下文规则引擎
@@ -110,6 +111,36 @@ func (cre *ContextRuleEngine) Analyze(text string, nerResults []NERResult) []Con
 	return matches
 }
 
+// looksLikeCredential 判断一个候选串是否可能是口令而不是普通单词。
+// 判定顺序：含数字/符号即通过（"P@ssw0rd"、"abc123"）；纯字母则要求左侧
+// 紧邻分隔符（"密码：abcdef" / "password: abcdef"），否则视为正文用词。
+func looksLikeCredential(text string, start, end int) bool {
+	hasLetter := false
+	for _, r := range text[start:end] {
+		switch {
+		case unicode.IsLetter(r):
+			hasLetter = true
+		case unicode.IsDigit(r), unicode.IsPunct(r), unicode.IsSymbol(r):
+			return true
+		}
+	}
+	if !hasLetter {
+		return true
+	}
+
+	prefixStart := start - 8
+	if prefixStart < 0 {
+		prefixStart = 0
+	}
+	prefix := strings.TrimRight(text[prefixStart:start], " \t")
+	for _, delimiter := range []string{":", "：", "=", "＝", "是", "为"} {
+		if strings.HasSuffix(prefix, delimiter) {
+			return true
+		}
+	}
+	return false
+}
+
 // applyRule 应用单个规则
 func (cre *ContextRuleEngine) applyRule(text string, rule *ContextRule, nerResults []NERResult) []ContextMatch {
 	var matches []ContextMatch
@@ -121,6 +152,13 @@ func (cre *ContextRuleEngine) applyRule(text string, rule *ContextRule, nerResul
 		start := match[0]
 		end := match[1]
 		value := text[start:end]
+
+		// 密码候选必须像「凭证」：含数字或符号，或紧跟在分隔符（: = 是 为）之后。
+		// 否则英文正文里的普通单词会被当作密码——"Password Reset Instructions"
+		// 这类良性邮件在英文良性集上产生了 38 条误报（置信度恒为 0.35）。
+		if rule.Type == SensitiveTypePassword && !looksLikeCredential(text, start, end) {
+			continue
+		}
 
 		// 提取上下文窗口
 		windowStart := max(0, start-rule.WindowSize)

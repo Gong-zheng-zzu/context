@@ -74,6 +74,9 @@ func NewAdversarialSampleDefenseFramework() *AdversarialSampleDefenseFramework {
 	}
 
 	// 注册各类对抗样本检测器
+	// Unicode 归一化放在最前面：零宽字符与全角数字会让后续所有正则失配，
+	// 先还原成标准形式，其它检测器才能在干净文本上工作。
+	framework.detectors = append(framework.detectors, &UnicodeNormalizationDetector{})
 	framework.detectors = append(framework.detectors, &SpaceSeparationDetector{})
 	framework.detectors = append(framework.detectors, &SpecialCharDetector{})
 	framework.detectors = append(framework.detectors, &HomophoneDetector{})
@@ -175,6 +178,44 @@ func asdfChangedSpanMap(before, after string) []ASDFSpanMap {
 		NormalizedStart: prefix, NormalizedEnd: afterSuffix,
 		Bidirectional: beforeSuffix-prefix == afterSuffix-prefix,
 	}}
+}
+
+// UnicodeNormalizationDetector 处理「肉眼看不见但会破坏匹配」的字符。
+//
+// 为什么需要它：变形语料实验里，同一批手机号在插入零宽字符（U+200B）或
+// 转成全角数字（Ｕ+FF10–FF19）后，检测率从 100% 掉到 86.5%。这类字符
+// 在复制粘贴、富文本、OCR 输出中很常见，也常被用来规避关键词与正则。
+// 处理方式是无损还原：删掉零宽字符、把全角 ASCII 折回半角，不做任何改写语义的操作。
+type UnicodeNormalizationDetector struct{}
+
+func (d *UnicodeNormalizationDetector) Detect(text string) (bool, float64, string) {
+	for _, r := range text {
+		switch {
+		case r == 0x200B || r == 0x200C || r == 0x200D || r == 0xFEFF || r == 0x2060:
+			return true, 0.9, "zero_width_characters"
+		case r >= 0xFF10 && r <= 0xFF19:
+			return true, 0.85, "fullwidth_digits"
+		}
+	}
+	return false, 0, ""
+}
+
+func (d *UnicodeNormalizationDetector) Normalize(text string) string {
+	var builder strings.Builder
+	builder.Grow(len(text))
+	for _, r := range text {
+		switch {
+		case r == 0x200B || r == 0x200C || r == 0x200D || r == 0xFEFF || r == 0x2060:
+			continue
+		case r >= 0xFF01 && r <= 0xFF5E:
+			builder.WriteRune(r - 0xFEE0)
+		case r == 0x00A0:
+			builder.WriteRune(' ')
+		default:
+			builder.WriteRune(r)
+		}
+	}
+	return builder.String()
 }
 
 // ============================================

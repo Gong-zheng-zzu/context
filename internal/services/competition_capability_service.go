@@ -26,6 +26,39 @@ type CompetitionCapabilityService struct {
 	assessor *multi_dimensional_retrieval.RiskAssessor
 }
 
+// RemoveSessionEvidence removes the process-local evidence projection for a
+// deleted owner/session. Durable stores remain the source of truth; this
+// method keeps the controlled graph prototype consistent with the deletion
+// proof and never exposes payload bytes.
+func (s *CompetitionCapabilityService) RemoveSessionEvidence(owner, sessionID string) int {
+	if s == nil || strings.TrimSpace(owner) == "" || strings.TrimSpace(sessionID) == "" {
+		return 0
+	}
+	ids := make(map[string]struct{})
+	// Graph episodes store the authoritative session marker in Metadata. Build
+	// the ID set from an owner-scoped snapshot, then remove matching episodes.
+	snapshot := s.graph.OwnerSnapshot(owner)
+	for _, episode := range snapshot.Episodes {
+		if episode == nil || episode.Metadata == nil {
+			continue
+		}
+		if value, ok := episode.Metadata["session_id"].(string); ok && value == sessionID {
+			ids[episode.ID] = struct{}{}
+		}
+	}
+	if len(ids) == 0 {
+		return 0
+	}
+	removed := s.graph.RemoveEpisodes(owner, ids)
+	s.mu.Lock()
+	for id := range ids {
+		delete(s.payloads, id)
+		delete(s.owners, id)
+	}
+	s.mu.Unlock()
+	return removed
+}
+
 type RiskRankInput struct {
 	ID          string  `json:"id"`
 	Content     string  `json:"content"`
@@ -48,6 +81,16 @@ type LifecycleStatus struct {
 	Failed         int64       `json:"failed"`
 	LastCycle      *CycleStats `json:"last_cycle,omitempty"`
 	Implementation string      `json:"implementation"`
+}
+
+// EvidenceGraphSnapshot is an owner-filtered view of the in-process evidence
+// graph. It is explicitly a prototype until the persistent graph adapter has
+// passed the same ownership and deletion checks.
+type EvidenceGraphSnapshot struct {
+	Episodes    []*memory_subgraph.EpisodicNode   `json:"episodes"`
+	Entities    []*memory_subgraph.SemanticEntity `json:"entities"`
+	Edges       []*memory_subgraph.FactEdge       `json:"edges"`
+	Communities []*memory_subgraph.Community      `json:"communities"`
 }
 
 // NewCompetitionCapabilityService joins optional capabilities to the HTTP
@@ -155,6 +198,25 @@ func (s *CompetitionCapabilityService) Communities(owner string) ([]*memory_subg
 		}
 	}
 	return out, nil
+}
+
+// EvidenceGraph returns only the authenticated owner's graph. Communities
+// are rebuilt before the snapshot so the response cannot silently expose a
+// stale community projection after new entities or edges are written.
+func (s *CompetitionCapabilityService) EvidenceGraph(owner string) (EvidenceGraphSnapshot, error) {
+	if s == nil || strings.TrimSpace(owner) == "" {
+		return EvidenceGraphSnapshot{}, fmt.Errorf("competition capabilities: owner is required")
+	}
+	if _, err := s.graph.BuildCommunities(); err != nil {
+		return EvidenceGraphSnapshot{}, err
+	}
+	snapshot := s.graph.OwnerSnapshot(owner)
+	return EvidenceGraphSnapshot{
+		Episodes:    snapshot.Episodes,
+		Entities:    snapshot.Entities,
+		Edges:       snapshot.Edges,
+		Communities: snapshot.Communities,
+	}, nil
 }
 
 func (s *CompetitionCapabilityService) Rank(owner string, inputs []RiskRankInput) ([]multi_dimensional_retrieval.RankedCandidate, error) {

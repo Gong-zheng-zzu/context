@@ -64,3 +64,38 @@ func TestCompetitionCapabilitiesReportsEnabledLifecycleWithoutLeakingArchivePath
 		t.Fatalf("AddEpisode: %v", err)
 	}
 }
+
+func TestCompetitionCapabilitiesRemoveSessionEvidenceCascadesProjections(t *testing.T) {
+	service, err := NewCompetitionCapabilityService(&config.Config{StoragePath: t.TempDir()})
+	if err != nil {
+		t.Fatalf("NewCompetitionCapabilityService: %v", err)
+	}
+	if err := service.AddEpisode(&memory_subgraph.EpisodicNode{
+		ID: "doc-session-a", OwnerID: "agent-a", Source: memory_subgraph.SourceText,
+		Content: "redacted memory", Metadata: map[string]interface{}{"session_id": "session-a"},
+	}); err != nil {
+		t.Fatalf("AddEpisode: %v", err)
+	}
+	if err := service.AddEpisode(&memory_subgraph.EpisodicNode{
+		ID: "doc-session-b", OwnerID: "agent-a", Source: memory_subgraph.SourceText,
+		Content: "control memory", Metadata: map[string]interface{}{"session_id": "session-b"},
+	}); err != nil {
+		t.Fatalf("AddEpisode control: %v", err)
+	}
+	if err := service.AddEntity(&memory_subgraph.SemanticEntity{ID: "entity-a", OwnerID: "agent-a", Name: "task", Kind: memory_subgraph.EntityTask, Episodes: []string{"doc-session-a"}}); err != nil {
+		t.Fatalf("AddEntity: %v", err)
+	}
+	if removed := service.RemoveSessionEvidence("agent-a", "session-a"); removed != 1 {
+		t.Fatalf("removed episodes = %d, want 1", removed)
+	}
+	snapshot, err := service.EvidenceGraph("agent-a")
+	if err != nil {
+		t.Fatalf("EvidenceGraph: %v", err)
+	}
+	if len(snapshot.Episodes) != 1 || snapshot.Episodes[0].ID != "doc-session-b" {
+		t.Fatalf("remaining episodes = %#v", snapshot.Episodes)
+	}
+	if len(snapshot.Entities) != 0 {
+		t.Fatalf("deleted session entity remained: %#v", snapshot.Entities)
+	}
+}

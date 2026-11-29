@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/gin-gonic/gin"
 )
 
@@ -551,8 +552,10 @@ func (sh *StreamableHTTPHandler) logToolCall(name string, request map[string]int
 
 // RegisterStreamableHTTPRoutes 注册Streamable HTTP路由
 func (sh *StreamableHTTPHandler) RegisterStreamableHTTPRoutes(router *gin.Engine) {
-	// MCP Streamable HTTP端点
-	router.POST("/mcp", sh.HandleStreamableHTTP)
+	// MCP Streamable HTTP 端点。
+	// 该端点会按请求体里的 userId 读写记忆上下文，若不鉴权，等同于一个
+	// 匿名可用的“代任意用户读写”代理，因此必须与 /mcp/tools/* 同策略。
+	router.POST("/mcp", middleware.JWTAuth(), middleware.RateLimitMiddleware(120, 60), sh.HandleStreamableHTTP)
 
 	// 也可以支持GET请求用于能力查询
 	router.GET("/mcp/capabilities", func(c *gin.Context) {

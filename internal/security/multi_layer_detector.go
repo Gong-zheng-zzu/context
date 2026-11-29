@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -293,10 +294,10 @@ func (mld *MultiLayerDetector) executeLayer2(text string) *LayerResult {
 
 	items := mld.dictMatcher.Match(text)
 
-	// 🆕 如果启用CASIA算法，对词典匹配结果进行上下文感知调整
-	if mld.useCASIA && mld.casiaAlgorithm != nil {
-		items = mld.applyCASIA(text, items, true)
-	}
+	// 词典层不接 CASIA：它的命中是「身份证」「银行卡」这类明确术语，
+	// 不存在形状歧义（号码与工号/订单号难分才是 CASIA 要解决的问题）。
+	// 实测 34,145 条判定中，词典层的 CASIA 未改变任何一例结论，
+	// 却要多跑一次上下文分析。职责收敛为：CASIA 只服务 L1 号码类与 L4 推断层。
 
 	return &LayerResult{
 		LayerID:     2,
@@ -373,13 +374,46 @@ func (mld *MultiLayerDetector) applyCASIA(text string, items []SensitiveInfo, co
 		item.Confidence = adjustedConf
 		item.CASIA = &evidence
 
-		// 只保留置信度足够高的结果（过滤掉被CASIA判定为误报的）
-		if adjustedConf > 0.3 {
+		// 只保留置信度足够高的结果（过滤掉被CASIA判定为误报的）。
+		// 推断型层（context）没有形状证据，靠关键词邻近推断，误报集中在
+		// "password/密码"这类语义词上（英文良性集实测 38 条）。其阈值单独可调，
+		// 默认与确证层一致，可经 PII_INFERRED_MIN_CONFIDENCE 收紧。
+		if adjustedConf > minKeptConfidence(confirmed) {
 			adjustedItems = append(adjustedItems, item)
 		}
 	}
 
 	return adjustedItems
+}
+
+const defaultKeptConfidence = 0.3
+
+var (
+	inferredThresholdOnce sync.Once
+	inferredThreshold     float64
+)
+
+// minKeptConfidence 返回某一层保留匹配所需的最低置信度。
+// 确证层（regex/dictionary）固定 0.3；推断层（context）可用
+// PII_INFERRED_MIN_CONFIDENCE 收紧，用于在保持召回的前提下压低语义词误报。
+func minKeptConfidence(confirmed bool) float64 {
+	if confirmed {
+		return defaultKeptConfidence
+	}
+	inferredThresholdOnce.Do(func() {
+		inferredThreshold = defaultKeptConfidence
+		raw := strings.TrimSpace(os.Getenv("PII_INFERRED_MIN_CONFIDENCE"))
+		if raw == "" {
+			return
+		}
+		value, err := strconv.ParseFloat(raw, 64)
+		if err != nil || value < 0 || value >= 1 {
+			log.Printf("[安全检测] 忽略非法的 PII_INFERRED_MIN_CONFIDENCE=%q", raw)
+			return
+		}
+		inferredThreshold = value
+	})
+	return inferredThreshold
 }
 
 // executeLayer5 执行Layer 5（LLM检测）

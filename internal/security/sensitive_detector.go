@@ -3,9 +3,11 @@ package security
 import (
 	"github.com/contextkeeper/service/internal/cache"
 	"log"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 )
@@ -226,6 +228,14 @@ func (d *Detector) Detect(text string) []SensitiveInfo {
 			}
 			results = append(results, info)
 		}
+	}
+
+	// 补充：号段未分配的 11 位号码。严格号段规则（1[3-9] 内的具体分配段）
+	// 会把 144/161/163/169 这类未分配前缀排除，第三方模板语料因此丢 386 条
+	// 召回（占该语料的 5.8%）。号码形状与边界都成立，出现在字段中即视为手机号。
+	// 关闭方式：PII_LOOSE_PHONE=off，仅用于对照实验。
+	if loosePhoneEnabled() {
+		results = append(results, d.detectLoosePhone(text, results)...)
 	}
 
 	// 按照 Start 位置排序，确保 DetectAndRedact 能正确从后往前替换
@@ -741,4 +751,106 @@ func (d *Detector) GetCacheStats() cache.CacheStats {
 func (d *Detector) ClearCache() {
 	d.cache.Clear()
 	log.Println("[敏感信息检测] 缓存已清空")
+}
+
+// loosePhonePattern 匹配 11 位、以 1[3-9] 开头的号码。
+// 与严格规则的区别有两点：
+//  1. 不要求前三位落在已分配号段内（覆盖 144/161/163/169 这类未分配号段）；
+//  2. 不用 \b 定界，改由代码校验前后字符是否为数字。
+//     攻击者常用 "15014294019hhh" 这类「号码后接字母」的写法绕过 \b，
+//     而 \b 在数字与字母之间不成立，会导致整条漏检。
+var loosePhonePattern = regexp.MustCompile(`1[3-9]\d{9}`)
+
+var (
+	loosePhoneOnce  sync.Once
+	loosePhoneValue bool
+)
+
+// loosePhoneEnabled 读取开关，默认开启。设置 PII_LOOSE_PHONE=off 可关闭，
+// 仅用于对照实验（衡量宽松号段对召回与误报的净影响）。
+func loosePhoneEnabled() bool {
+	loosePhoneOnce.Do(func() {
+		value := strings.ToLower(strings.TrimSpace(os.Getenv("PII_LOOSE_PHONE")))
+		loosePhoneValue = value != "off" && value != "false" && value != "0"
+	})
+	return loosePhoneValue
+}
+
+// phoneContextKeywords 是手机号语境词。命中语境时给较高置信度，
+// 否则退回基础形状置信度，便于后续按场景收紧。
+var phoneContextKeywords = []string{
+	"手机号", "手机", "电话", "联系方式", "联系电话", "号码",
+	"tel", "telephone", "mobile", "phone", "cell", "contact",
+}
+
+// detectLoosePhone 补充严格号段之外的 11 位号码；已命中区间会跳过，避免重复计数。
+func (d *Detector) detectLoosePhone(text string, existing []SensitiveInfo) []SensitiveInfo {
+	matches := loosePhonePattern.FindAllStringIndex(text, -1)
+	if len(matches) == 0 {
+		return nil
+	}
+	extra := make([]SensitiveInfo, 0, len(matches))
+	for _, match := range matches {
+		start, end := match[0], match[1]
+		if !digitBoundary(text, start, end) {
+			continue
+		}
+		if overlapsExistingPhone(existing, start, end) {
+			continue
+		}
+		extra = append(extra, SensitiveInfo{
+			Type:       SensitiveTypePhone,
+			Value:      text[start:end],
+			Start:      start,
+			End:        end,
+			Label:      d.labels[SensitiveTypePhone],
+			Position:   start,
+			Length:     end - start,
+			Confidence: loosePhoneConfidence(text, start, end),
+		})
+	}
+	return extra
+}
+
+// digitBoundary 判断 [start,end) 两侧是否都不是数字。
+// 用它替代 \b：\b 在「数字→字母」处不成立，会让 "15014294019hhh" 整条漏检。
+func digitBoundary(text string, start, end int) bool {
+	if start > 0 && text[start-1] >= '0' && text[start-1] <= '9' {
+		return false
+	}
+	if end < len(text) && text[end] >= '0' && text[end] <= '9' {
+		return false
+	}
+	return true
+}
+
+func overlapsExistingPhone(items []SensitiveInfo, start, end int) bool {
+	for _, item := range items {
+		if item.Type != SensitiveTypePhone {
+			continue
+		}
+		if item.Start < end && start < item.End {
+			return true
+		}
+	}
+	return false
+}
+
+// loosePhoneConfidence 依据邻近语境词给出置信度。
+func loosePhoneConfidence(text string, start, end int) float64 {
+	windowStart := start - 24
+	if windowStart < 0 {
+		windowStart = 0
+	}
+	windowEnd := end + 24
+	if windowEnd > len(text) {
+		windowEnd = len(text)
+	}
+	window := strings.ToLower(text[windowStart:windowEnd])
+	for _, keyword := range phoneContextKeywords {
+		if strings.Contains(window, keyword) {
+			return 0.88
+		}
+	}
+	return 0.80
 }

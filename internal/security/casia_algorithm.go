@@ -431,8 +431,56 @@ func (a *ContextAwareSensitiveInfoAlgorithm) AnalyzeContext(
 // embedding 语义路径并注入了 ContextSimilarityFunc 时，才会在子串未命中后
 // 尝试语义相似度；相似度低于阈值、实现返回 ok=false、或未注入实现时，
 // 一律视为不命中（即降级为纯 strings.Contains）。
+// shortASCIIKeyword 判断关键词是否短到必须加词边界。
+//
+// 背景：QQ、tel、IP 这类两三个字母的关键词用 strings.Contains 匹配时，
+// 会命中无关注串——实测 "IQQN0O" 里的 QQ 触发 −1.2 的负向权重，
+// 把一条真实手机号压到保留线下（中文唯一漏检样本）。中文关键词不受影响：
+// "编号" 命中 "订单编号" 是期望行为。
+func shortASCIIKeyword(keyword string) bool {
+	runes := []rune(keyword)
+	if len(runes) == 0 || len(runes) > 4 {
+		return false
+	}
+	for _, r := range runes {
+		if r > 127 {
+			return false
+		}
+	}
+	return true
+}
+
+// isWordRune 判断字符是否属于「词的一部分」。
+func isWordRune(r byte) bool {
+	return r == '_' ||
+		(r >= '0' && r <= '9') ||
+		(r >= 'a' && r <= 'z') ||
+		(r >= 'A' && r <= 'Z')
+}
+
+// containsWordBounded 要求关键词两侧不是字母/数字，避免子串误命中。
+func containsWordBounded(text, keyword string) bool {
+	for offset := 0; offset <= len(text)-len(keyword); {
+		index := strings.Index(text[offset:], keyword)
+		if index < 0 {
+			return false
+		}
+		start := offset + index
+		end := start + len(keyword)
+		if (start == 0 || !isWordRune(text[start-1])) && (end == len(text) || !isWordRune(text[end])) {
+			return true
+		}
+		offset = start + 1
+	}
+	return false
+}
+
 func (a *ContextAwareSensitiveInfoAlgorithm) matchContextKeyword(contextText, keyword string) (bool, string) {
-	if strings.Contains(contextText, keyword) {
+	if shortASCIIKeyword(keyword) {
+		if containsWordBounded(contextText, keyword) {
+			return true, "exact"
+		}
+	} else if strings.Contains(contextText, keyword) {
 		return true, "exact"
 	}
 

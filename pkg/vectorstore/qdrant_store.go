@@ -198,6 +198,10 @@ func (q *QdrantVectorStore) GetEmbeddingDimension() int {
 
 // StoreMemory 存储记忆
 func (q *QdrantVectorStore) StoreMemory(memory *models.Memory) error {
+	return q.StoreMemoryContext(context.Background(), memory)
+}
+
+func (q *QdrantVectorStore) StoreMemoryContext(ctx context.Context, memory *models.Memory) error {
 	if memory == nil {
 		return fmt.Errorf("memory is required")
 	}
@@ -208,6 +212,7 @@ func (q *QdrantVectorStore) StoreMemory(memory *models.Memory) error {
 
 	// 🔒 向量生成前脱敏保护（最后一道防线）
 	contentToEmbed := memory.Content
+	originalContent := memory.Content
 	if q.securityService != nil {
 		if isSensitive, _, summary := q.securityService.ScanContent(memory.Content); isSensitive {
 			log.Printf("[Qdrant向量存储] ⚠️ 检测到记忆包含敏感信息: %s", summary)
@@ -219,9 +224,13 @@ func (q *QdrantVectorStore) StoreMemory(memory *models.Memory) error {
 	}
 
 	// 生成嵌入向量（使用脱敏后的内容）
-	vector, err := q.GenerateEmbedding(contentToEmbed)
-	if err != nil {
-		return fmt.Errorf("生成嵌入向量失败: %w", err)
+	vector := memory.Vector
+	if len(vector) != q.GetEmbeddingDimension() || contentToEmbed != originalContent {
+		var err error
+		vector, err = q.GenerateEmbeddingContext(ctx, contentToEmbed)
+		if err != nil {
+			return fmt.Errorf("生成嵌入向量失败: %w", err)
+		}
 	}
 
 	// 构建点数据
@@ -243,7 +252,7 @@ func (q *QdrantVectorStore) StoreMemory(memory *models.Memory) error {
 	}
 
 	// 上传到Qdrant
-	return q.upsertPoints([]interface{}{point})
+	return q.upsertPointsContext(ctx, []interface{}{point})
 }
 
 // StoreMessage 存储消息
@@ -299,7 +308,11 @@ func (q *QdrantVectorStore) StoreMessage(message *models.Message) error {
 
 // upsertPoints 上传点到Qdrant
 func (q *QdrantVectorStore) upsertPoints(points []interface{}) error {
-	url := fmt.Sprintf("%s/collections/%s/points", q.baseURL, q.collection)
+	return q.upsertPointsContext(context.Background(), points)
+}
+
+func (q *QdrantVectorStore) upsertPointsContext(ctx context.Context, points []interface{}) error {
+	url := fmt.Sprintf("%s/collections/%s/points?wait=true", q.baseURL, q.collection)
 
 	payload := map[string]interface{}{
 		"points": points,
@@ -312,7 +325,7 @@ func (q *QdrantVectorStore) upsertPoints(points []interface{}) error {
 		return err
 	}
 
-	req, err := http.NewRequest("PUT", url, &buf)
+	req, err := http.NewRequestWithContext(ctx, "PUT", url, &buf)
 	if err != nil {
 		return err
 	}
@@ -370,6 +383,14 @@ func (q *QdrantVectorStore) SearchByVectorInCollection(ctx context.Context, coll
 				"value": options.UserID,
 			},
 		})
+	}
+	// Agent scope is supplied by authenticated server code. Only these two
+	// namespace fields are accepted; arbitrary collection/filter overrides are
+	// deliberately not interpreted here.
+	for _, key := range []string{"tenant_id", "workspace_id"} {
+		if value, ok := options.ExtraFilters[key].(string); ok && strings.TrimSpace(value) != "" {
+			must = append(must, map[string]interface{}{"key": key, "match": map[string]interface{}{"value": value}})
+		}
 	}
 	if len(must) > 0 {
 		filter["must"] = must
@@ -474,6 +495,14 @@ func (q *QdrantVectorStore) SearchByID(ctx context.Context, id string, options *
 // SearchByFilter 根据过滤条件搜索
 func (q *QdrantVectorStore) SearchByFilter(ctx context.Context, filter string, options *models.SearchOptions) ([]models.SearchResult, error) {
 	log.Printf("[Qdrant向量存储] 按过滤条件搜索: %s", filter)
+	// 同文件的其它入口都对 nil 做了兜底，这里此前漏了：nil 入参会直接空指针 panic，
+	// 把一次调用错误放大成整个进程崩溃。
+	if options == nil {
+		options = &models.SearchOptions{Limit: 10}
+	}
+	if options.Limit <= 0 {
+		options.Limit = 10
+	}
 
 	// 构建滚动查询请求（不需要向量，纯基于过滤条件）
 	scrollReq := map[string]interface{}{

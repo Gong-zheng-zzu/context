@@ -6,6 +6,71 @@ import (
 	"sync"
 )
 
+// RemoveEpisodes removes episodic evidence and every semantic/edge projection
+// that is anchored to it. It is used by the session deletion proof so the
+// in-process graph cannot retain an already-deleted memory.
+func (m *MemorySubgraph) RemoveEpisodes(owner string, episodeIDs map[string]struct{}) int {
+	if m == nil || owner == "" || len(episodeIDs) == 0 {
+		return 0
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	removed := 0
+	for id, episode := range m.episodic {
+		if episode.OwnerID != owner {
+			continue
+		}
+		if _, ok := episodeIDs[id]; !ok {
+			continue
+		}
+		delete(m.episodic, id)
+		removed++
+	}
+	removedEntities := make(map[string]struct{})
+	for id, entity := range m.entities {
+		if entity.OwnerID != owner || !referencesEpisode(entity.Episodes, episodeIDs) {
+			continue
+		}
+		delete(m.entities, id)
+		removedEntities[id] = struct{}{}
+	}
+	for id, edge := range m.edges {
+		if edge.OwnerID != owner || (!referencesEpisode(edge.Episodes, episodeIDs) && !containsID(removedEntities, edge.Source) && !containsID(removedEntities, edge.Target)) {
+			continue
+		}
+		delete(m.edges, id)
+	}
+	// Rebuild adjacency and derived communities after projection removal.
+	m.adjacency = make(map[string]map[string]float64)
+	for _, edge := range m.edges {
+		if m.adjacency[edge.Source] == nil {
+			m.adjacency[edge.Source] = make(map[string]float64)
+		}
+		if m.adjacency[edge.Target] == nil {
+			m.adjacency[edge.Target] = make(map[string]float64)
+		}
+		m.adjacency[edge.Source][edge.Target] += edge.Weight
+		m.adjacency[edge.Target][edge.Source] += edge.Weight
+	}
+	m.communities = make(map[string]*Community)
+	m.entityCommunity = make(map[string]string)
+	return removed
+}
+
+func referencesEpisode(episodes []string, wanted map[string]struct{}) bool {
+	for _, id := range episodes {
+		if _, ok := wanted[id]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func containsID(ids map[string]struct{}, id string) bool {
+	_, ok := ids[id]
+	return ok
+}
+
 // MemorySubgraph 三层解耦层级子图。
 //
 // 读写并发安全。所有对外返回的实体/边/社区均为深拷贝，
@@ -61,6 +126,14 @@ func (m *MemorySubgraph) AddEpisode(ep *EpisodicNode) error {
 
 	stored := ep.Clone()
 	if existing, ok := m.episodic[stored.ID]; ok {
+		if existing.OwnerID != stored.OwnerID {
+			return fmt.Errorf("%w: episode %q owner %q vs existing owner %q", ErrOwnerMismatch, stored.ID, stored.OwnerID, existing.OwnerID)
+		}
+		if existingSession, _ := existing.Metadata["session_id"].(string); existingSession != "" {
+			if storedSession, _ := stored.Metadata["session_id"].(string); storedSession != "" && existingSession != storedSession {
+				return fmt.Errorf("memory_subgraph: episode %q is already bound to session %q", stored.ID, existingSession)
+			}
+		}
 		stored.Timestamp = existing.Timestamp
 	}
 	m.episodic[stored.ID] = stored
@@ -314,6 +387,53 @@ func (m *MemorySubgraph) Communities() []*Community {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
+}
+
+// OwnerSnapshot returns a deterministic, deep-copied view of one owner's graph.
+// It is intended for authenticated evidence APIs; callers never need to read
+// the internal maps or filter another owner's nodes themselves.
+func (m *MemorySubgraph) OwnerSnapshot(owner string) OwnerGraphSnapshot {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	snapshot := OwnerGraphSnapshot{
+		Episodes:    make([]*EpisodicNode, 0),
+		Entities:    make([]*SemanticEntity, 0),
+		Edges:       make([]*FactEdge, 0),
+		Communities: make([]*Community, 0),
+	}
+	if owner == "" {
+		return snapshot
+	}
+	for _, id := range sortedKeys(m.episodic) {
+		if episode := m.episodic[id]; episode.OwnerID == owner {
+			snapshot.Episodes = append(snapshot.Episodes, episode.Clone())
+		}
+	}
+	for _, id := range sortedKeys(m.entities) {
+		if entity := m.entities[id]; entity.OwnerID == owner {
+			snapshot.Entities = append(snapshot.Entities, entity.Clone())
+		}
+	}
+	for _, id := range sortedKeys(m.edges) {
+		if edge := m.edges[id]; edge.OwnerID == owner {
+			snapshot.Edges = append(snapshot.Edges, edge.Clone())
+		}
+	}
+	for _, id := range sortedKeys(m.communities) {
+		if community := m.communities[id]; community.OwnerID == owner {
+			snapshot.Communities = append(snapshot.Communities, community.Clone())
+		}
+	}
+	return snapshot
+}
+
+// OwnerGraphSnapshot contains deep copies filtered to a single owner.
+type OwnerGraphSnapshot struct {
+	Episodes    []*EpisodicNode   `json:"episodes"`
+	Entities    []*SemanticEntity `json:"entities"`
+	Edges       []*FactEdge       `json:"edges"`
+	Communities []*Community      `json:"communities"`
 }
 
 // EntitiesOfCommunity 返回社区成员实体（按 ID 排序）。

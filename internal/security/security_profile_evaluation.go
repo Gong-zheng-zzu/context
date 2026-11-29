@@ -36,6 +36,7 @@ type SecurityProfileEvaluation struct {
 	Confidence      float64                 `json:"confidence"`
 	SensitiveTypes  []SensitiveType         `json:"sensitive_types"`
 	Layers          []SecurityLayerEvidence `json:"layers"`
+	FinalSpans      []SecuritySpanEvidence  `json:"final_spans"`
 	ASDF            ASDFAuditResult         `json:"asdf"`
 	CASIA           *CASIAConfig            `json:"casia,omitempty"`
 	PCCMS           *PCCMSecurityConfig     `json:"pccm_s,omitempty"`
@@ -78,14 +79,34 @@ func (s *SecurityService) EvaluateSecurityProfile(ctx context.Context, profile, 
 		normalized = result.ASDF.NormalizedText
 	}
 
+	// 归一化文本**不再无条件替换**原文。直接替换会把依赖分隔符的模式（IPv4、
+	// SSN 等）一并抹平：英文语料实测 454 条「regex_only 命中、asdf 漏检」，
+	// 全部来自 `192.168.1.1`、`123-45-6789` 这类被合并成无分隔数字串后失配。
+	// 现在的规则是：原文本一个都检不出，或归一化后类型覆盖更广，才改用归一化文本。
+	detectionText := text
+	coordinateSpace := "original"
+	if profile != "regex_only" && normalized != text {
+		normalizedItems := s.detector.Detect(normalized)
+		originalItems := s.detector.Detect(text)
+		// 选择规则：默认沿用归一化空间（与历史判定一致），只在两种情况下改用原文——
+		//   1) 归一化一无所获，而原文有命中（分隔符被抹平导致的 454 条英文回退）；
+		//   2) 原文命中更多类型（归一化把不同字段粘在一起，反而少了类型）。
+		// 类型数持平时不切换，避免同一段文本因坐标空间不同而改变类型集合。
+		useOriginal := len(normalizedItems) == 0 ||
+			len(uniqueSensitiveTypes(originalItems)) > len(uniqueSensitiveTypes(normalizedItems))
+		if useOriginal && len(originalItems) > 0 {
+			detectionText = text
+			coordinateSpace = "original"
+		} else {
+			detectionText = normalized
+			coordinateSpace = "normalized"
+		}
+	}
+
 	var items []SensitiveInfo
 	if profile == "regex_only" || profile == "asdf" {
 		layerStarted := time.Now()
-		items = s.detector.Detect(normalized)
-		coordinateSpace := "normalized"
-		if profile == "regex_only" {
-			coordinateSpace = "original"
-		}
+		items = s.detector.Detect(detectionText)
 		result.Layers = append(result.Layers, securityLayerEvidence("regex", items, time.Since(layerStarted), coordinateSpace))
 		result.EarlyStopReason = "profile_complete_after_regex"
 	} else {
@@ -95,27 +116,27 @@ func (s *SecurityService) EvaluateSecurityProfile(ctx context.Context, profile, 
 		casiaConfig := s.multiLayerDetector.casiaAlgorithm.GetConfiguration()
 		result.CASIA = &casiaConfig
 		layerStarted := time.Now()
-		rawRegexItems := s.multiLayerDetector.regexDetector.Detect(normalized)
-		regexItems := s.multiLayerDetector.applyCASIA(normalized, rawRegexItems, true)
-		result.Layers = append(result.Layers, securityLayerEvidence("regex_casia", regexItems, time.Since(layerStarted), "normalized"))
+		rawRegexItems := s.multiLayerDetector.regexDetector.Detect(detectionText)
+		regexItems := s.multiLayerDetector.applyCASIA(detectionText, rawRegexItems, true)
+		result.Layers = append(result.Layers, securityLayerEvidence("regex_casia", regexItems, time.Since(layerStarted), coordinateSpace))
 		items = regexItems
 		result.EarlyStopReason = "profile_complete_after_casia"
 
 		if profile == "asdf_casia_pccm" || profile == "asdf_casia_pccm_llm" {
 			dictionaryStarted := time.Now()
-			rawDictItems := s.multiLayerDetector.dictMatcher.Match(normalized)
-			dictionaryItems := s.multiLayerDetector.applyCASIA(normalized, rawDictItems, true)
-			result.Layers = append(result.Layers, securityLayerEvidence("dictionary_casia", dictionaryItems, time.Since(dictionaryStarted), "normalized"))
+			rawDictItems := s.multiLayerDetector.dictMatcher.Match(detectionText)
+			dictionaryItems := s.multiLayerDetector.applyCASIA(detectionText, rawDictItems, true)
+			result.Layers = append(result.Layers, securityLayerEvidence("dictionary_casia", dictionaryItems, time.Since(dictionaryStarted), coordinateSpace))
 
 			contextStarted := time.Now()
-			matches := s.multiLayerDetector.contextEngine.Analyze(normalized, []NERResult{})
+			matches := s.multiLayerDetector.contextEngine.Analyze(detectionText, []NERResult{})
 			rawContextItems := make([]SensitiveInfo, 0, len(matches))
 			for _, match := range matches {
 				rawContextItems = append(rawContextItems, match.SensitiveInfo)
 			}
 			// 上下文规则层是推断型，不享受保底，避免"邮政编码"类正常文本被误判。
-			contextItems := s.multiLayerDetector.applyCASIA(normalized, rawContextItems, false)
-			result.Layers = append(result.Layers, securityLayerEvidence("context_casia", contextItems, time.Since(contextStarted), "normalized"))
+			contextItems := s.multiLayerDetector.applyCASIA(detectionText, rawContextItems, false)
+			result.Layers = append(result.Layers, securityLayerEvidence("context_casia", contextItems, time.Since(contextStarted), coordinateSpace))
 
 			layers := []LayerResult{
 				{LayerID: 1, Items: regexItems, Confidence: s.multiLayerDetector.calculateLayerConfidence(regexItems, 1)},
@@ -139,23 +160,23 @@ func (s *SecurityService) EvaluateSecurityProfile(ctx context.Context, profile, 
 			llmFallbackEligible := len(rawRegexItems) == 0
 			if profile == "asdf_casia_pccm_llm" && len(items) == 0 && llmFallbackEligible {
 				llmStarted := time.Now()
-				llmResult, err := s.multiLayerDetector.llmDetector.Detect(ctx, normalized, nil)
+				llmResult, err := s.multiLayerDetector.llmDetector.Detect(ctx, detectionText, nil)
 				if err == nil {
 					llmItems := make([]SensitiveInfo, 0, len(llmResult.Items))
 					for _, item := range llmResult.Items {
 						llmItems = append(llmItems, SensitiveInfo{
 							Type:       SensitiveType(item.Type),
-							Value:      normalized,
+							Value:      detectionText,
 							Start:      0,
-							End:        len(normalized),
+							End:        len(detectionText),
 							Label:      item.Type,
 							Position:   0,
-							Length:     len(normalized),
+							Length:     len(detectionText),
 							Confidence: item.Confidence,
 							Encrypted:  false,
 						})
 					}
-					result.Layers = append(result.Layers, securityLayerEvidence("llm", llmItems, time.Since(llmStarted), "normalized"))
+					result.Layers = append(result.Layers, securityLayerEvidence("llm", llmItems, time.Since(llmStarted), coordinateSpace))
 					if len(llmItems) > 0 {
 						items = llmItems
 						result.EarlyStopReason = "lab_profile_llm_fallback"
@@ -171,6 +192,7 @@ func (s *SecurityService) EvaluateSecurityProfile(ctx context.Context, profile, 
 		result.Confidence = averageSensitiveConfidence(items)
 	}
 	result.SensitiveTypes = uniqueSensitiveTypes(items)
+	result.FinalSpans = securityLayerEvidence("final", items, 0, coordinateSpace).Spans
 	if len(items) > 0 {
 		result.Decision = "redact"
 		result.Reason = "sensitive_span_detected"

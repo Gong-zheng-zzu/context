@@ -184,9 +184,30 @@ var canonicalRRFSources = []string{"vector", "knowledge", "timeline"}
 // 复杂度：O(N log N) 排序 + O(N) 融合，适配 N<=200 的候选池。
 // 未知来源（不在 SourceWeights 中）与空 DocID 的候选不参与融合。
 func Fuse(candidates []SourcedCandidate, cfg RRFConfig) ([]FusedCandidate, FusionAudit) {
-	weights := cfg.SourceWeights
+	// Copy caller configuration before adding optional sources. BM25 and the
+	// graph_2hop name are opt-in lanes; old callers continue to receive the
+	// legacy vector/knowledge/timeline audit shape when those lanes are absent.
+	weights := make(map[string]float64, len(cfg.SourceWeights)+2)
+	for source, weight := range cfg.SourceWeights {
+		weights[source] = weight
+	}
 	if len(weights) == 0 {
 		weights = defaultRRFSourceWeights()
+	}
+	for _, candidate := range candidates {
+		switch candidate.Source {
+		case "bm25":
+			if _, ok := weights["bm25"]; !ok {
+				weights["bm25"] = 0.8
+			}
+		case "graph_2hop":
+			if _, ok := weights["graph_2hop"]; !ok {
+				weights["graph_2hop"] = weights["knowledge"]
+				if weights["graph_2hop"] <= 0 {
+					weights["graph_2hop"] = 1.2
+				}
+			}
+		}
 	}
 	k := cfg.K
 	if k <= 0 {
@@ -324,6 +345,14 @@ func ApplyFusionAuditMetadata(
 	metadata["retrieval_source_latency_ms"] = evaluationSourceLatencies(rawSourceLatencies)
 	metadata["retrieval_source_candidate_counts"] = audit.SourceCandidateCounts
 	metadata["retrieval_wall_clock_latency_ms"] = wallClockLatencyMs
+	metadata["retrieval_source_aliases"] = map[string]interface{}{
+		"graph_2hop": map[string]interface{}{
+			"legacy_source":      "knowledge",
+			"status":             "compatibility_only",
+			"path_evidence":      "unavailable",
+			"verified_max_depth": 0,
+		},
+	}
 	return metadata
 }
 
@@ -352,7 +381,7 @@ func ApplyRRFFusionToRetrieval(retrieval *RetrievalResults, cfg RRFConfig) *Fusi
 			continue
 		}
 		source := retrieval.Sources[index]
-		if _, supported := weights[source]; !supported {
+		if _, supported := weights[source]; !supported && source != "bm25" && source != "graph_2hop" {
 			continue
 		}
 		for _, candidate := range evaluationCandidatesFromResult(source, result) {
@@ -515,6 +544,14 @@ func setRetrievalFusionMetadata(retrieval *RetrievalResults, audit *FusionAudit)
 		"retrieval_active_sources": audit.ActiveSources,
 		"retrieval_empty_sources":  audit.EmptySources,
 		"source_candidate_counts":  audit.SourceCandidateCounts,
+		"retrieval_source_aliases": map[string]interface{}{
+			"graph_2hop": map[string]interface{}{
+				"legacy_source":      "knowledge",
+				"status":             "compatibility_only",
+				"path_evidence":      "unavailable",
+				"verified_max_depth": 0,
+			},
+		},
 	}
 }
 

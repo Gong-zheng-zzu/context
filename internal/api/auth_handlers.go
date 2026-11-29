@@ -45,7 +45,7 @@ func LoginHandler(c *gin.Context) {
 		return
 	}
 
-	token, err := middleware.GenerateToken(req.UserID, req.WorkspaceID)
+	token, err := middleware.GenerateIdentityToken(req.UserID, "")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, APIResponse{
 			Success: false,
@@ -53,13 +53,14 @@ func LoginHandler(c *gin.Context) {
 		})
 		return
 	}
+	claims, _ := middleware.ParseTokenVerified(token)
 
 	c.JSON(http.StatusOK, APIResponse{
 		Success: true,
 		Data: LoginResponse{
 			Token:       token,
 			UserID:      req.UserID,
-			WorkspaceID: req.WorkspaceID,
+			WorkspaceID: claims.WorkspaceID,
 			ExpiresIn:   86400,
 		},
 	})
@@ -75,8 +76,7 @@ func RefreshTokenHandler(c *gin.Context) {
 		return
 	}
 
-	workspaceID, _ := middleware.GetWorkspaceID(c)
-	token, err := middleware.GenerateToken(userID, workspaceID)
+	token, err := middleware.GenerateIdentityToken(userID, c.GetString("role"))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, APIResponse{
 			Success: false,
@@ -84,13 +84,14 @@ func RefreshTokenHandler(c *gin.Context) {
 		})
 		return
 	}
+	claims, _ := middleware.ParseTokenVerified(token)
 
 	c.JSON(http.StatusOK, APIResponse{
 		Success: true,
 		Data: LoginResponse{
 			Token:       token,
 			UserID:      userID,
-			WorkspaceID: workspaceID,
+			WorkspaceID: claims.WorkspaceID,
 			ExpiresIn:   86400,
 		},
 	})

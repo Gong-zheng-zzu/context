@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/services"
 	"github.com/contextkeeper/service/internal/utils"
 	"github.com/gin-gonic/gin"
@@ -13,10 +14,18 @@ import (
 )
 
 // WebSocket升级器
+//
+// CheckOrigin 只放行无 Origin 的非浏览器客户端（Cursor 扩展使用的 Node ws
+// 客户端）以及同源/白名单内的浏览器来源，避免任意站点携带用户凭据建立连接。
 var upgrader = websocket.Upgrader{
+	Subprotocols: []string{middleware.WSSubprotocol},
 	CheckOrigin: func(r *http.Request) bool {
-		// 允许所有来源的连接（生产环境中应该限制）
-		return true
+		origin := r.Header.Get("Origin")
+		if middleware.OriginAllowed(origin, r.Host) {
+			return true
+		}
+		log.Printf("🔒 [WebSocket连接] 拒绝未授权的跨站来源: %s", middleware.RedactSensitiveQuery(origin))
+		return false
 	},
 }
 
@@ -25,8 +34,21 @@ func (h *Handler) HandleWebSocket(c *gin.Context) {
 	log.Printf("🔗 [WebSocket连接] ===== 开始WebSocket连接处理 =====")
 
 	// 🔥 修复：获取连接ID和工作空间信息
-	userID := c.Query("userId")
+	// 身份以认证令牌 claims 为准，query 中的 userId 仅作兼容校验，不允许覆盖。
+	userID := strings.TrimSpace(c.Query("userId"))
 	workspaceParam := c.Query("workspace") // 新增：直接从参数获取工作空间信息
+
+	authenticatedUserID, hasAuthenticatedUser := middleware.GetUserID(c)
+	if hasAuthenticatedUser && authenticatedUserID != "" {
+		if userID != "" && userID != authenticatedUserID {
+			log.Printf("🔒 [WebSocket连接] ❌ query userId 与认证身份不一致")
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": "WebSocket身份与认证令牌不一致",
+			})
+			return
+		}
+		userID = authenticatedUserID
+	}
 
 	log.Printf("🔗 [WebSocket连接] 接收到的URL参数: userID=%s, workspace=%s", userID, workspaceParam)
 
@@ -37,7 +59,7 @@ func (h *Handler) HandleWebSocket(c *gin.Context) {
 		userID, _, err = utils.GetUserID()
 		if err != nil || userID == "" {
 			log.Printf("🔗 [WebSocket连接] ❌ 获取用户ID失败: %v", err)
-			c.JSON(http.StatusBadRequest, gin.H{
+			c.JSON(http.StatusUnauthorized, gin.H{
 				"error": "用户ID不能为空",
 			})
 			return
@@ -178,6 +200,19 @@ func (h *Handler) HandleSessionRegister(c *gin.Context) {
 	log.Printf("🔗 [会话注册] 从连接ID中提取用户ID: %s", userID)
 	log.Printf("🔗 [会话注册] 处理注册请求: sessionID=%s, connectionID=%s (用户: %s)",
 		req.SessionID, req.ConnectionID, userID)
+
+	// 会话注册必须绑定到调用者自己的连接，避免已认证用户把会话挂到他人连接。
+	if requesterID, ok := middleware.GetUserID(c); ok && requesterID != "" && userID != "" && requesterID != userID {
+		role, _ := middleware.GetRole(c)
+		if role != "doctor" && role != "admin" {
+			log.Printf("🔒 [会话注册] ❌ 拒绝跨用户注册: requester=%s, target=%s", requesterID, userID)
+			c.JSON(http.StatusForbidden, gin.H{
+				"status":  "error",
+				"message": "只能为当前认证用户注册会话",
+			})
+			return
+		}
+	}
 
 	// 🔥 修复：检查连接ID是否包含工作空间标识
 	var actualConnectionID string

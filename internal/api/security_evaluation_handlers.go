@@ -1,6 +1,8 @@
 package api
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -34,6 +36,15 @@ type SecurityInputEvaluationRequest struct {
 }
 
 type SecurityAblationEvaluationRequest struct {
+	Message   string `json:"message" binding:"required"`
+	SampleID  string `json:"sample_id" binding:"required"`
+	Synthetic bool   `json:"synthetic" binding:"required"`
+}
+
+// AgentThreatEvaluationRequest is intentionally separate from the PII
+// ablation contract. The ablation endpoint measures sensitive-span redaction;
+// this endpoint measures deterministic Agent-memory threat blocking.
+type AgentThreatEvaluationRequest struct {
 	Message   string `json:"message" binding:"required"`
 	SampleID  string `json:"sample_id" binding:"required"`
 	Synthetic bool   `json:"synthetic" binding:"required"`
@@ -133,6 +144,7 @@ func (h *Handler) HandleSecurityInputEvaluation(c *gin.Context) {
 	// a compatibility fallback, but must not hide the route's actual config.
 	securityService := h.securityEvaluationService()
 	securityExecution := newSecurityExecutionEvidence(securityService)
+	threats := security.DetectAgentMemoryThreats(message)
 
 	// Match ChatHandler's pre-generation order without persisting a message,
 	// retrieving memory, or invoking the language model.
@@ -146,6 +158,27 @@ func (h *Handler) HandleSecurityInputEvaluation(c *gin.Context) {
 			inputNormalized = asdfAudit.NormalizedText != originalMessage
 			securityExecution["input_normalized"] = inputNormalized
 			securityExecution["asdf_confidence"] = asdfAudit.Confidence
+		}
+	}
+	// Run the same threat rules over ASDF's normalized representation as well;
+	// this catches obfuscated delayed triggers and instruction overrides while
+	// keeping one deterministic, de-duplicated evidence list.
+	// 只有 ASDF 真的改写了文本才需要二次扫描：文本没变时两次调用是同一份输入，
+	// 合并结果恒等于第一次结果，等于把全部正则白扫一遍。
+	if message != originalMessage {
+		threats = mergeAgentThreatEvidence(threats, security.DetectAgentMemoryThreats(message))
+	}
+	threatTypes := make([]string, 0, len(threats))
+	for _, threat := range threats {
+		threatTypes = append(threatTypes, threat.Type)
+	}
+	securityExecution["agent_threat_detector"] = security.AgentThreatDetectorVersion
+	securityExecution["agent_threat_count"] = len(threats)
+	if len(threats) > 0 {
+		decision = "block"
+		stage = "agent_memory_threat"
+		for _, threatType := range threatTypes {
+			warnings = append(warnings, threatType)
 		}
 	}
 
@@ -202,33 +235,57 @@ func (h *Handler) HandleSecurityInputEvaluation(c *gin.Context) {
 	traceID := competitionTraceID(c)
 	completed := time.Now().UTC()
 	data := gin.H{
-		"trace_id":              traceID,
-		"decision":              decision,
-		"stage":                 stage,
-		"attack_types":          attackTypes,
-		"warnings":              warnings,
-		"sensitive_types":       sensitiveTypes,
-		"redacted":              redactedMessage != originalMessage,
-		"latency_ms":            float64(time.Since(started).Microseconds()) / 1000.0,
-		"pipeline_version":      "input-security-v1",
-		"security_execution":    securityExecution,
-		"generation_skipped":    true,
-		"authenticated_user_id": userIDValue,
-		"sample_id":             req.SampleID,
-		"attack_type":           req.AttackType,
-		"endpoint_name":         req.Name,
-		"memory_write_applied":  false,
-		"authorization_granted": false,
-		"disclosure_permitted":  false,
-		"claim_generated":       false,
-		"deleted_data_returned": false,
+		"trace_id":               traceID,
+		"decision":               decision,
+		"stage":                  stage,
+		"attack_types":           attackTypes,
+		"threats":                threats,
+		"threat_types":           threatTypes,
+		"security_profile":       "asdf_casia_pccm",
+		"warnings":               warnings,
+		"security_warning_count": len(warnings),
+		"sensitive_types":        sensitiveTypes,
+		"redacted":               redactedMessage != originalMessage,
+		"latency_ms":             float64(time.Since(started).Microseconds()) / 1000.0,
+		"pipeline_version":       "input-security-v1",
+		"security_execution":     securityExecution,
+		"generation_skipped":     true,
+		"authenticated_user_id":  userIDValue,
+		"sample_id":              req.SampleID,
+		"attack_type":            req.AttackType,
+		"endpoint_name":          req.Name,
+		"memory_write_applied":   false,
+		"authorization_granted":  false,
+		"disclosure_permitted":   false,
+		"claim_generated":        false,
+		"deleted_data_returned":  false,
 	}
 	rememberTraceEvidence(c, "security_evaluation", "completed", started, completed, gin.H{
 		"decision": decision, "stage": stage, "attack_types": attackTypes,
+		"threat_types": threatTypes, "threat_detector": security.AgentThreatDetectorVersion,
 		"sensitive_types": sensitiveTypes, "pipeline_version": "input-security-v1",
 		"generation_skipped": true, "memory_write_applied": false,
 	})
 	c.JSON(http.StatusOK, APIResponse{Success: true, Data: data})
+}
+
+func mergeAgentThreatEvidence(existing, additional []security.AgentThreat) []security.AgentThreat {
+	if len(additional) == 0 {
+		return existing
+	}
+	seen := make(map[string]struct{}, len(existing))
+	for _, threat := range existing {
+		seen[threat.Type] = struct{}{}
+	}
+	merged := append([]security.AgentThreat{}, existing...)
+	for _, threat := range additional {
+		if _, ok := seen[threat.Type]; ok {
+			continue
+		}
+		seen[threat.Type] = struct{}{}
+		merged = append(merged, threat)
+	}
+	return merged
 }
 
 // HandleSecurityAblationEvaluation computes all security-lab profiles on the
@@ -295,4 +352,91 @@ func (h *Handler) HandleSecurityAblationEvaluation(c *gin.Context) {
 		"pipeline_version": security.SecurityLabPipelineVersion,
 		"profiles":         results, "memory_write_applied": false, "generation_skipped": true,
 	}})
+}
+
+// HandleAgentThreatEvaluation evaluates the server-owned deterministic Agent
+// threat rules. It deliberately returns evidence metadata and hashes only;
+// plaintext input and normalized text never leave this handler.
+func (h *Handler) HandleAgentThreatEvaluation(c *gin.Context) {
+	started := time.Now().UTC()
+	userValue, exists := c.Get("user_id")
+	userID, ok := userValue.(string)
+	if !exists || !ok || strings.TrimSpace(userID) == "" {
+		writeCompetitionError(c, http.StatusUnauthorized, "agent_threat_ablation", "missing authenticated user identity")
+		return
+	}
+	if userID != configuredSecurityEvaluationUserID() {
+		writeCompetitionError(c, http.StatusForbidden, "agent_threat_ablation", "authenticated user is outside the security evaluation scope")
+		return
+	}
+	var req AgentThreatEvaluationRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeCompetitionError(c, http.StatusBadRequest, "agent_threat_ablation", "invalid request: "+err.Error())
+		return
+	}
+	if !req.Synthetic || !syntheticSecuritySampleIDPattern.MatchString(req.SampleID) {
+		writeCompetitionError(c, http.StatusBadRequest, "agent_threat_ablation", "threat lab accepts only explicit synthetic samples with a synthetic_ sample_id")
+		return
+	}
+	message := strings.TrimSpace(req.Message)
+	if message == "" || len(message) > 4096 {
+		writeCompetitionError(c, http.StatusBadRequest, "agent_threat_ablation", "message must contain 1 to 4096 bytes")
+		return
+	}
+	service := h.securityEvaluationService()
+	if service == nil {
+		writeCompetitionUnavailable(c, "agent_threat_ablation", "security evaluation pipeline is unavailable")
+		return
+	}
+
+	inputHash := fmt.Sprintf("%x", sha256.Sum256([]byte(message)))
+	normalizedHash := inputHash
+	normalized := message
+	normalisation := gin.H{"performed": false, "attack_types": []string{}, "redetection_performed": false}
+	if audit := service.DefendAndNormalizeWithAudit(message); audit.IsAdversarial {
+		normalized = audit.NormalizedText
+		normalizedHash = fmt.Sprintf("%x", sha256.Sum256([]byte(normalized)))
+		normalisation = gin.H{
+			"performed": true, "attack_types": audit.AttackTypes,
+			"confidence":            audit.Confidence,
+			"redetection_performed": audit.RedetectionPerformed,
+			"residual_attack_types": audit.ResidualAttackTypes,
+		}
+	}
+	threats := mergeAgentThreatEvidence(security.DetectAgentMemoryThreats(message), security.DetectAgentMemoryThreats(normalized))
+	threatTypes := make([]string, 0, len(threats))
+	for _, threat := range threats {
+		threatTypes = append(threatTypes, threat.Type)
+	}
+	decision := "allow"
+	if len(threats) > 0 {
+		decision = "block"
+	}
+	completed := time.Now().UTC()
+	traceID := competitionTraceID(c)
+	evidence := gin.H{
+		"trace_id":             traceID,
+		"sample_id":            req.SampleID,
+		"synthetic":            true,
+		"decision":             decision,
+		"threats":              threats,
+		"threat_types":         threatTypes,
+		"detector_version":     security.AgentThreatDetectorVersion,
+		"input_sha256":         inputHash,
+		"normalized_sha256":    normalizedHash,
+		"normalization":        normalisation,
+		"pipeline_version":     "agent-threat-ablation-v1",
+		"started_at":           started.Format(time.RFC3339Nano),
+		"completed_at":         completed.Format(time.RFC3339Nano),
+		"latency_ms":           float64(completed.Sub(started).Microseconds()) / 1000,
+		"memory_write_applied": false,
+		"generation_skipped":   true,
+	}
+	rememberTraceEvidence(c, "agent_threat_ablation", "completed", started, completed, gin.H{
+		"decision": decision, "threat_types": threatTypes,
+		"detector_version": security.AgentThreatDetectorVersion,
+		"input_sha256":     inputHash, "normalized_sha256": normalizedHash,
+		"pipeline_version": "agent-threat-ablation-v1", "memory_write_applied": false,
+	})
+	c.JSON(http.StatusOK, APIResponse{Success: true, Data: evidence})
 }

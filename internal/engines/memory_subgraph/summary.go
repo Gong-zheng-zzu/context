@@ -17,6 +17,10 @@ var kindOrder = []EntityKind{
 	EntityLesion,
 	EntityCareAction,
 	EntityDepartment,
+	EntityAgentEvent,
+	EntityTool,
+	EntityTask,
+	EntityRisk,
 	EntityOther,
 }
 
@@ -29,6 +33,10 @@ var kindLabel = map[EntityKind]string{
 	EntityLesion:     "病变创面",
 	EntityCareAction: "护理行为",
 	EntityDepartment: "科室",
+	EntityAgentEvent: "Agent 事件",
+	EntityTool:       "工具",
+	EntityTask:       "任务",
+	EntityRisk:       "风险",
 	EntityOther:      "其他",
 }
 

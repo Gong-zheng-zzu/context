@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -68,7 +70,18 @@ func main() {
 	router := gin.New()
 
 	// 添加中间件
-	router.Use(gin.Logger())
+	// 访问日志中的 token/access_token 等查询参数统一脱敏，避免 WebSocket
+	// 升级失败重试时把令牌写入日志。
+	router.Use(gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
+		return fmt.Sprintf("[GIN] %v |%3d| %13v | %15s |%-7s %s\n",
+			param.TimeStamp.Format("2006/01/02 - 15:04:05"),
+			param.StatusCode,
+			param.Latency,
+			param.ClientIP,
+			param.Method,
+			middleware.RedactSensitiveQuery(param.Path),
+		)
+	}))
 	router.Use(gin.Recovery())
 	// 🔥 【新增】添加TraceID中间件
 	router.Use(utils.TraceIDMiddleware())
@@ -76,27 +89,12 @@ func main() {
 	// 配置CORS
 	config_cors := cors.DefaultConfig()
 
-	// 🔥 从环境变量读取允许的源（安全配置）
-	allowedOrigins := getEnv("ALLOWED_ORIGINS", "")
-	if allowedOrigins != "" {
-		config_cors.AllowOrigins = strings.Split(allowedOrigins, ",")
+	// 🔥 从环境变量读取允许的源（安全配置）；与 WebSocket 握手共用同一白名单。
+	allowedOrigins, fromEnv := middleware.AllowedOriginsFromEnv()
+	config_cors.AllowOrigins = allowedOrigins
+	if fromEnv {
 		log.Printf("✅ CORS配置: 使用环境变量指定的源: %v", config_cors.AllowOrigins)
 	} else {
-		// 开发环境默认配置（包括端口8889的静态文件服务器）
-		config_cors.AllowOrigins = []string{
-			"http://localhost:8088",
-			"http://127.0.0.1:8088",
-			"http://localhost:8889",
-			"http://127.0.0.1:8889",
-			"http://localhost:8000",
-			"http://127.0.0.1:8000",
-			"http://localhost:3000",
-			"http://127.0.0.1:3000",
-			"http://localhost:5173",
-			"http://127.0.0.1:5173",
-			"http://localhost:5500",
-			"http://127.0.0.1:5500",
-		}
 		log.Printf("⚠️ CORS配置: 使用开发环境默认源: %v", config_cors.AllowOrigins)
 	}
 	config_cors.AllowAllOrigins = false
@@ -380,9 +378,9 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 	public := router.Group("/api")
 	{
 		// 认证端点
-		public.GET("/role/demo-accounts", api.RoleDemoAccountsHandler)
 		public.POST("/auth/login", api.LoginHandler)
 		public.POST("/role/login", api.RoleLoginHandler)
+		public.GET("/role/demo-accounts", api.RoleDemoAccountsHandler)
 	}
 	log.Println("✅ 公开路由注册成功: /api/auth/login, /api/role/login")
 
@@ -396,6 +394,9 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 	protected.Use(middleware.JWTAuth())
 	protected.Use(middleware.RateLimitMiddleware(rateLimitPerMin, rateLimitBurst))
 	{
+		// 注销：把当前令牌的 jti 写入吊销表，注销后旧令牌立即失效。
+		protected.POST("/auth/logout", api.LogoutHandler)
+
 		// Chat路由
 		chatGroup := protected.Group("/chat")
 		handler.RegisterChatRoutes(chatGroup)
@@ -429,6 +430,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 			securityEvaluation := protected.Group("/v1/security")
 			securityEvaluation.POST("/evaluate-input", handler.HandleSecurityInputEvaluation)
 			securityEvaluation.POST("/ablation", handler.HandleSecurityAblationEvaluation)
+			securityEvaluation.POST("/threat-ablation", handler.HandleAgentThreatEvaluation)
 
 			experimentEvidence := protected.Group("/v1/experiments")
 			experimentEvidence.POST("/threeway/evidence", handler.HandleStructuredThreeWayEvidence)
@@ -448,6 +450,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 		// These capabilities are mounted only in the authenticated competition
 		// process. No standalone demo listener is part of the runtime path.
 		handler.RegisterCompetitionCapabilityRoutes(protected)
+		handler.RegisterMemorySecurityRoutes(protected)
 		handler.RegisterCompetitionMultimodalRoutes(protected)
 		handler.RegisterAuditTraceRoutes(protected)
 		protected.GET("/v1/evidence/summary", handler.HandleCompetitionEvidenceSummary)
@@ -466,6 +469,12 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 	} else {
 		log.Println("[Routes] Advanced routes registered under /api/v1")
 	}
+
+	// 🔥 技术监控台路由（用于竞赛演示前端）
+	techDashboardHandler := api.NewTechDashboardHandler(handler)
+	techDashboardGroup := protected.Group("/v1/tech_dashboard")
+	techDashboardHandler.RegisterTechDashboardRoutes(techDashboardGroup)
+	log.Println("✅ 技术监控台路由注册成功: /api/v1/tech_dashboard/*")
 
 	// 🔥 WebSocket和管理路由（保持原有逻辑，无认证）
 	handler.RegisterWebSocketRoutes(router)
@@ -496,12 +505,16 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 	log.Println("✅ 根级别MCP工具路由注册成功（/mcp路径）: JWT认证已应用")
 
 	// 🔥 批量embedding路由
-	if handler.GetBatchEmbeddingHandler() != nil {
-		handler.GetBatchEmbeddingHandler().RegisterBatchEmbeddingRoutes(router)
-		log.Println("✅ 批量Embedding路由注册成功")
+	// 即使服务未配置也要注册：路由存在性、鉴权与 503 语义都要保持一致，
+	// 否则调用方拿到 404 会误判为路径错误，也看不到"能力未开启"。
+	batchHandler := handler.GetBatchEmbeddingHandler()
+	if batchHandler == nil {
+		batchHandler = api.NewBatchEmbeddingHandler(nil)
+		log.Println("⚠️ 批量Embedding服务未初始化，注册为 503 占位路由")
 	} else {
-		log.Println("⚠️ 批量Embedding服务未初始化，跳过路由注册")
+		log.Println("✅ 批量Embedding路由注册成功")
 	}
+	batchHandler.RegisterBatchEmbeddingRoutes(router)
 
 	// 创建并注册Streamable HTTP处理器 - 这是HTTP模式的主要协议
 	streamableHandler := api.NewStreamableHTTPHandler(handler)
@@ -556,7 +569,34 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 // public download surface.
 func registerPublicStaticRoutes(router *gin.Engine) {
 	router.Static("/web", "./web")
-	router.StaticFile("/", "./web/role_selection.html")
+	router.StaticFile("/", "./web/index.html") // 🔥 新首页：技术模块导航
+	// 兼容 /tech_dashboard.html 这类根路径入口（README 与启动脚本中的地址）：
+	// 只有 web/ 下确实存在的静态文件才会被返回，其余仍未注册路径继续 404。
+	router.NoRoute(serveWebStaticFallback)
+}
+
+// serveWebStaticFallback 在不改变既有路由的前提下，把未命中的 GET/HEAD 请求
+// 当作 ./web 下的静态文件处理，并做路径穿越校验。
+func serveWebStaticFallback(c *gin.Context) {
+	if c.Request.Method != http.MethodGet && c.Request.Method != http.MethodHead {
+		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
+		return
+	}
+
+	cleanPath := path.Clean("/" + c.Request.URL.Path)
+	root, rootErr := filepath.Abs("./web")
+	target, targetErr := filepath.Abs(filepath.Join(root, filepath.FromSlash(cleanPath)))
+	// 仅允许 web/ 目录内的普通文件，拒绝 ../ 穿越与目录列举。
+	if rootErr != nil || targetErr != nil || !strings.HasPrefix(target, root+string(os.PathSeparator)) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
+		return
+	}
+	info, statErr := os.Stat(target)
+	if statErr != nil || info.IsDir() {
+		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
+		return
+	}
+	c.File(target)
 }
 
 // initSecurityService 初始化安全服务
@@ -647,6 +687,14 @@ func registerAdvancedRoutes(router *gin.RouterGroup, handler *api.Handler, cfg *
 	unlearningHandler := api.NewUnlearningHandler(unlearningService, true)
 	api.RegisterUnlearningRoutes(v1, unlearningHandler)
 	log.Println("✅ [机器遗忘] 路由注册成功")
+	modelUnlearningHandler := api.NewModelUnlearningResearchHandler()
+	api.RegisterModelUnlearningRoutes(v1, modelUnlearningHandler)
+	log.Println("✅ [模型遗忘研究] 路由注册成功（默认关闭）")
+
+	// 3. 注册多模态隐私处理路由
+	log.Println("🔧 [多模态] 注册多模态隐私处理路由...")
+	handler.RegisterCompetitionMultimodalRoutes(v1)
+	log.Println("✅ [多模态] 路由注册成功: /api/v1/multimodal/image/deidentify, /api/v1/multimodal/audio/*")
 
 	return nil
 }

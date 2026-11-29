@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/contextkeeper/service/internal/middleware"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -58,5 +59,15 @@ func TestLoginHandlerAcceptsConfiguredCredentials(t *testing.T) {
 
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("expected %d, got %d", http.StatusOK, recorder.Code)
+	}
+	var response struct {
+		Data LoginResponse `json:"data"`
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
+		t.Fatal(err)
+	}
+	claims, err := middleware.ParseTokenVerified(response.Data.Token)
+	if err != nil || claims.WorkspaceID == "ws-1" || claims.WorkspaceID != "workspace-doctor_001" || claims.TenantID != "tenant-doctor_001" {
+		t.Fatalf("client minted workspace authority: %#v %v", claims, err)
 	}
 }

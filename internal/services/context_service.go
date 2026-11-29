@@ -15,6 +15,7 @@ import (
 	"unicode"
 
 	"github.com/contextkeeper/service/internal/config"
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/knowledge"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/timeline"
 	"github.com/contextkeeper/service/internal/llm"
@@ -50,6 +51,10 @@ type ContextService struct {
 	// 🔧 临时解决方案：存储最后一次分析结果
 	lastAnalysisResult  *models.SmartAnalysisResult
 	analysisResultMutex sync.RWMutex
+
+	// 🔥 RRF修复：BM25索引引用（用于写入时同步更新）
+	bm25IndexRef interface{}
+	bm25Mutex    sync.RWMutex
 }
 
 // NewContextService 创建新的上下文服务
@@ -141,6 +146,21 @@ func (s *ContextService) GetVectorStore() models.VectorStore {
 	return s.vectorStore
 }
 
+// 🔥 RRF修复：设置BM25索引引用（由LLMDrivenContextService在初始化时调用）
+func (s *ContextService) SetBM25Index(bm25Index interface{}) {
+	s.bm25Mutex.Lock()
+	defer s.bm25Mutex.Unlock()
+	s.bm25IndexRef = bm25Index
+	log.Printf("✅ [BM25索引] BM25索引引用已设置到ContextService")
+}
+
+// 🔥 RRF修复：获取BM25索引引用
+func (s *ContextService) GetBM25Index() interface{} {
+	s.bm25Mutex.RLock()
+	defer s.bm25Mutex.RUnlock()
+	return s.bm25IndexRef
+}
+
 // GetCurrentVectorService 获取当前使用的向量服务
 // 如果设置了新的vectorStore，则返回它；否则返回传统的vectorService
 func (s *ContextService) GetCurrentVectorService() interface{} {
@@ -182,18 +202,101 @@ func (s *ContextService) generateEmbedding(content string) ([]float32, error) {
 // storeMemory 统一的记忆存储接口
 // 自动选择使用新接口或传统接口存储记忆
 func (s *ContextService) storeMemory(memory *models.Memory) error {
+	return s.storeMemoryContext(context.Background(), memory)
+}
+
+func (s *ContextService) storeMemoryContext(ctx context.Context, memory *models.Memory) error {
+	// 首先存储到向量数据库
+	var vectorErr error
 	if s.vectorStore != nil {
 		log.Printf("[上下文服务] 使用新向量存储接口存储记忆")
-		return s.vectorStore.StoreMemory(memory)
-	}
-
-	if s.vectorService != nil {
+		if contextual, ok := s.vectorStore.(interface {
+			StoreMemoryContext(context.Context, *models.Memory) error
+		}); ok {
+			vectorErr = contextual.StoreMemoryContext(ctx, memory)
+		} else {
+			vectorErr = s.vectorStore.StoreMemory(memory)
+		}
+	} else if s.vectorService != nil {
 		log.Printf("[上下文服务] 使用传统向量服务存储记忆")
-		return s.vectorService.StoreVectors(memory)
+		vectorErr = s.vectorService.StoreVectors(memory)
+	} else {
+		log.Printf("⚠️ [上下文服务] 向量服务未配置，跳过向量存储")
+		vectorErr = fmt.Errorf("向量服务未配置")
 	}
 
-	log.Printf("⚠️ [上下文服务] 向量服务未配置，跳过向量存储")
-	return fmt.Errorf("向量服务未配置")
+	// 🔥 RRF修复：同步更新BM25索引
+	if bm25Idx := s.GetBM25Index(); bm25Idx != nil {
+		// 类型断言获取实际的BM25索引
+		if idx, ok := bm25Idx.(*bm25.Index); ok {
+			// 从memory构建BM25文档
+			bm25Doc := s.memoryToBM25Document(memory)
+			idx.Add(bm25Doc)
+			log.Printf("✅ [BM25索引] 文档已同步到BM25索引: doc_id=%s, user_id=%s", memory.ID, memory.UserID)
+		} else {
+			log.Printf("⚠️ [BM25索引] BM25索引类型断言失败，无法更新")
+		}
+	}
+
+	return vectorErr
+}
+
+// 🔥 RRF修复：将Memory对象转换为BM25 Document
+func (s *ContextService) memoryToBM25Document(memory *models.Memory) bm25.Document {
+	doc := bm25.Document{
+		DocID:       memory.ID,
+		UserID:      memory.UserID,
+		TenantID:    memory.UserID, // 使用UserID作为TenantID实现租户隔离
+		WorkspaceID: s.extractWorkspaceIDFromMetadata(memory.Metadata),
+		SessionID:   memory.SessionID,
+		Title:       s.extractTitleFromMetadata(memory.Metadata),
+		Content:     memory.Content,
+		Fields:      s.extractFieldsFromMetadata(memory.Metadata),
+	}
+	return doc
+}
+
+// extractWorkspaceIDFromMetadata 从元数据中提取WorkspaceID
+func (s *ContextService) extractWorkspaceIDFromMetadata(metadata map[string]interface{}) string {
+	if metadata == nil {
+		return ""
+	}
+	if workspaceID, ok := metadata["workspace_id"].(string); ok {
+		return workspaceID
+	}
+	return ""
+}
+
+// extractTitleFromMetadata 从元数据中提取标题
+func (s *ContextService) extractTitleFromMetadata(metadata map[string]interface{}) string {
+	if metadata == nil {
+		return ""
+	}
+	if title, ok := metadata["title"].(string); ok {
+		return title
+	}
+	if docID, ok := metadata["doc_id"].(string); ok {
+		return docID
+	}
+	return ""
+}
+
+// extractFieldsFromMetadata 从元数据中提取附加字段
+func (s *ContextService) extractFieldsFromMetadata(metadata map[string]interface{}) map[string]string {
+	fields := make(map[string]string)
+	if metadata == nil {
+		return fields
+	}
+	// 提取有用的元数据字段用于BM25检索
+	for key, value := range metadata {
+		switch key {
+		case "doc_id", "category", "type", "tags", "keywords":
+			if str, ok := value.(string); ok && str != "" {
+				fields[key] = str
+			}
+		}
+	}
+	return fields
 }
 
 // searchByID 统一的ID搜索接口
@@ -356,6 +459,22 @@ func (s *ContextService) StoreContext(ctx context.Context, req models.StoreConte
 	}
 }
 
+// StoreContextDeterministic persists an already-screened Agent memory without
+// invoking legacy LLM intent analysis. Security and scope decisions must be
+// made by the caller before this method is used.
+func (s *ContextService) StoreContextDeterministic(ctx context.Context, req models.StoreContextRequest) (string, error) {
+	if s == nil {
+		return "", fmt.Errorf("context service is unavailable")
+	}
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	if strings.TrimSpace(req.SessionID) == "" || strings.TrimSpace(req.Content) == "" {
+		return "", fmt.Errorf("session_id and content are required")
+	}
+	return s.executeOriginalStorage(ctx, req)
+}
+
 // StoreContextWithAnalysis 存储上下文内容并返回完整分析结果（扩展版本）
 func (s *ContextService) StoreContextWithAnalysis(ctx context.Context, req models.StoreContextRequest) (*models.StoreContextResponse, error) {
 	// 记录请求信息
@@ -425,6 +544,10 @@ func (s *ContextService) executeOriginalStorage(ctx context.Context, req models.
 
 	// 创建记忆对象（使用脱敏后的内容）
 	memory := models.NewMemory(req.SessionID, contentToStore, req.Priority, req.Metadata)
+	if req.Metadata["memory_ledger_version"] == "v1" {
+		namespace := structuredMetadataString(req.Metadata, "tenant_id") + "\x00" + structuredMetadataString(req.Metadata, "workspace_id") + "\x00" + req.UserID
+		memory.ID = deterministicStructuredID("governed-memory", namespace, req.SessionID, structuredMetadataString(req.Metadata, "doc_id"))
+	}
 	if isStructuredThreeWayEvaluationRequest(req) {
 		memory.ID = deterministicStructuredID("memory", req.UserID, req.SessionID, structuredMetadataString(req.Metadata, "doc_id"))
 	}
@@ -443,7 +566,15 @@ func (s *ContextService) executeOriginalStorage(ctx context.Context, req models.
 
 	startTime := time.Now()
 	// 使用统一接口生成嵌入向量（使用脱敏后的内容）
-	vector, err := s.generateEmbedding(contentToStore)
+	var vector []float32
+	var err error
+	if contextual, ok := s.vectorStore.(interface {
+		GenerateEmbeddingContext(context.Context, string) ([]float32, error)
+	}); ok {
+		vector, err = contextual.GenerateEmbeddingContext(ctx, contentToStore)
+	} else {
+		vector, err = s.generateEmbedding(contentToStore)
+	}
 	if err != nil {
 		log.Printf("生成嵌入向量失败: %v", err)
 		return "", fmt.Errorf("生成嵌入向量失败: %w", err)
@@ -455,7 +586,7 @@ func (s *ContextService) executeOriginalStorage(ctx context.Context, req models.
 
 	// 使用统一接口存储到向量数据库
 	startTime = time.Now()
-	if err := s.storeMemory(memory); err != nil {
+	if err := s.storeMemoryContext(ctx, memory); err != nil {
 		return "", fmt.Errorf("存储向量失败: %w", err)
 	}
 	log.Printf("[上下文服务] 向量存储耗时: %v", time.Since(startTime))

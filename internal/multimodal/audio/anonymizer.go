@@ -102,7 +102,12 @@ func Anonymize(pcm []float64, sampleRate int, config AnonymizeConfig) ([]float64
 			if ratio > 2.0 {
 				ratio = 2.0
 			}
+			originalLength := len(processed)
 			processed = PitchShift(processed, ratio)
+			// 重采样搬移基频会同时改变时长（ratio<1 变长、ratio>1 变短），
+			// 实测最长偏差达 76%。下游若按时间轴对齐（字幕、时间戳、多轨混音）
+			// 会整体错位，因此在搬移后把长度拉回原值。
+			processed = timeStretch(processed, originalLength)
 		}
 	} else if config.PitchRatio != 1.0 {
 		processed = PitchShift(processed, config.PitchRatio)
@@ -111,6 +116,72 @@ func Anonymize(pcm []float64, sampleRate int, config AnonymizeConfig) ([]float64
 		return processed, nil
 	}
 	return processSpectralEnvelope(processed, sampleRate, config)
+}
+
+// timeStretch 用重叠相加重采样把信号拉到目标长度（不改变音高）。
+//
+// 为什么需要它：PitchShift 采用重采样实现，搬移基频的同时会按同一比例
+// 改变时长。实测 230 Hz→130 Hz 时长度变成 1.76 倍，偏差 76%。
+// 这里用 50% 重叠的 Hann 窗做 OLA，把时长拉回原值。
+//
+// 代价：OLA 不做相位对齐，强周期信号会有轻微「phasiness」，
+// 这是"保时间轴"换"绝对音质"的取舍；隐私变换场景下可接受。
+func timeStretch(pcm []float64, targetLength int) []float64 {
+	if targetLength <= 0 || len(pcm) == 0 || targetLength == len(pcm) {
+		return pcm
+	}
+	const frameSize = 1024
+	const half = frameSize / 2
+	if targetLength < frameSize || len(pcm) < frameSize {
+		return resampleLinear(pcm, targetLength)
+	}
+
+	window := make([]float64, frameSize)
+	for index := range window {
+		window[index] = 0.5 - 0.5*math.Cos(2*math.Pi*float64(index)/float64(frameSize-1))
+	}
+	out := make([]float64, targetLength)
+	weight := make([]float64, targetLength)
+
+	step := float64(len(pcm)-frameSize) / float64(targetLength-frameSize)
+	source := 0.0
+	for start := 0; start+frameSize <= targetLength; start += half {
+		offset := int(source)
+		if offset < 0 {
+			offset = 0
+		}
+		for index := 0; index < frameSize && offset+index < len(pcm); index++ {
+			out[start+index] += pcm[offset+index] * window[index]
+			weight[start+index] += window[index]
+		}
+		source += step
+	}
+	for index := range out {
+		if weight[index] > 1e-9 {
+			out[index] /= weight[index]
+		}
+	}
+	return out
+}
+
+// resampleLinear 在长度极短时退化为线性插值，避免 OLA 帧不够。
+func resampleLinear(pcm []float64, targetLength int) []float64 {
+	out := make([]float64, targetLength)
+	if len(pcm) == 0 || targetLength == 0 {
+		return out
+	}
+	step := float64(len(pcm)) / float64(targetLength)
+	for index := range out {
+		source := float64(index) * step
+		lower := int(source)
+		if lower >= len(pcm)-1 {
+			out[index] = pcm[len(pcm)-1]
+			continue
+		}
+		fraction := source - float64(lower)
+		out[index] = pcm[lower]*(1-fraction) + pcm[lower+1]*fraction
+	}
+	return out
 }
 
 // PitchShift 通过线性插值重采样搬移基频。

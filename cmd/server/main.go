@@ -18,6 +18,7 @@ import (
 
 	"github.com/contextkeeper/service/internal/config"
 	"github.com/contextkeeper/service/internal/engines"
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/knowledge"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/timeline"
 	"github.com/contextkeeper/service/internal/errors"
@@ -366,6 +367,13 @@ func initializeServices() (*services.LLMDrivenContextService, context.Context, c
 	}
 
 	// 🔥 重构：使用带存储引擎的构造函数创建LLMDrivenContextService
+	// BM25 is an in-process index. It is rebuilt from writes after startup and
+	// must not be described as persistent across restarts.
+	bm25Index := bm25.NewIndex()
+	storageEngines["bm25_index"] = bm25Index
+	if adapter, ok := storageEngines["multi_retriever"].(*services.MultiDimensionalRetrieverAdapter); ok && adapter.Impl != nil {
+		adapter.Impl.SetBM25Index(bm25Index)
+	}
 	llmDrivenContextService := services.NewLLMDrivenContextServiceWithEngines(originalContextService, storageEngines)
 	logger.Infof("🚀 LLMDrivenContextService v1.0 初始化完成，LLM驱动智能功能已启用")
 	logger.Infof("📋 统一服务架构:")

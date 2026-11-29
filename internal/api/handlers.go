@@ -16,8 +16,10 @@ import (
 
 	"github.com/contextkeeper/service/internal/agent"
 	"github.com/contextkeeper/service/internal/config"
+	"github.com/contextkeeper/service/internal/memoryledger"
 	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/models"
+	"github.com/contextkeeper/service/internal/multimodal/audio"
 	"github.com/contextkeeper/service/internal/security"
 	"github.com/contextkeeper/service/internal/services"
 	"github.com/contextkeeper/service/internal/utils"
@@ -74,6 +76,13 @@ type Handler struct {
 	controlledAgentRunner   controlledAgentRunner             // 受保护 Agent 入口的可替换执行器（契约测试使用）
 	startTime               time.Time
 	competitionCapabilities *services.CompetitionCapabilityService
+	auditChain              *services.AuditChain
+	asrProvider             audio.ASRProvider
+	memoryLedger            *memoryledger.Ledger
+	memorySources           *security.MemorySourceRegistry
+	memoryGuard             *security.MemoryGuard
+	memoryWorkerCancel      context.CancelFunc
+	memoryWorkerDone        chan struct{}
 }
 
 // GetBatchEmbeddingHandler 获取批量embedding处理器
@@ -90,6 +99,15 @@ func (h *Handler) GetSecurityService() *security.SecurityService {
 // StopCompetitionCapabilities releases optional lifecycle resources during
 // server shutdown. It is safe when the feature is disabled.
 func (h *Handler) StopCompetitionCapabilities() {
+	if h != nil && h.memoryWorkerCancel != nil {
+		h.memoryWorkerCancel()
+		<-h.memoryWorkerDone
+		h.memoryWorkerCancel = nil
+	}
+	if h != nil && h.memoryLedger != nil {
+		_ = h.memoryLedger.Close()
+		h.memoryLedger = nil
+	}
 	if h != nil && h.competitionCapabilities != nil {
 		h.competitionCapabilities.Stop()
 	}
@@ -108,8 +126,17 @@ func NewHandler(contextService *services.LLMDrivenContextService, vectorService 
 		config:                  cfg,
 		wideRecallService:       nil,             // TODO: 初始化宽召回服务
 		securityService:         securityService, // 🔥 新增：安全服务
+		asrProvider:             audio.NewEnvASRProvider(),
 		startTime:               time.Now(),
 	}
+	if cfg != nil && strings.TrimSpace(cfg.StoragePath) != "" {
+		if chain, err := services.NewAuditChain(filepath.Join(cfg.StoragePath, "audit", "events.jsonl")); err == nil {
+			h.auditChain = chain
+		} else {
+			log.Printf("[AuditChain] initialization unavailable: %v", err)
+		}
+	}
+	h.initializeMemoryGovernance()
 
 	// Competition capabilities reuse the shared sensitive-information detector
 	// for risk scoring. An absent detector remains visible in lifecycle status.
@@ -138,7 +165,7 @@ func NewHandler(contextService *services.LLMDrivenContextService, vectorService 
 	}
 
 	// 🔥 新增：初始化批量embedding服务
-	if cfg.BatchEmbeddingAPIURL != "" && cfg.BatchEmbeddingAPIKey != "" {
+	if cfg != nil && cfg.BatchEmbeddingAPIURL != "" && cfg.BatchEmbeddingAPIKey != "" {
 		log.Printf("[批量Embedding] 初始化批量embedding服务...")
 		batchService := aliyun.NewBatchEmbeddingService(
 			cfg.BatchEmbeddingAPIURL,
@@ -389,9 +416,18 @@ func (h *Handler) HandleRetrieveContext(c *gin.Context) {
 	}
 	// The body is untrusted; retrieval must always be scoped to the JWT user.
 	req.UserID = userID
+	retrievalCtx := c.Request.Context()
+	if tenantID, ok := middleware.GetTenantID(c); ok && tenantID != "" {
+		retrievalCtx = context.WithValue(retrievalCtx, "tenant_id", tenantID)
+	} else {
+		retrievalCtx = context.WithValue(retrievalCtx, "tenant_id", "tenant-"+userID)
+	}
+	if workspaceID, ok := middleware.GetWorkspaceID(c); ok && workspaceID != "" {
+		retrievalCtx = context.WithValue(retrievalCtx, "workspace_id", workspaceID)
+	}
 
 	// 调用服务处理请求
-	resp, err := h.contextService.RetrieveContext(c.Request.Context(), req)
+	resp, err := h.contextService.RetrieveContext(retrievalCtx, req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"type":    "error",
@@ -597,14 +633,23 @@ func (h *Handler) HandleMCPRetrieveContext(c *gin.Context) {
 		SessionID:               req.SessionId,
 		Query:                   req.Query,
 		Limit:                   req.MaxResults,      // 映射maxResults到Limit
-		UserID:                  userID,               // 🔒 添加UserID进行数据隔离
+		UserID:                  userID,              // 🔒 添加UserID进行数据隔离
 		ProjectAnalysis:         req.ProjectAnalysis, // 🆕 传递工程分析结果
 		ContextsOnly:            req.ContextsOnly,    // 🆕 传递contextsOnly标志
 		EvaluationRetrievalOnly: req.EvaluationRetrievalOnly,
 	}
 
 	// 调用服务处理
-	resp, err := h.contextService.RetrieveContext(c.Request.Context(), internalReq)
+	retrievalCtx := c.Request.Context()
+	if tenantID, ok := middleware.GetTenantID(c); ok && tenantID != "" {
+		retrievalCtx = context.WithValue(retrievalCtx, "tenant_id", tenantID)
+	} else {
+		retrievalCtx = context.WithValue(retrievalCtx, "tenant_id", "tenant-"+userID)
+	}
+	if workspaceID, ok := middleware.GetWorkspaceID(c); ok && workspaceID != "" {
+		retrievalCtx = context.WithValue(retrievalCtx, "workspace_id", workspaceID)
+	}
+	resp, err := h.contextService.RetrieveContext(retrievalCtx, internalReq)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "检索上下文失败: " + err.Error(),
@@ -2499,7 +2544,9 @@ func requireManagementRole(c *gin.Context) bool {
 
 func (h *Handler) RegisterWebSocketRoutes(router *gin.Engine) {
 	// WebSocket连接端点
-	router.GET("/ws", middleware.JWTAuth(), h.HandleWebSocket)
+	// 浏览器无法在握手阶段设置 Authorization 头，因此使用支持 Header/子协议/query
+	// 三种令牌来源且不做 demo 放行的专用中间件。
+	router.GET("/ws", middleware.WSAuth(), h.HandleWebSocket)
 
 	// WebSocket状态查询端点
 	router.GET("/ws/status", middleware.JWTAuth(), h.GetWebSocketStatus)
@@ -2826,8 +2873,11 @@ func (h *Handler) RegisterManagementRoutes(router *gin.Engine) {
 	h.RegisterSessionDeletionRoutes(router)
 
 	// Session管理接口组 - 专用于系统监控和管理
+	//
+	// 认证之外必须加授权：此前只校验“已登录”，任何护工账号都能列出全院会话，
+	// 属于纵向越权。管理面只放行管理员与安全审计员。
 	management := router.Group("/management")
-	management.Use(middleware.JWTAuth())
+	management.Use(middleware.JWTAuth(), middleware.RequireRole("admin", "security_auditor"))
 	{
 		// 查询所有有效未过期session列表（支持分页）
 		management.GET("/sessions", h.HandleGetSessionsList)
@@ -2858,10 +2908,10 @@ func (h *Handler) RegisterManagementRoutes(router *gin.Engine) {
 // handleCreateUser 新增用户接口（包含唯一性校验）
 func (h *Handler) HandleCreateUser(c *gin.Context) {
 	log.Printf("🔥 [用户管理] ===== 开始处理用户创建请求 =====")
-	// Creation is an administrative operation. Authorize before parsing or
-	// touching any repository/vector service so rejected callers cannot probe
-	// request validity or trigger initialization side effects.
-	if !authorizeUserManagement(c, "", "create") {
+	// 先确认调用者已认证，避免匿名请求探测参数有效性；解析出目标用户后再做
+	// 用户级授权，因此被拒绝的跨用户请求不会触发仓储/向量服务初始化副作用。
+	if authenticatedUserID(c) == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"success": false, "error": "authenticated user is required"})
 		return
 	}
 
@@ -2879,6 +2929,11 @@ func (h *Handler) HandleCreateUser(c *gin.Context) {
 			"success": false,
 			"message": "请求格式错误: " + err.Error(),
 		})
+		return
+	}
+
+	// 目标用户存在后才可判定“本人写入”或“管理员写入”
+	if !authorizeUserManagement(c, req.UserID, "create") {
 		return
 	}
 	log.Printf("📝 [用户管理] 解析用户创建请求成功 - 用户ID: %s, 设备信息: %+v", req.UserID, req.DeviceInfo)

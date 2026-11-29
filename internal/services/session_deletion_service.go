@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/contextkeeper/service/internal/config"
+	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/knowledge"
 	"github.com/contextkeeper/service/internal/engines/multi_dimensional_retrieval/timeline"
 	"github.com/contextkeeper/service/internal/models"
@@ -111,6 +112,25 @@ type sessionReplicaBinding struct {
 }
 
 // SessionDeletionStoreResult is an auditable outcome for one storage location.
+// PartialDeletionError 表示级联删除中至少一处存储失败，
+// 但其余存储已全部尝试完毕。调用方据此返回 500/207 并展示逐存储明细，
+// 而不是像以前那样只拿到第一个失败原因、对其它存储的状态一无所知。
+type PartialDeletionError struct {
+	SessionID string
+	UserID    string
+	Succeeded []string
+	Failed    []string
+	Failures  map[string]string
+}
+
+func (e *PartialDeletionError) Error() string {
+	if e == nil {
+		return "session deletion partially failed"
+	}
+	return fmt.Sprintf("session deletion partial failure: session=%s user=%s succeeded=%v failed=%v detail=%v",
+		e.SessionID, e.UserID, e.Succeeded, e.Failed, e.Failures)
+}
+
 type SessionDeletionStoreResult struct {
 	Store   string `json:"store"`
 	Status  string `json:"status"`
@@ -133,8 +153,12 @@ type SessionDeletionResult struct {
 	AuditError     string    `json:"audit_error,omitempty"`
 	// Complete is true only after every configured durable replica and the
 	// local session cache/file have been verified as deleted.
-	Complete bool                         `json:"complete"`
-	Stores   []SessionDeletionStoreResult `json:"stores"`
+	Complete             bool                         `json:"complete"`
+	Idempotent           bool                         `json:"idempotent"`
+	DeletionProbe        map[string]interface{}       `json:"deletion_probe,omitempty"`
+	ControlScopeStatus   string                       `json:"control_scope_status"`
+	EvidenceGraphRemoved int64                        `json:"evidence_graph_removed,omitempty"`
+	Stores               []SessionDeletionStoreResult `json:"stores"`
 }
 
 // SessionDeletionService removes one owner-scoped session from all configured replicas.
@@ -162,6 +186,25 @@ func (s *SessionDeletionService) SetAuditChain(chain *AuditChain) {
 	if s != nil {
 		s.auditChain = chain
 	}
+}
+
+type bm25SessionReplica struct{ index *bm25.Index }
+
+func (r bm25SessionReplica) CountSessionReplicaRecords(_ context.Context, userID, sessionID string) (int64, error) {
+	return int64(r.index.CountSessionByUser(userID, sessionID)), nil
+}
+
+func (r bm25SessionReplica) DeleteSessionReplicaRecords(_ context.Context, userID, sessionID string) (int64, error) {
+	return int64(r.index.RemoveSessionByUser(userID, sessionID)), nil
+}
+
+// AddBM25IndexReplica includes the process-local lexical index in the same
+// deletion verification and evidence hash as durable replicas.
+func (s *SessionDeletionService) AddBM25IndexReplica(index *bm25.Index) {
+	if s == nil || index == nil {
+		return
+	}
+	s.replicas = append(s.replicas, sessionReplicaBinding{name: "bm25_index", replica: bm25SessionReplica{index: index}})
 }
 
 // NewSessionDeletionServiceWithVectorStore adds an owner- and session-scoped
@@ -272,6 +315,7 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 		SessionID: sessionID, UserID: userID, DryRun: dryRun,
 		VerificationID: fmt.Sprintf("del-%x", verificationHash[:8]), TraceID: traceID,
 		VerifiedAt: verifiedAt, ScopeSHA256: scopeHash,
+		ControlScopeStatus: "not_checked",
 	}
 	if s.sessionStore == nil {
 		return result, fmt.Errorf("session store is not configured")
@@ -284,6 +328,12 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 	if err == nil && owner != userID {
 		return result, fmt.Errorf("%w: session=%s", ErrSessionOwnerMismatch, sessionID)
 	}
+	if errors.Is(err, store.ErrSessionNotFound) {
+		// A second delete is a valid idempotent verification attempt. Durable
+		// replicas are still checked below rather than treating local absence as
+		// proof that all stores are empty.
+		result.Idempotent = true
+	}
 	// Fail closed before touching any replica or local artifact when the audit
 	// destination is already known to be unusable. This preserves a retryable
 	// session instead of deleting data and discovering the proof cannot be
@@ -295,17 +345,24 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 		}
 	}
 
+	// 每处存储都要尝试：此前第一个失败就 return，导致"调用方看到 500、
+	// 但前面的存储已经删了、后面的存储一条没动"，失败面与真实数据状态对不上。
+	// 现在改为遍历全部并聚合，失败以 PartialDeletionError 返回逐存储明细。
+	failed := make([]string, 0, len(s.replicas))
+	succeeded := make([]string, 0, len(s.replicas))
+	failures := make(map[string]string, len(s.replicas))
+
 	for _, binding := range s.replicas {
 		storeResult := SessionDeletionStoreResult{Store: binding.name}
 		if binding.replica == nil {
 			storeResult.Status = "unavailable"
 			storeResult.Error = binding.skipReason
 			result.Stores = append(result.Stores, storeResult)
-			result.Complete = false
-			if err := s.audit(result); err != nil {
-				result.AuditError = err.Error()
-			}
-			return result, fmt.Errorf("%s replica is unavailable: %s", binding.name, binding.skipReason)
+			failed = append(failed, binding.name)
+			failures[binding.name] = binding.skipReason
+			log.Printf("[session-delete] session=%s store=%s status=unavailable detail=%s",
+				sessionID, binding.name, binding.skipReason)
+			continue
 		}
 
 		before, err := binding.replica.CountSessionReplicaRecords(ctx, userID, sessionID)
@@ -314,10 +371,11 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 			storeResult.Status = "failed"
 			storeResult.Error = err.Error()
 			result.Stores = append(result.Stores, storeResult)
-			if auditErr := s.audit(result); auditErr != nil {
-				result.AuditError = auditErr.Error()
-			}
-			return result, fmt.Errorf("count %s replica: %w", binding.name, err)
+			failed = append(failed, binding.name)
+			failures[binding.name] = storeResult.Error
+			log.Printf("[session-delete] session=%s store=%s status=count_failed error=%v",
+				sessionID, binding.name, err)
+			continue
 		}
 		if dryRun {
 			storeResult.Status = "dry_run"
@@ -332,10 +390,11 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 			storeResult.Status = "failed"
 			storeResult.Error = err.Error()
 			result.Stores = append(result.Stores, storeResult)
-			if auditErr := s.audit(result); auditErr != nil {
-				result.AuditError = auditErr.Error()
-			}
-			return result, fmt.Errorf("delete %s replica: %w", binding.name, err)
+			failed = append(failed, binding.name)
+			failures[binding.name] = storeResult.Error
+			log.Printf("[session-delete] session=%s store=%s status=delete_failed deleted=%d error=%v",
+				sessionID, binding.name, deleted, err)
+			continue
 		}
 		after, err := binding.replica.CountSessionReplicaRecords(ctx, userID, sessionID)
 		storeResult.After = after
@@ -347,16 +406,30 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 				storeResult.Error = fmt.Sprintf("verification found %d remaining records", after)
 			}
 			result.Stores = append(result.Stores, storeResult)
-			if auditErr := s.audit(result); auditErr != nil {
-				result.AuditError = auditErr.Error()
-			}
-			if err != nil {
-				return result, fmt.Errorf("verify %s replica: %w", binding.name, err)
-			}
-			return result, fmt.Errorf("verify %s replica: %s", binding.name, storeResult.Error)
+			failed = append(failed, binding.name)
+			failures[binding.name] = storeResult.Error
+			log.Printf("[session-delete] session=%s store=%s status=verify_failed remaining=%d error=%v",
+				sessionID, binding.name, after, err)
+			continue
 		}
 		storeResult.Status = "deleted"
 		result.Stores = append(result.Stores, storeResult)
+		succeeded = append(succeeded, binding.name)
+	}
+
+	if len(failed) > 0 {
+		// 本地缓存保持不动，失败存储仍可重试；但整体必须明确是"部分失败"。
+		result.Complete = false
+		if auditErr := s.audit(result); auditErr != nil {
+			result.AuditError = auditErr.Error()
+		}
+		return result, &PartialDeletionError{
+			SessionID: sessionID,
+			UserID:    userID,
+			Succeeded: succeeded,
+			Failed:    failed,
+			Failures:  failures,
+		}
 	}
 
 	localResult := SessionDeletionStoreResult{Store: "session_file_cache"}
@@ -388,6 +461,7 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 		localResult.Status = "dry_run"
 		localResult.After = before
 		result.Stores = append(result.Stores, localResult)
+		result.DeletionProbe = deletionProbe(result.Stores)
 		if auditErr := s.audit(result); auditErr != nil {
 			result.AuditError = auditErr.Error()
 			return result, auditErr
@@ -402,6 +476,7 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 		localResult.After = 0
 		result.Stores = append(result.Stores, localResult)
 		result.Complete = true
+		result.DeletionProbe = deletionProbe(result.Stores)
 		if auditErr := s.audit(result); auditErr != nil {
 			result.AuditError = auditErr.Error()
 			result.Complete = false
@@ -442,12 +517,26 @@ func (s *SessionDeletionService) Delete(ctx context.Context, userID, sessionID s
 	localResult.Status = "deleted"
 	result.Stores = append(result.Stores, localResult)
 	result.Complete = true
+	result.DeletionProbe = deletionProbe(result.Stores)
 	if auditErr := s.audit(result); auditErr != nil {
 		result.AuditError = auditErr.Error()
 		result.Complete = false
 		return result, auditErr
 	}
 	return result, nil
+}
+
+func deletionProbe(stores []SessionDeletionStoreResult) map[string]interface{} {
+	probe := map[string]interface{}{"empty": true, "stores": map[string]interface{}{}}
+	storeProbe := probe["stores"].(map[string]interface{})
+	for _, item := range stores {
+		empty := item.After == 0 && item.Status != "failed" && item.Status != "unavailable"
+		storeProbe[item.Store] = map[string]interface{}{"after": item.After, "empty": empty, "status": item.Status}
+		if !empty {
+			probe["empty"] = false
+		}
+	}
+	return probe
 }
 
 func (s *SessionDeletionService) audit(result *SessionDeletionResult) error {
@@ -458,10 +547,14 @@ func (s *SessionDeletionService) audit(result *SessionDeletionResult) error {
 		DryRun      bool                         `json:"dry_run"`
 		ScopeSHA256 string                       `json:"scope_sha256"`
 		Complete    bool                         `json:"complete"`
+		Idempotent  bool                         `json:"idempotent"`
+		Probe       map[string]interface{}       `json:"deletion_probe,omitempty"`
+		Control     string                       `json:"control_scope_status"`
 		Stores      []SessionDeletionStoreResult `json:"stores"`
 	}{
 		SessionID: result.SessionID, UserID: result.UserID, DryRun: result.DryRun,
-		ScopeSHA256: result.ScopeSHA256, Complete: result.Complete, Stores: result.Stores,
+		ScopeSHA256: result.ScopeSHA256, Complete: result.Complete, Idempotent: result.Idempotent,
+		Probe: result.DeletionProbe, Control: result.ControlScopeStatus, Stores: result.Stores,
 	})
 	if err != nil {
 		log.Printf("[session-delete] evidence marshal failed: %v", err)
@@ -477,6 +570,9 @@ func (s *SessionDeletionService) audit(result *SessionDeletionResult) error {
 			EvidenceSHA256 string                       `json:"evidence_sha256"`
 			DryRun         bool                         `json:"dry_run"`
 			Complete       bool                         `json:"complete"`
+			Idempotent     bool                         `json:"idempotent"`
+			DeletionProbe  map[string]interface{}       `json:"deletion_probe,omitempty"`
+			ControlStatus  string                       `json:"control_scope_status"`
 			Stores         []SessionDeletionStoreResult `json:"stores"`
 		}{
 			VerificationID: result.VerificationID,
@@ -486,6 +582,9 @@ func (s *SessionDeletionService) audit(result *SessionDeletionResult) error {
 			EvidenceSHA256: result.EvidenceSHA256,
 			DryRun:         result.DryRun,
 			Complete:       result.Complete,
+			Idempotent:     result.Idempotent,
+			DeletionProbe:  result.DeletionProbe,
+			ControlStatus:  result.ControlScopeStatus,
 			Stores:         result.Stores,
 		}
 		chainHash, err := s.auditChain.Append(receipt)

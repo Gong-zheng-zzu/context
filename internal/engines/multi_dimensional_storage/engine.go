@@ -2,6 +2,7 @@ package multi_dimensional_storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -106,6 +107,10 @@ func (e *MultiDimensionalStorageEngine) Store(request *StorageRequest, analysisR
 		StorageTime:     0,
 		Metadata:        make(map[string]interface{}),
 	}
+
+	// 失败明细单独收集：result.Errors 是给日志/JSON 的字符串，
+	// 这里的 error 用于让调用方拿到可判定的失败，而不是看到 200 后以为什么都没发生。
+	var failures []error
 
 	// 1. LLM分析（如果没有提供分析结果）
 	if analysisResult == nil {
@@ -270,12 +275,19 @@ func (e *MultiDimensionalStorageEngine) Store(request *StorageRequest, analysisR
 
 				log.Printf("✅ %s存储成功 - ID: %s", task.name, taskResult.id)
 			} else {
+				// 部分失败同样是失败：Success 必须翻成 false，否则调用方只看到
+				// "成功: 2/3" 的日志，却拿到 nil error，未落库的那一维就此消失。
+				result.Success = false
 				result.Errors = append(result.Errors, fmt.Sprintf("%s存储失败: %v", task.name, taskResult.err))
+				failures = append(failures, fmt.Errorf("%s: %w", task.name, taskResult.err))
 				log.Printf("❌ %s存储失败: %v", task.name, taskResult.err)
 			}
 
 		case <-ctx.Done():
-			result.Errors = append(result.Errors, fmt.Sprintf("%s存储超时", task.name))
+			timeoutErr := fmt.Errorf("%s存储超时(%v)", task.name, e.config.Timeout)
+			result.Success = false
+			result.Errors = append(result.Errors, timeoutErr.Error())
+			failures = append(failures, timeoutErr)
 			log.Printf("⚠️ %s存储超时", task.name)
 		}
 	}
@@ -314,6 +326,10 @@ func (e *MultiDimensionalStorageEngine) Store(request *StorageRequest, analysisR
 
 	if len(result.Errors) > 0 {
 		log.Printf("⚠️ 存储错误: %v", result.Errors)
+	}
+
+	if len(failures) > 0 {
+		return result, errors.Join(failures...)
 	}
 
 	return result, nil

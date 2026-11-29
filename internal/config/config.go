@@ -267,6 +267,11 @@ func maskString(input string) string {
 
 // 获取存储路径的默认值（使用操作系统标准应用数据目录）
 func getStoragePathDefault() string {
+	// An explicit deployment path must also be used by the governance ledger,
+	// not just the session store constructed later in main.
+	if configured := os.Getenv("STORAGE_PATH"); configured != "" {
+		return configured
+	}
 	// 应用名称，用于创建子目录
 	appName := "context-keeper"
 
