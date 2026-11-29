@@ -26,6 +26,8 @@ RUN apk add --no-cache \
     && update-ca-certificates
 
 # 设置 Go 环境变量（模拟build.sh的设置）
+# 🔥 修复: 保持CGO_ENABLED=1用于构建阶段以支持某些依赖的编译
+# 但实际运行时不需要CGO依赖
 ENV GO111MODULE=on \
     CGO_ENABLED=1 \
     GOOS=linux \
@@ -54,16 +56,12 @@ ARG VERSION=docker
 ARG BUILD_TIME
 ARG COMMIT_HASH
 
-# 🔥 关键修复：使用build tag编译HTTP模式
-RUN go mod tidy && \
-    go mod download && \
-    # 设置构建信息
-    export VERSION=${VERSION:-docker} && \
+# 🔥 关键修复：直接构建，不执行go mod tidy以避免onnxruntime问题
+RUN export VERSION=${VERSION:-docker} && \
     export BUILD_TIME=${BUILD_TIME:-$(date -u +"%Y-%m-%dT%H:%M:%SZ")} && \
     export COMMIT_HASH=${COMMIT_HASH:-docker-build} && \
-    # 使用http build tag编译HTTP模式
     mkdir -p ./bin && \
-    go build -tags http \
+    go build -tags "http" \
         -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME -X main.CommitHash=$COMMIT_HASH" \
         -o ./bin/context-keeper \
         ./cmd/server/
@@ -115,7 +113,7 @@ COPY --from=builder /app/web/ /app/web/
 COPY --from=builder /app/config/ /app/config/
 
 # 🔥 修改：创建必要的目录，包括统一的日志目录
-RUN mkdir -p /app/data /app/data/logs /app/config /app/logs && \
+RUN mkdir -p /app/data /app/data/logs /app/evidence /app/config /app/logs && \
     # 设置所有权
     chown -R appuser:appgroup /app
 

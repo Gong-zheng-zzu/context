@@ -1,0 +1,20 @@
+{
+  "started_at": "2026-11-29T12:30:02.166450+00:00",
+  "evidence_level": "controlled_live_synthetic",
+  "formal_report_eligible": false,
+  "checks": {},
+  "raw_credentials_saved": false,
+  "local_models": [
+    {
+      "name": "qwen2.5:3b",
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+    },
+    {
+      "name": "nomic-embed-text:latest",
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    }
+  ],
+  "all_acceptance_passed": false,
+  "failure_type": "MemoryAPIError",
+  "ended_at": "2026-11-29T12:31:23.615264+00:00"
+}

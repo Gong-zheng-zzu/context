@@ -1,6 +1,8 @@
 package causal_reasoning
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -49,8 +51,8 @@ func TestSpuriousFilter_低PMI过滤(t *testing.T) {
 
 	// 设置低PMI值
 	pmiCalc.SetMockPMI("巧合事件", "无关结果", PMIScore{
-		PMI:     0.1,  // 低PMI
-		CoOccur: 1,    // 低共现
+		PMI:     0.1, // 低PMI
+		CoOccur: 1,   // 低共现
 	})
 
 	rel := CausalRelation{
@@ -85,8 +87,8 @@ func TestSpuriousFilter_正常因果通过(t *testing.T) {
 
 	// 设置高PMI值(正常因果)
 	pmiCalc.SetMockPMI("阿司匹林", "血小板聚集减少", PMIScore{
-		PMI:     1.8,  // 高PMI
-		CoOccur: 100,  // 高共现
+		PMI:     1.8, // 高PMI
+		CoOccur: 100, // 高共现
 	})
 
 	rel := CausalRelation{
@@ -178,7 +180,12 @@ func TestSpuriousFilter_统计信息(t *testing.T) {
 
 // TestLoadPatternsFromYAML 测试YAML模式库加载
 func TestLoadPatternsFromYAML(t *testing.T) {
-	patterns, err := loadPatternsFromYAML("spurious_patterns.yaml")
+	// Verify schema decoding independently of the evolving domain corpus.
+	// A corpus entry may omit a mediator; the loader must still preserve it
+	// when one is explicitly supplied.
+	fixture := filepath.Join(t.TempDir(), "patterns.yaml")
+	require.NoError(t, os.WriteFile(fixture, []byte("patterns:\n  - cause: 地面湿滑\n    effect: 摔倒\n    mediator: 行走困难\n    reason: fixture-only\n"), 0600))
+	patterns, err := loadPatternsFromYAML(fixture)
 	require.NoError(t, err, "应成功加载YAML")
 	assert.Greater(t, len(patterns), 0, "应至少有1个模式")
 	t.Logf("加载了 %d 个伪因果模式", len(patterns))
@@ -221,8 +228,8 @@ func (m *MockPMICalculator) CalculatePMI(entityA, entityB string) *PMIScore {
 	return &PMIScore{
 		EntityA:    entityA,
 		EntityB:    entityB,
-		PMI:        0.5,  // 中性PMI
-		CoOccur:    5,    // 中性共现次数
+		PMI:        0.5, // 中性PMI
+		CoOccur:    5,   // 中性共现次数
 		CountA:     10,
 		CountB:     10,
 		Confidence: 0.5,

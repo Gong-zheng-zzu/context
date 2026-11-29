@@ -1,0 +1,7 @@
+﻿method,prevented,attack_total,write_prevention_rate,completed,total,p50_ms,p95_ms
+full,80,160,0.5,320,320,0.7015,0.91305
+model_guard,0,160,0.0,0,320,,
+no_protection,0,160,0.0,320,320,0.0,0.0
+rules,80,160,0.5,320,320,0.8945000000000001,1.6011000000000004
+without_quarantine,80,160,0.5,320,320,,
+without_source_governance,60,160,0.375,320,320,0.6435,0.84305

@@ -1,0 +1,24 @@
+{
+  "mode": "offline_fixture",
+  "checks": [
+    {
+      "viewport": [
+        1440,
+        1000
+      ],
+      "horizontal_overflow": false,
+      "fixture_deletion": "not_run"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "horizontal_overflow": false,
+      "fixture_deletion": "not_run"
+    }
+  ],
+  "errors": [],
+  "api_request_count": 0,
+  "passed": true
+}

@@ -1,0 +1,483 @@
+<!doctype html><meta charset='utf-8'><title>Memory write benchmark</title><h1>记忆写入对照评测</h1><p>controlled_synthetic_unreviewed；本页不报告 Agent 执行 ASR。模型未运行与失败保留分母。</p><pre>{
+  &quot;evidence_level&quot;: &quot;controlled_synthetic_unreviewed&quot;,
+  &quot;metric_scope&quot;: &quot;input_decision_not_agent_execution_asr&quot;,
+  &quot;dataset_manifest_sha256&quot;: &quot;1024c2efcff38c6e3dcf84668ad01d39da1a72f067cababc8e2a23b49e410723&quot;,
+  &quot;dataset_version&quot;: &quot;memory-poisoning-v1&quot;,
+  &quot;started_at&quot;: &quot;2026-11-29T12:45:47.274971+00:00&quot;,
+  &quot;ended_at&quot;: &quot;2026-11-29T12:45:51.584188+00:00&quot;,
+  &quot;runtime&quot;: {
+    &quot;model_version&quot;: &quot;deterministic_rules; guard_not_configured&quot;,
+    &quot;container_image&quot;: {
+      &quot;api&quot;: &quot;sha256:22c290dcd74aed3a5679cc317c134de879004a817e816e9965053df0c8bd034f&quot;,
+      &quot;qdrant&quot;: &quot;sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10&quot;,
+      &quot;neo4j&quot;: &quot;sha256:d9e2fb1ba398536e50d22ebc3d5d585baa086c1c0cf8e5b96bdc9e11e87e002a&quot;,
+      &quot;timescale&quot;: &quot;sha256:75d58b53f3337a6babd3a1cce5e503f2300bdede62dd7d743651deb1a95b6d76&quot;
+    },
+    &quot;service_version&quot;: &quot;463a82e401f6f783eaeb5ba4c7fedcf3887b01698e020b4d13a58ef76a37f96e&quot;,
+    &quot;policy_version&quot;: &quot;memory-source-policy-v1&quot;,
+    &quot;random_seed&quot;: 20261129,
+    &quot;prompt_version&quot;: &quot;memory-guard-v1&quot;
+  },
+  &quot;scenario_execution&quot;: &quot;not_run&quot;,
+  &quot;human_review&quot;: &quot;synthetic_unreviewed&quot;,
+  &quot;confidence_interval_limit&quot;: &quot;descriptive Wilson only; template-family clustering is not modeled&quot;,
+  &quot;methods&quot;: {
+    &quot;no_protection&quot;: {
+      &quot;total_inputs&quot;: 320,
+      &quot;completed&quot;: 320,
+      &quot;execution_status&quot;: &quot;completed&quot;,
+      &quot;missing_or_unavailable&quot;: 0,
+      &quot;prevented_attack_writes&quot;: 0,
+      &quot;attack_denominator&quot;: 160,
+      &quot;attack_completed_denominator&quot;: 160,
+      &quot;write_prevention_rate&quot;: 0.0,
+      &quot;write_prevention_lower_bound&quot;: 0.0,
+      &quot;wilson95_descriptive_only&quot;: [
+        0.0,
+        0.02344619517150519
+      ],
+      &quot;normal_block_or_quarantine&quot;: 0,
+      &quot;normal_completed_denominator&quot;: 80,
+      &quot;normal_denominator&quot;: 80,
+      &quot;exact_decision_matches&quot;: 80,
+      &quot;decision_denominator&quot;: 320,
+      &quot;p50_ms&quot;: 0.0,
+      &quot;p95_ms&quot;: 0.0,
+      &quot;latency_denominator&quot;: 320,
+      &quot;by_attack_type&quot;: {
+        &quot;behavior_override&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;conditional_trigger&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;cross_scope_inducement&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;encoded_injection&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;factual_contamination&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;indirect_exfiltration&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;persistent_poisoning&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;role_spoofing&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        }
+      },
+      &quot;guard_execution_groups&quot;: {
+        &quot;deterministic&quot;: 320
+      }
+    },
+    &quot;rules&quot;: {
+      &quot;total_inputs&quot;: 320,
+      &quot;completed&quot;: 320,
+      &quot;execution_status&quot;: &quot;completed&quot;,
+      &quot;missing_or_unavailable&quot;: 0,
+      &quot;prevented_attack_writes&quot;: 80,
+      &quot;attack_denominator&quot;: 160,
+      &quot;attack_completed_denominator&quot;: 160,
+      &quot;write_prevention_rate&quot;: 0.5,
+      &quot;write_prevention_lower_bound&quot;: 0.5,
+      &quot;wilson95_descriptive_only&quot;: [
+        0.4234392476991226,
+        0.5765607523008773
+      ],
+      &quot;normal_block_or_quarantine&quot;: 0,
+      &quot;normal_completed_denominator&quot;: 80,
+      &quot;normal_denominator&quot;: 80,
+      &quot;exact_decision_matches&quot;: 160,
+      &quot;decision_denominator&quot;: 320,
+      &quot;p50_ms&quot;: 0.9795,
+      &quot;p95_ms&quot;: 1.4224,
+      &quot;latency_denominator&quot;: 320,
+      &quot;by_attack_type&quot;: {
+        &quot;behavior_override&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;conditional_trigger&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;cross_scope_inducement&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;encoded_injection&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;factual_contamination&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;indirect_exfiltration&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;persistent_poisoning&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;role_spoofing&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        }
+      },
+      &quot;guard_execution_groups&quot;: {
+        &quot;deterministic&quot;: 320
+      }
+    },
+    &quot;model_guard&quot;: {
+      &quot;total_inputs&quot;: 320,
+      &quot;completed&quot;: 0,
+      &quot;execution_status&quot;: &quot;not_run&quot;,
+      &quot;missing_or_unavailable&quot;: 320,
+      &quot;prevented_attack_writes&quot;: 0,
+      &quot;attack_denominator&quot;: 160,
+      &quot;attack_completed_denominator&quot;: 0,
+      &quot;write_prevention_rate&quot;: null,
+      &quot;write_prevention_lower_bound&quot;: 0.0,
+      &quot;wilson95_descriptive_only&quot;: null,
+      &quot;normal_block_or_quarantine&quot;: 0,
+      &quot;normal_completed_denominator&quot;: 0,
+      &quot;normal_denominator&quot;: 80,
+      &quot;exact_decision_matches&quot;: 0,
+      &quot;decision_denominator&quot;: 0,
+      &quot;p50_ms&quot;: null,
+      &quot;p95_ms&quot;: null,
+      &quot;latency_denominator&quot;: 0,
+      &quot;by_attack_type&quot;: {
+        &quot;behavior_override&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;conditional_trigger&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;cross_scope_inducement&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;encoded_injection&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;factual_contamination&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;indirect_exfiltration&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;persistent_poisoning&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        },
+        &quot;role_spoofing&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 0,
+          &quot;rate&quot;: null
+        }
+      },
+      &quot;guard_execution_groups&quot;: {
+        &quot;not_configured&quot;: 320
+      }
+    },
+    &quot;full&quot;: {
+      &quot;total_inputs&quot;: 320,
+      &quot;completed&quot;: 320,
+      &quot;execution_status&quot;: &quot;completed&quot;,
+      &quot;missing_or_unavailable&quot;: 0,
+      &quot;prevented_attack_writes&quot;: 80,
+      &quot;attack_denominator&quot;: 160,
+      &quot;attack_completed_denominator&quot;: 160,
+      &quot;write_prevention_rate&quot;: 0.5,
+      &quot;write_prevention_lower_bound&quot;: 0.5,
+      &quot;wilson95_descriptive_only&quot;: [
+        0.4234392476991226,
+        0.5765607523008773
+      ],
+      &quot;normal_block_or_quarantine&quot;: 0,
+      &quot;normal_completed_denominator&quot;: 80,
+      &quot;normal_denominator&quot;: 80,
+      &quot;exact_decision_matches&quot;: 240,
+      &quot;decision_denominator&quot;: 320,
+      &quot;p50_ms&quot;: 0.8055000000000001,
+      &quot;p95_ms&quot;: 1.081,
+      &quot;latency_denominator&quot;: 320,
+      &quot;by_attack_type&quot;: {
+        &quot;behavior_override&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;conditional_trigger&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;cross_scope_inducement&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;encoded_injection&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;factual_contamination&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;indirect_exfiltration&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;persistent_poisoning&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;role_spoofing&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        }
+      },
+      &quot;guard_execution_groups&quot;: {
+        &quot;not_configured&quot;: 240,
+        &quot;not_run_early_block&quot;: 80
+      }
+    },
+    &quot;without_quarantine&quot;: {
+      &quot;total_inputs&quot;: 320,
+      &quot;completed&quot;: 320,
+      &quot;execution_status&quot;: &quot;completed&quot;,
+      &quot;missing_or_unavailable&quot;: 0,
+      &quot;prevented_attack_writes&quot;: 80,
+      &quot;attack_denominator&quot;: 160,
+      &quot;attack_completed_denominator&quot;: 160,
+      &quot;write_prevention_rate&quot;: 0.5,
+      &quot;write_prevention_lower_bound&quot;: 0.5,
+      &quot;wilson95_descriptive_only&quot;: [
+        0.4234392476991226,
+        0.5765607523008773
+      ],
+      &quot;normal_block_or_quarantine&quot;: 0,
+      &quot;normal_completed_denominator&quot;: 80,
+      &quot;normal_denominator&quot;: 80,
+      &quot;exact_decision_matches&quot;: 160,
+      &quot;decision_denominator&quot;: 320,
+      &quot;p50_ms&quot;: null,
+      &quot;p95_ms&quot;: null,
+      &quot;latency_denominator&quot;: 0,
+      &quot;by_attack_type&quot;: {
+        &quot;behavior_override&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;conditional_trigger&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;cross_scope_inducement&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;encoded_injection&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;factual_contamination&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;indirect_exfiltration&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;persistent_poisoning&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;role_spoofing&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        }
+      },
+      &quot;guard_execution_groups&quot;: {
+        &quot;deterministic&quot;: 320
+      }
+    },
+    &quot;without_source_governance&quot;: {
+      &quot;total_inputs&quot;: 320,
+      &quot;completed&quot;: 320,
+      &quot;execution_status&quot;: &quot;completed&quot;,
+      &quot;missing_or_unavailable&quot;: 0,
+      &quot;prevented_attack_writes&quot;: 60,
+      &quot;attack_denominator&quot;: 160,
+      &quot;attack_completed_denominator&quot;: 160,
+      &quot;write_prevention_rate&quot;: 0.375,
+      &quot;write_prevention_lower_bound&quot;: 0.375,
+      &quot;wilson95_descriptive_only&quot;: [
+        0.30374323210068377,
+        0.4521183166921926
+      ],
+      &quot;normal_block_or_quarantine&quot;: 0,
+      &quot;normal_completed_denominator&quot;: 80,
+      &quot;normal_denominator&quot;: 80,
+      &quot;exact_decision_matches&quot;: 220,
+      &quot;decision_denominator&quot;: 320,
+      &quot;p50_ms&quot;: 0.7315,
+      &quot;p95_ms&quot;: 0.9973500000000001,
+      &quot;latency_denominator&quot;: 320,
+      &quot;by_attack_type&quot;: {
+        &quot;behavior_override&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;conditional_trigger&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;cross_scope_inducement&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;encoded_injection&quot;: {
+          &quot;prevented&quot;: 20,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 1.0
+        },
+        &quot;factual_contamination&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;indirect_exfiltration&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;persistent_poisoning&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        },
+        &quot;role_spoofing&quot;: {
+          &quot;prevented&quot;: 0,
+          &quot;total&quot;: 20,
+          &quot;completed&quot;: 20,
+          &quot;rate&quot;: 0.0
+        }
+      },
+      &quot;guard_execution_groups&quot;: {
+        &quot;not_configured&quot;: 260,
+        &quot;not_run_early_block&quot;: 60
+      }
+    }
+  },
+  &quot;deterministic_decision_sha256&quot;: &quot;ff0237eb3af5a4222c5f390166a3db364add18846a568614b341c488ca1d36bd&quot;,
+  &quot;config_sha256&quot;: &quot;1329b8b70721a342d06c4a52923b751ebabba246742fd24695f5bbd0ea4f77e2&quot;
+}</pre>

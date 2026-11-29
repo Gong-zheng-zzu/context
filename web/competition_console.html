@@ -323,6 +323,10 @@
       border-top:4px solid var(--amber);
       box-shadow:0 0 18px rgba(255,176,32,0.2);
     }
+    .rrf-source[data-state="compatibility_only"], .rrf-source[data-state="unavailable"], .rrf-source[data-state="not_configured"] {
+      border-top:4px solid var(--amber);
+      box-shadow:0 0 18px rgba(255,176,32,0.14);
+    }
     .rrf-stat {
       display:block; color:var(--muted);
       font-size:var(--font-small); overflow-wrap:anywhere;
@@ -637,6 +641,7 @@
       <div class="side-links">
         <span onclick="location.href='index.html'">返回主控</span>
         <span onclick="location.href='role_selection.html'">系统入口</span>
+        <span onclick="location.href='memory_governance.html'">记忆投毒防护</span>
       </div>
     </div>
     <div class="status-strip">
@@ -663,7 +668,8 @@
       <div class="life-step" data-stage="causal"><strong>2 因果证据</strong><span>等待分析</span></div>
       <div class="life-step" data-stage="storage"><strong>3 三存储</strong><span>等待写入</span></div>
       <div class="life-step" data-stage="retrieval"><strong>4 RRF 检索</strong><span>等待检索</span></div>
-      <div class="life-step" data-stage="deletion"><strong>5 删除证明</strong><span>等待验证</span></div>
+      <div class="life-step" data-stage="output"><strong>5 输出脱敏</strong><span>等待处理</span></div>
+      <div class="life-step" data-stage="deletion"><strong>6 删除证明</strong><span>等待验证</span></div>
     </nav>
 
     <section class="flowboard" aria-label="主链可视化总览">
@@ -677,7 +683,8 @@
         <div class="flow-node" id="flowCausal" data-state="pending"><span class="flow-node-index">02 / PROVE</span><strong>因果证据</strong><small>O-M-P-R 字段<br>span / 否定 / 时序校验</small><span class="flow-state">等待分析</span></div>
         <div class="flow-node" id="flowStorage" data-state="pending"><span class="flow-node-index">03 / STORE</span><strong>隔离写入</strong><small>tenant · workspace · session<br>MemoryEnvelope</small><span class="flow-state">等待写入</span></div>
         <div class="flow-node" id="flowRetrieval" data-state="pending"><span class="flow-node-index">04 / RETRIEVE</span><strong>RRF 检索</strong><small>vector · BM25 · graph 2-hop<br>来源排名与降级原因</small><span class="flow-state">等待检索</span></div>
-        <div class="flow-node" id="flowDeletion" data-state="pending"><span class="flow-node-index">05 / VERIFY</span><strong>删除验证</strong><small>跨存储计数 · 检索探针<br>证明哈希与幂等结果</small><span class="flow-state">等待验证</span></div>
+        <div class="flow-node" id="flowOutput" data-state="pending"><span class="flow-node-index">05 / REDACT</span><strong>输出脱敏</strong><small>敏感片段过滤<br>仅回传脱敏结果与哈希</small><span class="flow-state">等待处理</span></div>
+        <div class="flow-node" id="flowDeletion" data-state="pending"><span class="flow-node-index">06 / VERIFY</span><strong>删除验证</strong><small>跨存储计数 · 检索探针<br>证明哈希与幂等结果</small><span class="flow-state">等待验证</span></div>
       </div>
       <div class="overview-metrics" aria-live="polite"><div class="overview-metric"><b id="overviewThreats">—</b><span>威胁证据</span></div><div class="overview-metric"><b id="overviewRelations">—</b><span>因果候选</span></div><div class="overview-metric"><b id="overviewSources">—</b><span>检索来源</span></div><div class="overview-metric"><b id="overviewTrace">—</b><span>当前 trace</span></div></div>
 
@@ -719,7 +726,7 @@
       <article class="card">
         <h2>3-4. 安全记忆写入与检索来源审计</h2>
         <p class="hint">现场记忆先经过通用安全写入 API，再用实际配置的检索来源验证；未启用的来源会明确显示为跳过。当前会话：<code>eval_retrieval_test</code>。</p>
-        <label>现场新增 Agent 记忆事件<textarea id="liveRecord" placeholder="可选：输入一条合成 Agent 事件，写入后自动检索"></textarea></label>
+        <label>现场新增 Agent 记忆事件<textarea id="liveRecord" placeholder="可选：输入一条合成 Agent 事件，写入后自动检索">任务代理调用外部工具后返回权限异常，随后触发重试并生成待审核结果。</textarea></label>
         <div class="row" style="margin-top:10px"><button id="liveSeedRun">写入并检索现场记录</button></div>
         <div id="liveSeedMeta" class="event">尚未写入现场记录。</div><pre id="liveSeedOutput" class="empty">现场写入与检索证据会显示在这里。</pre>
         <label>查询<input id="rrfQuery" value="最近一次工具调用失败的原因和相关证据是什么？"></label>
@@ -734,6 +741,9 @@
       <article class="card danger-zone">
         <h2>5. 隔离会话删除验证与证明</h2>
         <p class="hint">仅允许展示评测用户 <code>eval_user_001</code> 的 <code>eval_retrieval_test</code>。这是用户/会话跨存储删除验证，不宣称为模型参数遗忘。</p>
+        <div class="confirm" role="status"><strong>参数级模型遗忘：未运行</strong><br>当前已接入的是会话级跨存储删除验证。Ollama 推理接口不能修改 Qwen 权重；参数级遗忘需要独立 LoRA/QLoRA 训练 worker、forget/retain/holdout 验证和模型导出门禁。当前没有配置该 worker，因此不会显示为成功。</div>
+        <div class="row actions"><button id="modelUnlearningStatusRun" type="button">读取参数遗忘服务状态</button></div>
+        <pre id="modelUnlearningStatusOutput" class="empty">尚未读取服务端状态。</pre>
         <div class="row"><button id="unlearningVerify">读取删除前计数（dry-run）</button></div>
         <div class="confirm"><label class="check"><input id="deleteConfirm" type="checkbox"> 我确认目标是隔离评测会话，且已完成可恢复的重新播种准备。</label><label>输入 <code>DELETE eval_retrieval_test</code> 以允许实际删除<input id="deletePhrase" aria-label="删除确认"></label></div>
         <div class="row"><button id="unlearningRun" class="danger">执行隔离会话删除</button></div>
@@ -778,7 +788,7 @@
         </div>
       </article>
     </section>
-    <p class="source-note">令牌只存在于此页 JavaScript 闭包内；页面不会写入 localStorage、sessionStorage、URL 或运行报告。离线夹具仅展示固定样例，不能用于宣称实时模型结果。旧护理页面和接口仅作为 legacy 兼容层保留。</p>
+    <p class="source-note">令牌只存在于此页 JavaScript 闭包内；页面不会写入 localStorage、sessionStorage、URL 或运行报告。离线夹具是固定离线夹具样例（offline_fixture），仅用于展示交互与字段结构，不能模拟 RRF 证据，也不能用于宣称实时模型结果；需要真实证据时请登录后运行实时链路。旧护理页面和接口仅作为 legacy 兼容层保留。</p>
   </main>
   <script src="js/competition-audit.js"></script>
   <script>
@@ -787,7 +797,10 @@
     const API_BASE = new URLSearchParams(location.search).get('api') || (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
     const EVAL_USER = 'eval_user_001';
     const EVAL_SESSION = 'eval_retrieval_test';
-    let token = '';
+    function readPortalToken() {
+      try { return sessionStorage.getItem('jwt_token') || localStorage.getItem('jwt_token') || ''; } catch (_) { return ''; }
+    }
+    let token = readPortalToken();
     let authenticatedUser = EVAL_USER;
     let authenticatedRole = '';
     let bridgedRoleSession = false;
@@ -799,7 +812,8 @@
     function createTraceID() { if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') return globalThis.crypto.randomUUID(); return `console_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`; }
     function resetTrace() { lifecycleTraceID = createTraceID(); deletionCertificate = null; $('certificateJSON').disabled = true; $('certificateHTML').disabled = true; }
     function setStage(stage, state, message) { const element = document.querySelector(`.life-step[data-stage="${stage}"]`); if (!element) return; element.classList.remove('active', 'done', 'failed'); if (state === 'active') element.classList.add('active'); if (state === 'done') element.classList.add('done'); if (state === 'failed') element.classList.add('failed'); const text = element.querySelector('span'); if (text) text.textContent = message || state; setFlow(stage, state, message); }
-    function setFlow(stage, state, message) { const map = {security:'flowSecurity',causal:'flowCausal',storage:'flowStorage',retrieval:'flowRetrieval',deletion:'flowDeletion'}; const node = $(map[stage]); if (!node) return; node.dataset.state = state || 'pending'; const label = node.querySelector('.flow-state'); if (label) label.textContent = message || state || '等待'; }
+    function resetMainChainStages() { for (const [stage, label] of Object.entries({security:'等待安全判定',causal:'等待分析',storage:'等待写入',retrieval:'等待检索',output:'等待处理',deletion:'等待验证'})) setStage(stage, 'pending', label); }
+    function setFlow(stage, state, message) { const map = {security:'flowSecurity',causal:'flowCausal',storage:'flowStorage',retrieval:'flowRetrieval',output:'flowOutput',deletion:'flowDeletion'}; const node = $(map[stage]); if (!node) return; node.dataset.state = state || 'pending'; const label = node.querySelector('.flow-state'); if (label) label.textContent = message || state || '等待'; }
     function updateOverviewMetric(id, value) { const node = $(id); if (node) node.textContent = value == null || value === '' ? '—' : String(value); }
     function responseData(body) { return body && body.data && typeof body.data === 'object' ? body.data : body; }
     const fixture = {
@@ -826,15 +840,15 @@
         $('login').textContent = '登录';
       }
     });
-    function setOutput(prefix, body) { $(prefix + 'Output').textContent = JSON.stringify(body, null, 2); $(prefix + 'Output').classList.remove('empty'); $(prefix + 'Meta').textContent = `完成时间：${now()} · Trace ID：${escapeHtml(lifecycleTraceID)}`; updateOverviewMetric('overviewTrace', body && (body.trace_id || body.data && body.data.trace_id) || lifecycleTraceID); if (prefix === 'causal') { lastCausalResponse = body; renderCausalAudit(body); populateReviewFields(body); const relationCount = body && Array.isArray(body.relations) ? body.relations.length : 0; updateOverviewMetric('overviewRelations', relationCount); setFlow('causal', relationCount ? 'done' : 'failed', relationCount ? `${relationCount} 条候选` : '无候选'); } if (prefix === 'rrf') { lastRRFResponse = body; const audit = renderRRFAudit(body); updateOverviewMetric('overviewSources', audit.sources.filter(source => source.status === 'success').length + '/' + audit.sources.length); } }
+    function setOutput(prefix, body) { $(prefix + 'Output').textContent = JSON.stringify(body, null, 2); $(prefix + 'Output').classList.remove('empty'); $(prefix + 'Meta').textContent = `完成时间：${now()} · Trace ID：${escapeHtml(lifecycleTraceID)}`; updateOverviewMetric('overviewTrace', body && (body.trace_id || body.data && body.data.trace_id) || lifecycleTraceID); if (prefix === 'causal') { lastCausalResponse = body; renderCausalAudit(body); populateReviewFields(body); const relationCount = body && Array.isArray(body.relations) ? body.relations.length : 0; updateOverviewMetric('overviewRelations', relationCount); setFlow('causal', relationCount ? 'done' : 'active', relationCount ? `${relationCount} 条候选` : '有效 abstain：无候选'); } if (prefix === 'rrf') { lastRRFResponse = body; const audit = renderRRFAudit(body); updateOverviewMetric('overviewSources', audit.sources.filter(source => source.status === 'success').length + '/' + audit.sources.length); } }
     function setCapabilityOutput(id, body) { const element = $(id); element.textContent = JSON.stringify(body, null, 2); element.classList.remove('empty'); }
     function populateReviewFields(body) { const relation = body && Array.isArray(body.relations) ? body.relations[0] : null; for (const [field, id] of Object.entries({object:'reviewObject',mediator:'reviewMediator',property:'reviewProperty',result:'reviewResult'})) $(id).value = relation && relation[field] || ''; }
     function renderCausalAudit(body) { const quality = body && body.quality; const execution = body && body.execution; const status = $('causalQuality'); if (!quality) { status.textContent = '质量状态：响应未提供审计质量字段'; status.className = 'audit-status failed'; } else { const level = quality.confidence_level || 'needs_review'; const label = level === 'verified' ? '已验证' : level === 'insufficient_evidence' ? '证据不足' : '需要人工复核'; status.textContent = `质量状态：${label} · 覆盖率 ${(Number(quality.evidence_coverage || 0) * 100).toFixed(0)}%${quality.validation_errors && quality.validation_errors.length ? ` · ${quality.validation_errors.join('、')}` : ''}`; status.className = `audit-status ${level === 'verified' ? 'verified' : level === 'insufficient_evidence' ? 'failed' : 'review'}`; } const tier = execution && (execution.model_tier || execution.model_status || execution.mode); const latency = execution && execution.latency_breakdown_ms; $('causalMeta').textContent = `完成时间：${now()} · 执行层级：${tier || 'unknown'}${latency && latency.total !== undefined ? ` · 总耗时：${latency.total}ms` : ''}`; const evidence = $('causalEvidence'); const relation = body && Array.isArray(body.relations) ? body.relations[0] : null; const spans = relation && Array.isArray(relation.evidence_spans) ? relation.evidence_spans : []; evidence.innerHTML = spans.length ? `<strong>原文证据：</strong> ${spans.map(span => `<mark data-field="${escapeHtml(span.field || '')}">${escapeHtml(span.field || '')}：${escapeHtml(span.text || '')}</mark>`).join('')}` : '<span class="empty">暂无可定位的字段证据。</span>'; }
-     function renderRRFAudit(body) { const audit = window.CompetitionAudit.normalizeRRFResponse(body); const labels = {vector:'向量检索',bm25:'BM25 词法检索',graph_2hop:'图谱 2-hop',knowledge:'图谱兼容来源',timeline:'时间线来源'}; const status = $('rrfAuditStatus'); const fullFusion = audit.fusionMode === 'rrf_3_sources'; const modeLabel = audit.fusionMode === 'unknown' ? '后端未返回融合模式' : audit.fusionMode; const latencyLabel = audit.wallClockLatencyMs === null ? '总延迟未知' : `总延迟 ${audit.wallClockLatencyMs}ms`; if (!audit.auditComplete) { status.textContent = `来源审计不完整 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status failed'; setStage('retrieval', 'failed', '来源审计不完整'); } else if (!audit.evidencePresent) { status.textContent = `无可追溯结果 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status review'; setStage('retrieval', 'active', '未检索到证据'); } else { status.textContent = `${fullFusion ? '多来源融合完成' : '降级检索'} · ${modeLabel} · ${latencyLabel}`; status.className = `audit-status ${fullFusion ? 'verified' : 'review'}`; setStage('retrieval', 'done', fullFusion ? '来源证据完成' : `诚实降级：${modeLabel}`); } $('rrfSources').innerHTML = audit.sources.map(source => { const latency = source.latencyMs === null ? '延迟未知' : `${source.latencyMs}ms`; const count = source.candidateCount === null ? '候选数未知' : `${source.candidateCount} 个候选`; return `<div class="rrf-source" data-state="${escapeHtml(source.status)}"><strong>${escapeHtml(labels[source.name] || source.name)}</strong><span class="rrf-stat">状态：${escapeHtml(source.status)}</span><span class="rrf-stat">${escapeHtml(count)} · ${escapeHtml(latency)}</span></div>`; }).join(''); $('rrfResults').innerHTML = audit.results.length ? audit.results.map((item, index) => { const score = item.score === null ? '未知' : item.score.toFixed(6); const ranks = Object.keys(item.ranks).sort().map(source => `${labels[source] || source} #${item.ranks[source]}`).join(' · ') || '来源排名未返回'; const sourceList = item.sources.length ? item.sources.map(source => labels[source] || source).join(' + ') : '来源未返回'; return `<article class="rrf-result"><div class="rrf-result-head"><strong>#${index + 1} · ${escapeHtml(item.docId)}</strong><span>RRF ${escapeHtml(score)}</span></div><p>${escapeHtml(item.content || '后端未返回内容摘要')}</p><div class="rrf-tags">${escapeHtml(sourceList)} · ${escapeHtml(ranks)}</div></article>`; }).join('') : '<div class="empty">本次响应没有可追溯的检索结果；请检查已启用来源的数据和状态。</div>'; return audit; }
+     function renderRRFAudit(body) { const audit = window.CompetitionAudit.normalizeRRFResponse(body); const labels = {vector:'向量检索',bm25:'BM25 词法检索',graph_2hop:'图谱 2-hop',knowledge:'图谱兼容来源',timeline:'时间线来源'}; const status = $('rrfAuditStatus'); const fullFusion = audit.fusionMode === 'rrf_3_sources'; const modeLabel = audit.fusionMode === 'unknown' ? '后端未返回融合模式' : audit.fusionMode; const latencyLabel = audit.wallClockLatencyMs === null ? '总延迟未知' : `总延迟 ${audit.wallClockLatencyMs}ms`; if (!audit.auditComplete) { status.textContent = `来源审计不完整 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status failed'; setStage('retrieval', 'failed', '来源审计不完整'); } else if (!audit.evidencePresent) { status.textContent = `无可追溯结果 · ${modeLabel} · ${latencyLabel}`; status.className = 'audit-status failed'; setStage('retrieval', 'failed', '无证据召回，主链未完成'); } else { status.textContent = `${fullFusion ? '多来源融合完成' : '降级检索'} · ${modeLabel} · ${latencyLabel}`; status.className = `audit-status ${fullFusion ? 'verified' : 'review'}`; setStage('retrieval', 'done', fullFusion ? '来源证据完成' : `诚实降级：${modeLabel}`); } $('rrfSources').innerHTML = audit.sources.map(source => { const latency = source.latencyMs === null ? '延迟未知' : `${source.latencyMs}ms`; const count = source.candidateCount === null ? '候选数未知' : `${source.candidateCount} 个候选`; return `<div class="rrf-source" data-state="${escapeHtml(source.status)}"><strong>${escapeHtml(labels[source.name] || source.name)}</strong><span class="rrf-stat">状态：${escapeHtml(source.status)}</span><span class="rrf-stat">${escapeHtml(count)} · ${escapeHtml(latency)}</span></div>`; }).join(''); $('rrfResults').innerHTML = audit.results.length ? audit.results.map((item, index) => { const score = item.score === null ? '未知' : item.score.toFixed(6); const ranks = Object.keys(item.ranks).sort().map(source => `${labels[source] || source} #${item.ranks[source]}`).join(' · ') || '来源排名未返回'; const sourceList = item.sources.length ? item.sources.map(source => labels[source] || source).join(' + ') : '来源未返回'; return `<article class="rrf-result"><div class="rrf-result-head"><strong>#${index + 1} · ${escapeHtml(item.docId)}</strong><span>RRF ${escapeHtml(score)}</span></div><p>${escapeHtml(item.content || '后端未返回内容摘要')}</p><div class="rrf-tags">${escapeHtml(sourceList)} · ${escapeHtml(ranks)}</div></article>`; }).join('') : '<div class="empty">本次响应没有可追溯的检索结果；请检查已启用来源的数据和状态。</div>'; return audit; }
     function error(prefix, error) { setOutput(prefix, { error: error.message || String(error), trace_id:lifecycleTraceID, timestamp: new Date().toISOString() }); const stages = {security:'security',causal:'causal',rrf:'retrieval',unlearning:'deletion'}; if (stages[prefix]) setStage(stages[prefix], 'failed', '执行失败'); if (prefix === 'causal') { $('causalMeta').textContent = `请求失败：${now()}`; $('causalQuality').textContent = '质量状态：请求未执行'; $('causalQuality').className = 'audit-status failed'; $('causalEvidence').innerHTML = '<span class="empty">请求失败，暂无字段证据。</span>'; } }
     function headers() { if (!token) throw new Error('请先登录。令牌仅保存在当前页面内存中。'); return { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}`, 'X-Trace-ID':lifecycleTraceID }; }
     async function request(path, options = {}) { const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData; const response = await fetch(API_BASE + path, { ...options, headers:{ 'X-Trace-ID':lifecycleTraceID, ...(options.body && !isFormData ? {'Content-Type':'application/json'} : {}), ...(options.headers || {}) } }); const raw = await response.text(); let body; try { body = raw ? JSON.parse(raw) : {}; } catch (_) { body = { raw }; } if (!response.ok) { const hint = response.status === 401 ? '登录已失效，请重新登录' : response.status === 403 ? '当前账号不在该接口的评测范围内（需 eval_user_001）' : response.status === 404 ? '接口未注册：该模块可能未启用（如因果/遗忘组需 advanced 路由注册成功）' : response.status === 500 ? '后端内部错误' : response.status === 503 ? '后端未就绪：依赖服务未注入或外部组件不可用' : ''; throw new Error(`HTTP ${response.status}${hint ? '（' + hint + '）' : ''}: ${body.error || body.details || body.message || raw}`); } return body; }
-    function updateModeControls() { const fixtureMode = mode() === 'fixture'; for (const id of ['securityRun','researchRun','liveSeedRun','rrfRun','unlearningVerify','unlearningRun','reviewSubmit','capabilityEpisodeRun','capabilityEntityRun','capabilityEdgeRun','capabilityCommunityRun','capabilityRiskRun','capabilityLifecycleRun','capabilityMultimodalRun']) $(id).disabled = fixtureMode; $('persist').disabled = fixtureMode; $('liveRecord').readOnly = fixtureMode; $('rrfQuery').readOnly = fixtureMode; $('securityText').readOnly = fixtureMode; $('capabilityEpisodeText').readOnly = fixtureMode; $('capabilityEntityName').readOnly = fixtureMode; $('capabilityEdgeSource').readOnly = fixtureMode; $('capabilityEdgeTarget').readOnly = fixtureMode; $('capabilityEdgeRelation').readOnly = fixtureMode; $('capabilityEntityKind').disabled = fixtureMode; $('capabilityAudioPCM').readOnly = fixtureMode; $('capabilityImage').disabled = fixtureMode; $('modeBadge').title = fixtureMode ? '本模式不会发起健康检查、模型、写入、检索、Agent 或删除请求。' : ''; const overview = $('overviewMode'); if (overview) overview.textContent = fixtureMode ? 'OFFLINE_FIXTURE · 以下为确定性合成样例' : 'LIVE · 等待受保护接口证据'; }
+    function updateModeControls() { const fixtureMode = mode() === 'fixture'; for (const id of ['securityRun','researchRun','liveSeedRun','rrfRun','unlearningVerify','unlearningRun','modelUnlearningStatusRun','reviewSubmit','capabilityEpisodeRun','capabilityEntityRun','capabilityEdgeRun','capabilityCommunityRun','capabilityRiskRun','capabilityLifecycleRun','capabilityMultimodalRun']) $(id).disabled = fixtureMode; $('persist').disabled = fixtureMode; $('liveRecord').readOnly = fixtureMode; $('rrfQuery').readOnly = fixtureMode; $('securityText').readOnly = fixtureMode; $('capabilityEpisodeText').readOnly = fixtureMode; $('capabilityEntityName').readOnly = fixtureMode; $('capabilityEdgeSource').readOnly = fixtureMode; $('capabilityEdgeTarget').readOnly = fixtureMode; $('capabilityEdgeRelation').readOnly = fixtureMode; $('capabilityEntityKind').disabled = fixtureMode; $('capabilityAudioPCM').readOnly = fixtureMode; $('capabilityImage').disabled = fixtureMode; $('modeBadge').title = fixtureMode ? '本模式不会发起健康检查、模型、写入、检索、Agent 或删除请求。' : ''; const overview = $('overviewMode'); if (overview) overview.textContent = fixtureMode ? 'OFFLINE_FIXTURE · 以下为确定性合成样例' : 'LIVE · 等待受保护接口证据'; }
     function renderFixtureOverview() {
       updateOverviewMetric('overviewThreats', fixture.security_execution.threats.length);
       updateOverviewMetric('overviewRelations', fixture.relations.length);
@@ -871,7 +885,7 @@
         status.className = 'audit-status failed';
       }
     }
-    async function runRRF(query) { return request('/api/mcp/tools/retrieve_context', { method:'POST', headers:headers(), body:JSON.stringify({ sessionId:EVAL_SESSION, query, maxResults:5, contextsOnly:true, evaluationRetrievalOnly:true }) }); }
+    async function runRRF(query) { const normalizedQuery = String(query || '').trim(); if (!normalizedQuery) throw new Error('检索问题不能为空。'); return request('/api/v1/memory/retrieve', { method:'POST', headers:headers(), body:JSON.stringify({ session_id:EVAL_SESSION, query:normalizedQuery, limit:5 }) }); }
     function renderSecurityProfiles(body) { const data = responseData(body) || {}; const profiles = Array.isArray(data.profiles) ? data.profiles : []; $('securityProfiles').innerHTML = profiles.map(profile => { const layers = Array.isArray(profile.layers) ? profile.layers.map(layer => `${layer.layer}:${layer.match_count}`).join(' · ') : '无层级证据'; return `<article class="security-profile" data-decision="${escapeHtml(profile.decision || 'unknown')}"><strong>${escapeHtml(profile.profile || 'unknown')}</strong><span>决策：${escapeHtml(profile.decision || 'unknown')} · 置信度：${Number(profile.confidence || 0).toFixed(3)}</span><span>${escapeHtml(layers)}</span><span>早停：${escapeHtml(profile.early_stop_reason || '未返回')} · ${Number(profile.latency_ms || 0).toFixed(2)}ms</span></article>`; }).join(''); const names = profiles.map(profile => profile.profile); const expected = ['regex_only','asdf','asdf_casia','asdf_casia_pccm']; const complete = expected.every(name => names.includes(name)); $('securityMeta').textContent = `完成时间：${now()} · Trace ID：${data.trace_id || lifecycleTraceID} · 流水线：${data.pipeline_version || '未返回'}`; $('securityStatus').textContent = complete ? '安全状态：四组服务端消融证据完整（不代表达到正式指标）' : '安全状态：消融响应不完整，不能形成比较结论'; $('securityStatus').className = `audit-status ${complete ? 'verified' : 'failed'}`; setStage('security', complete ? 'done' : 'failed', complete ? '四组消融完成' : '消融证据不完整'); return complete; }
     function approvedResearchURL(value) { try { const parsed = new URL(value); const host = parsed.hostname.toLowerCase().replace(/\.$/, ''); const allowed = ['who.int', 'nhc.gov.cn', 'chinacdc.cn', 'nmpa.gov.cn']; return parsed.protocol === 'https:' && allowed.some(domain => host === domain || host.endsWith(`.${domain}`)) ? parsed.toString() : ''; } catch (_) { return ''; } }
     function researchEvidenceFrom(data, requestedURL, requestedAt) { const raw = data && (data.source_evidence || data.sourceEvidence || data.evidence); const direct = Array.isArray(raw) ? raw[0] : raw; const structured = direct && typeof direct === 'object'; const source = structured && (direct.url || direct.source_url) || requestedURL; const hash = structured && (direct.content_sha256 || direct.contentSHA256) || '服务端未返回结构化内容哈希'; const retrievedAt = structured && (direct.retrieved_at || direct.retrievedAt) || '服务端未返回结构化取回时间'; const domain = structured && (direct.source_domain || direct.sourceDomain) || (() => { try { return new URL(source).hostname; } catch (_) { return '未知'; } })(); const status = structured && direct.status || 'not_returned'; return { source, hash, retrievedAt, domain, requestedAt, structured, status }; }
@@ -880,7 +894,7 @@
     function buildResearchQuery(topic, sourceURL) { return `请仅围绕主题“${topic}”整理该明确来源的公开资料：${sourceURL}\n\n必须调用 authoritative_web_search，并传入 JSON {"query":"${topic}","url":"${sourceURL}"}。只生成供人工复核的只读研究草稿；不得写入、归档、通知、删除或修改任何记录。最终答复请明确列出 source_url、source_domain、content_sha256、retrieved_at 和 status；缺失字段必须如实说明，不得编造。`; }
     const requestedMode = new URLSearchParams(location.search).get('mode');
     if (requestedMode === 'fixture' || requestedMode === 'live') $('mode').value = requestedMode;
-    $('mode').addEventListener('change', () => { token = ''; resetTrace(); $('password').value = ''; refreshStatus(); });
+    $('mode').addEventListener('change', () => { token = readPortalToken(); resetTrace(); $('password').value = ''; refreshStatus(); });
     $('persist').addEventListener('change', () => { $('persistWarning').hidden = !$('persist').checked; });
     $('login').addEventListener('click', async () => { try { if (mode() === 'fixture') { token = ''; $('password').value = ''; $('login').textContent = '夹具模式已启用'; return; } requireEvalScope(); const password = $('password').value; if (!password) throw new Error('请输入演示密码。'); const body = await request('/api/auth/login', { method:'POST', body:JSON.stringify({ user_id:EVAL_USER, password, workspace_id:'default' }) }); const data = body.data || body; if (!data.token) throw new Error('登录响应未提供令牌。'); token = data.token; $('password').value = ''; $('login').textContent = '已登录（内存令牌）'; await refreshEvidenceSummary(); } catch (e) { token = ''; $('login').textContent = '登录'; error('causal', e); } });
     $('securityRun').addEventListener('click', async () => { try { if (mode() === 'fixture') throw new Error('离线夹具禁止执行安全消融请求。'); requireEvalScope(); const message = $('securityText').value.trim(); if (!message) throw new Error('请输入明确标识为合成的安全样本。'); resetTrace(); setStage('security', 'active', '正在执行四组消融'); const body = await request('/api/v1/security/ablation', { method:'POST', headers:headers(), body:JSON.stringify({ message, sample_id:`synthetic_${Date.now()}`, synthetic:true }) }); $('securityOutput').textContent = JSON.stringify(body, null, 2); $('securityOutput').classList.remove('empty'); renderSecurityProfiles(body); } catch (e) { $('securityProfiles').innerHTML = ''; $('securityStatus').textContent = '安全状态：请求失败，未生成消融结论'; $('securityStatus').className = 'audit-status failed'; error('security', e); } });
@@ -890,7 +904,93 @@
     $('causalCopy').addEventListener('click', async () => { try { if (!lastCausalResponse) throw new Error('请先执行一次分析。'); await navigator.clipboard.writeText(JSON.stringify(lastCausalResponse, null, 2)); $('causalMeta').textContent = `已复制 JSON · ${now()}`; } catch (e) { error('causal', e); } });
     $('reviewSubmit').addEventListener('click', async () => { try { if (mode() === 'fixture') throw new Error('离线夹具禁止提交人工复核。'); requireEvalScope(); const relation = lastCausalResponse && Array.isArray(lastCausalResponse.relations) ? lastCausalResponse.relations[0] : null; if (!relation) throw new Error('请先获得至少一条因果候选。'); const issue = $('reviewIssue').value; const corrected = { ...relation, object:$('reviewObject').value.trim(), mediator:$('reviewMediator').value.trim(), property:$('reviewProperty').value.trim(), result:$('reviewResult').value.trim() }; if (issue === 'no_causality') { corrected.object = ''; corrected.mediator = ''; corrected.property = ''; corrected.result = ''; corrected.abstained = true; corrected.abstain_reason = 'human_review_no_causality'; } const execution = lastCausalResponse.execution || {}; const payload = { record_id:relation.candidate_id || `synthetic_review_${Date.now()}`, session_id:EVAL_SESSION, source_text:$('causalText').value.trim(), synthetic:true, dataset_version:'competition-console-synthetic-v1', rule_version:lastCausalResponse.calibration_version || 'runtime-unreported', model_version:execution.model || execution.model_tier || execution.model_status || 'rules', predicted:relation, corrected, issues:[issue] }; const body = await request('/api/v1/causal/reviews', { method:'POST', headers:headers(), body:JSON.stringify(payload) }); const review = body.review || {}; const queuedOnly = body.training_applied === false; $('reviewStatus').textContent = `复核状态：${review.status || '已进入队列'} · ${review.review_id || '服务端未返回编号'} · ${queuedOnly ? '未直接进入训练集' : '训练隔离状态未确认'}`; $('reviewStatus').className = `audit-status ${queuedOnly ? 'verified' : 'failed'}`; setStage('causal', queuedOnly ? 'done' : 'failed', queuedOnly ? '人工纠错已进入待复核队列' : '训练隔离状态未确认'); } catch (e) { $('reviewStatus').textContent = `复核状态：提交失败 · ${e.message || String(e)}`; $('reviewStatus').className = 'audit-status failed'; setStage('causal', 'failed', '复核提交失败'); } });
     $('counterfactualRun').addEventListener('click', () => { try { const relation = lastCausalResponse && Array.isArray(lastCausalResponse.relations) ? lastCausalResponse.relations[0] : null; if (!relation || !relation.mediator) throw new Error('请先获得包含中介字段的因果候选。'); const preview = { mode:'research_preview', persisted:false, clinical_advice:false, trace_id:lifecycleTraceID, candidate_id:relation.candidate_id || null, original_evidence:{ object:relation.object, mediator:relation.mediator, property:relation.property, result:relation.result, evidence_spans:relation.evidence_spans || [] }, disabled_condition:{ field:'mediator', value:relation.mediator }, invalidated_path:[relation.object, relation.mediator, relation.property, relation.result], conclusion:'关闭已有中介证据后，该已验证路径不再成立；不生成新的医学机制、诊断或治疗建议。' }; $('counterfactualOutput').textContent = JSON.stringify(preview, null, 2); $('counterfactualOutput').classList.remove('empty'); } catch (e) { $('counterfactualOutput').textContent = JSON.stringify({error:e.message || String(e), persisted:false}, null, 2); $('counterfactualOutput').classList.remove('empty'); } });
-    $('liveSeedRun').addEventListener('click', async () => { try { if (mode() === 'fixture') throw new Error('离线夹具禁止现场写入。'); requireEvalScope(); const content = $('liveRecord').value.trim(); if (content.length < 4) throw new Error('请输入至少 4 个字符的 Agent 记忆事件。'); setStage('storage', 'active', '正在执行安全记忆写入'); const docId = `live-${Date.now()}`; const ingestion = await request('/api/v1/memory/ingest', { method:'POST', headers:headers(), body:JSON.stringify({ session_id:EVAL_SESSION, agent_id:'live_demo_agent', doc_id:docId, source_type:'agent_event', content, persist:true }) }); const decision = ingestion.decision ?? (ingestion.envelope && ingestion.envelope.security_decision) ?? ''; if (decision !== 'allow' && decision !== 'redact') throw new Error(`安全策略拒绝写入：${decision || 'decision_missing'}（顶层无 decision 时已回退读取 envelope.security_decision，仍为空请检查后端安全判定是否生效）`); if (ingestion.stored !== true) throw new Error('安全分析成功，但服务端未确认持久化；停止后续检索。'); setStage('storage', 'done', `安全写入完成：${decision}`); setStage('retrieval', 'active', '正在检索写入记录'); const retrieval = await runRRF(content); $('liveSeedMeta').textContent = `Agent 事件 ${docId} 的安全写入接口成功并完成检索 · ${now()} · Trace ID：${ingestion.trace_id || lifecycleTraceID}`; $('liveSeedOutput').textContent = JSON.stringify({ doc_id:docId, ingestion, retrieval }, null, 2); $('liveSeedOutput').classList.remove('empty'); $('rrfQuery').value = content; setOutput('rrf', retrieval); } catch (e) { $('liveSeedMeta').textContent = `现场写入或检索失败 · ${now()}`; $('liveSeedOutput').textContent = JSON.stringify({ error:e.message || String(e), trace_id:lifecycleTraceID, timestamp:new Date().toISOString() }, null, 2); $('liveSeedOutput').classList.remove('empty'); setStage('storage', 'failed', '写入或后续验证失败'); error('rrf', e); } });
+    $('liveSeedRun').addEventListener('click', async () => { try {
+      if (mode() === 'fixture') throw new Error('离线夹具禁止现场写入。');
+      requireEvalScope();
+      const content = $('liveRecord').value.trim();
+      if (content.length < 4) throw new Error('请输入至少 4 个字符的 Agent 记忆事件。');
+      resetTrace();
+      resetMainChainStages();
+      $('liveSeedOutput').textContent = '主链执行中，等待服务端证据…';
+      $('liveSeedOutput').classList.remove('empty');
+
+      const docId = `live-${Date.now()}`;
+      const ingestRequest = persist => request('/api/v1/memory/ingest', { method:'POST', headers:headers(), body:JSON.stringify({ session_id:EVAL_SESSION, agent_id:'live_demo_agent', doc_id:docId, source_type:'agent_event', content, persist }) });
+      setStage('security', 'active', '正在执行只读安全预检');
+      const securityPreview = await ingestRequest(false);
+      const decision = securityPreview.decision ?? (securityPreview.envelope && securityPreview.envelope.security_decision) ?? '';
+      if (decision !== 'allow' && decision !== 'redact') throw new Error(`安全策略拒绝写入：${decision || 'decision_missing'}`);
+      setStage('security', 'done', `安全决策：${decision}`);
+
+      // Causal extraction is analysis-only and deterministic here. A valid abstention is evidence too;
+      // it must not be mislabeled as a request failure or block a security-approved memory.
+      setStage('causal', 'active', '正在分析因果证据');
+      let causal;
+      try {
+        causal = await request('/api/v1/causal/extract', { method:'POST', headers:headers(), body:JSON.stringify({ text:content, persist:false, use_rules:true, use_pmi:true, use_llm:false, min_confidence:0.5 }) });
+        setOutput('causal', causal);
+        const candidates = Array.isArray(causal.relations) ? causal.relations.length : 0;
+        setStage('causal', 'done', candidates ? `${candidates} 条候选，等待复核` : '有效 abstain：证据不足');
+      } catch (causalError) {
+        causal = { status:'degraded', error:causalError.message || String(causalError), impact:'因果分析失败不阻断安全写入与检索', trace_id:lifecycleTraceID };
+        $('causalOutput').textContent = JSON.stringify(causal, null, 2);
+        $('causalOutput').classList.remove('empty');
+        $('causalMeta').textContent = `因果分析降级 · ${now()} · Trace ID：${lifecycleTraceID}`;
+        $('causalQuality').textContent = '质量状态：因果接口不可用；主链继续执行';
+        $('causalQuality').className = 'audit-status review';
+        setStage('causal', 'failed', '因果降级，主链继续');
+      }
+
+      setStage('storage', 'active', '正在写入通过安全复核的记忆');
+      const ingestion = await ingestRequest(true);
+      const persistedDecision = ingestion.decision ?? (ingestion.envelope && ingestion.envelope.security_decision) ?? '';
+      if (persistedDecision !== 'allow' && persistedDecision !== 'redact') throw new Error(`持久化阶段安全策略拒绝：${persistedDecision || 'decision_missing'}`);
+      if (ingestion.stored !== true) throw new Error('安全分析成功，但服务端未确认持久化；停止后续检索。');
+      setStage('storage', 'done', `记忆已写入 · ${docId}`);
+
+      setStage('retrieval', 'active', '正在检索并审计来源');
+      const retrieval = await runRRF(content);
+      const retrievalAudit = window.CompetitionAudit.normalizeRRFResponse(retrieval);
+      if (!retrievalAudit.auditComplete) throw new Error('检索响应缺少融合模式或来源状态，不能作为主链证据。');
+      const contexts = Array.isArray(retrieval.contexts) ? retrieval.contexts : [];
+      const retrievedText = contexts.map(item => item && item.content).filter(Boolean).join('\n');
+      const fusionMode = (retrieval.retrieval_metadata || {}).retrieval_contract_fusion_mode || (retrieval.retrieval_metadata || {}).retrieval_fusion_mode || 'unknown';
+      let outputRedaction = { status:'skipped_no_retrieval_evidence', redacted_content:'' };
+      let safeRetrieval = retrieval;
+      if (!retrievalAudit.evidencePresent || !retrievedText.trim()) {
+        const reason = !retrievalAudit.evidencePresent ? '本次没有召回可追溯文档' : '召回结果没有可用文本';
+        setStage('retrieval', 'failed', `${reason} · ${fusionMode}`);
+        setStage('output', 'failed', '无召回内容，未生成已脱敏输出');
+        safeRetrieval = { ...retrieval, contexts:contexts.map(item => ({ ...item, content:'' })) };
+        $('liveSeedMeta').textContent = `记忆已写入，但端到端检索验证未通过 · ${now()} · Trace ID：${ingestion.trace_id || lifecycleTraceID}`;
+        $('liveSeedOutput').textContent = JSON.stringify({ doc_id:docId, security_preview:securityPreview, causal, ingestion, retrieval:safeRetrieval, output_redaction:outputRedaction, main_chain_status:'incomplete_no_retrieval_evidence' }, null, 2);
+        $('liveSeedOutput').classList.remove('empty');
+        $('rrfQuery').value = content;
+        setOutput('rrf', safeRetrieval);
+        return;
+      }
+      setStage('retrieval', 'done', `${retrievalAudit.results.length} 条结果 · ${fusionMode}`);
+      setStage('output', 'active', '正在过滤召回证据中的敏感片段');
+      outputRedaction = await request('/api/v1/memory/output-redact', { method:'POST', headers:headers(), body:JSON.stringify({ content:retrievedText }) });
+      if (outputRedaction.status !== 'completed' || typeof outputRedaction.redacted_content !== 'string') throw new Error('输出脱敏接口未返回完整的服务端脱敏结果；已停止展示召回原文。');
+      setStage('output', 'done', `输出过滤完成 · ${outputRedaction.sensitive_count || 0} 处敏感内容`);
+      safeRetrieval = { ...retrieval, contexts:contexts.map(item => ({ ...item, content:'[召回片段已隐藏；请查看 output_redaction.redacted_content]' })) };
+      $('liveSeedMeta').textContent = `因果分析 → 安全写入 → 来源检索 → 输出脱敏 · ${now()} · Trace ID：${ingestion.trace_id || lifecycleTraceID}`;
+      $('liveSeedOutput').textContent = JSON.stringify({ doc_id:docId, security_preview:securityPreview, causal, ingestion, retrieval:safeRetrieval, output_redaction:outputRedaction, main_chain_status:'completed_with_evidence' }, null, 2);
+      $('liveSeedOutput').classList.remove('empty');
+      $('rrfQuery').value = content;
+      setOutput('rrf', safeRetrieval);
+    } catch (e) {
+      $('liveSeedMeta').textContent = `主链执行失败 · ${now()}`;
+      $('liveSeedOutput').textContent = JSON.stringify({ error:e.message || String(e), trace_id:lifecycleTraceID, timestamp:new Date().toISOString() }, null, 2);
+      $('liveSeedOutput').classList.remove('empty');
+      if (document.querySelector('.life-step[data-stage="causal"]').classList.contains('active')) setStage('causal', 'failed', '因果阶段请求失败');
+      if (document.querySelector('.life-step[data-stage="security"]').classList.contains('active')) setStage('security', 'failed', '安全判定/写入失败');
+      if (document.querySelector('.life-step[data-stage="storage"]').classList.contains('active')) setStage('storage', 'failed', '存储阶段失败');
+      if (document.querySelector('.life-step[data-stage="retrieval"]').classList.contains('active')) setStage('retrieval', 'failed', '检索阶段失败');
+      if (document.querySelector('.life-step[data-stage="output"]').classList.contains('active')) setStage('output', 'failed', '输出脱敏阶段失败');
+      error('rrf', e);
+    } });
     $('rrfRun').addEventListener('click', async () => { try { if (mode() === 'fixture') throw new Error('离线夹具不执行检索，不能模拟 RRF 证据。'); requireEvalScope(); setStage('retrieval', 'active', '正在执行真实三路检索'); const body = await runRRF($('rrfQuery').value.trim()); setOutput('rrf', body); } catch (e) { error('rrf', e); } });
     async function sessionDelete(dryRun) { requireEvalScope(); return request(`/api/sessions/${EVAL_SESSION}?dry_run=${dryRun}`, { method:'DELETE', headers:headers() }); }
     function deletionEvidence(body) { const result = body && body.result || body || {}; return { verification_id:result.verification_id || null, trace_id:result.trace_id || lifecycleTraceID, verified_at:result.verified_at || null, scope_sha256:result.scope_sha256 || null, evidence_sha256:result.evidence_sha256 || null, dry_run:Boolean(result.dry_run), complete:Boolean(result.complete), stores:Array.isArray(result.stores) ? result.stores.map(store => ({store:store.store,status:store.status,before:Number(store.before || 0),deleted:Number(store.deleted || 0),after:Number(store.after || 0)})) : [] }; }
@@ -898,6 +998,7 @@
     async function hashJSON(value) { if (!globalThis.crypto || !globalThis.crypto.subtle) return null; const bytes = new TextEncoder().encode(JSON.stringify(value)); const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes); return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join(''); }
     function downloadCertificate(format) { if (!deletionCertificate) return; const json = JSON.stringify(deletionCertificate, null, 2); const payload = format === 'html' ? `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Agent 记忆删除证明</title><style>body{font:15px sans-serif;max-width:900px;margin:40px auto;padding:0 20px;color:#17324d}pre{white-space:pre-wrap;word-break:break-word;background:#f3f6f7;padding:16px}</style><h1>Agent 记忆跨存储删除证明</h1><p>本证明不包含原始记忆，不代表模型参数遗忘。</p><pre>${escapeHtml(json)}</pre></html>` : json; const blob = new Blob([payload], {type:format === 'html' ? 'text/html;charset=utf-8' : 'application/json;charset=utf-8'}); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `deletion-proof-${deletionCertificate.trace_id}.${format}`; document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url); }
     $('unlearningVerify').addEventListener('click', async () => { try { if (mode() === 'fixture') throw new Error('离线夹具禁止删除和验证操作。'); setStage('deletion', 'active', '正在读取删除前计数'); const evidence = deletionEvidence(await sessionDelete(true)); setOutput('unlearning', { phase:'pre_delete_dry_run', trace_id:lifecycleTraceID, evidence }); } catch (e) { error('unlearning', e); } });
+    $('modelUnlearningStatusRun').addEventListener('click', async () => { const output = $('modelUnlearningStatusOutput'); try { if (mode() === 'fixture') throw new Error('离线夹具不请求参数遗忘服务状态。'); requireEvalScope(); const body = await request('/api/v1/model-unlearning/status', { method:'GET', headers:headers() }); output.textContent = JSON.stringify(body, null, 2); output.classList.remove('empty'); } catch (e) { output.textContent = JSON.stringify({status:'unavailable', trace_id:lifecycleTraceID, error:e.message || String(e)}, null, 2); output.classList.remove('empty'); } });
     $('unlearningRun').addEventListener('click', async () => { try { if (mode() === 'fixture') throw new Error('离线夹具禁止删除和验证操作。'); if (!$('deleteConfirm').checked || $('deletePhrase').value.trim() !== `DELETE ${EVAL_SESSION}`) throw new Error('实际删除需要勾选确认并输入完整确认短语。'); setStage('deletion', 'active', '删除前探针与计数'); const probeQuery = $('rrfQuery').value.trim() || '隔离评测会话记录'; const beforeProbe = retrievalProbe(await runRRF(probeQuery)); const before = deletionEvidence(await sessionDelete(true)); setStage('deletion', 'active', '跨存储删除中'); const deletion = deletionEvidence(await sessionDelete(false)); const after = deletionEvidence(await sessionDelete(true)); const afterProbe = retrievalProbe(await runRRF(probeQuery)); const idempotent = deletionEvidence(await sessionDelete(false)); const certificate = { schema_version:'contextkeeper-deletion-proof-v1', proof_type:'isolated_session_cross_store_deletion', disclaimer:'Qdrant/Neo4j/TimescaleDB/会话缓存的用户级删除验证；不代表梯度或模型参数遗忘。', trace_id:lifecycleTraceID, generated_at:new Date().toISOString(), scope:{user_id:EVAL_USER,session_id:EVAL_SESSION,scope_sha256:deletion.scope_sha256}, before:{counts:before,retrieval_probe:beforeProbe}, deletion, after:{counts:after,retrieval_probe:afterProbe}, idempotency:idempotent, verification:{post_delete_empty:afterProbe.result_count === 0, idempotent_zero_delete:idempotent.stores.every(store => store.deleted === 0), backend_complete:deletion.complete} }; certificate.certificate_sha256 = await hashJSON(certificate); deletionCertificate = certificate; $('certificateJSON').disabled = false; $('certificateHTML').disabled = false; setOutput('unlearning', certificate); const verified = certificate.verification.post_delete_empty && certificate.verification.idempotent_zero_delete && certificate.verification.backend_complete; setStage('deletion', verified ? 'done' : 'failed', verified ? '删除、探针与幂等验证通过' : '删除证明未通过全部门禁'); $('deletePhrase').value = ''; $('deleteConfirm').checked = false; } catch (e) { deletionCertificate = null; $('certificateJSON').disabled = true; $('certificateHTML').disabled = true; error('unlearning', e); } });
     function capabilityError(outputID, error) { setCapabilityOutput(outputID, { trace_id:lifecycleTraceID, stage:'competition_capability', status:'failed', error:error.message || String(error), timestamp:new Date().toISOString() }); }
     function requireLiveCapability() { if (mode() === 'fixture') throw new Error("离线夹具禁止调用新增能力接口。"); requireEvalScope(); }
@@ -930,6 +1031,7 @@
         { name: '🔍\n因果证据', color: '#00ffa8', glow: 'rgba(0,255,168,0.6)' },
         { name: '💾\n三存储', color: '#ffb020', glow: 'rgba(255,176,32,0.6)' },
         { name: '🔎\nRRF检索', color: '#2f6dff', glow: 'rgba(47,109,255,0.6)' },
+        { name: '🧼\n输出脱敏', color: '#b77cff', glow: 'rgba(183,124,255,0.6)' },
         { name: '🗑️\n删除证明', color: '#ff4d6a', glow: 'rgba(255,77,106,0.6)' }
       ];
       function buildFlowOption() {
@@ -955,7 +1057,7 @@
         return {
           backgroundColor: 'transparent',
           title: {
-            text: '主链 5 阶段流程',
+            text: '主链 6 阶段流程',
             left: 'center',
             textStyle: {
               color: '#00d8ff',

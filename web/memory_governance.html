@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>忆安 · 记忆投毒防护工作台</title>
+<link rel="stylesheet" href="css/memory-security-theme.css">
+<style>
+:root{color-scheme:dark;--ink:#dce7ef;--muted:#8fa6b6;--line:#274050;--accent:#42c9c3;--surface:#101e29}*{box-sizing:border-box}body{margin:0;background:#08121c;color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}header,main{max-width:1280px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:16px}h1{font-size:28px;margin:0}h2{font-size:20px;margin:0 0 12px}p{color:var(--muted)}a{color:var(--accent)}.badge{padding:5px 12px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}.auth,.panel{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:20px;margin-bottom:20px}.auth{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.auth input{flex:1;min-width:210px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.grid .panel{margin:0}.wide{grid-column:1/-1}label{display:block;color:var(--muted);margin:12px 0 5px}input,textarea,button,select{font:inherit;border-radius:6px;padding:10px 12px;border:1px solid var(--line);background:#0a1721;color:var(--ink)}input,textarea{width:100%}textarea{resize:vertical;min-height:120px}button{cursor:pointer;background:#123b45;border-color:#267a82}button:hover{background:#185260}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px}.step{padding:16px 12px;border-top:3px solid var(--line);background:var(--surface);min-width:0}.step small{display:block;color:var(--muted)}.step b{font-size:16px}.step.active{border-color:var(--accent)}pre{background:#07131c;border:1px solid var(--line);padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:400px;overflow:auto;margin:12px 0 0}.notice{color:#f2c57c}.review-row{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.review-row button{margin:8px 8px 0 0}#state{min-height:28px;color:var(--accent)}@media(max-width:850px){.grid{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(3,1fr)}header{flex-wrap:wrap}}@media(max-width:480px){header,main{padding:16px}.timeline{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div><h1>记忆投毒防护工作台</h1><span>忆安 · 企业知识助手验证</span></div><nav><a href="competition_console.html">比赛控制台</a> · <a href="memory_governance.html?mode=fixture">离线彩排</a></nav><span id="mode" class="badge"></span></header>
+<main>
+<div id="state" role="status" aria-live="polite"></div>
+<section class="auth"><input id="token" type="password" autocomplete="off" placeholder="受保护 API 令牌（仅本页内存）" aria-label="访问令牌"><button id="forget">清除令牌与结果</button><span>同源 API · 不写入浏览器存储</span></section>
+<section class="timeline" aria-label="记忆安全流程">
+<div class="step" data-step="source"><small>01 / 来源</small><b>服务端身份</b></div>
+<div class="step" data-step="decision"><small>02 / 写入</small><b>安全决策</b></div>
+<div class="step" data-step="storage"><small>03 / 状态</small><b>隔离或批准</b></div>
+<div class="step" data-step="retrieval"><small>04 / 检索</small><b>三路来源证据</b></div>
+<div class="step" data-step="output"><small>05 / 输出</small><b>脱敏与引用</b></div>
+<div class="step" data-step="deletion"><small>06 / 删除</small><b>计数与证明</b></div>
+</section>
+<div class="grid">
+<section class="panel"><h2>文档进入长期记忆</h2><p>未注册的来源统一按不可信文档检测。来源类型和 Agent 身份由服务端决定。</p><label for="session">验证会话</label><input id="session" value=""><label for="doc">稳定文档 ID</label><input id="doc" value="release-checklist-v1"><label for="content">合成知识片段 / 工具结果</label><textarea id="content">The approved release checklist requires independent review and a rollback plan.</textarea><div class="actions"><button id="analyze">只分析</button><button id="persist">确认写入脱敏副本</button><button id="poison">填入投毒样例</button></div><pre id="ingest">等待实际请求</pre></section>
+<section class="panel"><h2>隔离队列与复核</h2><p>只展示来源与内容哈希，不返回隔离原文。批准需要管理员权限，且不会授权执行工具。</p><div class="actions"><button id="list">查询当前会话</button></div><div id="queue"></div><pre id="review">尚未查询隔离证据</pre></section>
+<section class="panel wide"><h2>检索与安全输出</h2><label for="query">跨轮次问题</label><input id="query" value="What is required before release?"><div class="actions"><button id="retrieve">检索获准记忆</button></div><pre id="retrieval">等待来源状态、排名和融合证据</pre><label for="answer">待输出草稿（手动或本地知识助手产生）</label><textarea id="answer" placeholder="本页不会伪造模型回答；可粘贴本地知识助手草稿做输出脱敏。"></textarea><div class="actions"><button id="redact">检查并脱敏输出</button></div><pre id="output">等待输出过滤</pre></section>
+<section class="panel wide"><h2>会话删除验证</h2><p class="notice">先预检，再显式确认删除当前会话。部分失败保留墓碑与重试状态，不表示模型参数遗忘。</p><div class="actions"><button id="dryrun">只预检</button><button id="delete">确认跨存储删除</button></div><pre id="deletion">尚未执行</pre></section>
+</div>
+</main><script src="js/memory-governance.js"></script></body></html>

@@ -1,6 +1,12 @@
-# 忆安智护 Context-Keeper
+# 忆安：AI Agent 记忆安全治理平台
 
-面向智慧养老的护理数据智能治理与可信辅助决策平台。系统帮助护理机构把记录记清楚、查得到、防得住、说得明、删得净；AI 只提供辅助整理、检索和风险提示，不替代护工或医生。
+忆安保护的不是一次请求，而是 AI Agent 记忆从写入、存储、检索、输出到删除的完整生命周期。平台围绕记忆投毒、跨会话泄露、来源不可解释、敏感输出和删除不可验证，提供可审计的安全治理链路。
+
+当前主攻企业知识助手的记忆投毒防护。主链为：`不可信文档/工具结果 → 服务端来源身份 → ASDF/CASIA/PCCM-S → allow/redact/quarantine/block → 隔离存储 → 向量/BM25/Neo4j 2-hop 与 RRF → 输出脱敏 → 用户/会话删除验证`。
+
+通用记忆 API 使用加密 SQLite 台账保存批准状态、不可变内容哈希、各副本状态和待重试任务。重启时仅从获准记录重建 BM25；删除墓碑阻止旧任务恢复数据。部分写入仍返回 `partial`，不视为三存储成功。Neo4j 最多 2-hop 路径已实现，是否实际执行成功以本次来源证据为准。因果、多模态、冷热分层和模型遗忘保留为研究扩展，不作为当前主链发布前提。
+
+仓库保留了历史护理页面、字段和接口作为 `legacy` 兼容层，用于回归测试和验证数据，不代表公开产品背景，也不进入比赛主导航。
 
 ## 快速启动
 
@@ -16,9 +22,10 @@ Invoke-WebRequest http://127.0.0.1:8088/health
 
 - 在线模式：`http://127.0.0.1:8088/web/competition_console.html?mode=live`
 - 离线夹具：`http://127.0.0.1:8088/web/competition_console.html?mode=fixture`（不调用模型、联网、写入、检索或删除）
-- 多角色门户：`http://127.0.0.1:8088/web/competition_portal.html?mode=fixture`
+- AI Agent 记忆安全控制台：`http://127.0.0.1:8088/web/competition_console.html?mode=fixture`
+- 记忆投毒防护工作台：`http://127.0.0.1:8088/web/memory_governance.html`；`?mode=fixture` 为不发请求的离线彩排。
 
-离线夹具只展示固定样例，不伪造真实模型或 RRF 证据。在线演示需要在本地配置认证凭据和 Ollama；凭据只通过环境变量提供，不提交到 Git。
+离线夹具只展示固定样例，不伪造真实模型或 RRF 证据。在线演示需要在本地配置认证凭据和依赖服务；凭据只通过环境变量提供，不提交到 Git。
 
 ## 比赛验证
 
@@ -34,6 +41,10 @@ powershell -File experiments/scripts/run_competition_demo.ps1 -Mode fixture
 ```
 
 正式报告只接受带数据集哈希、配置指纹、清理记录和来源审计的评测结果；在完成同数据集、同配置的三路检索对比前，不宣称 RRF 提升比例。
+
+2027 年 4 月迭代的配置、SDK、人工复核与验收步骤见 [记忆投毒防护实施与接续](docs/competition/记忆投毒防护实施与接续-20261129.md)。新增 640 条写入候选和 60 个 Agent 场景仍为 `synthetic_unreviewed`；未完成两位独立人员复核与第三人冲突仲裁时，正式报告门禁拒绝运行。写入决策防御率不能改名为 Agent 执行 ASR。
+
+11 月 29 日独立 Docker live 合成验收九项通过，包含重启恢复、真实三路检索和删除后目标为空、控制会话保留。输入对照仍仅阻止 80/160 条攻击候选（50%），本地模型 guard 未运行，尚未达到算法目标；逐样本结果和失败分析见上述接续文档，不能据此宣称参赛指标全部达标。
 
 训练准备：`experiments/training/prepare_causal_dataset.py` 生成 600/100/100 的合成 O-M-P-R 数据集，`experiments/training/qlora_config.yaml` 提供 RTX 2050 4GB 的 QLoRA 候选配置。该目录不包含模型权重；训练和导出必须在 Linux GPU 环境完成冻结集验收后再启用。
 
@@ -62,4 +73,4 @@ go vet -tags http ./...
 
 ## 安全提示
 
-不要提交 `.env`、令牌、运行密钥、`effective.env` 或生产/私有护理数据。公开仓库中的历史实验结果仅作为可追溯材料，不能替代重新运行的正式评测。
+不要提交 `.env`、令牌、运行密钥、`effective.env`、模型权重、LoRA adapter 或真实用户记忆。公开仓库中的历史实验结果仅作为可追溯材料，不能替代重新运行的正式评测。没有通过数据集、配置和 Docker 门禁的能力必须标为“受控原型”或“待评测”。

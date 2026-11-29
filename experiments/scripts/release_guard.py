@@ -26,6 +26,10 @@ ACTIVE_ROOT_FILES = {
 ACTIVE_PREFIXES = (
     "web/competition_console",
     "web/competition_portal",
+    "web/memory_governance.html",
+    "web/js/memory-governance.js",
+    "sdk/python/memory_security_client.py",
+    "examples/knowledge_assistant/",
     "web/caregiver_chat.html",
     "web/js/config.js",
     "web/js/auth-security-override.js",
@@ -49,6 +53,7 @@ PRIVATE_PATH_PATTERNS = (
     re.compile(r"(^|/)(?:\.env|\.env\.[^/]+)$", re.IGNORECASE),
     re.compile(r"(^|/)(?:effective\.env|.*\.(?:pem|key|p12|pfx|jks))$", re.IGNORECASE),
     re.compile(r"(^|/)experiments/runtime_env/", re.IGNORECASE),
+    re.compile(r"(^|/)memory-governance/", re.IGNORECASE),
     re.compile(r"(^|/)(?:credentials?|secrets?)[^/]*\.(?:json|ya?ml|toml|ini)$", re.IGNORECASE),
 )
 PRIVATE_PATH_ALLOWLIST = {".env.example", "docker-compose.override.yml.example"}

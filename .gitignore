@@ -81,3 +81,11 @@ experiments/results/runs/**/effective.env
 *.bak
 *.backup
 
+# Third-party dependencies installed in isolation for baseline experiments
+# (presidio-analyzer and its transitive deps). ~300MB, fully reproducible via
+# `pip install --target experiments/.pydeps presidio-analyzer`.
+experiments/.pydeps/
+
+# Agent memory governance runtime (database, WAL, and encryption key).
+**/memory-governance/
+**/__pycache__/

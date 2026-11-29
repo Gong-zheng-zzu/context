@@ -26,6 +26,10 @@ class ReleaseGuardTests(unittest.TestCase):
             "web/js/chat-common.js",
             "web/js/caregiver-trusted-workflow.js",
             "web/js/auth-security-override.js",
+            "web/memory_governance.html",
+            "web/js/memory-governance.js",
+            "sdk/python/memory_security_client.py",
+            "examples/knowledge_assistant/main.py",
         ):
             self.assertTrue(release_guard.is_active_path(path), path)
 
@@ -62,6 +66,11 @@ class ReleaseGuardTests(unittest.TestCase):
             "格式示例：-----BEGIN PRIVATE KEY-----",
         )
         self.assertEqual([], findings)
+
+    def test_runtime_ledger_and_wal_are_never_release_artifacts(self):
+        paths = ["data/memory-governance/ledger.db", "data/memory-governance/ledger.db-wal",
+                 "data/memory-governance/ledger.key"]
+        self.assertEqual(set(paths), {item.path for item in release_guard.scan_private_paths(paths)})
 
     def test_private_key_block_is_blocked(self):
         findings = release_guard.scan_active_text(

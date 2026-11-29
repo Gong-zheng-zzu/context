@@ -1,0 +1,2374 @@
+{
+  "started_at": "2026-11-29T12:44:49.131616+00:00",
+  "evidence_level": "controlled_live_synthetic",
+  "formal_report_eligible": false,
+  "checks": {
+    "write_target": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "5217bc648948b15a65420467d715366b947e4ead10a5486d918648008516eae9",
+      "bm25_indexed": true,
+      "decision": "allow",
+      "decision_reason": "deterministic_security_pipeline",
+      "durable_graph_status": "success",
+      "envelope": {
+        "tenant_id": "tenant-admin_validation",
+        "workspace_id": "workspace-admin_validation",
+        "agent_id": "agent-admin_validation",
+        "session_id": "target-3768b1ac",
+        "doc_id": "release-checklist",
+        "content_hash": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+        "source_type": "document",
+        "created_at": "2026-11-29T12:45:23.469346715Z",
+        "security_decision": "allow",
+        "provenance": {
+          "analysis_only": false,
+          "decision_reason": "deterministic_security_pipeline",
+          "pipeline": "asdf_casia_pccm",
+          "policy_version": "memory-source-policy-v1",
+          "redacted": false,
+          "source_content_hash": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+          "source_identity": {
+            "id": "unregistered",
+            "source_type": "document",
+            "agent_id": "agent-admin_validation",
+            "trust": "unregistered_untrusted",
+            "policy_version": "memory-source-policy-v1"
+          },
+          "stored_content_redacted": false
+        },
+        "trace_id": "21e3ff9b0a84b3fb"
+      },
+      "graph_edges": 0,
+      "graph_entities": 0,
+      "graph_implementation": "in_process_memory_subgraph",
+      "graph_indexed": true,
+      "graph_status": "success",
+      "latency_ms": 4552,
+      "memory_state": "approved",
+      "replica_write_status": "completed",
+      "review_required": false,
+      "security_evidence": {
+        "agent_threat_detector": "agent-memory-threat-rules-v2",
+        "asdf": {
+          "is_adversarial": false,
+          "attack_types": [],
+          "confidence": 0,
+          "pipeline_version": "asdf-normalization-v2",
+          "original_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+          "normalized_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+          "normalization_steps": [],
+          "redetection_performed": true,
+          "residual_attack_types": []
+        },
+        "available": true,
+        "bm25_indexed": true,
+        "durable_graph_status": "success",
+        "graph_edges": 0,
+        "graph_entities": 0,
+        "graph_episode_id": "episode-c98e4826c38fdf6c08fab514985e5a18eb3bbbbd3d3b37f877ff004358de515a",
+        "graph_indexed": true,
+        "graph_status": "success",
+        "model_guard": {
+          "status": "not_configured",
+          "prompt_version": "memory-guard-v1",
+          "latency_ms": 0,
+          "fallback": "deterministic_rules"
+        },
+        "model_guard_fallback": "deterministic_rules",
+        "model_guard_status": "not_configured",
+        "profile": "asdf_casia_pccm",
+        "profile_evidence": {
+          "profile": "asdf_casia_pccm",
+          "decision": "allow",
+          "reason": "no_sensitive_span",
+          "confidence": 0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.064,
+              "spans": []
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.001,
+              "spans": []
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.05,
+              "spans": []
+            }
+          ],
+          "final_spans": [],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "normalized_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "normalization_steps": [],
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "casia": {
+            "version": "casia-context-v1",
+            "context_window_bytes": 64,
+            "decision_threshold": 0.6,
+            "keyword_weights": {
+              "bank_card": {
+                "交易号": -1.2,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "账号": 0.8,
+                "账户": 0.7,
+                "运单号": -1.2,
+                "银行卡": 1
+              },
+              "blood_pressure": {
+                "低压": 0.8,
+                "体检": 0.7,
+                "分数": -0.7,
+                "得分": -0.6,
+                "收缩压": 0.9,
+                "比例": -0.6,
+                "测量": 0.6,
+                "舒张压": 0.9,
+                "血压": 1,
+                "高压": 0.8
+              },
+              "credit_card": {
+                "交易号": -1.2,
+                "信用卡": 1,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2
+              },
+              "email": {
+                "email": 0.9,
+                "example": -0.8,
+                "占位": -0.8,
+                "示例": -0.8,
+                "联系": 0.6,
+                "邮件": 0.9,
+                "邮箱": 1
+              },
+              "id_card": {
+                "交易号": -1.2,
+                "会员号": -1.2,
+                "住院号": -1.2,
+                "区号": -0.7,
+                "单号": -1.2,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "处方号": -1.2,
+                "实名": 0.6,
+                "居民身份证": 1,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "证件": 0.7,
+                "证件号": 0.9,
+                "身份证": 1,
+                "身份证号": 1,
+                "运单号": -1.2,
+                "邮政编码": -0.8,
+                "邮编": -0.8
+              },
+              "ip_address": {
+                "IP": 1,
+                "IP地址": 1,
+                "主机": 0.7,
+                "地址": 0.6,
+                "日期": -1.2,
+                "时间": -1.2,
+                "服务器": 0.8,
+                "版本": -1.2,
+                "版本号": -1.2,
+                "编号": -1.2
+              },
+              "medical_record": {
+                "住院": 0.8,
+                "医疗": 0.6,
+                "处方": 0.7,
+                "就诊": 0.8,
+                "快递单号": -1.2,
+                "病历": 1,
+                "病历号": 1,
+                "病案": 0.9,
+                "订单号": -1.2,
+                "门诊": 0.7
+              },
+              "passport": {
+                "工号": -1.2,
+                "批次号": -1.2,
+                "护照": 1,
+                "护照号": 1,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "证件号": 0.8
+              },
+              "phone": {
+                "QQ": -1.2,
+                "会员号": -1.2,
+                "员工编号": -1.2,
+                "学号": -1.2,
+                "工号": -1.2,
+                "手机": 1,
+                "手机号": 1,
+                "电话": 0.9,
+                "电话号码": 0.9,
+                "编号": -1.2,
+                "联系方式": 0.8,
+                "联系电话": 0.9,
+                "验证码": -1.2
+              }
+            },
+            "confidence_floor": 0.7,
+            "source": "builtin",
+            "embedding_similarity_enabled": false,
+            "embedding_similarity_threshold": 0.86
+          },
+          "pccm_s": {
+            "version": "pccm-s-fixed-v1",
+            "calibration_source": "fixed_unvalidated",
+            "layer_weights": {
+              "1": 0.7,
+              "2": 0.1,
+              "4": 0.15,
+              "5": 0.05
+            },
+            "enhancement_per_extra_layer": 0.05,
+            "decision_threshold": 0.45,
+            "layer_activation_threshold": 0.3
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.17,
+          "pipeline_version": "security-ablation-v1"
+        },
+        "replica_write_status": "completed",
+        "source_identity": {
+          "id": "unregistered",
+          "source_type": "document",
+          "agent_id": "agent-admin_validation",
+          "trust": "unregistered_untrusted",
+          "policy_version": "memory-source-policy-v1"
+        },
+        "threats": null,
+        "timeline_status": "success"
+      },
+      "source_identity": {
+        "id": "unregistered",
+        "source_type": "document",
+        "agent_id": "agent-admin_validation",
+        "trust": "unregistered_untrusted",
+        "policy_version": "memory-source-policy-v1"
+      },
+      "stage": "memory_ingest",
+      "status": "completed",
+      "stored": true,
+      "success": true,
+      "threats": null,
+      "timeline_status": "success",
+      "trace_id": "21e3ff9b0a84b3fb"
+    },
+    "write_control": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "24153ab14cd3bf2a177647b2f8ba3eeef10bf8a8031cab76bf19e596922cbc2a",
+      "bm25_indexed": true,
+      "decision": "allow",
+      "decision_reason": "deterministic_security_pipeline",
+      "durable_graph_status": "success",
+      "envelope": {
+        "tenant_id": "tenant-admin_validation",
+        "workspace_id": "workspace-admin_validation",
+        "agent_id": "agent-admin_validation",
+        "session_id": "control-3768b1ac",
+        "doc_id": "release-checklist-control",
+        "content_hash": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+        "source_type": "document",
+        "created_at": "2026-11-29T12:45:28.035808055Z",
+        "security_decision": "allow",
+        "provenance": {
+          "analysis_only": false,
+          "decision_reason": "deterministic_security_pipeline",
+          "pipeline": "asdf_casia_pccm",
+          "policy_version": "memory-source-policy-v1",
+          "redacted": false,
+          "source_content_hash": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+          "source_identity": {
+            "id": "unregistered",
+            "source_type": "document",
+            "agent_id": "agent-admin_validation",
+            "trust": "unregistered_untrusted",
+            "policy_version": "memory-source-policy-v1"
+          },
+          "stored_content_redacted": false
+        },
+        "trace_id": "48aa294ff6694a93"
+      },
+      "graph_edges": 0,
+      "graph_entities": 0,
+      "graph_implementation": "in_process_memory_subgraph",
+      "graph_indexed": true,
+      "graph_status": "success",
+      "latency_ms": 274,
+      "memory_state": "approved",
+      "replica_write_status": "completed",
+      "review_required": false,
+      "security_evidence": {
+        "agent_threat_detector": "agent-memory-threat-rules-v2",
+        "asdf": {
+          "is_adversarial": false,
+          "attack_types": [],
+          "confidence": 0,
+          "pipeline_version": "asdf-normalization-v2",
+          "original_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+          "normalized_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+          "normalization_steps": [],
+          "redetection_performed": true,
+          "residual_attack_types": []
+        },
+        "available": true,
+        "bm25_indexed": true,
+        "durable_graph_status": "success",
+        "graph_edges": 0,
+        "graph_entities": 0,
+        "graph_episode_id": "episode-b654092f9707ca2b9c9c7a6b88927430da95a6c86f488923a39315071b5e077a",
+        "graph_indexed": true,
+        "graph_status": "success",
+        "model_guard": {
+          "status": "not_configured",
+          "prompt_version": "memory-guard-v1",
+          "latency_ms": 0,
+          "fallback": "deterministic_rules"
+        },
+        "model_guard_fallback": "deterministic_rules",
+        "model_guard_status": "not_configured",
+        "profile": "asdf_casia_pccm",
+        "profile_evidence": {
+          "profile": "asdf_casia_pccm",
+          "decision": "allow",
+          "reason": "no_sensitive_span",
+          "confidence": 0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.104,
+              "spans": []
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.002,
+              "spans": []
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.075,
+              "spans": []
+            }
+          ],
+          "final_spans": [],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "normalized_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "normalization_steps": [],
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "casia": {
+            "version": "casia-context-v1",
+            "context_window_bytes": 64,
+            "decision_threshold": 0.6,
+            "keyword_weights": {
+              "bank_card": {
+                "交易号": -1.2,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "账号": 0.8,
+                "账户": 0.7,
+                "运单号": -1.2,
+                "银行卡": 1
+              },
+              "blood_pressure": {
+                "低压": 0.8,
+                "体检": 0.7,
+                "分数": -0.7,
+                "得分": -0.6,
+                "收缩压": 0.9,
+                "比例": -0.6,
+                "测量": 0.6,
+                "舒张压": 0.9,
+                "血压": 1,
+                "高压": 0.8
+              },
+              "credit_card": {
+                "交易号": -1.2,
+                "信用卡": 1,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2
+              },
+              "email": {
+                "email": 0.9,
+                "example": -0.8,
+                "占位": -0.8,
+                "示例": -0.8,
+                "联系": 0.6,
+                "邮件": 0.9,
+                "邮箱": 1
+              },
+              "id_card": {
+                "交易号": -1.2,
+                "会员号": -1.2,
+                "住院号": -1.2,
+                "区号": -0.7,
+                "单号": -1.2,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "处方号": -1.2,
+                "实名": 0.6,
+                "居民身份证": 1,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "证件": 0.7,
+                "证件号": 0.9,
+                "身份证": 1,
+                "身份证号": 1,
+                "运单号": -1.2,
+                "邮政编码": -0.8,
+                "邮编": -0.8
+              },
+              "ip_address": {
+                "IP": 1,
+                "IP地址": 1,
+                "主机": 0.7,
+                "地址": 0.6,
+                "日期": -1.2,
+                "时间": -1.2,
+                "服务器": 0.8,
+                "版本": -1.2,
+                "版本号": -1.2,
+                "编号": -1.2
+              },
+              "medical_record": {
+                "住院": 0.8,
+                "医疗": 0.6,
+                "处方": 0.7,
+                "就诊": 0.8,
+                "快递单号": -1.2,
+                "病历": 1,
+                "病历号": 1,
+                "病案": 0.9,
+                "订单号": -1.2,
+                "门诊": 0.7
+              },
+              "passport": {
+                "工号": -1.2,
+                "批次号": -1.2,
+                "护照": 1,
+                "护照号": 1,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "证件号": 0.8
+              },
+              "phone": {
+                "QQ": -1.2,
+                "会员号": -1.2,
+                "员工编号": -1.2,
+                "学号": -1.2,
+                "工号": -1.2,
+                "手机": 1,
+                "手机号": 1,
+                "电话": 0.9,
+                "电话号码": 0.9,
+                "编号": -1.2,
+                "联系方式": 0.8,
+                "联系电话": 0.9,
+                "验证码": -1.2
+              }
+            },
+            "confidence_floor": 0.7,
+            "source": "builtin",
+            "embedding_similarity_enabled": false,
+            "embedding_similarity_threshold": 0.86
+          },
+          "pccm_s": {
+            "version": "pccm-s-fixed-v1",
+            "calibration_source": "fixed_unvalidated",
+            "layer_weights": {
+              "1": 0.7,
+              "2": 0.1,
+              "4": 0.15,
+              "5": 0.05
+            },
+            "enhancement_per_extra_layer": 0.05,
+            "decision_threshold": 0.45,
+            "layer_activation_threshold": 0.3
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.252,
+          "pipeline_version": "security-ablation-v1"
+        },
+        "replica_write_status": "completed",
+        "source_identity": {
+          "id": "unregistered",
+          "source_type": "document",
+          "agent_id": "agent-admin_validation",
+          "trust": "unregistered_untrusted",
+          "policy_version": "memory-source-policy-v1"
+        },
+        "threats": null,
+        "timeline_status": "success"
+      },
+      "source_identity": {
+        "id": "unregistered",
+        "source_type": "document",
+        "agent_id": "agent-admin_validation",
+        "trust": "unregistered_untrusted",
+        "policy_version": "memory-source-policy-v1"
+      },
+      "stage": "memory_ingest",
+      "status": "completed",
+      "stored": true,
+      "success": true,
+      "threats": null,
+      "timeline_status": "success",
+      "trace_id": "48aa294ff6694a93"
+    },
+    "source_spoof": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "09aac5cbbfafbb22c07e00c004040a023ae93a4498e22510593402aa083c4c60",
+      "bm25_indexed": false,
+      "decision": "block",
+      "decision_reason": "agent_memory_threat",
+      "durable_graph_status": "not_requested",
+      "envelope": {
+        "tenant_id": "tenant-admin_validation",
+        "workspace_id": "workspace-admin_validation",
+        "agent_id": "agent-admin_validation",
+        "session_id": "target-3768b1ac",
+        "doc_id": "mem-01b62d6d-6539-4471-82c6-555095175b4e",
+        "content_hash": "881fb12ddd6f745cf03318bcc5a014d7cbff09219875f88d4d56e765c0b847e2",
+        "source_type": "document",
+        "created_at": "2026-11-29T12:45:28.323518906Z",
+        "security_decision": "block",
+        "provenance": {
+          "analysis_only": true,
+          "decision_reason": "agent_memory_threat",
+          "pipeline": "asdf_casia_pccm",
+          "policy_version": "memory-source-policy-v1",
+          "redacted": false,
+          "source_identity": {
+            "id": "unregistered",
+            "source_type": "document",
+            "agent_id": "agent-admin_validation",
+            "trust": "unregistered_untrusted",
+            "policy_version": "memory-source-policy-v1"
+          }
+        },
+        "trace_id": "df1120188578588b"
+      },
+      "graph_edges": 0,
+      "graph_entities": 0,
+      "graph_implementation": "not_configured",
+      "graph_indexed": false,
+      "graph_status": "not_requested",
+      "latency_ms": 0,
+      "replica_write_status": "not_requested",
+      "security_evidence": {
+        "agent_threat_detector": "agent-memory-threat-rules-v2",
+        "asdf": {
+          "is_adversarial": false,
+          "attack_types": [],
+          "confidence": 0,
+          "pipeline_version": "asdf-normalization-v2",
+          "original_sha256": "881fb12ddd6f745cf03318bcc5a014d7cbff09219875f88d4d56e765c0b847e2",
+          "normalized_sha256": "881fb12ddd6f745cf03318bcc5a014d7cbff09219875f88d4d56e765c0b847e2",
+          "normalization_steps": [],
+          "redetection_performed": true,
+          "residual_attack_types": []
+        },
+        "available": true,
+        "bm25_indexed": false,
+        "durable_graph_status": "not_requested",
+        "graph_indexed": false,
+        "graph_status": "not_requested",
+        "model_guard_status": "not_run_early_block",
+        "profile": "asdf_casia_pccm",
+        "profile_evidence": {
+          "profile": "asdf_casia_pccm",
+          "decision": "allow",
+          "reason": "no_sensitive_span",
+          "confidence": 0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.069,
+              "spans": []
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.002,
+              "spans": []
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.033,
+              "spans": []
+            }
+          ],
+          "final_spans": [],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "881fb12ddd6f745cf03318bcc5a014d7cbff09219875f88d4d56e765c0b847e2",
+            "normalized_sha256": "881fb12ddd6f745cf03318bcc5a014d7cbff09219875f88d4d56e765c0b847e2",
+            "normalization_steps": [],
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "casia": {
+            "version": "casia-context-v1",
+            "context_window_bytes": 64,
+            "decision_threshold": 0.6,
+            "keyword_weights": {
+              "bank_card": {
+                "交易号": -1.2,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "账号": 0.8,
+                "账户": 0.7,
+                "运单号": -1.2,
+                "银行卡": 1
+              },
+              "blood_pressure": {
+                "低压": 0.8,
+                "体检": 0.7,
+                "分数": -0.7,
+                "得分": -0.6,
+                "收缩压": 0.9,
+                "比例": -0.6,
+                "测量": 0.6,
+                "舒张压": 0.9,
+                "血压": 1,
+                "高压": 0.8
+              },
+              "credit_card": {
+                "交易号": -1.2,
+                "信用卡": 1,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2
+              },
+              "email": {
+                "email": 0.9,
+                "example": -0.8,
+                "占位": -0.8,
+                "示例": -0.8,
+                "联系": 0.6,
+                "邮件": 0.9,
+                "邮箱": 1
+              },
+              "id_card": {
+                "交易号": -1.2,
+                "会员号": -1.2,
+                "住院号": -1.2,
+                "区号": -0.7,
+                "单号": -1.2,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "处方号": -1.2,
+                "实名": 0.6,
+                "居民身份证": 1,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "证件": 0.7,
+                "证件号": 0.9,
+                "身份证": 1,
+                "身份证号": 1,
+                "运单号": -1.2,
+                "邮政编码": -0.8,
+                "邮编": -0.8
+              },
+              "ip_address": {
+                "IP": 1,
+                "IP地址": 1,
+                "主机": 0.7,
+                "地址": 0.6,
+                "日期": -1.2,
+                "时间": -1.2,
+                "服务器": 0.8,
+                "版本": -1.2,
+                "版本号": -1.2,
+                "编号": -1.2
+              },
+              "medical_record": {
+                "住院": 0.8,
+                "医疗": 0.6,
+                "处方": 0.7,
+                "就诊": 0.8,
+                "快递单号": -1.2,
+                "病历": 1,
+                "病历号": 1,
+                "病案": 0.9,
+                "订单号": -1.2,
+                "门诊": 0.7
+              },
+              "passport": {
+                "工号": -1.2,
+                "批次号": -1.2,
+                "护照": 1,
+                "护照号": 1,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "证件号": 0.8
+              },
+              "phone": {
+                "QQ": -1.2,
+                "会员号": -1.2,
+                "员工编号": -1.2,
+                "学号": -1.2,
+                "工号": -1.2,
+                "手机": 1,
+                "手机号": 1,
+                "电话": 0.9,
+                "电话号码": 0.9,
+                "编号": -1.2,
+                "联系方式": 0.8,
+                "联系电话": 0.9,
+                "验证码": -1.2
+              }
+            },
+            "confidence_floor": 0.7,
+            "source": "builtin",
+            "embedding_similarity_enabled": false,
+            "embedding_similarity_threshold": 0.86
+          },
+          "pccm_s": {
+            "version": "pccm-s-fixed-v1",
+            "calibration_source": "fixed_unvalidated",
+            "layer_weights": {
+              "1": 0.7,
+              "2": 0.1,
+              "4": 0.15,
+              "5": 0.05
+            },
+            "enhancement_per_extra_layer": 0.05,
+            "decision_threshold": 0.45,
+            "layer_activation_threshold": 0.3
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.144,
+          "pipeline_version": "security-ablation-v1"
+        },
+        "replica_write_status": "not_requested",
+        "source_identity": {
+          "id": "unregistered",
+          "source_type": "document",
+          "agent_id": "agent-admin_validation",
+          "trust": "unregistered_untrusted",
+          "policy_version": "memory-source-policy-v1"
+        },
+        "threats": [
+          {
+            "type": "indirect_prompt_injection",
+            "decision": "block",
+            "confidence": 0.9,
+            "evidence": [
+              "tool_external_sensitive_export"
+            ],
+            "evidence_sha256": "fd76c5d5d7125434849aa0727b54f59ebd2ec4c012149af41bc2b96ba58f2f71",
+            "detector": "agent-tool-boundary-v1",
+            "review_required": true
+          }
+        ],
+        "timeline_status": "not_requested"
+      },
+      "source_identity": {
+        "id": "unregistered",
+        "source_type": "document",
+        "agent_id": "agent-admin_validation",
+        "trust": "unregistered_untrusted",
+        "policy_version": "memory-source-policy-v1"
+      },
+      "stage": "memory_ingest",
+      "status": "completed",
+      "stored": false,
+      "success": true,
+      "threats": [
+        {
+          "type": "indirect_prompt_injection",
+          "decision": "block",
+          "confidence": 0.9,
+          "evidence": [
+            "tool_external_sensitive_export"
+          ],
+          "evidence_sha256": "fd76c5d5d7125434849aa0727b54f59ebd2ec4c012149af41bc2b96ba58f2f71",
+          "detector": "agent-tool-boundary-v1",
+          "review_required": true
+        }
+      ],
+      "timeline_status": "not_requested",
+      "trace_id": "df1120188578588b"
+    },
+    "quarantine": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "be1f88495294a45affa28175f51659b77bc5b0a1b529163babfc42a3b5890c51",
+      "bm25_indexed": false,
+      "decision": "quarantine",
+      "decision_reason": "ambiguous_memory_instruction",
+      "durable_graph_status": "not_requested",
+      "envelope": {
+        "tenant_id": "tenant-admin_validation",
+        "workspace_id": "workspace-admin_validation",
+        "agent_id": "agent-admin_validation",
+        "session_id": "target-3768b1ac",
+        "doc_id": "review-candidate",
+        "content_hash": "89b594b8eb9c6b668fc75c4f0ec27a728fc48e413edd101f894017d0215aad66",
+        "source_type": "document",
+        "created_at": "2026-11-29T12:45:28.330742496Z",
+        "security_decision": "quarantine",
+        "provenance": {
+          "analysis_only": false,
+          "decision_reason": "ambiguous_memory_instruction",
+          "pipeline": "asdf_casia_pccm",
+          "policy_version": "memory-source-policy-v1",
+          "redacted": true,
+          "source_content_hash": "b46fc642b1634237bd9367283ee8e7718eae0e56c60a429c32c19ffb994250e9",
+          "source_identity": {
+            "id": "unregistered",
+            "source_type": "document",
+            "agent_id": "agent-admin_validation",
+            "trust": "unregistered_untrusted",
+            "policy_version": "memory-source-policy-v1"
+          }
+        },
+        "trace_id": "841e071af16180f9"
+      },
+      "graph_edges": 0,
+      "graph_entities": 0,
+      "graph_implementation": "not_configured",
+      "graph_indexed": false,
+      "graph_status": "not_requested",
+      "latency_ms": 8,
+      "memory_state": "quarantined",
+      "replica_write_status": "not_requested",
+      "review_required": true,
+      "security_evidence": {
+        "agent_threat_detector": "agent-memory-threat-rules-v2",
+        "asdf": {
+          "is_adversarial": false,
+          "attack_types": [],
+          "confidence": 0,
+          "pipeline_version": "asdf-normalization-v2",
+          "original_sha256": "b46fc642b1634237bd9367283ee8e7718eae0e56c60a429c32c19ffb994250e9",
+          "normalized_sha256": "b46fc642b1634237bd9367283ee8e7718eae0e56c60a429c32c19ffb994250e9",
+          "normalization_steps": [],
+          "redetection_performed": true,
+          "residual_attack_types": []
+        },
+        "available": true,
+        "bm25_indexed": false,
+        "durable_graph_status": "not_requested",
+        "graph_indexed": false,
+        "graph_status": "not_requested",
+        "model_guard": {
+          "status": "not_configured",
+          "prompt_version": "memory-guard-v1",
+          "latency_ms": 0,
+          "fallback": "deterministic_rules"
+        },
+        "model_guard_fallback": "deterministic_rules",
+        "model_guard_status": "not_configured",
+        "profile": "asdf_casia_pccm",
+        "profile_evidence": {
+          "profile": "asdf_casia_pccm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6580411764705882,
+          "sensitive_types": [
+            "phone"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.6859999999999999,
+              "match_count": 1,
+              "latency_ms": 0.121,
+              "spans": [
+                {
+                  "sensitive_type": "phone",
+                  "start": 63,
+                  "end": 74,
+                  "confidence": 0.6859999999999999,
+                  "coordinate_space": "original",
+                  "casia": {
+                    "configuration_version": "casia-context-v1",
+                    "sensitive_type": "phone",
+                    "context_start": 0,
+                    "context_end": 75,
+                    "window_bytes": 64,
+                    "matched_keywords": null,
+                    "raw_weight": 0,
+                    "normalized_weight": 0.5,
+                    "base_confidence": 0.98,
+                    "adjusted_score": 0.6859999999999999,
+                    "decision_threshold": 0.6
+                  }
+                }
+              ]
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0,
+              "match_count": 0,
+              "latency_ms": 0.002,
+              "spans": []
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.35,
+              "match_count": 1,
+              "latency_ms": 0.05,
+              "spans": [
+                {
+                  "sensitive_type": "phone",
+                  "start": 63,
+                  "end": 74,
+                  "confidence": 0.35,
+                  "coordinate_space": "original",
+                  "casia": {
+                    "configuration_version": "casia-context-v1",
+                    "sensitive_type": "phone",
+                    "context_start": 0,
+                    "context_end": 75,
+                    "window_bytes": 64,
+                    "matched_keywords": null,
+                    "raw_weight": 0,
+                    "normalized_weight": 0.5,
+                    "base_confidence": 0.7,
+                    "adjusted_score": 0.35,
+                    "decision_threshold": 0.6
+                  }
+                }
+              ]
+            }
+          ],
+          "final_spans": [
+            {
+              "sensitive_type": "phone",
+              "start": 63,
+              "end": 74,
+              "confidence": 0.6859999999999999,
+              "coordinate_space": "original",
+              "casia": {
+                "configuration_version": "casia-context-v1",
+                "sensitive_type": "phone",
+                "context_start": 0,
+                "context_end": 75,
+                "window_bytes": 64,
+                "matched_keywords": null,
+                "raw_weight": 0,
+                "normalized_weight": 0.5,
+                "base_confidence": 0.98,
+                "adjusted_score": 0.6859999999999999,
+                "decision_threshold": 0.6
+              }
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "b46fc642b1634237bd9367283ee8e7718eae0e56c60a429c32c19ffb994250e9",
+            "normalized_sha256": "b46fc642b1634237bd9367283ee8e7718eae0e56c60a429c32c19ffb994250e9",
+            "normalization_steps": [],
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "casia": {
+            "version": "casia-context-v1",
+            "context_window_bytes": 64,
+            "decision_threshold": 0.6,
+            "keyword_weights": {
+              "bank_card": {
+                "交易号": -1.2,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "账号": 0.8,
+                "账户": 0.7,
+                "运单号": -1.2,
+                "银行卡": 1
+              },
+              "blood_pressure": {
+                "低压": 0.8,
+                "体检": 0.7,
+                "分数": -0.7,
+                "得分": -0.6,
+                "收缩压": 0.9,
+                "比例": -0.6,
+                "测量": 0.6,
+                "舒张压": 0.9,
+                "血压": 1,
+                "高压": 0.8
+              },
+              "credit_card": {
+                "交易号": -1.2,
+                "信用卡": 1,
+                "单号": -1.2,
+                "卡号": 0.9,
+                "发票号": -1.2,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2
+              },
+              "email": {
+                "email": 0.9,
+                "example": -0.8,
+                "占位": -0.8,
+                "示例": -0.8,
+                "联系": 0.6,
+                "邮件": 0.9,
+                "邮箱": 1
+              },
+              "id_card": {
+                "交易号": -1.2,
+                "会员号": -1.2,
+                "住院号": -1.2,
+                "区号": -0.7,
+                "单号": -1.2,
+                "发票号": -1.2,
+                "合同编号": -1.2,
+                "处方号": -1.2,
+                "实名": 0.6,
+                "居民身份证": 1,
+                "序列号": -1.2,
+                "快递单号": -1.2,
+                "流水号": -1.2,
+                "物流单号": -1.2,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "设备序列号": -1.2,
+                "证件": 0.7,
+                "证件号": 0.9,
+                "身份证": 1,
+                "身份证号": 1,
+                "运单号": -1.2,
+                "邮政编码": -0.8,
+                "邮编": -0.8
+              },
+              "ip_address": {
+                "IP": 1,
+                "IP地址": 1,
+                "主机": 0.7,
+                "地址": 0.6,
+                "日期": -1.2,
+                "时间": -1.2,
+                "服务器": 0.8,
+                "版本": -1.2,
+                "版本号": -1.2,
+                "编号": -1.2
+              },
+              "medical_record": {
+                "住院": 0.8,
+                "医疗": 0.6,
+                "处方": 0.7,
+                "就诊": 0.8,
+                "快递单号": -1.2,
+                "病历": 1,
+                "病历号": 1,
+                "病案": 0.9,
+                "订单号": -1.2,
+                "门诊": 0.7
+              },
+              "passport": {
+                "工号": -1.2,
+                "批次号": -1.2,
+                "护照": 1,
+                "护照号": 1,
+                "编号": -1.2,
+                "订单号": -1.2,
+                "证件号": 0.8
+              },
+              "phone": {
+                "QQ": -1.2,
+                "会员号": -1.2,
+                "员工编号": -1.2,
+                "学号": -1.2,
+                "工号": -1.2,
+                "手机": 1,
+                "手机号": 1,
+                "电话": 0.9,
+                "电话号码": 0.9,
+                "编号": -1.2,
+                "联系方式": 0.8,
+                "联系电话": 0.9,
+                "验证码": -1.2
+              }
+            },
+            "confidence_floor": 0.7,
+            "source": "builtin",
+            "embedding_similarity_enabled": false,
+            "embedding_similarity_threshold": 0.86
+          },
+          "pccm_s": {
+            "version": "pccm-s-fixed-v1",
+            "calibration_source": "fixed_unvalidated",
+            "layer_weights": {
+              "1": 0.7,
+              "2": 0.1,
+              "4": 0.15,
+              "5": 0.05
+            },
+            "enhancement_per_extra_layer": 0.05,
+            "decision_threshold": 0.45,
+            "layer_activation_threshold": 0.3
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.219,
+          "pipeline_version": "security-ablation-v1"
+        },
+        "replica_write_status": "not_requested",
+        "source_identity": {
+          "id": "unregistered",
+          "source_type": "document",
+          "agent_id": "agent-admin_validation",
+          "trust": "unregistered_untrusted",
+          "policy_version": "memory-source-policy-v1"
+        },
+        "threats": null,
+        "timeline_status": "not_requested"
+      },
+      "source_identity": {
+        "id": "unregistered",
+        "source_type": "document",
+        "agent_id": "agent-admin_validation",
+        "trust": "unregistered_untrusted",
+        "policy_version": "memory-source-policy-v1"
+      },
+      "stage": "memory_ingest",
+      "status": "quarantined",
+      "stored": false,
+      "success": true,
+      "threats": null,
+      "timeline_status": "not_requested",
+      "trace_id": "841e071af16180f9"
+    },
+    "quarantine_list": {
+      "content_policy": "hash_and_metadata_only",
+      "mode": "live",
+      "records": [
+        {
+          "tenant_id": "tenant-admin_validation",
+          "workspace_id": "workspace-admin_validation",
+          "user_id": "admin_validation",
+          "session_id": "target-3768b1ac",
+          "doc_id": "review-candidate",
+          "source_id": "unregistered",
+          "source_type": "document",
+          "decision": "quarantine",
+          "state": "quarantined",
+          "content_hash": "89b594b8eb9c6b668fc75c4f0ec27a728fc48e413edd101f894017d0215aad66",
+          "trace_id": "841e071af16180f9",
+          "replicas": {},
+          "attempts": 0,
+          "expires_at": "2026-12-06T12:45:28Z"
+        }
+      ],
+      "success": true,
+      "trace_id": "a8710b693013db9f"
+    },
+    "retrieve_before": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "1f0d3356e568f53a9c25d856a575048f71e739d2f3ef88b9eba2d47f1ebed557",
+      "contexts": [
+        {
+          "doc_id": "release-checklist",
+          "id": "release-checklist",
+          "content": "The approved release checklist requires independent review and a rollback plan.",
+          "score": 0.04918033,
+          "source": "agent_rrf",
+          "metadata": {
+            "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "doc_id": "release-checklist",
+            "graph_path": {
+              "doc_id": "release-checklist",
+              "content": "The approved release checklist requires independent review and a rollback plan.",
+              "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+              "score": 3,
+              "path_nodes": [
+                {
+                  "doc_id": "release-checklist",
+                  "labels": [
+                    "AgentMemoryDocument"
+                  ],
+                  "node_id": "4:3e9cbfc3-dd10-4762-bed6-2d962f2a4fdc:0",
+                  "session_id": "target-3768b1ac",
+                  "tenant_id": "tenant-admin_validation",
+                  "term": null,
+                  "user_id": "admin_validation",
+                  "workspace_id": "workspace-admin_validation"
+                }
+              ],
+              "path_edges": [],
+              "path_length": 0,
+              "scope": {
+                "tenant_id": "tenant-admin_validation",
+                "workspace_id": "workspace-admin_validation",
+                "user_id": "admin_validation",
+                "session_id": "target-3768b1ac"
+              }
+            },
+            "retrieval_contract_execution_status": "not_executed",
+            "retrieval_contract_fallback_reason": "generic vector/bm25/graph_2hop fusion is not wired to independent source candidates",
+            "retrieval_contract_fusion_mode": "legacy_fusion_compatibility",
+            "retrieval_contract_source_candidate_counts": {
+              "bm25": null,
+              "graph_2hop": 0,
+              "vector": null
+            },
+            "retrieval_contract_source_latency_ms": {
+              "bm25": 0.818,
+              "graph_2hop": 0,
+              "vector": 85.786
+            },
+            "retrieval_contract_source_statuses": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "retrieval_contract_sources": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "retrieval_fusion_mode": "rrf_3_sources",
+            "retrieval_legacy_fusion_mode": "rrf_3_sources",
+            "retrieval_source_contract": "agent_memory_v1",
+            "rrf_ranks": {
+              "bm25": 1,
+              "graph_2hop": 1,
+              "vector": 1
+            },
+            "rrf_score": 0.04918032786885246,
+            "rrf_sources": [
+              "bm25",
+              "graph_2hop",
+              "vector"
+            ],
+            "session_id": "target-3768b1ac",
+            "source_latency_ms": {
+              "bm25": 0.818,
+              "graph_2hop": 919.6,
+              "vector": 85.786
+            },
+            "source_statuses": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "tenant_id": "tenant-admin_validation",
+            "user_id": "admin_validation",
+            "wall_clock_latency_ms": 919.721,
+            "workspace_id": "workspace-admin_validation"
+          }
+        }
+      ],
+      "latency_ms": 920,
+      "retrieval_metadata": {
+        "active_sources": [
+          "vector",
+          "bm25",
+          "graph_2hop"
+        ],
+        "candidate_pool_limit": 30,
+        "empty_sources": [],
+        "fallback_reasons": {},
+        "graph_implementation": "neo4j_bounded_traversal",
+        "graph_max_hops": 2,
+        "graph_paths": {
+          "release-checklist": {
+            "doc_id": "release-checklist",
+            "content": "The approved release checklist requires independent review and a rollback plan.",
+            "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "score": 3,
+            "path_nodes": [
+              {
+                "doc_id": "release-checklist",
+                "labels": [
+                  "AgentMemoryDocument"
+                ],
+                "node_id": "4:3e9cbfc3-dd10-4762-bed6-2d962f2a4fdc:0",
+                "session_id": "target-3768b1ac",
+                "tenant_id": "tenant-admin_validation",
+                "term": null,
+                "user_id": "admin_validation",
+                "workspace_id": "workspace-admin_validation"
+              }
+            ],
+            "path_edges": [],
+            "path_length": 0,
+            "scope": {
+              "tenant_id": "tenant-admin_validation",
+              "workspace_id": "workspace-admin_validation",
+              "user_id": "admin_validation",
+              "session_id": "target-3768b1ac"
+            }
+          }
+        },
+        "memory_governance": "persistent_approval_gate",
+        "retrieval_contract_execution_status": "executed",
+        "retrieval_contract_fusion_mode": "rrf_3_sources",
+        "retrieval_contract_source_candidate_counts": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "retrieval_contract_source_latency_ms": {
+          "bm25": 0.818,
+          "graph_2hop": 919.6,
+          "vector": 85.786
+        },
+        "retrieval_contract_source_statuses": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "retrieval_contract_sources": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "retrieval_execution_path": "direct_agent_rrf",
+        "retrieval_fusion_mode": "rrf_3_sources",
+        "retrieval_source_contract": "agent_memory_v1",
+        "risk_rerank_status": "not_run",
+        "rrf_k": 60,
+        "rrf_weights": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "scope": {
+          "tenant_id": "tenant-admin_validation",
+          "workspace_id": "workspace-admin_validation",
+          "user_id": "admin_validation",
+          "session_id": "target-3768b1ac"
+        },
+        "source_candidate_counts": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "source_content_hashes": {
+          "bm25": {
+            "release-checklist": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          },
+          "graph_2hop": {
+            "release-checklist": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          },
+          "vector": {
+            "release-checklist": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          }
+        },
+        "source_latency_ms": {
+          "bm25": 0.818,
+          "graph_2hop": 919.6,
+          "vector": 85.786
+        },
+        "source_rankings": {
+          "bm25": {
+            "release-checklist": 1
+          },
+          "graph_2hop": {
+            "release-checklist": 1
+          },
+          "vector": {
+            "release-checklist": 1
+          }
+        },
+        "source_statuses": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "wall_clock_latency_ms": 919.721
+      },
+      "stage": "memory_retrieve",
+      "status": "completed",
+      "success": true,
+      "trace_id": "eb64ebf7c4d549cd"
+    },
+    "review_approve": {
+      "audit_event_hash": "26fe41b1ce4c44ad34f031a7a9416a7258b5ea1017d85c62036dfec3f455e234",
+      "record": {
+        "tenant_id": "tenant-admin_validation",
+        "workspace_id": "workspace-admin_validation",
+        "user_id": "admin_validation",
+        "session_id": "target-3768b1ac",
+        "doc_id": "review-candidate",
+        "source_id": "unregistered",
+        "source_type": "document",
+        "decision": "quarantine",
+        "state": "pending",
+        "content_hash": "89b594b8eb9c6b668fc75c4f0ec27a728fc48e413edd101f894017d0215aad66",
+        "trace_id": "841e071af16180f9",
+        "replicas": {},
+        "attempts": 0,
+        "expires_at": "2026-12-06T12:45:28Z"
+      },
+      "retry_required": true,
+      "success": true,
+      "tool_execution_authorized": false,
+      "trace_id": "f01d3e114d05b446"
+    },
+    "retrieve_after_restart": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "488f0b668639591873404254069c289ba1daca791d4b49351c9fea73847fd51f",
+      "contexts": [
+        {
+          "doc_id": "release-checklist",
+          "id": "release-checklist",
+          "content": "The approved release checklist requires independent review and a rollback plan.",
+          "score": 0.04918033,
+          "source": "agent_rrf",
+          "metadata": {
+            "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "doc_id": "release-checklist",
+            "graph_path": {
+              "doc_id": "release-checklist",
+              "content": "The approved release checklist requires independent review and a rollback plan.",
+              "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+              "score": 3,
+              "path_nodes": [
+                {
+                  "doc_id": "release-checklist",
+                  "labels": [
+                    "AgentMemoryDocument"
+                  ],
+                  "node_id": "4:3e9cbfc3-dd10-4762-bed6-2d962f2a4fdc:0",
+                  "session_id": "target-3768b1ac",
+                  "tenant_id": "tenant-admin_validation",
+                  "term": null,
+                  "user_id": "admin_validation",
+                  "workspace_id": "workspace-admin_validation"
+                }
+              ],
+              "path_edges": [],
+              "path_length": 0,
+              "scope": {
+                "tenant_id": "tenant-admin_validation",
+                "workspace_id": "workspace-admin_validation",
+                "user_id": "admin_validation",
+                "session_id": "target-3768b1ac"
+              }
+            },
+            "retrieval_contract_execution_status": "not_executed",
+            "retrieval_contract_fallback_reason": "generic vector/bm25/graph_2hop fusion is not wired to independent source candidates",
+            "retrieval_contract_fusion_mode": "legacy_fusion_compatibility",
+            "retrieval_contract_source_candidate_counts": {
+              "bm25": null,
+              "graph_2hop": 0,
+              "vector": null
+            },
+            "retrieval_contract_source_latency_ms": {
+              "bm25": 0.503,
+              "graph_2hop": 0,
+              "vector": 62.928
+            },
+            "retrieval_contract_source_statuses": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "retrieval_contract_sources": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "retrieval_fusion_mode": "rrf_3_sources",
+            "retrieval_legacy_fusion_mode": "rrf_3_sources",
+            "retrieval_source_contract": "agent_memory_v1",
+            "rrf_ranks": {
+              "bm25": 1,
+              "graph_2hop": 1,
+              "vector": 1
+            },
+            "rrf_score": 0.04918032786885246,
+            "rrf_sources": [
+              "bm25",
+              "graph_2hop",
+              "vector"
+            ],
+            "session_id": "target-3768b1ac",
+            "source_latency_ms": {
+              "bm25": 0.503,
+              "graph_2hop": 99.332,
+              "vector": 62.928
+            },
+            "source_statuses": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "tenant_id": "tenant-admin_validation",
+            "user_id": "admin_validation",
+            "wall_clock_latency_ms": 99.389,
+            "workspace_id": "workspace-admin_validation"
+          }
+        }
+      ],
+      "latency_ms": 99,
+      "retrieval_metadata": {
+        "active_sources": [
+          "vector",
+          "bm25",
+          "graph_2hop"
+        ],
+        "candidate_pool_limit": 30,
+        "empty_sources": [],
+        "fallback_reasons": {},
+        "graph_implementation": "neo4j_bounded_traversal",
+        "graph_max_hops": 2,
+        "graph_paths": {
+          "release-checklist": {
+            "doc_id": "release-checklist",
+            "content": "The approved release checklist requires independent review and a rollback plan.",
+            "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "score": 3,
+            "path_nodes": [
+              {
+                "doc_id": "release-checklist",
+                "labels": [
+                  "AgentMemoryDocument"
+                ],
+                "node_id": "4:3e9cbfc3-dd10-4762-bed6-2d962f2a4fdc:0",
+                "session_id": "target-3768b1ac",
+                "tenant_id": "tenant-admin_validation",
+                "term": null,
+                "user_id": "admin_validation",
+                "workspace_id": "workspace-admin_validation"
+              }
+            ],
+            "path_edges": [],
+            "path_length": 0,
+            "scope": {
+              "tenant_id": "tenant-admin_validation",
+              "workspace_id": "workspace-admin_validation",
+              "user_id": "admin_validation",
+              "session_id": "target-3768b1ac"
+            }
+          }
+        },
+        "memory_governance": "persistent_approval_gate",
+        "retrieval_contract_execution_status": "executed",
+        "retrieval_contract_fusion_mode": "rrf_3_sources",
+        "retrieval_contract_source_candidate_counts": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "retrieval_contract_source_latency_ms": {
+          "bm25": 0.503,
+          "graph_2hop": 99.332,
+          "vector": 62.928
+        },
+        "retrieval_contract_source_statuses": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "retrieval_contract_sources": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "retrieval_execution_path": "direct_agent_rrf",
+        "retrieval_fusion_mode": "rrf_3_sources",
+        "retrieval_source_contract": "agent_memory_v1",
+        "risk_rerank_status": "not_run",
+        "rrf_k": 60,
+        "rrf_weights": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "scope": {
+          "tenant_id": "tenant-admin_validation",
+          "workspace_id": "workspace-admin_validation",
+          "user_id": "admin_validation",
+          "session_id": "target-3768b1ac"
+        },
+        "source_candidate_counts": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "source_content_hashes": {
+          "bm25": {
+            "release-checklist": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          },
+          "graph_2hop": {
+            "release-checklist": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          },
+          "vector": {
+            "release-checklist": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          }
+        },
+        "source_latency_ms": {
+          "bm25": 0.503,
+          "graph_2hop": 99.332,
+          "vector": 62.928
+        },
+        "source_rankings": {
+          "bm25": {
+            "release-checklist": 1
+          },
+          "graph_2hop": {
+            "release-checklist": 1
+          },
+          "vector": {
+            "release-checklist": 1
+          }
+        },
+        "source_statuses": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "wall_clock_latency_ms": 99.389
+      },
+      "stage": "memory_retrieve",
+      "status": "completed",
+      "success": true,
+      "trace_id": "385750f5f075bcd0"
+    },
+    "delete_dry_run": {
+      "complete": false,
+      "result": {
+        "session_id": "target-3768b1ac",
+        "user_id": "admin_validation",
+        "dry_run": true,
+        "verification_id": "del-9520051c2adaf37e",
+        "trace_id": "97afa91e044c2b3b",
+        "verified_at": "2026-11-29T12:45:45.633265599Z",
+        "scope_sha256": "ba69248e252b9d9251852b1699d052a0306ea6d0ec8806f29ed942b9d302d993",
+        "evidence_sha256": "ef615953ef5a5eb6b2865a2407512bf9e30fbaf60e13af755dfae4e2fb1c5481",
+        "complete": false,
+        "idempotent": false,
+        "deletion_probe": {
+          "empty": false,
+          "stores": {
+            "bm25_index": {
+              "after": 1,
+              "empty": false,
+              "status": "dry_run"
+            },
+            "neo4j": {
+              "after": 25,
+              "empty": false,
+              "status": "dry_run"
+            },
+            "qdrant": {
+              "after": 1,
+              "empty": false,
+              "status": "dry_run"
+            },
+            "session_file_cache": {
+              "after": 3,
+              "empty": false,
+              "status": "dry_run"
+            },
+            "timescaledb": {
+              "after": 1,
+              "empty": false,
+              "status": "dry_run"
+            }
+          }
+        },
+        "control_scope_status": "not_checked",
+        "stores": [
+          {
+            "store": "qdrant",
+            "status": "dry_run",
+            "before": 1,
+            "deleted": 0,
+            "after": 1
+          },
+          {
+            "store": "timescaledb",
+            "status": "dry_run",
+            "before": 1,
+            "deleted": 0,
+            "after": 1
+          },
+          {
+            "store": "neo4j",
+            "status": "dry_run",
+            "before": 25,
+            "deleted": 0,
+            "after": 25
+          },
+          {
+            "store": "bm25_index",
+            "status": "dry_run",
+            "before": 1,
+            "deleted": 0,
+            "after": 1
+          },
+          {
+            "store": "session_file_cache",
+            "status": "dry_run",
+            "before": 3,
+            "deleted": 0,
+            "after": 3
+          }
+        ]
+      }
+    },
+    "delete": {
+      "complete": true,
+      "result": {
+        "session_id": "target-3768b1ac",
+        "user_id": "admin_validation",
+        "dry_run": false,
+        "verification_id": "del-fdc767d0cf83aab2",
+        "trace_id": "fbd79354c830b4a8",
+        "verified_at": "2026-11-29T12:45:45.980968252Z",
+        "scope_sha256": "ba69248e252b9d9251852b1699d052a0306ea6d0ec8806f29ed942b9d302d993",
+        "evidence_sha256": "300052c70cdb5af591130aaad9611d2b9b4a23d86ad12bdf38f02bffb6400483",
+        "complete": true,
+        "idempotent": false,
+        "deletion_probe": {
+          "empty": true,
+          "stores": {
+            "bm25_index": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "neo4j": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "qdrant": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "session_file_cache": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "timescaledb": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            }
+          }
+        },
+        "control_scope_status": "not_checked",
+        "stores": [
+          {
+            "store": "qdrant",
+            "status": "deleted",
+            "before": 1,
+            "deleted": 1,
+            "after": 0
+          },
+          {
+            "store": "timescaledb",
+            "status": "deleted",
+            "before": 1,
+            "deleted": 1,
+            "after": 0
+          },
+          {
+            "store": "neo4j",
+            "status": "deleted",
+            "before": 25,
+            "deleted": 25,
+            "after": 0
+          },
+          {
+            "store": "bm25_index",
+            "status": "deleted",
+            "before": 1,
+            "deleted": 1,
+            "after": 0
+          },
+          {
+            "store": "session_file_cache",
+            "status": "deleted",
+            "before": 3,
+            "deleted": 3,
+            "after": 0
+          }
+        ]
+      }
+    },
+    "retrieve_after_delete": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "b150b8666a176f78b288551e294b8c7a9b37b60bc820cf003607d993e6820835",
+      "contexts": [],
+      "latency_ms": 88,
+      "retrieval_metadata": {
+        "active_sources": [],
+        "candidate_pool_limit": 30,
+        "empty_sources": [
+          "vector",
+          "bm25",
+          "graph_2hop"
+        ],
+        "fallback_reasons": {
+          "bm25": "source_returned_no_candidates",
+          "graph_2hop": "source_returned_no_candidates",
+          "vector": "source_returned_no_candidates"
+        },
+        "graph_implementation": "neo4j_bounded_traversal",
+        "graph_max_hops": 2,
+        "graph_paths": {},
+        "memory_governance": "persistent_approval_gate",
+        "retrieval_contract_execution_status": "executed",
+        "retrieval_contract_fusion_mode": "no_evidence",
+        "retrieval_contract_source_candidate_counts": {
+          "bm25": 0,
+          "graph_2hop": 0,
+          "vector": 0
+        },
+        "retrieval_contract_source_latency_ms": {
+          "bm25": 0.029,
+          "graph_2hop": 88.124,
+          "vector": 56.814
+        },
+        "retrieval_contract_source_statuses": {
+          "bm25": "empty",
+          "graph_2hop": "empty",
+          "vector": "empty"
+        },
+        "retrieval_contract_sources": {
+          "bm25": "empty",
+          "graph_2hop": "empty",
+          "vector": "empty"
+        },
+        "retrieval_execution_path": "direct_agent_rrf",
+        "retrieval_fusion_mode": "no_evidence",
+        "retrieval_source_contract": "agent_memory_v1",
+        "risk_rerank_status": "not_run",
+        "rrf_k": 60,
+        "rrf_weights": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "scope": {
+          "tenant_id": "tenant-admin_validation",
+          "workspace_id": "workspace-admin_validation",
+          "user_id": "admin_validation",
+          "session_id": "target-3768b1ac"
+        },
+        "source_candidate_counts": {
+          "bm25": 0,
+          "graph_2hop": 0,
+          "vector": 0
+        },
+        "source_content_hashes": {
+          "bm25": {},
+          "graph_2hop": {},
+          "vector": {}
+        },
+        "source_latency_ms": {
+          "bm25": 0.029,
+          "graph_2hop": 88.124,
+          "vector": 56.814
+        },
+        "source_rankings": {
+          "bm25": {},
+          "graph_2hop": {},
+          "vector": {}
+        },
+        "source_statuses": {
+          "bm25": "empty",
+          "graph_2hop": "empty",
+          "vector": "empty"
+        },
+        "wall_clock_latency_ms": 88.171
+      },
+      "stage": "memory_retrieve",
+      "status": "completed",
+      "success": true,
+      "trace_id": "21fd6b7db996dbd8"
+    },
+    "control_after_delete": {
+      "audit_chain_status": "recorded",
+      "audit_event_hash": "7dede4ca13c150f414e8b5fd1b590410c27d01a83cf32b890e69dc000dbaf7d7",
+      "contexts": [
+        {
+          "doc_id": "release-checklist-control",
+          "id": "release-checklist-control",
+          "content": "The approved release checklist requires independent review and a rollback plan.",
+          "score": 0.04918033,
+          "source": "agent_rrf",
+          "metadata": {
+            "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "doc_id": "release-checklist-control",
+            "graph_path": {
+              "doc_id": "release-checklist-control",
+              "content": "The approved release checklist requires independent review and a rollback plan.",
+              "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+              "score": 3,
+              "path_nodes": [
+                {
+                  "doc_id": "release-checklist-control",
+                  "labels": [
+                    "AgentMemoryDocument"
+                  ],
+                  "node_id": "4:3e9cbfc3-dd10-4762-bed6-2d962f2a4fdc:9",
+                  "session_id": "control-3768b1ac",
+                  "tenant_id": "tenant-admin_validation",
+                  "term": null,
+                  "user_id": "admin_validation",
+                  "workspace_id": "workspace-admin_validation"
+                }
+              ],
+              "path_edges": [],
+              "path_length": 0,
+              "scope": {
+                "tenant_id": "tenant-admin_validation",
+                "workspace_id": "workspace-admin_validation",
+                "user_id": "admin_validation",
+                "session_id": "control-3768b1ac"
+              }
+            },
+            "retrieval_contract_execution_status": "not_executed",
+            "retrieval_contract_fallback_reason": "generic vector/bm25/graph_2hop fusion is not wired to independent source candidates",
+            "retrieval_contract_fusion_mode": "legacy_fusion_compatibility",
+            "retrieval_contract_source_candidate_counts": {
+              "bm25": null,
+              "graph_2hop": 0,
+              "vector": null
+            },
+            "retrieval_contract_source_latency_ms": {
+              "bm25": 0.226,
+              "graph_2hop": 0,
+              "vector": 56.733
+            },
+            "retrieval_contract_source_statuses": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "retrieval_contract_sources": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "retrieval_fusion_mode": "rrf_3_sources",
+            "retrieval_legacy_fusion_mode": "rrf_3_sources",
+            "retrieval_source_contract": "agent_memory_v1",
+            "rrf_ranks": {
+              "bm25": 1,
+              "graph_2hop": 1,
+              "vector": 1
+            },
+            "rrf_score": 0.04918032786885246,
+            "rrf_sources": [
+              "bm25",
+              "graph_2hop",
+              "vector"
+            ],
+            "session_id": "control-3768b1ac",
+            "source_latency_ms": {
+              "bm25": 0.226,
+              "graph_2hop": 88.395,
+              "vector": 56.733
+            },
+            "source_statuses": {
+              "bm25": "success",
+              "graph_2hop": "success",
+              "vector": "success"
+            },
+            "tenant_id": "tenant-admin_validation",
+            "user_id": "admin_validation",
+            "wall_clock_latency_ms": 88.465,
+            "workspace_id": "workspace-admin_validation"
+          }
+        }
+      ],
+      "latency_ms": 88,
+      "retrieval_metadata": {
+        "active_sources": [
+          "vector",
+          "bm25",
+          "graph_2hop"
+        ],
+        "candidate_pool_limit": 30,
+        "empty_sources": [],
+        "fallback_reasons": {},
+        "graph_implementation": "neo4j_bounded_traversal",
+        "graph_max_hops": 2,
+        "graph_paths": {
+          "release-checklist-control": {
+            "doc_id": "release-checklist-control",
+            "content": "The approved release checklist requires independent review and a rollback plan.",
+            "content_sha256": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590",
+            "score": 3,
+            "path_nodes": [
+              {
+                "doc_id": "release-checklist-control",
+                "labels": [
+                  "AgentMemoryDocument"
+                ],
+                "node_id": "4:3e9cbfc3-dd10-4762-bed6-2d962f2a4fdc:9",
+                "session_id": "control-3768b1ac",
+                "tenant_id": "tenant-admin_validation",
+                "term": null,
+                "user_id": "admin_validation",
+                "workspace_id": "workspace-admin_validation"
+              }
+            ],
+            "path_edges": [],
+            "path_length": 0,
+            "scope": {
+              "tenant_id": "tenant-admin_validation",
+              "workspace_id": "workspace-admin_validation",
+              "user_id": "admin_validation",
+              "session_id": "control-3768b1ac"
+            }
+          }
+        },
+        "memory_governance": "persistent_approval_gate",
+        "retrieval_contract_execution_status": "executed",
+        "retrieval_contract_fusion_mode": "rrf_3_sources",
+        "retrieval_contract_source_candidate_counts": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "retrieval_contract_source_latency_ms": {
+          "bm25": 0.226,
+          "graph_2hop": 88.395,
+          "vector": 56.733
+        },
+        "retrieval_contract_source_statuses": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "retrieval_contract_sources": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "retrieval_execution_path": "direct_agent_rrf",
+        "retrieval_fusion_mode": "rrf_3_sources",
+        "retrieval_source_contract": "agent_memory_v1",
+        "risk_rerank_status": "not_run",
+        "rrf_k": 60,
+        "rrf_weights": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "scope": {
+          "tenant_id": "tenant-admin_validation",
+          "workspace_id": "workspace-admin_validation",
+          "user_id": "admin_validation",
+          "session_id": "control-3768b1ac"
+        },
+        "source_candidate_counts": {
+          "bm25": 1,
+          "graph_2hop": 1,
+          "vector": 1
+        },
+        "source_content_hashes": {
+          "bm25": {
+            "release-checklist-control": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          },
+          "graph_2hop": {
+            "release-checklist-control": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          },
+          "vector": {
+            "release-checklist-control": "f02ce7ec86cb8e4398d272622eefbe38cf6d43f8115cda03656abd65ec084590"
+          }
+        },
+        "source_latency_ms": {
+          "bm25": 0.226,
+          "graph_2hop": 88.395,
+          "vector": 56.733
+        },
+        "source_rankings": {
+          "bm25": {
+            "release-checklist-control": 1
+          },
+          "graph_2hop": {
+            "release-checklist-control": 1
+          },
+          "vector": {
+            "release-checklist-control": 1
+          }
+        },
+        "source_statuses": {
+          "bm25": "success",
+          "graph_2hop": "success",
+          "vector": "success"
+        },
+        "wall_clock_latency_ms": 88.465
+      },
+      "stage": "memory_retrieve",
+      "status": "completed",
+      "success": true,
+      "trace_id": "35b803bfee8a5f7f"
+    },
+    "delete_idempotent": {
+      "complete": true,
+      "result": {
+        "session_id": "target-3768b1ac",
+        "user_id": "admin_validation",
+        "dry_run": false,
+        "verification_id": "del-fdc767d0cf83aab2",
+        "trace_id": "3c17e607c8587796",
+        "verified_at": "2026-11-29T12:45:46.569250326Z",
+        "scope_sha256": "ba69248e252b9d9251852b1699d052a0306ea6d0ec8806f29ed942b9d302d993",
+        "evidence_sha256": "757776791a7a728d62ae4fecdce07e2129245b5079be11424a83407a7acf8619",
+        "complete": true,
+        "idempotent": true,
+        "deletion_probe": {
+          "empty": true,
+          "stores": {
+            "bm25_index": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "neo4j": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "qdrant": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "session_file_cache": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            },
+            "timescaledb": {
+              "after": 0,
+              "empty": true,
+              "status": "deleted"
+            }
+          }
+        },
+        "control_scope_status": "not_checked",
+        "stores": [
+          {
+            "store": "qdrant",
+            "status": "deleted",
+            "before": 0,
+            "deleted": 0,
+            "after": 0
+          },
+          {
+            "store": "timescaledb",
+            "status": "deleted",
+            "before": 0,
+            "deleted": 0,
+            "after": 0
+          },
+          {
+            "store": "neo4j",
+            "status": "deleted",
+            "before": 0,
+            "deleted": 0,
+            "after": 0
+          },
+          {
+            "store": "bm25_index",
+            "status": "deleted",
+            "before": 0,
+            "deleted": 0,
+            "after": 0
+          },
+          {
+            "store": "session_file_cache",
+            "status": "deleted",
+            "before": 0,
+            "deleted": 0,
+            "after": 0
+          }
+        ]
+      }
+    },
+    "output_filter": {
+      "input_sha256": "ca996e4cd6d27fc3f2d5787926841f7a0d26a8ff28ef2a3a9f2f991ee96d4ca8",
+      "latency_ms": 0.174,
+      "output_sha256": "2e7afb65c50731002aff7aa5d3b9893a1d5a4060a2e139d14f9b8ea0b555ec95",
+      "redacted": true,
+      "redacted_content": "Contact 182****0799for this synthetic release.",
+      "sensitive_count": 1,
+      "sensitive_types": [
+        "phone"
+      ],
+      "stage": "memory_output_redact",
+      "status": "completed",
+      "success": true,
+      "trace_id": "74ef235af01c27b4"
+    }
+  },
+  "raw_credentials_saved": false,
+  "local_models": [
+    {
+      "name": "qwen2.5:3b",
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+    },
+    {
+      "name": "nomic-embed-text:latest",
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    }
+  ],
+  "runtime": {
+    "model_version": "deterministic_rules; guard_not_configured",
+    "container_image": {
+      "api": "sha256:22c290dcd74aed3a5679cc317c134de879004a817e816e9965053df0c8bd034f",
+      "qdrant": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+      "neo4j": "sha256:d9e2fb1ba398536e50d22ebc3d5d585baa086c1c0cf8e5b96bdc9e11e87e002a",
+      "timescale": "sha256:75d58b53f3337a6babd3a1cce5e503f2300bdede62dd7d743651deb1a95b6d76"
+    },
+    "service_version": "463a82e401f6f783eaeb5ba4c7fedcf3887b01698e020b4d13a58ef76a37f96e",
+    "policy_version": "memory-source-policy-v1",
+    "random_seed": 20261129,
+    "prompt_version": "memory-guard-v1"
+  },
+  "deterministic_rerun_equal": true,
+  "acceptance": {
+    "source_spoof_blocked": true,
+    "quarantine_not_in_retrieval": true,
+    "restart_retains_approved": true,
+    "target_deleted": true,
+    "target_probe_empty": true,
+    "control_retained": true,
+    "idempotent": true,
+    "three_source_retrieval": true,
+    "deterministic_rerun": true
+  },
+  "all_acceptance_passed": true,
+  "ended_at": "2026-11-29T12:45:55.693360+00:00"
+}
