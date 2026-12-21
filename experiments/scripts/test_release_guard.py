@@ -27,6 +27,7 @@ class ReleaseGuardTests(unittest.TestCase):
             "web/js/caregiver-trusted-workflow.js",
             "web/js/auth-security-override.js",
             "web/memory_governance.html",
+            "web/agent_gateway.html",
             "web/js/memory-governance.js",
             "sdk/python/memory_security_client.py",
             "examples/knowledge_assistant/main.py",

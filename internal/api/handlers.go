@@ -16,6 +16,7 @@ import (
 
 	"github.com/contextkeeper/service/internal/agent"
 	"github.com/contextkeeper/service/internal/config"
+	"github.com/contextkeeper/service/internal/gateway"
 	"github.com/contextkeeper/service/internal/memoryledger"
 	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/models"
@@ -83,6 +84,7 @@ type Handler struct {
 	memoryGuard             *security.MemoryGuard
 	memoryWorkerCancel      context.CancelFunc
 	memoryWorkerDone        chan struct{}
+	agentGateway            *gateway.Gateway
 }
 
 // GetBatchEmbeddingHandler 获取批量embedding处理器
@@ -128,6 +130,11 @@ func NewHandler(contextService *services.LLMDrivenContextService, vectorService 
 		securityService:         securityService, // 🔥 新增：安全服务
 		asrProvider:             audio.NewEnvASRProvider(),
 		startTime:               time.Now(),
+	}
+	if agentGateway, err := gateway.NewFromEnv(); err == nil {
+		h.agentGateway = agentGateway
+	} else {
+		log.Printf("[AgentGateway] initialization unavailable: %v", err)
 	}
 	if cfg != nil && strings.TrimSpace(cfg.StoragePath) != "" {
 		if chain, err := services.NewAuditChain(filepath.Join(cfg.StoragePath, "audit", "events.jsonl")); err == nil {

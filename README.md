@@ -8,6 +8,20 @@
 
 仓库保留了历史护理页面、字段和接口作为 `legacy` 兼容层，用于回归测试和验证数据，不代表公开产品背景，也不进入比赛主导航。
 
+## 企业 Agent 治理网关
+
+项目可以部署在 GPT、Claude、DeepSeek 或 Ollama 等模型前面。模型权重不需要进入本项目，也不能由浏览器直接选择供应商。企业应用统一调用受 JWT 保护的网关：
+
+```text
+员工/Agent → 忆安 Gateway → 来源/租户校验 → 记忆投毒检测 → 输入脱敏
+           → 服务端模型白名单 → OpenAI 兼容 / Anthropic / Ollama
+           → 输出脱敏 → 工具意图审批 → trace 与审计哈希链
+```
+
+接口为 `GET /api/v1/gateway/status` 和 `POST /api/v1/gateway/chat/completions`。供应商密钥、地址和允许的模型名只放服务端环境变量；例如可以把部署方实际可用的 `gpt-6.3` 或 `claude-fable` 填入对应 allowlist，但仓库不宣称这些型号一定已公开或可用。网关默认关闭，未配置供应商时会明确返回 `gateway_disabled`，不会伪造回复。
+
+该网关负责治理请求和证据，不承诺读取第三方模型内部上下文、修改模型参数或阻止供应商侧日志保留。企业还应在供应商控制台配置数据保留、区域、合同和密钥权限策略。
+
 ## 快速启动
 
 要求：Docker Desktop、Docker Compose、Go 1.25（仅源码开发需要）。

@@ -451,6 +451,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 		// process. No standalone demo listener is part of the runtime path.
 		handler.RegisterCompetitionCapabilityRoutes(protected)
 		handler.RegisterMemorySecurityRoutes(protected)
+		handler.RegisterAgentGatewayRoutes(protected)
 		handler.RegisterCompetitionMultimodalRoutes(protected)
 		handler.RegisterAuditTraceRoutes(protected)
 		protected.GET("/v1/evidence/summary", handler.HandleCompetitionEvidenceSummary)
@@ -462,6 +463,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 	log.Printf("   - 安全检测路由: /api/security/*")
 	log.Printf("   - Session管理路由: /api/sessions, /api/users/:userId/sessions")
 	log.Printf("   - 角色路由: /api/dashboard, /api/alerts, /api/recommendations")
+	log.Printf("   - 企业 Agent 治理网关: /api/v1/gateway/status, /api/v1/gateway/chat/completions")
 
 	log.Println("[Routes] Registering causal reasoning and unlearning routes")
 	if err := registerAdvancedRoutes(protected, handler, cfg); err != nil {

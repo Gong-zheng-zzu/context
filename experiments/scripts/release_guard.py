@@ -27,6 +27,7 @@ ACTIVE_PREFIXES = (
     "web/competition_console",
     "web/competition_portal",
     "web/memory_governance.html",
+    "web/agent_gateway.html",
     "web/js/memory-governance.js",
     "sdk/python/memory_security_client.py",
     "examples/knowledge_assistant/",
