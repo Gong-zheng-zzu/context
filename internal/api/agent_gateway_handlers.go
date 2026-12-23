@@ -22,6 +22,11 @@ func (h *Handler) RegisterAgentGatewayRoutes(group *gin.RouterGroup) {
 	group.POST("/v1/tools/intents/:intent_id/reject", h.HandleToolIntentReject)
 	group.POST("/v1/tools/intents/:intent_id/execute", h.HandleToolIntentExecute)
 	group.GET("/v1/tools/intents/:intent_id/audit", h.HandleToolIntentAudit)
+	group.POST("/v1/policies/evaluate", h.HandlePolicyEvaluate)
+	group.POST("/v1/agents/register", h.HandleAgentRegister)
+	group.GET("/v1/agents", h.HandleAgentList)
+	group.POST("/v1/behavior/events", h.HandleBehaviorEvent)
+	group.GET("/v1/behavior/sessions/:session_id", h.HandleBehaviorProfile)
 }
 
 func (h *Handler) HandleAgentGatewayStatus(c *gin.Context) {

@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/contextkeeper/service/internal/agent"
@@ -86,6 +87,10 @@ type Handler struct {
 	memoryWorkerDone        chan struct{}
 	agentGateway            *gateway.Gateway
 	toolApprovals           *gateway.ToolApprovalService
+	permissionEngine        *gateway.PermissionEngine
+	behaviorTracker         *gateway.BehaviorTracker
+	agentRegistryMu         sync.Mutex
+	agentRegistry           map[string]AgentRegistration
 }
 
 // GetBatchEmbeddingHandler 获取批量embedding处理器
@@ -138,6 +143,12 @@ func NewHandler(contextService *services.LLMDrivenContextService, vectorService 
 		log.Printf("[AgentGateway] initialization unavailable: %v", err)
 	}
 	h.toolApprovals = gateway.NewToolApprovalServiceFromEnv()
+	if h.toolApprovals != nil && h.agentGateway != nil && h.agentGateway.Proxy() != nil {
+		h.toolApprovals.SetCredentialProxy(h.agentGateway.Proxy())
+	}
+	h.behaviorTracker = gateway.NewBehaviorTracker()
+	h.permissionEngine = gateway.NewPermissionEngine(nil, h.behaviorTracker)
+	h.agentRegistry = map[string]AgentRegistration{}
 	if cfg != nil && strings.TrimSpace(cfg.StoragePath) != "" {
 		if chain, err := services.NewAuditChain(filepath.Join(cfg.StoragePath, "audit", "events.jsonl")); err == nil {
 			h.auditChain = chain
