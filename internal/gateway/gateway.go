@@ -42,13 +42,17 @@ type Config struct {
 	Timeout         time.Duration
 	Providers       map[string]ProviderConfig
 	AllowedTools    map[string]struct{}
+	SemanticMasking bool
 }
 
 type Gateway struct {
 	config   Config
 	client   *http.Client
 	detector *security.Detector
+	proxy    *CredentialProxy
 }
+
+func (g *Gateway) Proxy() *CredentialProxy { return g.proxy }
 
 func New(config Config, client *http.Client) (*Gateway, error) {
 	if config.MaxMessageBytes <= 0 || config.MaxMessageBytes > 1<<20 {
@@ -83,7 +87,7 @@ func New(config Config, client *http.Client) (*Gateway, error) {
 	if client == nil {
 		client = &http.Client{Timeout: config.Timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	}
-	return &Gateway{config: config, client: client, detector: security.NewDetector()}, nil
+	return &Gateway{config: config, client: client, detector: security.NewDetector(), proxy: NewCredentialProxy()}, nil
 }
 
 func NewFromEnv() (*Gateway, error) {
@@ -94,6 +98,7 @@ func NewFromEnv() (*Gateway, error) {
 		Timeout:         getDurationEnv("AGENT_GATEWAY_TIMEOUT", 60*time.Second),
 		Providers:       map[string]ProviderConfig{},
 		AllowedTools:    parseCSVSet(os.Getenv("AGENT_GATEWAY_ALLOWED_TOOLS")),
+		SemanticMasking: getBoolEnv("AGENT_GATEWAY_SEMANTIC_MASKING", true),
 	}
 	addProvider(&config, "openai", "openai_compatible", os.Getenv("OPENAI_BASE_URL"), os.Getenv("OPENAI_API_KEY"), os.Getenv("AGENT_GATEWAY_OPENAI_MODELS"))
 	addProvider(&config, "anthropic", "anthropic", os.Getenv("ANTHROPIC_BASE_URL"), os.Getenv("ANTHROPIC_API_KEY"), os.Getenv("AGENT_GATEWAY_ANTHROPIC_MODELS"))
@@ -209,7 +214,7 @@ func (g *Gateway) Complete(ctx context.Context, req ChatRequest) (ChatResponse, 
 		response.LatencyMS = elapsed(started)
 		return response, ErrThreatBlocked
 	}
-	redactedMessages, sensitiveTypes, redacted := g.redactMessages(req.Messages)
+	redactedMessages, sensitiveTypes, redacted := g.maskMessages(req.SessionID, req.Messages)
 	response.Redacted, response.SensitiveTypes = redacted, sensitiveTypes
 	content, toolCalls, requestID, err := g.callProvider(ctx, provider, model, redactedMessages, req)
 	if err != nil {
@@ -224,8 +229,13 @@ func (g *Gateway) Complete(ctx context.Context, req ChatRequest) (ChatResponse, 
 		response.SensitiveTypes = mergeTypes(response.SensitiveTypes, outputTypes)
 	}
 	response.Decision, response.Success, response.Content, response.ToolCalls = "allow", true, output, toolCalls
-	for _, tool := range req.Tools {
-		response.ToolCalls = append(response.ToolCalls, ToolCall{Name: tool.Name, ApprovalRequired: true, Executed: false})
+	for _, call := range response.ToolCalls {
+		call.ApprovalRequired, call.Executed = true, false
+	}
+	if len(response.ToolCalls) == 0 {
+		for _, tool := range req.Tools {
+			response.ToolCalls = append(response.ToolCalls, ToolCall{Name: tool.Name, Origin: "declared_tool", ApprovalRequired: true, Executed: false})
+		}
 	}
 	response.ToolApprovalNeeded = len(response.ToolCalls) > 0
 	response.UpstreamRequestID = requestID
@@ -258,6 +268,36 @@ func (g *Gateway) selectProvider(name, model string) (ProviderConfig, string, er
 		return ProviderConfig{}, "", ErrProviderNotAllowed
 	}
 	return p, model, nil
+}
+
+// maskMessages masks sensitive values before they enter the model context. With
+// semantic masking enabled, values become session-stable placeholders so the
+// agent can still reason and emit tool intents referencing them.
+func (g *Gateway) maskMessages(sessionID string, messages []Message) ([]Message, []string, bool) {
+	if !g.config.SemanticMasking || g.proxy == nil {
+		return g.redactMessages(messages)
+	}
+	result := make([]Message, len(messages))
+	types := []string{}
+	changed := false
+	seen := map[string]struct{}{}
+	for i, message := range messages {
+		result[i] = message
+		masked, secretTypes := g.proxy.MaskSecrets(sessionID, message.Content)
+		redacted, infos := g.detector.DetectAndRedact(masked)
+		result[i].Content = redacted
+		if redacted != message.Content || len(secretTypes) > 0 {
+			changed = true
+		}
+		for _, name := range secretTypes {
+			if _, ok := seen[name]; !ok {
+				seen[name] = struct{}{}
+				types = append(types, name)
+			}
+		}
+		types = mergeTypes(types, infos)
+	}
+	return result, types, changed
 }
 
 func (g *Gateway) redactMessages(messages []Message) ([]Message, []string, bool) {
@@ -357,42 +397,104 @@ func sha256Hex(value string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+type openAIToolFunction struct {
+	Name        string                 `json:"name"`
+	Description string                 `json:"description,omitempty"`
+	Parameters  map[string]interface{} `json:"parameters"`
+}
+
+type openAIToolSpec struct {
+	Type     string             `json:"type"`
+	Function openAIToolFunction `json:"function"`
+}
+
+func openAIToolSpecs(tools []ToolSpec) []openAIToolSpec {
+	result := make([]openAIToolSpec, 0, len(tools))
+	for _, tool := range tools {
+		params := tool.Parameters
+		if params == nil {
+			params = map[string]interface{}{"type": "object", "properties": map[string]interface{}{}}
+		}
+		result = append(result, openAIToolSpec{Type: "function", Function: openAIToolFunction{Name: tool.Name, Description: tool.Description, Parameters: params}})
+	}
+	return result
+}
+
 type openAIRequest struct {
-	Model       string       `json:"model"`
-	Messages    []Message    `json:"messages"`
-	MaxTokens   int          `json:"max_tokens,omitempty"`
-	Temperature *float64     `json:"temperature,omitempty"`
-	Tools       []ToolIntent `json:"tools,omitempty"`
-	Stream      bool         `json:"stream"`
+	Model       string          `json:"model"`
+	Messages    []Message       `json:"messages"`
+	MaxTokens   int             `json:"max_tokens,omitempty"`
+	Temperature *float64        `json:"temperature,omitempty"`
+	Tools       []openAIToolSpec `json:"tools,omitempty"`
+	Stream      bool            `json:"stream"`
+}
+type openAIToolCallPayload struct {
+	ID       string `json:"id"`
+	Type     string `json:"type"`
+	Function struct {
+		Name      string `json:"name"`
+		Arguments string `json:"arguments"`
+	} `json:"function"`
 }
 type openAIResponse struct {
 	ID      string `json:"id"`
 	Choices []struct {
 		Message struct {
-			Content string `json:"content"`
+			Content   string                  `json:"content"`
+			ToolCalls []openAIToolCallPayload `json:"tool_calls"`
 		} `json:"message"`
 	} `json:"choices"`
 }
+type anthropicToolSpec struct {
+	Name        string                 `json:"name"`
+	Description string                 `json:"description,omitempty"`
+	InputSchema map[string]interface{} `json:"input_schema"`
+}
 type anthropicRequest struct {
-	Model       string    `json:"model"`
-	System      string    `json:"system,omitempty"`
-	Messages    []Message `json:"messages"`
-	MaxTokens   int       `json:"max_tokens"`
-	Temperature *float64  `json:"temperature,omitempty"`
-	Stream      bool      `json:"stream"`
+	Model       string              `json:"model"`
+	System      string              `json:"system,omitempty"`
+	Messages    []Message           `json:"messages"`
+	Tools       []anthropicToolSpec `json:"tools,omitempty"`
+	MaxTokens   int                 `json:"max_tokens"`
+	Temperature *float64            `json:"temperature,omitempty"`
+	Stream      bool                `json:"stream"`
 }
 type anthropicResponse struct {
 	ID      string `json:"id"`
 	Content []struct {
-		Type string `json:"type"`
-		Text string `json:"text"`
+		Type  string          `json:"type"`
+		Text  string          `json:"text"`
+		ID    string          `json:"id"`
+		Name  string          `json:"name"`
+		Input json.RawMessage `json:"input"`
 	} `json:"content"`
+}
+type ollamaToolCall struct {
+	Function struct {
+		Name      string          `json:"name"`
+		Arguments json.RawMessage `json:"arguments"`
+	} `json:"function"`
 }
 type ollamaResponse struct {
 	Model   string `json:"model"`
 	Message struct {
-		Content string `json:"content"`
+		Content   string            `json:"content"`
+		ToolCalls []ollamaToolCall  `json:"tool_calls"`
 	} `json:"message"`
+}
+
+func rawArgsString(raw json.RawMessage) string {
+	if len(raw) == 0 {
+		return "{}"
+	}
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil {
+		if s == "" {
+			return "{}"
+		}
+		return s
+	}
+	return string(raw)
 }
 
 func (g *Gateway) callProvider(ctx context.Context, provider ProviderConfig, model string, messages []Message, req ChatRequest) (string, []ToolCall, string, error) {
@@ -431,7 +533,7 @@ func buildProviderRequest(provider ProviderConfig, model string, messages []Mess
 	}
 	switch provider.Kind {
 	case "openai_compatible":
-		return base + "/v1/chat/completions", openAIRequest{Model: model, Messages: messages, MaxTokens: req.MaxTokens, Temperature: req.Temperature, Stream: false}, headers, nil
+		return base + "/v1/chat/completions", openAIRequest{Model: model, Messages: messages, MaxTokens: req.MaxTokens, Temperature: req.Temperature, Tools: openAIToolSpecs(req.Tools), Stream: false}, headers, nil
 	case "anthropic":
 		system := ""
 		nonSystem := make([]Message, 0, len(messages))
@@ -451,10 +553,18 @@ func buildProviderRequest(provider ProviderConfig, model string, messages []Mess
 		if max <= 0 {
 			max = 1024
 		}
-		return base + "/v1/messages", anthropicRequest{Model: model, System: system, Messages: nonSystem, MaxTokens: max, Temperature: req.Temperature, Stream: false}, headers, nil
+		tools := make([]anthropicToolSpec, 0, len(req.Tools))
+		for _, tool := range req.Tools {
+			schema := tool.Parameters
+			if schema == nil {
+				schema = map[string]interface{}{"type": "object", "properties": map[string]interface{}{}}
+			}
+			tools = append(tools, anthropicToolSpec{Name: tool.Name, Description: tool.Description, InputSchema: schema})
+		}
+		return base + "/v1/messages", anthropicRequest{Model: model, System: system, Messages: nonSystem, Tools: tools, MaxTokens: max, Temperature: req.Temperature, Stream: false}, headers, nil
 	case "ollama":
 		delete(headers, "Authorization")
-		return base + "/api/chat", openAIRequest{Model: model, Messages: messages, MaxTokens: req.MaxTokens, Temperature: req.Temperature, Stream: false}, headers, nil
+		return base + "/api/chat", openAIRequest{Model: model, Messages: messages, MaxTokens: req.MaxTokens, Temperature: req.Temperature, Tools: openAIToolSpecs(req.Tools), Stream: false}, headers, nil
 	default:
 		return "", nil, nil, fmt.Errorf("unsupported provider kind")
 	}
@@ -467,25 +577,41 @@ func parseProviderResponse(kind string, raw []byte) (string, []ToolCall, string,
 		if err := json.Unmarshal(raw, &response); err != nil || len(response.Choices) == 0 {
 			return "", nil, "", errors.New("invalid openai-compatible response")
 		}
-		return response.Choices[0].Message.Content, nil, response.ID, nil
+		var calls []ToolCall
+		for _, tc := range response.Choices[0].Message.ToolCalls {
+			args := tc.Function.Arguments
+			if args == "" {
+				args = "{}"
+			}
+			calls = append(calls, ToolCall{ID: tc.ID, Name: tc.Function.Name, ArgumentsJSON: args, Origin: "provider_tool_call", ApprovalRequired: true, Executed: false})
+		}
+		return response.Choices[0].Message.Content, calls, response.ID, nil
 	case "anthropic":
 		var response anthropicResponse
 		if err := json.Unmarshal(raw, &response); err != nil {
 			return "", nil, "", errors.New("invalid anthropic response")
 		}
 		var content strings.Builder
+		var calls []ToolCall
 		for _, item := range response.Content {
 			if item.Type == "text" {
 				content.WriteString(item.Text)
 			}
+			if item.Type == "tool_use" && item.Name != "" {
+				calls = append(calls, ToolCall{ID: item.ID, Name: item.Name, ArgumentsJSON: rawArgsString(item.Input), Origin: "provider_tool_call", ApprovalRequired: true, Executed: false})
+			}
 		}
-		return content.String(), nil, response.ID, nil
+		return content.String(), calls, response.ID, nil
 	case "ollama":
 		var response ollamaResponse
 		if err := json.Unmarshal(raw, &response); err != nil {
 			return "", nil, "", errors.New("invalid ollama response")
 		}
-		return response.Message.Content, nil, response.Model, nil
+		var calls []ToolCall
+		for _, tc := range response.Message.ToolCalls {
+			calls = append(calls, ToolCall{Name: tc.Function.Name, ArgumentsJSON: rawArgsString(tc.Function.Arguments), Origin: "provider_tool_call", ApprovalRequired: true, Executed: false})
+		}
+		return response.Message.Content, calls, response.Model, nil
 	default:
 		return "", nil, "", errors.New("unsupported provider response")
 	}

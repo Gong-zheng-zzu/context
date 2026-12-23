@@ -10,9 +10,10 @@ type Message struct {
 	Content string `json:"content"`
 }
 
-type ToolIntent struct {
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
+type ToolSpec struct {
+	Name        string                 `json:"name"`
+	Description string                 `json:"description,omitempty"`
+	Parameters  map[string]interface{} `json:"parameters,omitempty"`
 }
 
 type ChatRequest struct {
@@ -21,7 +22,7 @@ type ChatRequest struct {
 	SessionID   string       `json:"session_id" binding:"required,max=256"`
 	AgentID     string       `json:"agent_id,omitempty,max=128"`
 	Messages    []Message    `json:"messages" binding:"required,min=1,max=64"`
-	Tools       []ToolIntent `json:"tools,omitempty"`
+	Tools       []ToolSpec   `json:"tools,omitempty"`
 	MaxTokens   int          `json:"max_tokens,omitempty"`
 	Temperature *float64     `json:"temperature,omitempty"`
 }
@@ -55,8 +56,10 @@ type ThreatEvidence struct {
 }
 
 type ToolCall struct {
+	ID               string `json:"id,omitempty"`
 	Name             string `json:"name"`
 	ArgumentsJSON    string `json:"arguments_json,omitempty"`
+	Origin           string `json:"origin,omitempty"`
 	ApprovalRequired bool   `json:"approval_required"`
 	Executed         bool   `json:"executed"`
 }
