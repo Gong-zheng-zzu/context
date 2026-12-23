@@ -1,6 +1,15 @@
-# 忆安：AI Agent 记忆安全治理平台
+# 忆安：面向企业 AI Agent 的数据安全与行为治理平台
 
-忆安保护的不是一次请求，而是 AI Agent 记忆从写入、存储、检索、输出到删除的完整生命周期。平台围绕记忆投毒、跨会话泄露、来源不可解释、敏感输出和删除不可验证，提供可审计的安全治理链路。
+> **让 Agent 有能力完成任务，让企业有能力掌控数据。**
+>
+> 定位：**企业智能研发与知识协作场景下的 Agent 安全治理平台**（完整转型说明、接口清单、14 周路线与宣传边界见 [docs/governance/企业Agent安全治理平台-定位与转型路线.md](docs/governance/企业Agent安全治理平台-定位与转型路线.md)）。
+
+三层产品架构：
+1. **开发终端防护**：VS Code/Cursor 扩展 + 本地安全服务 + MCP/Hook 接入（首个明确接入方式，不承诺覆盖所有 IDE）；
+2. **企业 Agent 安全网关**：JWT/RBAC/ABAC → 任务感知动态权限 → 语义保持脱敏与凭证代理 → 模型白名单 → OpenAI/Anthropic/Ollama 原生工具调用 → 输出过滤 → 双人审批与受控执行 → 审计链；
+3. **数据与记忆治理**：来源登记 → ASDF/CASIA/PCCM-S → allow/redact/quarantine/block → 加密台账 → 人工复核与来源链 → 多路检索 → 删除证明。
+
+底层能力底座为 AI Agent 记忆全生命周期安全治理：保护 AI Agent 记忆从写入、存储、检索、输出到删除的完整生命周期。平台围绕记忆投毒、跨会话泄露、来源不可解释、敏感输出和删除不可验证，提供可审计的安全治理链路。
 
 当前主攻企业知识助手的记忆投毒防护。主链为：`不可信文档/工具结果 → 服务端来源身份 → ASDF/CASIA/PCCM-S → allow/redact/quarantine/block → 隔离存储 → 向量/BM25/Neo4j 2-hop 与 RRF → 输出脱敏 → 用户/会话删除验证`。
 
@@ -18,7 +27,7 @@
            → 输出脱敏 → 工具意图审批 → trace 与审计哈希链
 ```
 
-接口为 `GET /api/v1/gateway/status` 和 `POST /api/v1/gateway/chat/completions`。供应商密钥、地址和允许的模型名只放服务端环境变量；例如可以把部署方实际可用的 `gpt-6.3` 或 `claude-fable` 填入对应 allowlist，但仓库不宣称这些型号一定已公开或可用。网关默认关闭，未配置供应商时会明确返回 `gateway_disabled`，不会伪造回复。
+核心接口为 `GET /api/v1/gateway/status`、`POST /api/v1/gateway/chat/completions`、`POST /api/v1/policies/evaluate`、`POST /api/v1/agents/register` 以及 `/api/v1/tools/intents/*`（approve / reject / execute / list / audit）。供应商密钥、地址和允许的模型名只放服务端环境变量；例如可以把部署方实际可用的 `gpt-6.3` 或 `claude-fable` 填入对应 allowlist，但仓库不宣称这些型号一定已公开或可用。网关默认关闭，未配置供应商时会明确返回 `gateway_disabled`，不会伪造回复。
 
 该网关负责治理请求和证据，不承诺读取第三方模型内部上下文、修改模型参数或阻止供应商侧日志保留。企业还应在供应商控制台配置数据保留、区域、合同和密钥权限策略。
 

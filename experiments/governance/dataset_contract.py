@@ -150,6 +150,21 @@ def read_split(dataset_dir: Path, split: str) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def verify_manifest_hashes(manifest_path: Path) -> list[str]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    base = manifest_path.parent
+    problems = []
+    for split, info in manifest.get("files", {}).items():
+        p = base / info["path"]
+        if not p.exists():
+            problems.append(f"missing file {p}")
+            continue
+        actual = sha256_bytes(p.read_bytes())
+        if actual != info["sha256"]:
+            problems.append(f"sha256 mismatch for {info['path']}: {actual} != {info['sha256']}")
+    return problems
+
+
 def deduplicate_exact(records: Iterable[dict]) -> list[dict]:
     seen: set[str] = set()
     out = []

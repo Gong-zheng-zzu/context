@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from build_seed_datasets import build_all
-from dataset_contract import validate_records
+from dataset_contract import validate_records, verify_manifest_hashes
 from release_gate import check_release
 
 
@@ -57,6 +57,8 @@ class GovernanceGateTests(unittest.TestCase):
             gate = check_release(out_dir, root / "datasets")
             self.assertFalse(gate["released"])
             self.assertGreater(gate["failed_count"], 0)
+            for name in manifests:
+                self.assertEqual(verify_manifest_hashes(root / "datasets" / name / "manifest.json"), [])
 
 
 if __name__ == "__main__":
