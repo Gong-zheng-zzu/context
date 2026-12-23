@@ -91,7 +91,7 @@ chmod +x scripts/*.sh
 - **测试代码**: 130个文件, 24,834行
 
 ### 文档
-- **项目交接**: `docs/PROJECT_HANDOFF_AI_AGENT_MEMORY_SECURITY.md`
+- **项目交接**: `docs/handoff/PROJECT_HANDOFF_AI_AGENT_MEMORY_SECURITY.md`
 - **比赛文档**: `docs/competition/` (8个文档)
 - **API文档**: `docs/api/` (接口规范)
 - **README**: 项目说明与快速开始

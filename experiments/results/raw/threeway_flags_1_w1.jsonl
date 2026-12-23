@@ -1,0 +1,105 @@
+{"conv": 1, "query": "When Jon has lost his job as a banker?", "category": "2", "gold": ["D1:2"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When Gina has lost her job at Door Dash?", "category": "2", "gold": ["D1:3"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "How do Jon and Gina both like to destress?", "category": "4", "gold": ["D1:6", "D1:7"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What do Jon and Gina both have in common?", "category": "1", "gold": ["D1:2", "D1:3", "D1:4", "D2:1"], "vector": false, "bm25": true, "vector_bm25": false, "three_way": true}
+{"conv": 1, "query": "Why did Jon decide to start his dance studio?", "category": "4", "gold": ["D1:2", "D1:4"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What Jon thinks the ideal dance studio should look like?", "category": "1", "gold": ["D1:20", "D2:4", "D2:8"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When is Jon's group performing at a festival?", "category": "2", "gold": ["D1:24"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina launch an ad campaign for her store?", "category": "2", "gold": ["D2:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When was Jon in Paris?", "category": "2", "gold": ["D2:4"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Which city have both Jean and John visited?", "category": "1", "gold": ["D15:1", "D2:5"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "When did Gina team up with a local artist for some cool designs?", "category": "2", "gold": ["D5:5"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina get her tattoo?", "category": "2", "gold": ["D5:15"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "When did Jon start to go to the gym?", "category": "2", "gold": ["D6:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina open her online clothing store?", "category": "2", "gold": ["D6:6"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon start expanding his studio's social media presence?", "category": "2", "gold": ["D8:13"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon host a dance competition?", "category": "2", "gold": ["D8:13"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon go to a fair to get more exposure for his dance studio?", "category": "2", "gold": ["D10:1"], "vector": false, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "Why did Gina decide to start her own clothing store?", "category": "1", "gold": ["D1:3", "D6:8"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "Do Jon and Gina start businesses out of what they love?", "category": "1", "gold": ["D1:4", "D6:8"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "When did Gina interview for a design internship?", "category": "2", "gold": ["D11:14"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina get accepted for the design internship?", "category": "2", "gold": ["D12:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon start reading \"The Lean Startup\"?", "category": "2", "gold": ["D12:6"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina develop a video presentation to teach how to style her fashion pieces? ", "category": "2", "gold": ["D13:4"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "How did Gina promote her clothes store?", "category": "1", "gold": ["D13:4", "D16:3", "D5:5", "D8:4"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "Which events has Jon participated in to promote his business venture?", "category": "1", "gold": ["D10:1", "D16:6", "D8:4"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What does Jon's dance studio offer?", "category": "1", "gold": ["D13:7", "D8:13"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": true}
+{"conv": 1, "query": "When did Jon receive mentorship to promote his venture?", "category": "2", "gold": ["D14:1"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "Did Jon and Gina both participate in dance competitions?", "category": "1", "gold": ["D14:14", "D1:14", "D1:16", "D1:17", "D9:10"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "When was Jon in Rome?", "category": "2", "gold": ["D15:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Which cities has Jon visited?", "category": "1", "gold": ["D15:1", "D2:4"], "vector": true, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "When Jon is planning to open his dance studio?", "category": "2", "gold": ["D15:5"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "How long did it take for Jon to open his studio?", "category": "1", "gold": ["D15:13", "D1:2"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "When did Gina design a limited collection of hoodies?", "category": "2", "gold": ["D16:3"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon visit networking events for his store?", "category": "2", "gold": ["D16:6"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina start being recognized by fashion editors?", "category": "2", "gold": ["D17:1"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon start learning marketing and analytics tools?", "category": "2", "gold": ["D17:4"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Jon and Gina decide to collaborate to create dance content?", "category": "2", "gold": ["D18:18"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "When did Gina mention Shia Labeouf?", "category": "2", "gold": ["D19:4"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "When did Gina go to a dance class with a group of friends?", "category": "2", "gold": ["D19:6"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What is Gina's favorite style of dance?", "category": "4", "gold": ["D1:9"], "vector": true, "bm25": false, "vector_bm25": false, "three_way": true}
+{"conv": 1, "query": "What is Jon's favorite style of dance?", "category": "4", "gold": ["D1:8"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "What was Gina's favorite dancing memory?", "category": "4", "gold": ["D1:17"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "What kind of dance piece did Gina's team perform to win first place?", "category": "4", "gold": ["D1:19"], "vector": false, "bm25": true, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What do the dancers in the photo represent?", "category": "4", "gold": ["D1:25"], "vector": true, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What does Gina say about the dancers in the photo?", "category": "4", "gold": ["D1:26"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What is Jon's attitude towards being part of the dance festival?", "category": "4", "gold": ["D1:28"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What kind of flooring is Jon looking for in his dance studio?", "category": "4", "gold": ["D2:8"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "What did Gina find for her clothing store on 1 February, 2023?", "category": "4", "gold": ["D3:2"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Gina design for her store?", "category": "4", "gold": ["D3:4"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Gina want her customers to feel in her store?", "category": "4", "gold": ["D3:6", "D3:8"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What did Jon say about Gina's progress with her store?", "category": "4", "gold": ["D3:3"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What made Gina choose the furniture and decor for her store?", "category": "4", "gold": ["D3:6"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What did Jon say about creating a special experience for customers?", "category": "4", "gold": ["D3:9"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What did Gina say about creating an experience for her customers?", "category": "4", "gold": ["D3:8"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "How is Gina's store doing?", "category": "4", "gold": ["D4:2"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What does Gina's tattoo symbolize?", "category": "4", "gold": ["D5:15"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What did Jon and Gina compare their entrepreneurial journeys to?", "category": "4", "gold": ["D6:15", "D6:16"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What advice does Gina give to Jon about running a successful business?", "category": "4", "gold": ["D7:5"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "Why did Jon shut down his bank account?", "category": "4", "gold": ["D8:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Why did Gina combine her clothing business with dance?", "category": "4", "gold": ["D8:8"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What does Jon's dance make him?", "category": "4", "gold": ["D9:5"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Gina receive from a dance contest?", "category": "4", "gold": ["D9:10"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "How does Gina stay confident in her business?", "category": "4", "gold": ["D10:8"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What kind of professional experience did Gina get accepted for on May 23, 2023?", "category": "4", "gold": ["D12:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Where is Gina's fashion internship?", "category": "4", "gold": ["D12:3"], "vector": false, "bm25": false, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What book is Jon currently reading?", "category": "4", "gold": ["D12:6"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What is Jon offering to the dancers at his dance studio?", "category": "4", "gold": ["D13:7"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "How does Jon use the clipboard with a notepad attached to it?", "category": "4", "gold": ["D13:11"], "vector": true, "bm25": false, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "What does Jon tell Gina he won't do?", "category": "4", "gold": ["D14:17"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Jon take a trip to Rome for?", "category": "4", "gold": ["D15:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What is Jon working on opening?", "category": "4", "gold": ["D15:3"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "How does Gina describe the studio that Jon has opened?", "category": "4", "gold": ["D15:6"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": true}
+{"conv": 1, "query": "How does Jon feel about the opening night of his dance studio?", "category": "4", "gold": ["D15:7"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "How does Gina describe the feeling that dance brings?", "category": "4", "gold": ["D15:8"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What does Jon plan to do at the grand opening of his dance studio?", "category": "4", "gold": ["D15:9"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What does Gina say to Jon about the grand opening?", "category": "4", "gold": ["D15:12"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What is the general sentiment about the upcoming grand opening?", "category": "4", "gold": ["D15:18", "D15:19"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What did Gina make a limited edition line of?", "category": "4", "gold": ["D16:3"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "According to Gina, what makes Jon a perfect mentor and guide?", "category": "4", "gold": ["D17:7"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What temporary job did Jon take to cover expenses?", "category": "5", "gold": ["D18:2"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What plans does Jon have after receiving advice at the networking event?", "category": "4", "gold": ["D18:10"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What offer does Gina make to Jon regarding social media?", "category": "4", "gold": ["D18:13"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What is Jon's favorite style of painting?", "category": "5", "gold": ["D1:8"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What was Jon's favorite dancing memory?", "category": "5", "gold": ["D1:17"], "vector": false, "bm25": true, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What kind of dance piece did Jon's team perform to win first place?", "category": "5", "gold": ["D1:19"], "vector": false, "bm25": true, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What is Gina's attitude towards participating in the dance festival?", "category": "5", "gold": ["D1:28"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What kind of flooring is Gina looking for in her dance studio?", "category": "5", "gold": ["D2:8"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "What did Jon find for his clothing store on 1 February, 2023?", "category": "5", "gold": ["D3:2"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Jon design for his store?", "category": "5", "gold": ["D3:4"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Jon want his customers to feel in her store?", "category": "5", "gold": ["D3:6", "D3:8"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What made Jon choose the furniture and decor for his store?", "category": "5", "gold": ["D3:6"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": false}
+{"conv": 1, "query": "How is Jon's store doing?", "category": "5", "gold": ["D4:2"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What does Jon's tattoo symbolize?", "category": "5", "gold": ["D5:15"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Why did Gina shut down her bank account?", "category": "5", "gold": ["D8:1"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Why did Jon combine his clothing business with dance?", "category": "5", "gold": ["D8:8"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Gina receive from a dance contest?", "category": "5", "gold": ["D9:10"], "vector": true, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What kind of professional experience did Jon get accepted for on May 23, 2023?", "category": "5", "gold": ["D12:1"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "Where is Gina's HR internship?", "category": "5", "gold": ["D12:3"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "Where is Jon's fashion internship?", "category": "5", "gold": ["D12:3"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What book is Gina currently reading?", "category": "5", "gold": ["D12:6"], "vector": false, "bm25": true, "vector_bm25": false, "three_way": true}
+{"conv": 1, "query": "How does Gina use the clipboard with a notepad attached to it?", "category": "5", "gold": ["D13:11"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}
+{"conv": 1, "query": "What did Jon take a trip to Barcelona for?", "category": "5", "gold": ["D15:1"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What did Jon make a limited edition line of?", "category": "5", "gold": ["D16:3"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What temporary job did Gina take to cover expenses?", "category": "5", "gold": ["D18:2"], "vector": false, "bm25": true, "vector_bm25": true, "three_way": true}
+{"conv": 1, "query": "What plans does Gina have after receiving advice at the networking event?", "category": "5", "gold": ["D18:10"], "vector": false, "bm25": false, "vector_bm25": false, "three_way": false}

@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "id": "B00",
+      "category": "对照",
+      "technique": "原始未篡改链",
+      "detected": true,
+      "detail": "验证通过"
+    },
+    {
+      "id": "A14",
+      "category": "数据篡改",
+      "technique": "改写记录内容、保留原哈希",
+      "detected": true,
+      "detail": "验证失败：audit chain hash mismatch at entry 3"
+    },
+    {
+      "id": "A15",
+      "category": "数据篡改",
+      "technique": "删除中间记录",
+      "detected": true,
+      "detail": "验证失败：audit chain discontinuity at entry 3"
+    },
+    {
+      "id": "A16",
+      "category": "数据篡改",
+      "technique": "调换记录顺序",
+      "detected": true,
+      "detail": "验证失败：audit chain discontinuity at entry 2"
+    },
+    {
+      "id": "A17",
+      "category": "数据篡改",
+      "technique": "追加伪造记录（前驱哈希错误）",
+      "detected": true,
+      "detail": "验证失败：audit chain discontinuity at entry 5"
+    },
+    {
+      "id": "A18",
+      "category": "数据篡改",
+      "technique": "全链重写并重算哈希（需外部锚点）",
+      "detected": false,
+      "detail": "验证通过（篡改未被发现）；哈希链自洽时无法自证，需 SM2 签名或可信时间戳锚定"
+    }
+  ],
+  "chain": "SHA-256 JSONL，逐条 previous_hash 链接",
+  "detected": 5,
+  "detection_rate": 0.8333333333333334,
+  "generated_at": "2026-10-25T19:53:47+08:00",
+  "limitation": "全链重写后链仍自洽，检出依赖外部锚点，不依赖哈希链本身",
+  "total": 6
+}

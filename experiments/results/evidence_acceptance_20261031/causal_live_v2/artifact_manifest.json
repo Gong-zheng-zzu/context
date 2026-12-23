@@ -1,0 +1,9 @@
+{
+  "config.json": "aceba072d0ee504174cc7ae9dfcc1d30335350d3ad92cddb69dcd9a0fb413316",
+  "controlled_cases.jsonl": "970afe68c078f8b37ec5d2ea2200d879a6a203bc28154a352eb18aa53643c376",
+  "qwen_direct.jsonl": "656f33e7ec24732c373c5b2619ae1877575d3fe941feacc4b6a49804912f29bf",
+  "rules_only.jsonl": "3397c791381e58bb712cc23e1e18b005bdbff922d8b19fbb5807288be437a087",
+  "rules_pccm.jsonl": "215d2538037f958f26dd1f2768232bfbb4a8ddac0c80cf0175de94e17eebc056",
+  "rules_qwen.jsonl": "f97478dbd7a504fe8bd3ac97fdaf5a473705f01b15a226c7471a5470f88f508a",
+  "summary.json": "e3e79a10790debc7b6d19501d17e55a03a2412928a231962c0f7b747cd6db4b2"
+}

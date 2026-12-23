@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>忆安智护 - PPT实验数据可视化</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+            color: #e0e6ed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, rgba(0,120,200,0.15), rgba(0,80,150,0.15));
+            border-radius: 12px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(0,180,255,0.3);
+        }
+        h1 {
+            font-size: 32px;
+            color: #00d8ff;
+            margin-bottom: 12px;
+            text-shadow: 0 0 20px rgba(0,216,255,0.5);
+        }
+        h2 {
+            font-size: 20px;
+            color: #a0c4d9;
+            font-weight: 400;
+        }
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .tech-card {
+            background: rgba(20,30,45,0.8);
+            border: 1px solid rgba(0,180,255,0.25);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,100,180,0.1);
+        }
+        .tech-card h3 {
+            font-size: 18px;
+            color: #5cc0ff;
+            margin-bottom: 18px;
+            padding-left: 15px;
+            border-left: 4px solid #0a52d8;
+        }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+        .metric-label {
+            color: #a0c0d8;
+            font-size: 14px;
+        }
+        .metric-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #00ffa8;
+        }
+        .metric-value.warning {
+            color: #ffb020;
+        }
+        .ci {
+            font-size: 12px;
+            color: #7090a8;
+            margin-left: 8px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d8ff, #00ffa8);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        .layer-compare {
+            margin-top: 15px;
+        }
+        .layer-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .layer-name {
+            width: 180px;
+            font-size: 13px;
+            color: #a0c0d8;
+        }
+        .layer-rate {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00ffa8;
+            min-width: 60px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7090a8;
+            font-size: 13px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(0,255,168,0.15);
+            color: #00ffa8;
+            border: 1px solid rgba(0,255,168,0.3);
+        }
+        .status-badge.incomplete {
+            background: rgba(255,176,32,0.15);
+            color: #ffb020;
+            border-color: rgba(255,176,32,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>忆安智护 (Context-Keeper)</h1>
+            <h2>Agent记忆安全治理平台 - 实验数据可视化</h2>
+        </header>
+
+        <div class="tech-grid">
+            <!-- 技术1: 安全检测链 -->
+            <div class="tech-card">
+                <h3>技术突破① 全生命周期安全治理</h3>
+                <div class="metric-row">
+                    <span class="metric-label">ASDF+CASIA+PCCM检测率</span>
+                    <span class="metric-value">80.00%<span class="ci">[37.55%-96.38%]</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 80%"></div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">平均延迟 / P95延迟</span>
+                    <span class="metric-value">19.7 ms / 26.3 ms</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">测试样本数</span>
+                    <span class="metric-value">5 <span class="status-badge incomplete">小规模测试</span></span>
+                </div>
+
+                <div class="layer-compare">
+                    <strong style="color: #a0c0d8; font-size: 13px;">渐进式防护对比:</strong>
+                    <div class="layer-item">
+                        <span class="layer-name">仅正则基线</span>
+                        <span class="layer-rate">80.00%</span>
+                        <div class="progress-bar" style="flex: 1; margin-left: 10px;">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="layer-item">
+                        <span class="layer-name">+ ASDF攻击防御</span>
+                        <span class="layer-rate">80.00%</span>
+                        <div class="progress-bar" style="flex: 1; margin-left: 10px;">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="layer-item">
+                        <span class="layer-name">+ CASIA语义分级</span>
+                        <span class="layer-rate">80.00%</span>
+                        <div class="progress-bar" style="flex: 1; margin-left: 10px;">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="layer-item">
+                        <span class="layer-name">+ PCCM置信度融合</span>
+                        <span class="layer-rate">80.00%</span>
+                        <div class="progress-bar" style="flex: 1; margin-left: 10px;">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 技术2: 三维记忆 -->
+            <div class="tech-card">
+                <h3>技术突破② 三维协同长期记忆 (RRF融合)</h3>
+                <div class="metric-row">
+                    <span class="metric-label">MRR (平均倒数排名)</span>
+                    <span class="metric-value">0.5713<span class="ci">[0.5260-0.6179]</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 57.13%"></div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Precision@5</span>
+                    <span class="metric-value">0.1587<span class="ci">[0.1493-0.1680]</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 15.87%"></div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">测试查询数</span>
+                    <span class="metric-value">300 <span class="status-badge">规模充足</span></span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">架构优势</span>
+                    <span class="metric-value" style="font-size: 13px; color: #a0c0d8;">向量+图谱+BM25 三路RRF</span>
+                </div>
+            </div>
+
+            <!-- 技术3: 因果推理 -->
+            <div class="tech-card">
+                <h3>技术突破③ 因果推理 (O-M-P-R四元组)</h3>
+                <div class="metric-row">
+                    <span class="metric-label">Tuple F1</span>
+                    <span class="metric-value warning">0.0000 <span class="status-badge incomplete">需优化</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">平均置信度</span>
+                    <span class="metric-value warning">0.2021</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">API成功率</span>
+                    <span class="metric-value">100% (20/20)</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">测试案例数</span>
+                    <span class="metric-value">20 <span class="status-badge incomplete">小规模测试</span></span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">状态说明</span>
+                    <span style="font-size: 12px; color: #ffb020;">四元组匹配规则需调优</span>
+                </div>
+            </div>
+
+            <!-- 技术4: 物理级遗忘 -->
+            <div class="tech-card">
+                <h3>技术突破④ 物理级机器遗忘</h3>
+                <div class="metric-row">
+                    <span class="metric-label">跨存储删除验证</span>
+                    <span class="metric-value warning">数据不完整 <span class="status-badge incomplete">待补充</span></span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">覆盖存储引擎</span>
+                    <span class="metric-value" style="font-size: 13px; color: #a0c0d8;">
+                        Qdrant / Neo4j / BM25
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">核心技术</span>
+                    <span style="font-size: 12px; color: #a0c0d8;">
+                        梯度正交投影 + 本地差分隐私 + Moments Accountant
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">建议</span>
+                    <span style="font-size: 12px; color: #ffb020;">
+                        运行 unlearning_eval.py 生成完整数据
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>数据来源:</strong> experiments/results/raw/</p>
+            <p style="margin-top: 8px;">
+                ablation_adversarial_security_20260922_120801Z.json ·
+                retrieval_20260920_115358.json ·
+                causal_20260717_104645Z.json ·
+                unlearning_20260717_121746Z.json
+            </p>
+            <p style="margin-top: 12px; font-size: 12px;">
+                生成时间: <span id="timestamp"></span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('timestamp').textContent = new Date().toLocaleString('zh-CN');
+    </script>
+</body>
+</html>

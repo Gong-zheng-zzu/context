@@ -215,7 +215,7 @@
             if (typeof renderSecurityNotice === 'function') renderSecurityNotice();
             if (typeof showAuthError === 'function') {
                 const detail = error && error.message === 'Failed to fetch'
-                    ? `无法连接服务 ${apiBase}。请确认服务已启动，或用 ?api=http://127.0.0.1:8088 指定地址。`
+                    ? `无法连接服务 ${apiBase}。请确认 Docker/服务已启动（后端 API 可用），或用 ?api=http://127.0.0.1:8088 指定地址。`
                     : `角色登录失败：${error.message || '未知错误'}。请检查演示密码和服务端配置。`;
                 showAuthError(`${detail} 如需纯本地展示，请在 web/js/config.js 中明确开启 OFFLINE_MODE。`);
             }

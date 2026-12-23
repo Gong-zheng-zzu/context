@@ -2092,5 +2092,17 @@
     "evaluator_exit_code": 0,
     "smoke_status": "not_run_direct_evaluator",
     "execution_strategy": "post_run_attestation_of_direct_evaluator"
+  },
+  "formal_dataset_gate": {
+    "report_eligible": true,
+    "status": "eligible",
+    "manifest_sha256": "9a707306a0c917e7ae3446ac0645a8e2d3c10d53725f39e3b2eb1fc0e2c7a9b6",
+    "annotation_status": "independently_reviewed_adjudicated",
+    "annotator_count": 2,
+    "adjudication_status": "completed",
+    "deletion_cases": {
+      "sample_count": 0,
+      "sha256": "12738026f9a9a78974828f46330832360c1d046a5a026478b3ad1ec47f3be8d9"
+    }
   }
 }

@@ -398,6 +398,20 @@
     .title-wrap, .side-links { grid-column: 1; grid-row: auto; justify-self: center; }
     .side-links { width: 100%; justify-content: center; }
   }
+
+  /* 非 8089 入口提示（不改变默认 API 解析行为） */
+  .entry-hint {
+    max-width: 1760px;
+    margin: 12px auto 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--amber, #f0b429);
+    background: rgba(128, 91, 12, .16);
+    color: var(--amber, #f0b429);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .entry-hint[hidden] { display: none; }
+  .entry-hint strong { margin-right: 8px; font-family: var(--mono, monospace); letter-spacing: 1px; }
 </style>
 <script src="js/unified-nav.js" defer></script>
 <script src="js/config.js"></script>
@@ -433,6 +447,10 @@
     <span class="id">ID: PHYSICIAN (USER)</span>
   </div>
 </header>
+
+<div id="entryHint" class="entry-hint" role="status" hidden>
+  <strong>入口提示</strong><span id="entryHintText"></span>
+</div>
 
 <main>
 
@@ -603,6 +621,20 @@
 const API = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
 const state = { written: 0, blocked: 0, cold: 0, ok: 0 };
 
+// 本页依赖 8089 端口的同源静态服务与接口代理；其他入口给出明确提示而不是静默失败。
+(function showEntryHint() {
+  if (location.port === '8089') return;
+  const hint = document.getElementById('entryHint');
+  const text = document.getElementById('entryHintText');
+  if (!hint || !text) return;
+  const host = location.hostname || 'localhost';
+  // feature-api 把静态目录挂在 /web 下，正确地址必须带该前缀。
+  const page = location.pathname.split('/').pop() || 'feature-playground.html';
+  const target = `${location.protocol}//${host}:8089/web/${page}`;
+  hint.hidden = false;
+  text.textContent = `当前入口为 ${location.origin}，本页必须以 8089 端口打开才能使用同源接口。正确地址：${target}`;
+})();
+
 async function post(p, body) {
   const r = await fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -733,13 +765,18 @@ async function addMemory() {
 async function runCycle() {
   try {
     const d = await post('/api/tiered/cycle', {});
-    let h = '<span style="color:#6b8cad">本轮迁移</span> ' + d.count + ' 条';
-    if (d.transitions.length) {
-      d.transitions.forEach(t => {
-        h += '<br>' + esc(t.id) + ' &nbsp;' + (t.from ? esc(t.from) + ' → ' + esc(t.to) : '') +
-             (t.reason ? '  <span style="color:#6b8cad">' + esc(t.reason) + '</span>' : '');
-      });
-    }
+    const transitions = d.transitions || [];
+    const succeeded = transitions.filter(t => !t.error).length;
+    let h = '<span style="color:#6b8cad">本轮迁移</span> ' + succeeded + ' 条';
+    transitions.forEach(t => {
+      if (t.error) {
+        // 失败的迁移必须显示原因，否则计数器看起来“成功了”但数据没有变化。
+        h += '<br>' + esc(t.id) + ' <span class="tag bad">未迁移</span> ' + esc(t.error);
+        return;
+      }
+      h += '<br>' + esc(t.id) + ' &nbsp;' + (t.from ? esc(t.from) + ' → ' + esc(t.to) : '') +
+           (t.reason ? '  <span style="color:#6b8cad">' + esc(t.reason) + '</span>' : '');
+    });
     show('tieredResult', h);
     await refreshState();
   } catch (e) {
@@ -750,16 +787,27 @@ async function refreshState() {
   try {
     const d = await get('/api/tiered/state');
     const items = d.items || [];
-    state.cold = items.filter(i => i.tier === 'Cold' || i.tier === '冷').length;
-    state.ok = items.filter(i => i.archivedOK === true).length;
+
+    // 服务端返回的阶段串可能是 “温层” 这类带后缀的中文，也可能是 Hot/Warm。
+    // 统一归一化后再统计，避免柱状图把有数据的场景误判为“暂无记忆”。
+    const tierAliases = {
+      '热': 'HOT', '温': 'WARM', '冷': 'COLD', '冻结': 'FROZEN', '遗忘': 'GONE',
+      Hot: 'HOT', Warm: 'WARM', Cold: 'COLD', Frozen: 'FROZEN', Forgotten: 'GONE'
+    };
+    const normalizeTier = (tier) => {
+      const trimmed = String(tier == null ? '' : tier).replace(/层$/, '');
+      return tierAliases[trimmed] || tierAliases[tier] || String(tier || '').toUpperCase();
+    };
+    const archivedOK = (item) => item.archivedOK === true ||
+      (typeof item.archived === 'string' && item.archived.length > 0);
+
+    state.cold = items.filter(i => normalizeTier(i.tier) === 'COLD').length;
+    state.ok = items.filter(archivedOK).length;
     refreshKPI();
 
     // 柱状图：按阶段统计
-    const order = ['热', '温', '冷', '冻结', '遗忘', 'Hot', 'Warm', 'Cold', 'Frozen', 'Forgotten'];
-    const label = { '热': 'HOT', '温': 'WARM', '冷': 'COLD', '冻结': 'FROZEN', '遗忘': 'GONE' };
-    const en = { Hot: 'HOT', Warm: 'WARM', Cold: 'COLD', Frozen: 'FROZEN', Forgotten: 'GONE' };
     const counts = {};
-    items.forEach(i => { const k = en[i.tier] || label[i.tier] || i.tier; counts[k] = (counts[k] || 0) + 1; });
+    items.forEach(i => { const k = normalizeTier(i.tier); counts[k] = (counts[k] || 0) + 1; });
     const keys = ['HOT', 'WARM', 'COLD', 'FROZEN', 'GONE'].filter(k => counts[k] !== undefined);
     const maxC = Math.max(1, ...keys.map(k => counts[k]));
     document.getElementById('tierCols').innerHTML = keys.length
@@ -775,9 +823,10 @@ async function refreshState() {
     let h = '<table><tr><th>记忆</th><th>阶段</th><th>访问</th><th>归档</th></tr>';
     items.forEach(it => {
       let tagCls = 'info', arch = '<span style="color:#5d86a6">—</span>';
-      if (it.tier === 'Cold' || it.tier === '冷') tagCls = 'warn';
-      if (it.tier === 'Forgotten' || it.tier === '遗忘') tagCls = 'bad';
-      if (it.archivedOK === true) arch = '<span class="tag ok">一致</span>';
+      const tierKey = normalizeTier(it.tier);
+      if (tierKey === 'COLD') tagCls = 'warn';
+      if (tierKey === 'GONE') tagCls = 'bad';
+      if (archivedOK(it)) arch = '<span class="tag ok">一致</span>';
       else if (it.archivedOK === false) arch = '<span class="tag bad">未落盘</span>';
       h += '<tr><td>' + esc(it.id) + '</td><td><span class="tag ' + tagCls + '">' + esc(it.tier) + '</span></td><td>' +
            it.accessCount + '</td><td>' + arch + '</td></tr>';

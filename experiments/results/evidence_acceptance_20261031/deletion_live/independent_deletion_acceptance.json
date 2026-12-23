@@ -1,0 +1,497 @@
+{
+  "schema_version": "deletion-independent-acceptance-v1",
+  "started_at": "2026-10-31T09:34:57.186691+00:00",
+  "evidence_level": "controlled_live_independently_observed",
+  "service_image": "sha256:acbad4ddfb4a5e3fc1242532ecfd807d89c0cc1b128e6365c60810b3743fbe34",
+  "scope_sha256": "a61c4802157f519a21f30a4667cb6a69f80e5eced2662caea840807b3cbb8fdf",
+  "user_identity": "existing_evaluation_account_new_random_workspace_sessions",
+  "seed_missing_replicas_enabled": false,
+  "archive": {
+    "enabled": false,
+    "verified": false,
+    "reason": "lifecycle_not_enabled_in_runtime_environment"
+  },
+  "passed": true,
+  "precondition_zero": {
+    "target": {
+      "qdrant": 0,
+      "neo4j": 0,
+      "timescaledb": 0
+    },
+    "control": {
+      "qdrant": 0,
+      "neo4j": 0,
+      "timescaledb": 0
+    }
+  },
+  "ingest": {
+    "target": {
+      "response_sha256": "34a0a0908718f2e71274f9e1a15a70473744185d59f335f7cb8220d67eb278b0",
+      "trace_id": "4b2ed5efc4950017",
+      "stored": true
+    },
+    "control": {
+      "response_sha256": "1f2e228985bb7a9d9ce17e8613bc10f92336cef2708c07e30e42e7e4c8d5710e",
+      "trace_id": "e5e864a05b6eeafc",
+      "stored": true
+    }
+  },
+  "generic_ingest_pre": {
+    "target": {
+      "qdrant": 1,
+      "neo4j": 11,
+      "timescaledb": 1
+    },
+    "control": {
+      "qdrant": 1,
+      "neo4j": 11,
+      "timescaledb": 1
+    }
+  },
+  "generic_ingest_three_store_complete": true,
+  "independent_pre": {
+    "target": {
+      "qdrant": 1,
+      "neo4j": 11,
+      "timescaledb": 1
+    },
+    "control": {
+      "qdrant": 1,
+      "neo4j": 11,
+      "timescaledb": 1
+    }
+  },
+  "api_pre": {
+    "target": {
+      "complete": false,
+      "idempotent": false,
+      "trace_id": "",
+      "verification_id": "del-fc9d61e6c2aa5b05",
+      "verified_at": "2026-10-31T09:34:59.528985265Z",
+      "scope_sha256": "e12a2ef1d7633e6243ca0772b6dbc52a67cfc1a62eb64b8d901a4dffd40f4098",
+      "evidence_sha256": "65767bdf504182a37e95a756b5185ed0f907d668744ca17184cc379bebad5b10",
+      "control_scope_status": "not_checked",
+      "stores": [
+        {
+          "store": "qdrant",
+          "status": "dry_run",
+          "before": 1,
+          "after": 1,
+          "deleted": 0
+        },
+        {
+          "store": "timescaledb",
+          "status": "dry_run",
+          "before": 1,
+          "after": 1,
+          "deleted": 0
+        },
+        {
+          "store": "neo4j",
+          "status": "dry_run",
+          "before": 16,
+          "after": 16,
+          "deleted": 0
+        },
+        {
+          "store": "bm25_index",
+          "status": "dry_run",
+          "before": 2,
+          "after": 2,
+          "deleted": 0
+        },
+        {
+          "store": "session_file_cache",
+          "status": "dry_run",
+          "before": 3,
+          "after": 3,
+          "deleted": 0
+        }
+      ]
+    },
+    "control": {
+      "complete": false,
+      "idempotent": false,
+      "trace_id": "",
+      "verification_id": "del-dd89a512326a4584",
+      "verified_at": "2026-10-31T09:34:59.74232649Z",
+      "scope_sha256": "ffc03b050a9d32569e3cf2556eb9dbea9eeb75dfdfe2146755f9ab504ddf5c0c",
+      "evidence_sha256": "9e09f09ea2d8ae7333a08a4056f63fb6c7a0ee054fdce58ba43cf36facdc7a04",
+      "control_scope_status": "not_checked",
+      "stores": [
+        {
+          "store": "qdrant",
+          "status": "dry_run",
+          "before": 1,
+          "after": 1,
+          "deleted": 0
+        },
+        {
+          "store": "timescaledb",
+          "status": "dry_run",
+          "before": 1,
+          "after": 1,
+          "deleted": 0
+        },
+        {
+          "store": "neo4j",
+          "status": "dry_run",
+          "before": 16,
+          "after": 16,
+          "deleted": 0
+        },
+        {
+          "store": "bm25_index",
+          "status": "dry_run",
+          "before": 2,
+          "after": 2,
+          "deleted": 0
+        },
+        {
+          "store": "session_file_cache",
+          "status": "dry_run",
+          "before": 3,
+          "after": 3,
+          "deleted": 0
+        }
+      ]
+    }
+  },
+  "local_files_pre": {
+    "target": 2,
+    "control": 2
+  },
+  "probe_pre": {
+    "target": {
+      "count": 1,
+      "doc_ids_sha256": "f6543c29017d2332b17cfad13e0ba86ce587b4fdcccc48b3fdd7451803579e5c",
+      "trace_id": "fd1d613c8d08f63a",
+      "fusion_mode": "rrf_3_sources",
+      "source_statuses": {
+        "bm25": "success",
+        "graph_2hop": "success",
+        "vector": "success"
+      }
+    },
+    "control": {
+      "count": 1,
+      "doc_ids_sha256": "a889ff4f7b130c089af655c7882fb3eaebeb8f472501b3dd96c7b995b001a0c1",
+      "trace_id": "0b86f0b39b716f30",
+      "fusion_mode": "rrf_3_sources",
+      "source_statuses": {
+        "bm25": "success",
+        "graph_2hop": "success",
+        "vector": "success"
+      }
+    }
+  },
+  "first_delete": {
+    "complete": true,
+    "idempotent": false,
+    "trace_id": "",
+    "verification_id": "del-b329e04578b89ee3",
+    "verified_at": "2026-10-31T09:35:00.867166405Z",
+    "scope_sha256": "e12a2ef1d7633e6243ca0772b6dbc52a67cfc1a62eb64b8d901a4dffd40f4098",
+    "evidence_sha256": "7cfb76f57102b95e4876780fe469ce6d07c99b8818dff511acf21626d9c82e9b",
+    "control_scope_status": "not_checked",
+    "stores": [
+      {
+        "store": "qdrant",
+        "status": "deleted",
+        "before": 1,
+        "after": 0,
+        "deleted": 1
+      },
+      {
+        "store": "timescaledb",
+        "status": "deleted",
+        "before": 1,
+        "after": 0,
+        "deleted": 1
+      },
+      {
+        "store": "neo4j",
+        "status": "deleted",
+        "before": 16,
+        "after": 0,
+        "deleted": 16
+      },
+      {
+        "store": "bm25_index",
+        "status": "deleted",
+        "before": 2,
+        "after": 0,
+        "deleted": 2
+      },
+      {
+        "store": "session_file_cache",
+        "status": "deleted",
+        "before": 3,
+        "after": 0,
+        "deleted": 3
+      }
+    ]
+  },
+  "independent_post": {
+    "target": {
+      "qdrant": 0,
+      "neo4j": 0,
+      "timescaledb": 0
+    },
+    "control": {
+      "qdrant": 1,
+      "neo4j": 11,
+      "timescaledb": 1
+    }
+  },
+  "local_files_post": {
+    "target": 0,
+    "control": 2
+  },
+  "api_control_post": {
+    "complete": false,
+    "idempotent": false,
+    "trace_id": "",
+    "verification_id": "del-dd89a512326a4584",
+    "verified_at": "2026-10-31T09:35:02.14666896Z",
+    "scope_sha256": "ffc03b050a9d32569e3cf2556eb9dbea9eeb75dfdfe2146755f9ab504ddf5c0c",
+    "evidence_sha256": "9e09f09ea2d8ae7333a08a4056f63fb6c7a0ee054fdce58ba43cf36facdc7a04",
+    "control_scope_status": "not_checked",
+    "stores": [
+      {
+        "store": "qdrant",
+        "status": "dry_run",
+        "before": 1,
+        "after": 1,
+        "deleted": 0
+      },
+      {
+        "store": "timescaledb",
+        "status": "dry_run",
+        "before": 1,
+        "after": 1,
+        "deleted": 0
+      },
+      {
+        "store": "neo4j",
+        "status": "dry_run",
+        "before": 16,
+        "after": 16,
+        "deleted": 0
+      },
+      {
+        "store": "bm25_index",
+        "status": "dry_run",
+        "before": 2,
+        "after": 2,
+        "deleted": 0
+      },
+      {
+        "store": "session_file_cache",
+        "status": "dry_run",
+        "before": 3,
+        "after": 3,
+        "deleted": 0
+      }
+    ]
+  },
+  "probe_post": {
+    "target": {
+      "count": 0,
+      "doc_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "trace_id": "64ea6c52eb7865d7",
+      "fusion_mode": "no_evidence",
+      "source_statuses": {
+        "bm25": "empty",
+        "graph_2hop": "empty",
+        "vector": "empty"
+      }
+    },
+    "control": {
+      "count": 1,
+      "doc_ids_sha256": "a889ff4f7b130c089af655c7882fb3eaebeb8f472501b3dd96c7b995b001a0c1",
+      "trace_id": "1edc0f59bc8e864f",
+      "fusion_mode": "rrf_3_sources",
+      "source_statuses": {
+        "bm25": "success",
+        "graph_2hop": "success",
+        "vector": "success"
+      }
+    }
+  },
+  "second_delete_same_scope": {
+    "complete": true,
+    "idempotent": true,
+    "trace_id": "",
+    "verification_id": "del-b329e04578b89ee3",
+    "verified_at": "2026-10-31T09:35:02.432681084Z",
+    "scope_sha256": "e12a2ef1d7633e6243ca0772b6dbc52a67cfc1a62eb64b8d901a4dffd40f4098",
+    "evidence_sha256": "54689d8a3a0716c70dfdbb446e76e8c3535fa025eb2af6e52678a796d4b43455",
+    "control_scope_status": "not_checked",
+    "stores": [
+      {
+        "store": "qdrant",
+        "status": "deleted",
+        "before": 0,
+        "after": 0,
+        "deleted": 0
+      },
+      {
+        "store": "timescaledb",
+        "status": "deleted",
+        "before": 0,
+        "after": 0,
+        "deleted": 0
+      },
+      {
+        "store": "neo4j",
+        "status": "deleted",
+        "before": 0,
+        "after": 0,
+        "deleted": 0
+      },
+      {
+        "store": "bm25_index",
+        "status": "deleted",
+        "before": 0,
+        "after": 0,
+        "deleted": 0
+      },
+      {
+        "store": "session_file_cache",
+        "status": "deleted",
+        "before": 0,
+        "after": 0,
+        "deleted": 0
+      }
+    ]
+  },
+  "idempotency_verified": true,
+  "independent_counts_verified": true,
+  "retrieval_probes_verified": true,
+  "configured_api_stores_verified": true,
+  "local_files_verified": true,
+  "cleanup": {
+    "target": {
+      "complete": true,
+      "idempotent": true,
+      "trace_id": "",
+      "verification_id": "del-b329e04578b89ee3",
+      "verified_at": "2026-10-31T09:35:02.562270818Z",
+      "scope_sha256": "e12a2ef1d7633e6243ca0772b6dbc52a67cfc1a62eb64b8d901a4dffd40f4098",
+      "evidence_sha256": "54689d8a3a0716c70dfdbb446e76e8c3535fa025eb2af6e52678a796d4b43455",
+      "control_scope_status": "not_checked",
+      "stores": [
+        {
+          "store": "qdrant",
+          "status": "deleted",
+          "before": 0,
+          "after": 0,
+          "deleted": 0
+        },
+        {
+          "store": "timescaledb",
+          "status": "deleted",
+          "before": 0,
+          "after": 0,
+          "deleted": 0
+        },
+        {
+          "store": "neo4j",
+          "status": "deleted",
+          "before": 0,
+          "after": 0,
+          "deleted": 0
+        },
+        {
+          "store": "bm25_index",
+          "status": "deleted",
+          "before": 0,
+          "after": 0,
+          "deleted": 0
+        },
+        {
+          "store": "session_file_cache",
+          "status": "deleted",
+          "before": 0,
+          "after": 0,
+          "deleted": 0
+        }
+      ],
+      "independent_post": {
+        "qdrant": 0,
+        "neo4j": 0,
+        "timescaledb": 0
+      }
+    },
+    "control": {
+      "complete": true,
+      "idempotent": false,
+      "trace_id": "",
+      "verification_id": "del-3556aa575598e165",
+      "verified_at": "2026-10-31T09:35:02.837954712Z",
+      "scope_sha256": "ffc03b050a9d32569e3cf2556eb9dbea9eeb75dfdfe2146755f9ab504ddf5c0c",
+      "evidence_sha256": "4ea37893cad2fc8ffcfc328b5455743a239d0d23381f79baafec7cb1a82984ed",
+      "control_scope_status": "not_checked",
+      "stores": [
+        {
+          "store": "qdrant",
+          "status": "deleted",
+          "before": 1,
+          "after": 0,
+          "deleted": 1
+        },
+        {
+          "store": "timescaledb",
+          "status": "deleted",
+          "before": 1,
+          "after": 0,
+          "deleted": 1
+        },
+        {
+          "store": "neo4j",
+          "status": "deleted",
+          "before": 16,
+          "after": 0,
+          "deleted": 16
+        },
+        {
+          "store": "bm25_index",
+          "status": "deleted",
+          "before": 2,
+          "after": 0,
+          "deleted": 2
+        },
+        {
+          "store": "session_file_cache",
+          "status": "deleted",
+          "before": 3,
+          "after": 0,
+          "deleted": 3
+        }
+      ],
+      "independent_post": {
+        "qdrant": 0,
+        "neo4j": 0,
+        "timescaledb": 0
+      }
+    }
+  },
+  "cleanup_verified": true,
+  "ended_at": "2026-10-31T09:35:03.136911+00:00",
+  "limitations": [
+    "Three durable stores observed directly; BM25/cache counts remain service-reported.",
+    "Existing evaluation user with fresh random scopes; no new account registration.",
+    "Optional external replica seeds do not certify generic ingest replication.",
+    "Ephemeral private HMAC authenticates this observer output, not independent third-party attestation."
+  ],
+  "observer_binding": {
+    "algorithm": "HMAC-SHA256",
+    "key_source": "ephemeral_private_environment",
+    "key_id": "622f7a4c33ac",
+    "payload_sha256": "b030cfde2010395aa6d93c44fb822ce0bc5eb318d61d15681c8fbfe7fa5c3be9",
+    "signature": "593683e6fe154890133bf8476703c8129640fadd8b7ee5ff975dd6fc4f6f8190",
+    "verified_before_key_disposal": true,
+    "later_hmac_reverification_available": false
+  }
+}

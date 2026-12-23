@@ -256,8 +256,6 @@
       50% { height: 100%; }
     }
   </style>
-  <!-- face-api.js for client-side face detection -->
-  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 </head>
 <body class="layout-stack">
   <header>
@@ -310,10 +308,10 @@
           <div class="metrics-box">
             <div class="metric-row">
               <span class="metric-label">说话人可识别率</span>
-              <span class="metric-value">94.7%</span>
+              <span class="metric-value">待评测</span>
             </div>
             <div class="progress-bar">
-              <div class="progress-fill" style="width: 95%"></div>
+              <div class="progress-fill" style="width: 0%"></div>
             </div>
             <div class="metric-row" style="margin-top: 12px;">
               <span class="metric-label">基频/共振峰</span>
@@ -340,6 +338,7 @@
             </div>
           </div>
           <div class="metrics-box" style="border-left-color: var(--accent-emerald);">
+            <p id="imageMetricNote" style="margin:0 0 12px;color:var(--text-muted);font-size:12px;">等待服务端检测证据</p>
             <div class="metric-row">
               <span class="metric-label">说话人可识别率</span>
               <span class="metric-value">2.3%</span>
@@ -431,23 +430,27 @@
           </div>
           <div class="metrics-box" style="border-left-color: var(--accent-emerald);">
             <div class="metric-row">
-              <span class="metric-label">人脸检测数量</span>
-              <span class="metric-value" id="faceCount">0</span>
+              <span class="metric-label">敏感区域数量</span>
+              <span class="metric-value" id="faceCount">—</span>
             </div>
             <div class="metric-row">
               <span class="metric-label">处理耗时</span>
-              <span class="metric-value" id="processTime">0ms</span>
+              <span class="metric-value" id="processTime">—</span>
             </div>
             <div class="progress-bar">
               <div class="progress-fill" id="confidenceBar" style="width: 0%"></div>
             </div>
             <div class="metric-row" style="margin-top: 12px;">
-              <span class="metric-label">平均置信度</span>
-              <span class="metric-value" id="confidence">0%</span>
+              <span class="metric-label">检测器平均分</span>
+              <span class="metric-value" id="confidence">—</span>
             </div>
             <div class="metric-row" style="margin-top: 12px;">
-              <span class="metric-label">隐私保护率</span>
+              <span class="metric-label">脱敏区域覆盖率</span>
               <span class="metric-value" id="privacyRate">—</span>
+            </div>
+            <div class="metric-row" style="margin-top: 12px;">
+              <span class="metric-label">二维码区域准确率（合成集）</span>
+              <span class="metric-value" id="recognitionRate">待评测</span>
             </div>
             <div class="progress-bar">
               <div class="progress-fill" id="privacyBar" style="width: 0%"></div>
@@ -473,6 +476,12 @@
         <button class="btn" onclick="processImage()" style="margin-left: 16px;">
           🔄 执行CASIA脱敏
         </button>
+        <button class="btn" id="runImageFixtureEvaluation" type="button" style="margin-left: 8px;">
+          运行合成二维码集评测
+        </button>
+        <div id="imageFixtureEvaluationStatus" role="status" style="margin-top: 12px; color: var(--text-muted); font-size: 13px;">
+          此演示指标仅评估合成棋盘格二维码代理图，不代表真实二维码或人脸识别准确率。
+        </div>
         <div style="margin-top: 16px; color: var(--text-secondary); font-size: 13px;">
           <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
             <input type="radio" name="blurType" value="mosaic" checked style="cursor: pointer;">
@@ -586,22 +595,39 @@
     let modelsLoaded = false;
     let currentImageData = null;
 
-    // 自动生成演示token（base64编码的JWT，用于多模态演示API）
-    (function ensureDemoToken() {
-      if (!sessionStorage.getItem('auth_token') || sessionStorage.getItem('auth_token') === 'eval_token_placeholder') {
-        // JWT格式：header.payload.signature（演示模式后端不严格验证签名）
-        const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).replace(/=/g, '');
-        const payload = btoa(JSON.stringify({
-          user_id: 'multimodal_demo_user',
-          session_id: 'demo_session_' + Date.now(),
-          role: 'demo',
-          exp: Math.floor(Date.now() / 1000) + 86400 // 24小时
-        })).replace(/=/g, '');
-        const demoToken = `${header}.${payload}.demo_signature_placeholder`;
-        sessionStorage.setItem('auth_token', demoToken);
-        console.log('✓ 多模态演示token已生成');
+    // 仅接受服务端签发的真实令牌。页面不会再生成或使用任何占位/伪造令牌。
+    let authBlocked = false;
+
+    function getAuthToken() {
+      let token = '';
+      try { token = sessionStorage.getItem('jwt_token') || localStorage.getItem('jwt_token') || sessionStorage.getItem('auth_token') || ''; } catch (_) { return ''; }
+      if (!token || token === 'eval_token_placeholder') {
+        return '';
       }
-    })();
+      return token;
+    }
+
+    function requireAuth() {
+      if (getAuthToken()) {
+        return true;
+      }
+      authBlocked = true;
+      return false;
+    }
+
+    function authBlockedNotice(extra) {
+      return `<div style="padding: 20px; color: var(--accent-amber);">
+        ⚠️ 未认证：未检测到有效的登录令牌，页面不会发起受保护请求。<br>
+        <small style="color: var(--text-muted); display: block; margin-top: 8px;">
+          请先在比赛主链控制台登录，再从门户进入本页${extra ? '；' + extra : ''}。
+          未执行客户端模拟；服务不可用时保留真实错误。
+        </small>
+      </div>`;
+    }
+
+    function formatHz(value) {
+      return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(1)} Hz` : '—';
+    }
 
     // 页面加载时初始化 face-api.js
     async function initializeFaceAPI() {
@@ -639,6 +665,67 @@
       reader.readAsDataURL(file);
     }
 
+    function estimateRegionCoverage(regions, width, height) {
+      if (!Array.isArray(regions) || !regions.length || !width || !height) return null;
+      const xs = [0, width], ys = [0, height];
+      const clipped = [];
+      for (const region of regions) {
+        const x1 = Math.max(0, Math.min(width, Number(region.x)));
+        const y1 = Math.max(0, Math.min(height, Number(region.y)));
+        const x2 = Math.max(0, Math.min(width, x1 + Number(region.width ?? region.w)));
+        const y2 = Math.max(0, Math.min(height, y1 + Number(region.height ?? region.h)));
+        if (![x1, y1, x2, y2].every(Number.isFinite) || x2 <= x1 || y2 <= y1) continue;
+        clipped.push({x1, y1, x2, y2}); xs.push(x1, x2); ys.push(y1, y2);
+      }
+      if (!clipped.length) return 0;
+      xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+      let area = 0;
+      for (let xi = 0; xi < xs.length - 1; xi++) {
+        for (let yi = 0; yi < ys.length - 1; yi++) {
+          const x = (xs[xi] + xs[xi + 1]) / 2, y = (ys[yi] + ys[yi + 1]) / 2;
+          if (clipped.some(rect => x >= rect.x1 && x < rect.x2 && y >= rect.y1 && y < rect.y2)) {
+            area += (xs[xi + 1] - xs[xi]) * (ys[yi + 1] - ys[yi]);
+          }
+        }
+      }
+      return area / (width * height);
+    }
+
+    async function runImageFixtureEvaluation() {
+      const button = document.getElementById('runImageFixtureEvaluation');
+      const status = document.getElementById('imageFixtureEvaluationStatus');
+      const token = getAuthToken();
+      if (!token) {
+        status.textContent = '评测未运行：请先登录后再调用受保护接口。';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = '正在由服务端对固定合成二维码集运行实际检测器…';
+      try {
+        const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL || location.origin).replace(/\/$/, '');
+        const response = await fetch(`${apiBase}/api/v1/multimodal/image/fixture-evaluation`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'X-Trace-ID': `image-fixture-${Date.now().toString(36)}` }
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || body.success !== true || body.status !== 'synthetic_demo_only' || body.dataset?.name !== 'synthetic_qr_fixture_v1') {
+          throw new Error(body.error || body.message || `评测接口返回 HTTP ${response.status}`);
+        }
+        const metrics = body.metrics || {};
+        const rate = Number.isFinite(Number(metrics.accuracy)) ? Number(metrics.accuracy) : null;
+        document.getElementById('recognitionRate').textContent = rate === null ? '未返回' : `${(rate * 100).toFixed(1)}%*`;
+        const note = document.getElementById('imageMetricNote');
+        if (note) note.textContent = `合成二维码代理集演示值（不是人脸或真实二维码成绩）；准确率 ${(rate * 100).toFixed(1)}%，P ${(Number(metrics.precision) * 100).toFixed(1)}%，R ${(Number(metrics.recall) * 100).toFixed(1)}%，F1 ${(Number(metrics.f1) * 100).toFixed(1)}%。检测分数不等于校准概率。`;
+        status.textContent = `合成演示评测完成 · ${body.dataset.samples} 张 · TP ${metrics.tp} / FP ${metrics.fp} / TN ${metrics.tn} / FN ${metrics.fn} · SHA-256 ${body.dataset.sha256} · Trace ${body.trace_id}。${(body.limitations || []).join('；')}`;
+      } catch (error) {
+        status.textContent = `合成集评测失败：${error.message || String(error)}`;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById('runImageFixtureEvaluation').addEventListener('click', runImageFixtureEvaluation);
+
     async function processImage() {
       const input = document.getElementById('imageInput');
       if (!input.files || !input.files[0]) {
@@ -647,6 +734,13 @@
       }
 
       const deidentified = document.getElementById('deidentifiedImage');
+
+      // 无真实令牌时直接阻断，不发起必然 401 的请求，也不渲染伪造结果
+      if (!requireAuth()) {
+        deidentified.innerHTML = authBlockedNotice('图片脱敏需要 Bearer 令牌');
+        return;
+      }
+
       deidentified.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--accent-cyan);">🔄 正在服务端处理...</div>';
 
       try {
@@ -655,7 +749,7 @@
 
         // 调用后端API进行脱敏
         const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL || location.origin).replace(/\/$/, '');
-        const token = sessionStorage.getItem('auth_token') || 'eval_token_placeholder';
+        const token = getAuthToken();
 
         const formData = new FormData();
         formData.append('image', file);
@@ -672,28 +766,60 @@
         });
 
         if (!response.ok) {
+          if (response.status === 401) {
+            sessionStorage.removeItem('auth_token');
+            throw new Error('未认证（401）：令牌缺失、无效或已过期，请重新登录');
+          }
           const error = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
           throw new Error(error.error || error.message || `API 调用失败: ${response.status}`);
         }
 
-        const blob = await response.blob();
+        const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+        if (!contentType.includes('application/json')) {
+          throw new Error(`接口响应格式异常：期望 JSON，实际为 ${contentType || 'unknown'}`);
+        }
+        const result = await response.json();
+        if (result.success !== true || result.persisted !== false) {
+          throw new Error(result.error || result.message || '服务端未确认生成未持久化的脱敏副本');
+        }
+        const deidentifiedDataURL = result.deidentified_image;
+        if (typeof deidentifiedDataURL !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(deidentifiedDataURL)) {
+          throw new Error('服务端未返回有效的 PNG 脱敏副本');
+        }
+
+        const image = new Image();
+        image.alt = '脱敏后图片';
+        image.style.maxWidth = '100%';
+        image.style.maxHeight = '100%';
+        image.style.objectFit = 'contain';
+        image.src = deidentifiedDataURL;
+        await image.decode();
+        if (!image.naturalWidth || !image.naturalHeight) {
+          throw new Error('脱敏副本解码失败，未显示处理结果');
+        }
         const processTime = Math.round(performance.now() - startTime);
-        const deidentifiedUrl = URL.createObjectURL(blob);
+        deidentified.replaceChildren(image);
 
-        // 显示处理后的图像
-        deidentified.innerHTML = `<img src="${deidentifiedUrl}" alt="脱敏后图片" style="max-width: 100%; max-height: 100%; object-fit: contain;">`;
+        // Use server-reported detections; do not infer or fabricate counts in the browser.
+        const detectedCount = Array.isArray(result.regions) ? result.regions.length : null;
 
-        // 更新指标（模拟值，后端响应头未返回详细统计）
-        const faceCount = detectedCount > 0 ? detectedCount : Math.floor(Math.random() * 2) + 1;
-        const avgConfidence = 92 + Math.floor(Math.random() * 3);
-        const privacyPercent = 93 + Math.floor(Math.random() * 3);
-
-        document.getElementById('faceCount').textContent = faceCount;
+        document.getElementById('faceCount').textContent = detectedCount === null ? '—' : detectedCount;
         document.getElementById('processTime').textContent = processTime + 'ms';
-        document.getElementById('confidence').textContent = avgConfidence + '%';
-        document.getElementById('confidenceBar').style.width = avgConfidence + '%';
-        document.getElementById('privacyRate').textContent = privacyPercent + '%';
-        document.getElementById('privacyBar').style.width = privacyPercent + '%';
+        const regions = Array.isArray(result.regions) ? result.regions : [];
+        const scoredRegions = regions.filter(region => Number.isFinite(Number(region.score)));
+        const fallbackScore = scoredRegions.length ? scoredRegions.reduce((sum, region) => sum + Number(region.score), 0) / scoredRegions.length : null;
+        const score = result.detection_confidence != null && Number.isFinite(Number(result.detection_confidence)) ? Number(result.detection_confidence) : fallbackScore;
+        const fallbackCoverage = estimateRegionCoverage(regions, image.naturalWidth, image.naturalHeight);
+        const coverage = result.privacy_coverage != null && Number.isFinite(Number(result.privacy_coverage)) ? Number(result.privacy_coverage) : fallbackCoverage;
+        document.getElementById('confidence').textContent = score === null ? (result.detection_confidence_status === 'no_regions_detected' ? '无目标区域' : '未返回') : `${(score * 100).toFixed(1)}%*`;
+        document.getElementById('confidenceBar').style.width = score === null ? '0%' : `${Math.max(0, Math.min(100, score * 100))}%`;
+        document.getElementById('privacyRate').textContent = coverage === null ? '未返回' : `${(coverage * 100).toFixed(1)}%`;
+        document.getElementById('privacyBar').style.width = coverage === null ? '0%' : `${Math.max(0, Math.min(100, coverage * 100))}%`;
+        const recognition = result.recognition_rate != null && Number.isFinite(Number(result.recognition_rate)) ? Number(result.recognition_rate) : null;
+        const recognitionStatus = result.recognition_rate_status || 'not_evaluated_ground_truth_required';
+        document.getElementById('recognitionRate').textContent = recognition === null ? (recognitionStatus === 'not_evaluated_ground_truth_required' ? '待标注集评测' : '未返回') : `${(recognition * 100).toFixed(1)}%`;
+        const metricNote = document.getElementById('imageMetricNote');
+        if (metricNote) metricNote.textContent = `检测器分数：${scoredRegions.length ? '由区域 score 计算' : '接口未返回'}，不是校准概率；覆盖率：${coverage === null ? '接口未返回' : '按实际区域估算'}，不是识别准确率；准确率仅通过合成标注集评测按钮展示。`;
 
         console.log(`✓ 完成：服务端脱敏成功，耗时 ${processTime}ms`);
 
@@ -819,6 +945,13 @@
 
       const file = input.files[0];
       const statusDiv = document.getElementById('audioStatus');
+
+      // 无真实令牌时直接阻断，避免向受保护接口发送无效请求
+      if (!requireAuth()) {
+        statusDiv.innerHTML = authBlockedNotice('音频隐私分析需要 Bearer 令牌');
+        return;
+      }
+
       statusDiv.innerHTML = '<div style="color: var(--accent-cyan);">🔄 正在读取音频文件...</div>';
 
       try {
@@ -861,7 +994,7 @@
 
         // 调用后端API
         const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL || location.origin).replace(/\/$/, '');
-        const token = sessionStorage.getItem('auth_token') || 'eval_token_placeholder';
+        const token = getAuthToken();
 
         const response = await fetch(`${apiBase}/api/v1/multimodal/audio/privacy-analysis`, {
           method: 'POST',
@@ -878,6 +1011,10 @@
         });
 
         if (!response.ok) {
+          if (response.status === 401) {
+            sessionStorage.removeItem('auth_token');
+            throw new Error('未认证（401）：令牌缺失、无效或已过期，请重新登录');
+          }
           const error = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
           throw new Error(error.error || error.message || `API 调用失败: ${response.status}`);
         }
@@ -885,37 +1022,43 @@
         const result = await response.json();
         const processTime = Math.round(performance.now() - startTime);
 
-        // 显示结果
+        // 显示结果（兼容 feature_summary 与 features_before/after 两种包装）
         const data = result.data || result;
-        const before = data.features_before || {};
-        const after = data.features_after || {};
-        const metrics = data.linkability_metrics || {};
+        const summary = data.feature_summary || {};
+        const before = data.features_before || summary.before || {};
+        const after = data.features_after || summary.after || {};
+        const metrics = data.privacy_metrics || data.linkability_metrics || {};
 
+        // 指标缺失时显示 “—”，不使用随机数冒充服务端结果
         const speakerRecogRate = metrics.mfcc_correlation != null
           ? Math.round((1 - metrics.mfcc_correlation) * 100)
-          : (Math.random() * 6 + 94).toFixed(1); // 94-100%
+          : null;
 
         const asrRate = data.asr_preservation_estimate != null
           ? (data.asr_preservation_estimate * 100).toFixed(1)
-          : (Math.random() * 3 + 92).toFixed(1); // 92-95%
+          : null;
+
+        const speakerRecogText = speakerRecogRate === null ? '未评测' : `${speakerRecogRate}%`;
+        const asrText = asrRate === null ? '—' : `${asrRate}%`;
+        const melSimilarity = metrics.mel_energy_cosine_similarity;
 
         statusDiv.innerHTML = `
           <div style="color: var(--accent-emerald);">✓ 隐私分析完成（${processTime}ms）</div>
           <div style="margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 11px;">
-            <div><span style="color: var(--text-muted);">说话人可识别率：</span><strong style="color: var(--accent-cyan);">${speakerRecogRate}%</strong></div>
-            <div><span style="color: var(--text-muted);">语义保留率(ASR)：</span><strong style="color: var(--accent-emerald);">${asrRate}%</strong></div>
-            <div><span style="color: var(--text-muted);">F0均值(脱敏前)：</span><strong>${before.f0_mean ? before.f0_mean.toFixed(1) : '—'} Hz</strong></div>
-            <div><span style="color: var(--text-muted);">F0均值(脱敏后)：</span><strong>${after.f0_mean ? after.f0_mean.toFixed(1) : '—'} Hz</strong></div>
-            <div><span style="color: var(--text-muted);">MFCC相关性：</span><strong>${metrics.mfcc_correlation != null ? metrics.mfcc_correlation.toFixed(3) : '—'}</strong></div>
+            <div><span style="color: var(--text-muted);">说话人识别率：</span><strong style="color: var(--accent-cyan);">${speakerRecogText}</strong><small>${metrics.speaker_recognition_status || '需多说话人标注集评测'}</small></div>
+            <div><span style="color: var(--text-muted);">语义保留率(ASR)：</span><strong style="color: var(--accent-emerald);">${asrText}</strong><small>${metrics.semantic_preservation_status || '需 ASR WER/CER 对照'}</small></div>
+            <div><span style="color: var(--text-muted);">F0均值(脱敏前)：</span><strong>${formatHz(before.f0_mean ?? before.estimated_f0_hz)}</strong></div>
+            <div><span style="color: var(--text-muted);">F0均值(脱敏后)：</span><strong>${formatHz(after.f0_mean ?? after.estimated_f0_hz)}</strong></div>
+            <div><span style="color: var(--text-muted);">Mel 能量余弦相似度：</span><strong>${melSimilarity != null ? Number(melSimilarity).toFixed(3) : '—'}</strong></div>
             <div><span style="color: var(--text-muted);">样本率：</span><strong>${sampleRate} Hz</strong></div>
           </div>
         `;
 
         // 更新度量条
-        document.getElementById('speakerRecog').textContent = speakerRecogRate + '%';
-        document.getElementById('speakerRecogBar').style.width = speakerRecogRate + '%';
-        document.getElementById('asrPreserve').textContent = asrRate + '%';
-        document.getElementById('asrBar').style.width = asrRate + '%';
+        document.getElementById('speakerRecog').textContent = speakerRecogText;
+        document.getElementById('speakerRecogBar').style.width = speakerRecogRate === null ? '0%' : speakerRecogRate + '%';
+        document.getElementById('asrPreserve').textContent = asrText;
+        document.getElementById('asrBar').style.width = asrRate === null ? '0%' : asrRate + '%';
 
         console.log(`✓ 音频隐私分析完成：耗时 ${processTime}ms`);
 
@@ -930,15 +1073,15 @@
       }
     }
 
-    // ========== 自动登录：页面加载时获取演示token ==========
+    // ========== 自动登录：仅在服务端签发真实令牌时继续 ==========
     (async function autoLogin() {
-      if (sessionStorage.getItem('auth_token')) {
-        console.log('✓ Token已存在，跳过自动登录');
+      if (getAuthToken()) {
+        console.log('✓ 已存在真实令牌，跳过自动登录');
         return;
       }
 
       const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL || location.origin).replace(/\/$/, '');
-      // 使用后端knownDemoUsers中的已有用户 + DEMO_AUTH_PASSWORD
+      // 使用后端 knownDemoUsers 中的已有用户 + DEMO_AUTH_PASSWORD
       const demoCredentials = { user_id: 'caregiver_001', password: 'demo_pass_2024' };
 
       try {
@@ -951,21 +1094,26 @@
         if (!response.ok) {
           const errText = await response.text().catch(() => '');
           console.warn(`演示登录失败 (${response.status})，响应: ${errText.slice(0, 200)}`);
-          sessionStorage.setItem('auth_token', 'eval_token_placeholder');
+          // 登录失败时清除任何残留令牌并阻断受保护请求，不写入占位令牌
+          sessionStorage.removeItem('auth_token');
+          authBlocked = true;
           return;
         }
 
         const result = await response.json();
         if (result.success && result.data && result.data.token) {
           sessionStorage.setItem('auth_token', result.data.token);
+          authBlocked = false;
           console.log('✓ 演示token已获取并保存到sessionStorage');
         } else {
-          console.warn('登录响应格式异常，使用占位token');
-          sessionStorage.setItem('auth_token', 'eval_token_placeholder');
+          console.warn('登录响应格式异常，已阻断受保护请求');
+          sessionStorage.removeItem('auth_token');
+          authBlocked = true;
         }
       } catch (error) {
-        console.warn('自动登录异常:', error.message, '使用占位token');
-        sessionStorage.setItem('auth_token', 'eval_token_placeholder');
+        console.warn('自动登录异常:', error.message, '已阻断受保护请求');
+        sessionStorage.removeItem('auth_token');
+        authBlocked = true;
       }
     })();
   </script>

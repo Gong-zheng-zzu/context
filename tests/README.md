@@ -351,7 +351,7 @@ samples = [s for s in samples if s["type"] == "prompt_injection"]
 
 ## 📚 参考资料
 
-- [Demo Guide](../docs/DEMO_GUIDE.md) - 演示指南
+- [Demo Guide](../docs/demo/DEMO_GUIDE.md) - 演示指南
 - [PCCM Implementation](../internal/engines/causal_reasoning/) - 因果推理实现
 - [Unlearning Algorithm](../internal/services/machine_unlearning_service.go) - 机器遗忘算法
 

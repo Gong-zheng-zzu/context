@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<title>probe-role</title>
+</head>
+<body>
+<iframe id="f" src="http://localhost:8090/role_selection.html" style="width:1600px;height:1200px;border:0"></iframe>
+<pre id="out">body: exists
+body.rect: w=1600 h=1200
+body.bg: rgb(245, 248, 249) none repeat scroll 0% 0% / auto padding-box border-box
+container: exists
+container.rect: w=1080 h=956
+container.display: block
+role-card count: 4
+card[0]: w=260 h=189 bg=rgb(255, 255, 255) none repeat scroll 0% 0% / auto
+card[1]: w=260 h=189 bg=rgb(255, 255, 255) none repeat scroll 0% 0% / auto
+card[2]: w=260 h=189 bg=rgb(255, 255, 255) none repeat scroll 0% 0% / auto
+card[3]: w=260 h=189 bg=rgb(255, 255, 255) none repeat scroll 0% 0% / auto
+stylesheets: 2
+sheet[0]: rules=36 href=inline
+sheet[1]: rules=79 href=/css/trusted-care-theme.css?v=20260923-2</pre>
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const doc = document.getElementById('f').contentDocument;
+    const lines = [];
+    lines.push('body: ' + (doc.body ? 'exists' : 'NULL'));
+    if (doc.body) {
+      const rect = doc.body.getBoundingClientRect();
+      lines.push('body.rect: w=' + Math.round(rect.width) + ' h=' + Math.round(rect.height));
+      lines.push('body.bg: ' + getComputedStyle(doc.body).background.slice(0, 90));
+      const container = doc.querySelector('.container');
+      lines.push('container: ' + (container ? 'exists' : 'NULL'));
+      if (container) {
+        const cr = container.getBoundingClientRect();
+        lines.push('container.rect: w=' + Math.round(cr.width) + ' h=' + Math.round(cr.height));
+        lines.push('container.display: ' + getComputedStyle(container).display);
+      }
+      const cards = doc.querySelectorAll('.role-card');
+      lines.push('role-card count: ' + cards.length);
+      cards.forEach((card, i) => {
+        const cr = card.getBoundingClientRect();
+        lines.push('card[' + i + ']: w=' + Math.round(cr.width) + ' h=' + Math.round(cr.height) + ' bg=' + getComputedStyle(card).background.slice(0, 50));
+      });
+    }
+    // Check CSS load
+    const sheets = Array.from(doc.styleSheets);
+    lines.push('stylesheets: ' + sheets.length);
+    sheets.forEach((s, i) => {
+      try {
+        lines.push('sheet[' + i + ']: rules=' + s.cssRules.length + ' href=' + (s.href || 'inline').slice(-40));
+      } catch (e) {
+        lines.push('sheet[' + i + ']: CORS blocked');
+      }
+    });
+    document.getElementById('out').textContent = lines.join('\n');
+  }, 3500);
+});
+</script>
+
+
+</body></html>

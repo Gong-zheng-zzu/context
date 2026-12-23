@@ -61,7 +61,7 @@ func TestCompetitionCapabilityEvidenceRoutesUseAuthenticatedOwnerAndHideContent(
 		t.Fatalf("episode status=%d body=%s", episode.Code, episode.Body.String())
 	}
 	entity := capabilityRequest(t, ownerRouter, http.MethodPost, "/api/v1/evidence/entities", `{"id":"symptom-a","name":"头晕","kind":"symptom","episodes":["ep-a"]}`, traceID)
-	if entity.Code != http.StatusCreated {
+	if entity.Code != http.StatusCreated || !bytes.Contains(entity.Body.Bytes(), []byte(`"owner_id":"resident-a"`)) {
 		t.Fatalf("entity status=%d body=%s", entity.Code, entity.Body.String())
 	}
 	second := capabilityRequest(t, ownerRouter, http.MethodPost, "/api/v1/evidence/entities", `{"id":"drug-a","name":"降压药","kind":"drug","episodes":["ep-a"]}`, traceID)
@@ -69,7 +69,7 @@ func TestCompetitionCapabilityEvidenceRoutesUseAuthenticatedOwnerAndHideContent(
 		t.Fatalf("second entity status=%d body=%s", second.Code, second.Body.String())
 	}
 	edge := capabilityRequest(t, ownerRouter, http.MethodPost, "/api/v1/evidence/edges", `{"id":"edge-a","source":"drug-a","target":"symptom-a","relation":"causes","episodes":["ep-a"]}`, traceID)
-	if edge.Code != http.StatusCreated {
+	if edge.Code != http.StatusCreated || !bytes.Contains(edge.Body.Bytes(), []byte(`"owner_id":"resident-a"`)) {
 		t.Fatalf("edge status=%d body=%s", edge.Code, edge.Body.String())
 	}
 
@@ -82,6 +82,59 @@ func TestCompetitionCapabilityEvidenceRoutesUseAuthenticatedOwnerAndHideContent(
 	communities := capabilityRequest(t, ownerRouter, http.MethodGet, "/api/v1/evidence/communities", "", traceID)
 	if communities.Code != http.StatusOK || !bytes.Contains(communities.Body.Bytes(), []byte("drug-a")) || bytes.Contains(communities.Body.Bytes(), []byte("服药后头晕")) {
 		t.Fatalf("community evidence status=%d body=%s", communities.Code, communities.Body.String())
+	}
+}
+
+func TestEvidenceGraphReturnsOwnerScopedPrototypeSnapshotWithoutEpisodeText(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	service := capabilityTestService(t)
+	ownerRouter := capabilityTestRouter(t, service, "agent-owner-a")
+	otherRouter := capabilityTestRouter(t, service, "agent-owner-b")
+
+	for _, tc := range []struct {
+		router *gin.Engine
+		id     string
+		text   string
+	}{
+		{ownerRouter, "episode-a", "synthetic private agent memory"},
+		{otherRouter, "episode-b", "other owner's private memory"},
+	} {
+		created := capabilityRequest(t, tc.router, http.MethodPost, "/api/v1/evidence/episodes", `{"id":"`+tc.id+`","source":"text","content":"`+tc.text+`"}`, "")
+		if created.Code != http.StatusCreated {
+			t.Fatalf("seed episode status=%d body=%s", created.Code, created.Body.String())
+		}
+		entity := capabilityRequest(t, tc.router, http.MethodPost, "/api/v1/evidence/entities", `{"id":"entity-`+tc.id+`","name":"tool","kind":"other","episodes":["`+tc.id+`"]}`, "")
+		if entity.Code != http.StatusCreated {
+			t.Fatalf("seed entity status=%d body=%s", entity.Code, entity.Body.String())
+		}
+		secondEntity := capabilityRequest(t, tc.router, http.MethodPost, "/api/v1/evidence/entities", `{"id":"task-`+tc.id+`","name":"task","kind":"other","episodes":["`+tc.id+`"]}`, "")
+		if secondEntity.Code != http.StatusCreated {
+			t.Fatalf("seed second entity status=%d body=%s", secondEntity.Code, secondEntity.Body.String())
+		}
+	}
+	if edge := capabilityRequest(t, ownerRouter, http.MethodPost, "/api/v1/evidence/edges", `{"id":"edge-a","source":"entity-episode-a","target":"task-episode-a","relation":"references","episodes":["episode-a"]}`, ""); edge.Code != http.StatusCreated {
+		t.Fatalf("seed edge status=%d body=%s", edge.Code, edge.Body.String())
+	}
+
+	ownerGraph := capabilityRequest(t, ownerRouter, http.MethodGet, "/api/v1/evidence/graph", "", "evidence-graph-001")
+	if ownerGraph.Code != http.StatusOK {
+		t.Fatalf("owner graph status=%d body=%s", ownerGraph.Code, ownerGraph.Body.String())
+	}
+	for _, expected := range []string{`"implementation":"in_process_memory_subgraph"`, `"source_status":"controlled_prototype"`, `"owner_scope":"authenticated_user"`, `"episode-a"`, `"entity-episode-a"`, `"edge-a"`, `"content_sha256"`} {
+		if !bytes.Contains(ownerGraph.Body.Bytes(), []byte(expected)) {
+			t.Fatalf("owner graph missing %s: %s", expected, ownerGraph.Body.String())
+		}
+	}
+	if bytes.Contains(ownerGraph.Body.Bytes(), []byte("synthetic private agent memory")) || bytes.Contains(ownerGraph.Body.Bytes(), []byte("episode-b")) || bytes.Contains(ownerGraph.Body.Bytes(), []byte("other owner's private memory")) {
+		t.Fatalf("graph exposed raw or cross-owner evidence: %s", ownerGraph.Body.String())
+	}
+	if !bytes.Contains(ownerGraph.Body.Bytes(), []byte(`"trace_id":"evidence-graph-001"`)) {
+		t.Fatalf("graph response missing trace ID: %s", ownerGraph.Body.String())
+	}
+
+	otherGraph := capabilityRequest(t, otherRouter, http.MethodGet, "/api/v1/evidence/graph?owner_id=agent-owner-a", "", "")
+	if otherGraph.Code != http.StatusOK || bytes.Contains(otherGraph.Body.Bytes(), []byte("episode-a")) || bytes.Contains(otherGraph.Body.Bytes(), []byte("entity-episode-a")) {
+		t.Fatalf("query scope override or owner isolation failure status=%d body=%s", otherGraph.Code, otherGraph.Body.String())
 	}
 }
 

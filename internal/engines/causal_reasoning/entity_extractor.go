@@ -28,13 +28,14 @@ var causalLLMTimeout = 2500 * time.Millisecond
 
 // EntityExtractor 因果实体抽取器
 type EntityExtractor struct {
-	llmClient   *llm.OllamaLocalClient
-	ruleEngine  *RuleEngine
-	pmiCalc     *PMICalculator
-	pcccmEngine *PCCMFusionEngine
-	cacheMu     sync.RWMutex
-	cache       map[string]cachedExtraction
-	cacheOrder  []string
+	llmClient      *llm.OllamaLocalClient
+	ruleEngine     *RuleEngine
+	pmiCalc        *PMICalculator
+	pcccmEngine    *PCCMFusionEngine
+	spuriousFilter *SpuriousFilter // 伪因果过滤器（中介推断纠偏）
+	cacheMu        sync.RWMutex
+	cache          map[string]cachedExtraction
+	cacheOrder     []string
 }
 
 const causalExtractionCacheCapacity = 256
@@ -46,12 +47,22 @@ type cachedExtraction struct {
 
 // NewEntityExtractor 创建实体抽取器实例
 func NewEntityExtractor(llmClient *llm.OllamaLocalClient) *EntityExtractor {
+	pmiCalc := NewPMICalculator()
+	spuriousFilter, err := NewSpuriousFilter("spurious_patterns.yaml", pmiCalc)
+	if err != nil {
+		// 伪因果过滤器初始化失败时记录日志但不阻塞启动
+		// 生产环境中应该使用proper logging
+		fmt.Printf("WARNING: 伪因果过滤器初始化失败: %v\n", err)
+		spuriousFilter = nil
+	}
+
 	return &EntityExtractor{
-		llmClient:   llmClient,
-		ruleEngine:  NewRuleEngine(),
-		pmiCalc:     NewPMICalculator(),
-		pcccmEngine: NewDefaultPCCMFusionEngine(),
-		cache:       make(map[string]cachedExtraction),
+		llmClient:      llmClient,
+		ruleEngine:     NewRuleEngine(),
+		pmiCalc:        pmiCalc,
+		pcccmEngine:    NewDefaultPCCMFusionEngine(),
+		spuriousFilter: spuriousFilter,
+		cache:          make(map[string]cachedExtraction),
 	}
 }
 
@@ -105,6 +116,20 @@ func (ee *EntityExtractor) extractWithExecutionUncached(ctx context.Context, tex
 			execution.ModelStatus = "not_needed"
 			execution.ModelTier = "rules"
 			execution.FallbackReason = "rules_sufficient"
+
+			// 中介推断纠偏（早返回路径）：规则证据不会被 PMI 冷启动否决，
+			// 仅剔除命中伪因果模式库或时序冲突的关系。
+			if ee.spuriousFilter != nil && len(ruleRelations) > 0 {
+				filterResult := ee.spuriousFilter.FilterSpuriousWithPolicy(ruleRelations, true)
+				ruleRelations = filterResult.Filtered
+				execution.SpuriousFilterStats = &SpuriousFilterStats{
+					TotalCount:    len(filterResult.Original),
+					FilteredCount: len(filterResult.Filtered),
+					SpuriousCount: len(filterResult.Spurious),
+					FilterReasons: filterResult.FilterReasons,
+				}
+			}
+
 			return ruleRelations, execution, nil
 		}
 	}
@@ -126,6 +151,19 @@ func (ee *EntityExtractor) extractWithExecutionUncached(ctx context.Context, tex
 				execution.ModelStatus = "unavailable"
 				ee.AttachAuditEvidence(relations, execution)
 				ee.recordCorpusEvidence(relations)
+
+				// ✅ 中介推断纠偏: 过滤伪因果关系(降级路径)
+				if ee.spuriousFilter != nil && len(relations) > 0 {
+					filterResult := ee.spuriousFilter.FilterSpurious(relations)
+					relations = filterResult.Filtered
+					execution.SpuriousFilterStats = &SpuriousFilterStats{
+						TotalCount:    len(filterResult.Original),
+						FilteredCount: len(filterResult.Filtered),
+						SpuriousCount: len(filterResult.Spurious),
+						FilterReasons: filterResult.FilterReasons,
+					}
+				}
+
 				return relations, execution, nil
 			}
 			execution.Mode = "model_unavailable"
@@ -181,13 +219,30 @@ func (ee *EntityExtractor) extractWithExecutionUncached(ctx context.Context, tex
 	}
 
 	ee.recordCorpusEvidence(relations)
+
+	// 中介推断纠偏：所有路径在此汇聚，只过滤一次，避免重复统计与关系被多次裁剪。
+	// execution.Mode == "rules" 表示关系来自确定性规则，不参与 PMI 冷启动否决。
+	if ee.spuriousFilter != nil && len(relations) > 0 {
+		filterResult := ee.spuriousFilter.FilterSpuriousWithPolicy(relations, execution.Mode == "rules")
+		relations = filterResult.Filtered
+		execution.SpuriousFilterStats = &SpuriousFilterStats{
+			TotalCount:    len(filterResult.Original),
+			FilteredCount: len(filterResult.Filtered),
+			SpuriousCount: len(filterResult.Spurious),
+			FilterReasons: filterResult.FilterReasons,
+		}
+	}
+
 	ee.AttachAuditEvidence(relations, execution)
+
 	return relations, execution, nil
 }
 
 func causalExtractionCacheKey(text string, useRules, usePMI, useLLM bool) string {
 	flags := fmt.Sprintf("r=%t;p=%t;l=%t;", useRules, usePMI, useLLM)
-	sum := sha256.Sum256([]byte(flags + normalizeForLookup(text)))
+	// Cached evidence contains original rune offsets; normalization-equivalent
+	// documents with different spacing must not share those source spans.
+	sum := sha256.Sum256([]byte(flags + text))
 	return fmt.Sprintf("%x", sum[:])
 }
 
@@ -286,6 +341,11 @@ func (ee *EntityExtractor) ExecutionEvidence(text string, useRules, usePMI, useL
 	}
 	if useRules {
 		evidence.MatchedRules = ruleEvidence(ee.ruleEngine.MatchRules(text))
+		for _, candidate := range extractAgentCausalCandidates(text) {
+			for edge, pair := range [][2]string{{candidate.Mediator, candidate.Property}, {candidate.Property, candidate.Result}} {
+				evidence.MatchedRules = append(evidence.MatchedRules, RuleEvidence{ID: fmt.Sprintf("agent-explicit-two-edge-v1-%d", edge+1), Condition: pair[0], Effect: pair[1], Confidence: .82, Category: "explicit_agent_causality", Source: "source_text_two_explicit_edges", Edge: pair[0] + "->" + pair[1]})
+			}
+		}
 	}
 	if useLLM {
 		if ee.llmClient == nil {
@@ -693,6 +753,9 @@ func normalizeLLMExtraction(source string, result LLMExtractionResult) (LLMExtra
 	if result.Object == "" || result.Mediator == "" || result.Property == "" || result.Result == "" {
 		return LLMExtractionResult{}, 0, false
 	}
+	if !supportedAgentLLMChain(source, result) {
+		return LLMExtractionResult{}, 0, false
+	}
 
 	// Chinese nursing records commonly state the intermediate condition before
 	// the final event. Correct a P/R inversion only when both spans occur in the
@@ -820,23 +883,23 @@ func normalizeForLookup(value string) string {
 }
 
 func (ee *EntityExtractor) buildStructuredExtractionPrompt(text string) string {
-	return fmt.Sprintf(`You extract causal O-M-P-R relations from a Chinese nursing record.
+	return fmt.Sprintf(`You extract evidence-supported causal O-M-P-R relations from an Agent memory event or a legacy domain record.
 
 Return JSON only: an array of objects with exactly these keys:
 object, mediator, property, result, confidence, evidence.
 
 Field rules:
-- object: the patient/person, normally the named patient; do not use "患者" when a name is present.
-- mediator: the upstream disease, exposure, treatment, behaviour, or procedure. Use the shortest clinical span; omit connector words such as "因", "导致", and trailing "后".
-- property: the intermediate physiological, functional, or clinical mechanism between mediator and the final outcome.
-- result: the downstream adverse event, symptom, complication, or functional outcome. Do not repeat property.
+- object: the explicitly named agent, tool, task, document, or person. Never invent a subject.
+- mediator: the upstream cause stated in the source. Use an exact source span without causal connector words.
+- property: the explicitly stated intermediate event or mechanism linking mediator to result.
+- result: the explicitly stated downstream outcome. Do not repeat property.
 - Preserve the causal order in the record: mediator -> property -> result. For a statement like "M 导致 P，出现 R", P and R must not be swapped.
-- confidence: a calibrated number from 0 to 1. Use >=0.85 only when all four fields are supported by explicit record text or clearly stated clinical causality.
+- confidence: a support score from 0 to 1, not a calibrated population probability.
 - evidence: one or more exact source snippets supporting the relation.
 
-Do not invent a missing mechanism. If a complete four-field relation cannot be supported, return [].
+Require support for BOTH mediator -> property and property -> result. Mere co-occurrence or 'observed X; Y, so Z' does not establish X -> Y. Reject negated, hypothetical or temporally contradictory claims. All four values must be verbatim source spans. Do not invent a missing mechanism. If a complete four-field relation cannot be supported, return [].
 
-Nursing record:
+Source record:
 %s`, text)
 }
 
@@ -870,6 +933,17 @@ func (ee *EntityExtractor) buildExtractionPrompt(text string) string {
 
 // extractWithRules 使用规则引擎抽取因果关系
 func (ee *EntityExtractor) extractWithRules(text string) ([]CausalRelation, error) {
+	if candidates := extractAgentCausalCandidates(text); len(candidates) > 0 {
+		for i := range candidates {
+			ee.pcccmEngine.FuseCausalRelation(&candidates[i])
+		}
+		return candidates, nil
+	}
+	if relation, ok := extractAgentToolCausalRelation(text); ok {
+		ee.pcccmEngine.FuseCausalRelation(&relation)
+		relation.EvidenceSpans = spansForRelation(text, relation)
+		return []CausalRelation{relation}, nil
+	}
 	if relation, ok := extractGenericCausalRelation(text); ok {
 		ee.pcccmEngine.FuseCausalRelation(&relation)
 		relation.EvidenceSpans = spansForRelation(text, relation)
@@ -945,6 +1019,103 @@ func (ee *EntityExtractor) extractWithRules(text string) ([]CausalRelation, erro
 	}
 
 	return relations, nil
+}
+
+// extractAgentToolCausalRelation recognizes an explicit tool-failure/retry
+// sequence. It only emits a tuple when the actor, tool action, failure, and
+// subsequent response are all present in source order; it does not infer a
+// causal outcome from a generic mention of a tool or permission error.
+func extractAgentToolCausalRelation(text string) (CausalRelation, bool) {
+	lower := strings.ToLower(text)
+	actor := ""
+	actorStart := -1
+	for _, candidate := range []string{"\u4efb\u52a1\u4ee3\u7406", "agent\u4ee3\u7406", "agent", "\u4ee3\u7406"} {
+		if pos := strings.Index(lower, strings.ToLower(candidate)); pos >= 0 && (actorStart < 0 || pos < actorStart) {
+			actor, actorStart = text[pos:pos+len(candidate)], pos
+		}
+	}
+	if actorStart < 0 {
+		return CausalRelation{}, false
+	}
+
+	callStart := strings.Index(lower[actorStart+len(actor):], "\u8c03\u7528")
+	if callStart < 0 {
+		return CausalRelation{}, false
+	}
+	callStart += actorStart + len(actor)
+	callPrefixRunes := []rune(text[:callStart])
+	if len(callPrefixRunes) > 8 {
+		callPrefixRunes = callPrefixRunes[len(callPrefixRunes)-8:]
+	}
+	callPrefix := string(callPrefixRunes)
+	for _, negation := range []string{"\u6ca1\u6709", "\u5e76\u672a", "\u672a\u66fe", "\u672a", "\u4e0d\u66fe"} {
+		if strings.Contains(callPrefix, negation) {
+			return CausalRelation{}, false
+		}
+	}
+	failureTerms := []string{"\u6743\u9650\u5f02\u5e38", "\u6743\u9650\u9519\u8bef", "\u6743\u9650\u4e0d\u8db3", "\u6388\u6743\u5931\u8d25"}
+	failureStart := -1
+	failure := ""
+	for _, term := range failureTerms {
+		if pos := strings.Index(lower[callStart:], term); pos >= 0 && (failureStart < 0 || pos+callStart < failureStart) {
+			failureStart, failure = pos+callStart, term
+		}
+	}
+	if failureStart < 0 {
+		return CausalRelation{}, false
+	}
+	sequenceStart := -1
+	for _, marker := range []string{"\u968f\u540e", "\u7136\u540e", "\u7ee7\u800c"} {
+		if pos := strings.Index(lower[failureStart+len(failure):], marker); pos >= 0 {
+			candidate := failureStart + len(failure) + pos
+			if sequenceStart < 0 || candidate < sequenceStart {
+				sequenceStart = candidate
+			}
+		}
+	}
+	if sequenceStart < 0 {
+		return CausalRelation{}, false
+	}
+	resultStart := sequenceStart + len("\u968f\u540e")
+	if strings.HasPrefix(lower[sequenceStart:], "\u7136\u540e") {
+		resultStart = sequenceStart + len("\u7136\u540e")
+	} else if strings.HasPrefix(lower[sequenceStart:], "\u7ee7\u800c") {
+		resultStart = sequenceStart + len("\u7ee7\u800c")
+	}
+	resultEnd := len(text)
+	if end := strings.IndexAny(text[resultStart:], "。！？!?；;\n"); end >= 0 {
+		resultEnd = resultStart + end
+	}
+	result := strings.TrimSpace(text[resultStart:resultEnd])
+	if !strings.Contains(result, "\u91cd\u8bd5") && !strings.Contains(result, "\u5f85\u5ba1\u6838") {
+		return CausalRelation{}, false
+	}
+	mediator := strings.TrimSpace(text[callStart:failureStart])
+	mediator = strings.TrimRight(mediator, "后返回并且，, ")
+	if mediator == "" || result == "" || containsExplicitNegation(mediator+failure+result) {
+		return CausalRelation{}, false
+	}
+	relation := CausalRelation{
+		Object: actor, Mediator: mediator, Property: failure, Result: result,
+		RuleConfidence: 0.9, Confidence: 0.9, Evidence: []string{text}, Timestamp: time.Now(),
+	}
+	if !orderedSourceFieldsPresent(text, relation) {
+		return CausalRelation{}, false
+	}
+	return relation, true
+}
+
+func orderedSourceFieldsPresent(text string, relation CausalRelation) bool {
+	fields := []string{relation.Object, relation.Mediator, relation.Property, relation.Result}
+	previous := -1
+	for _, field := range fields {
+		pos := strings.Index(text, field)
+		if field == "" || pos < 0 || pos <= previous {
+			return false
+		}
+		previous = pos
+	}
+	return true
 }
 
 // extractGenericCausalRelation handles explicit causal clauses even when the

@@ -1,0 +1,47 @@
+{
+  "dataset": "LoCoMo (ACL 2024)",
+  "conversation_index": 2,
+  "corpus_size": 663,
+  "queries": 193,
+  "system": {
+    "hit@5": 0.6528497409326425,
+    "mrr@5": 0.4899827288428325,
+    "ci": [
+      0.5832934967905705,
+      0.7164398928994136
+    ],
+    "hits": 126
+  },
+  "bm25": {
+    "hit@5": 0.5233160621761658,
+    "mrr@5": 0.37607944732297066,
+    "hits": 101
+  },
+  "per_category": {
+    "2": {
+      "n": 27,
+      "system_hits": 19,
+      "bm25_hits": 15
+    },
+    "1": {
+      "n": 31,
+      "system_hits": 22,
+      "bm25_hits": 15
+    },
+    "3": {
+      "n": 8,
+      "system_hits": 1,
+      "bm25_hits": 0
+    },
+    "4": {
+      "n": 86,
+      "system_hits": 58,
+      "bm25_hits": 47
+    },
+    "5": {
+      "n": 41,
+      "system_hits": 26,
+      "bm25_hits": 24
+    }
+  }
+}

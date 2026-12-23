@@ -1,0 +1,24 @@
+{
+  "schema": "formal-evaluation-gate-v1",
+  "passed": false,
+  "required_experiments": [
+    "security",
+    "causal",
+    "retrieval"
+  ],
+  "experiments": {
+    "security": {
+      "status": "blocked",
+      "reason": "security_20260726_080832Z.json: missing runner_provenance"
+    },
+    "causal": {
+      "status": "blocked",
+      "reason": "causal_20260717_111716.json: missing runner_provenance"
+    },
+    "retrieval": {
+      "status": "blocked",
+      "reason": "retrieval_20260920_115358.json: retrieval ground truth is not double-reviewed and report-eligible"
+    }
+  },
+  "report_policy": "Only eligible artifacts may replace historical or controlled-preliminary results."
+}

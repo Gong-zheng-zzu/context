@@ -1,0 +1,21 @@
+{
+  "schema": "structured-threeway-verification-v2",
+  "verified_at": "2026-10-11T12:31:59Z",
+  "manifest": "D:\\context\\context-keeper-main\\experiments\\results\\structured_threeway_seed_500_dryrun\\manifest.json",
+  "scope": {
+    "user_id": "eval_user_001",
+    "session_id": "eval_retrieval_test"
+  },
+  "input_audit": {
+    "status": "failed",
+    "errors": [
+      "request JSONL SHA-256 does not match manifest"
+    ]
+  },
+  "vector": {
+    "status": "not_run"
+  },
+  "three_way": {
+    "status": "not_run"
+  }
+}

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/models"
 	"github.com/contextkeeper/service/internal/services"
 	"github.com/gin-gonic/gin"
@@ -116,14 +117,14 @@ func (h *UnlearningHandler) GetUnlearningConfig(c *gin.Context) {
 // POST /api/v1/unlearning/batch
 func (h *UnlearningHandler) BatchForgetUsers(c *gin.Context) {
 	var req struct {
-		UserIDs             []string  `json:"user_ids" binding:"required"`
-		Epsilon             float64   `json:"epsilon,omitempty"`
-		LearningRate        float64   `json:"learning_rate,omitempty"`
-		MaxIterations       int       `json:"max_iterations,omitempty"`
-		CollectionNames     []string  `json:"collection_names,omitempty"`
+		UserIDs              []string `json:"user_ids" binding:"required"`
+		Epsilon              float64  `json:"epsilon,omitempty"`
+		LearningRate         float64  `json:"learning_rate,omitempty"`
+		MaxIterations        int      `json:"max_iterations,omitempty"`
+		CollectionNames      []string `json:"collection_names,omitempty"`
 		ConvergenceThreshold float64  `json:"convergence_threshold,omitempty"`
-		RetainedSampleRatio int       `json:"retained_sample_ratio,omitempty"`
-		RebuildIndex        bool      `json:"rebuild_index,omitempty"`
+		RetainedSampleRatio  int      `json:"retained_sample_ratio,omitempty"`
+		RebuildIndex         bool     `json:"rebuild_index,omitempty"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -173,10 +174,10 @@ func (h *UnlearningHandler) BatchForgetUsers(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"total":        len(req.UserIDs),
-		"success":      successCount,
-		"failed":       failCount,
-		"results":      results,
+		"total":   len(req.UserIDs),
+		"success": successCount,
+		"failed":  failCount,
+		"results": results,
 	})
 }
 
@@ -259,13 +260,15 @@ func randomString(length int) string {
 func RegisterUnlearningRoutes(router *gin.RouterGroup, handler *UnlearningHandler) {
 	unlearning := router.Group("/unlearning")
 	{
-		unlearning.DELETE("/users/:user_id", handler.ForgetUser)
-		unlearning.GET("/verify/:user_id", handler.VerifyUnlearning)
+		// 遗忘是不可逆操作：本人可删自己的，管理角色可删他人；
+		// 普通登录用户不能凭一个 user_id 就销毁他人数据。
+		unlearning.DELETE("/users/:user_id", middleware.RequireSelfOrRole("user_id", "admin", "security_auditor"), handler.ForgetUser)
+		unlearning.GET("/verify/:user_id", middleware.RequireSelfOrRole("user_id", "admin", "security_auditor"), handler.VerifyUnlearning)
 		unlearning.GET("/config", handler.GetUnlearningConfig)
-		unlearning.POST("/batch", handler.BatchForgetUsers)
-		unlearning.GET("/history/:user_id", handler.GetUnlearningHistory)
+		unlearning.POST("/batch", middleware.RequireRole("admin", "security_auditor"), handler.BatchForgetUsers)
+		unlearning.GET("/history/:user_id", middleware.RequireSelfOrRole("user_id", "admin", "security_auditor"), handler.GetUnlearningHistory)
 	}
 
 	// 兼容旧版路由
-	router.DELETE("/users/:user_id/forget", handler.ForgetUser)
+	router.DELETE("/users/:user_id/forget", middleware.RequireSelfOrRole("user_id", "admin", "security_auditor"), handler.ForgetUser)
 }

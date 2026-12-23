@@ -55,6 +55,10 @@ class ContextKeeperExtension {
         this.currentConnectionId = null;
         this.currentUserId = null;
         this.currentWorkspaceRoot = null;
+
+        // 由 userSettings.userId + accessCode 换取、仅保存在内存中的访问令牌。
+        this.authToken = null;
+        this.authTokenUserId = null;
         
         this.init();
     }
@@ -262,6 +266,59 @@ class ContextKeeperExtension {
         }
     }
 
+    // 服务端基地址（去除尾部斜杠），统一替代硬编码的 localhost:8088
+    getServerBaseURL() {
+        return (this.config?.serverConnection?.serverURL || 'http://localhost:8088').replace(/\/+$/, '');
+    }
+
+    // 使用配置中的 userId/accessCode 换取 JWT，仅缓存于内存，失败不清空本地配置。
+    async ensureAuthToken(force = false, userIdOverride = null) {
+        const userId = String(userIdOverride || this.config?.userSettings?.userId || '').trim();
+        if (this.authToken && !force && this.authTokenUserId === userId) {
+            return this.authToken;
+        }
+
+        const accessCode = (this.config?.userSettings?.accessCode || '').trim();
+        if (!userId || !accessCode) {
+            return null;
+        }
+
+        try {
+            const response = await fetch(`${this.getServerBaseURL()}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    password: accessCode,
+                    workspace_id: this.currentWorkspaceRoot || ''
+                })
+            });
+            const payload = await response.json().catch(() => ({}));
+            const token = payload?.data?.token;
+            if (!response.ok || !token) {
+                // 不输出令牌或凭据内容
+                this.log(`[鉴权] ❌ 登录失败: ${response.status} ${payload?.error || ''}`.trim());
+                return null;
+            }
+            this.authToken = token;
+            this.authTokenUserId = userId;
+            this.log('[鉴权] ✅ 已获取访问令牌');
+            return this.authToken;
+        } catch (error) {
+            this.log(`[鉴权] ❌ 登录请求异常: ${error.message}`);
+            return null;
+        }
+    }
+
+    // 已认证时返回 Bearer 头，否则返回原始头，便于调用处统一使用。
+    authHeaders(extra = {}) {
+        const headers = { ...extra };
+        if (this.authToken) {
+            headers['Authorization'] = `Bearer ${this.authToken}`;
+        }
+        return headers;
+    }
+
     // 🔥 检查用户ID并尝试连接WebSocket（直接集成优化版本）
     async checkUserIdAndConnect() {
         try {
@@ -406,21 +463,32 @@ class ContextKeeperExtension {
                 wsURL = userWebSocketURL.trim();
                 this.log(`[WebSocket] 🎯 使用配置的WebSocket地址: ${wsURL}`);
             } else {
-                // 默认根据serverURL自动生成
-                const serverURL = this.config?.serverURL || 'http://localhost:8088';
+                // 默认根据 serverConnection.serverURL 自动生成
+                const serverURL = this.getServerBaseURL();
                 // 🔧 修复：正确处理https到wss的转换
                 wsURL = serverURL.replace(/^https?/, serverURL.startsWith('https') ? 'wss' : 'ws') + '/ws';
                 this.log(`[WebSocket] 🔧 自动生成WebSocket地址: ${wsURL}`);
             }
             
+            // 服务端要求 Bearer 鉴权；无凭据时不发起必然失败的握手
+            const token = await this.ensureAuthToken();
+            if (!token) {
+                this.log('[WebSocket] ⚠️ 未配置 userSettings.userId/accessCode，跳过 WebSocket 连接');
+                this.wsConnectionState = 'unauthenticated';
+                this.updateStatusBar('未认证', 'orange');
+                return;
+            }
+            
             // 🔥 重构：构建包含工作空间信息的连接URL，移除哈希处理
-            const fullURL = `${wsURL}?userId=${encodeURIComponent(userId)}&workspace=${encodeURIComponent(workspaceRoot)}`;
+            const separator = wsURL.includes('?') ? '&' : '?';
+            const fullURL = `${wsURL}${separator}userId=${encodeURIComponent(userId)}&workspace=${encodeURIComponent(workspaceRoot)}`;
             
             this.log(`[WebSocket] 📁 工作空间: ${workspaceRoot}`);
             this.log(`[WebSocket] 🔑 连接ID: ${connectionId}`);
             this.log(`[WebSocket] 🌐 连接到: ${fullURL}`);
             
-            this.websocket = new WebSocket(fullURL);
+            // Node 版 ws 客户端支持自定义握手头，令牌不会出现在 URL 中
+            this.websocket = new WebSocket(fullURL, { headers: this.authHeaders() });
             
             this.websocket.onopen = async () => {
                 this.log('[WebSocket] 🎉 WebSocket协议连接建立！等待服务端确认...');
@@ -509,7 +577,7 @@ class ContextKeeperExtension {
             }
             
             // 向服务端注册会话映射
-            const registerUrl = `${this.config?.serverURL || 'http://localhost:8088'}/api/ws/register-session`;
+            const registerUrl = `${this.getServerBaseURL()}/api/ws/register-session`;
             const registerData = {
                 sessionId: sessionId,
                 connectionId: this.currentConnectionId // 已修复为包含工作空间标识的连接ID
@@ -517,11 +585,10 @@ class ContextKeeperExtension {
             
             this.log(`[会话注册] 📋 注册会话: ${sessionId} → 连接: ${this.currentConnectionId}`);
             
+            await this.ensureAuthToken();
             const response = await fetch(registerUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: this.authHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify(registerData)
             });
             
@@ -567,7 +634,7 @@ class ContextKeeperExtension {
             
             // 2. 向服务端请求基于用户ID和工作空间的会话
             // 🔥 修复：添加必需的workspaceRoot参数
-            const getSessionUrl = `${this.config?.serverURL || 'http://localhost:8088'}/mcp`;
+            const getSessionUrl = `${this.getServerBaseURL()}/mcp`;
             const getSessionData = {
                 jsonrpc: '2.0',
                 id: Date.now(),
@@ -590,11 +657,10 @@ class ContextKeeperExtension {
             
             this.log(`[会话管理] 🔍 请求会话，用户ID: ${userId}, 工作空间: ${workspaceRoot}`);
             
+            await this.ensureAuthToken();
             const response = await fetch(getSessionUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: this.authHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify(getSessionData)
             });
             
@@ -1664,54 +1730,64 @@ class ContextKeeperExtension {
             };
             
             // 尝试调用服务端API
-            try {
-                this.outputChannel.appendLine(`[用户配置] 正在向服务端${isNewUser ? '新增' : '更新'}用户: ${userId}`);
-                
-                let response;
-                if (isNewUser) {
-                    // 新增用户：调用 POST /api/users
-                    response = await fetch('http://localhost:8088/api/users', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify(userInfo)
-                    });
-                } else {
-                    // 更新用户：调用 PUT /api/users/:userId
-                    response = await fetch(`http://localhost:8088/api/users/${userId}`, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            firstUsed: userInfo.firstUsed,
-                            lastActive: userInfo.lastActive,
-                            deviceInfo: userInfo.deviceInfo,
-                            metadata: userInfo.metadata
-                        })
-                    });
-                }
-                
-                const result = await response.json();
-                
-                if (!response.ok) {
-                    if (response.status === 409) {
-                        // 用户ID已存在
-                        vscode.window.showErrorMessage(`用户ID "${userId}" 已存在，请更换其他用户ID`);
-                        this.outputChannel.appendLine(`[用户配置] 用户ID重复: ${userId}`);
-                        return;
+            const authToken = await this.ensureAuthToken(false, userId);
+            if (!authToken) {
+                // 没有可用令牌时直接跳过，避免必然 401 的请求噪声
+                this.outputChannel.appendLine('[用户配置] ⚠️ 未配置 userSettings.accessCode，跳过服务端同步，仅本地保存');
+                vscode.window.showWarningMessage('未配置访问凭据，用户配置仅保存在本地');
+            } else {
+                try {
+                    this.outputChannel.appendLine(`[用户配置] 正在向服务端${isNewUser ? '新增' : '更新'}用户: ${userId}`);
+
+                    const serverBaseURL = this.getServerBaseURL();
+                    let response;
+                    if (isNewUser) {
+                        // 新增用户：调用 POST /api/users
+                        response = await fetch(`${serverBaseURL}/api/users`, {
+                            method: 'POST',
+                            headers: this.authHeaders({ 'Content-Type': 'application/json' }),
+                            body: JSON.stringify(userInfo)
+                        });
                     } else {
-                        throw new Error(result.message || '服务端处理失败');
+                        // 更新用户：调用 PUT /api/users/:userId
+                        response = await fetch(`${serverBaseURL}/api/users/${encodeURIComponent(userId)}`, {
+                            method: 'PUT',
+                            headers: this.authHeaders({ 'Content-Type': 'application/json' }),
+                            body: JSON.stringify({
+                                firstUsed: userInfo.firstUsed,
+                                lastActive: userInfo.lastActive,
+                                deviceInfo: userInfo.deviceInfo,
+                                metadata: userInfo.metadata
+                            })
+                        });
                     }
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        if (response.status === 409) {
+                            // 用户ID已存在
+                            vscode.window.showErrorMessage(`用户ID "${userId}" 已存在，请更换其他用户ID`);
+                            this.outputChannel.appendLine(`[用户配置] 用户ID重复: ${userId}`);
+                            return;
+                        } else if (response.status === 401 || response.status === 403) {
+                            // 令牌过期或凭据未被服务端接受，下次调用重新登录
+                            this.authToken = null;
+                            this.authTokenUserId = null;
+                            this.outputChannel.appendLine(`[用户配置] 鉴权失败(${response.status})，仅保存到本地`);
+                            vscode.window.showWarningMessage('服务端鉴权失败，用户配置仅保存在本地');
+                        } else {
+                            throw new Error(result.message || '服务端处理失败');
+                        }
+                    } else {
+                        this.outputChannel.appendLine(`[用户配置] 服务端验证成功: ${result.message}`);
+                        vscode.window.showInformationMessage(`🌐 服务端验证成功: ${result.message}`);
+                    }
+
+                } catch (serverError) {
+                    this.outputChannel.appendLine(`[用户配置] 服务端请求失败，将仅保存到本地: ${serverError.message}`);
+                    vscode.window.showWarningMessage(`服务端连接失败，仅保存到本地。错误: ${serverError.message}`);
                 }
-                
-                this.outputChannel.appendLine(`[用户配置] 服务端验证成功: ${result.message}`);
-                vscode.window.showInformationMessage(`🌐 服务端验证成功: ${result.message}`);
-                
-            } catch (serverError) {
-                this.outputChannel.appendLine(`[用户配置] 服务端请求失败，将仅保存到本地: ${serverError.message}`);
-                vscode.window.showWarningMessage(`服务端连接失败，仅保存到本地。错误: ${serverError.message}`);
             }
             
             // 🔥 无论服务端是否成功，都继续执行原有的本地存储逻辑

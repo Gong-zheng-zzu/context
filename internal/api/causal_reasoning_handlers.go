@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -40,12 +41,16 @@ func NewCausalReasoningHandler(llmClient *llm.OllamaLocalClient, kgEngine *knowl
 		graphBuilder = causal_reasoning.NewGraphBuilder(kgEngine)
 		inferenceEngine = causal_reasoning.NewInferenceEngine(kgEngine)
 	}
+	reviewStorePath := strings.TrimSpace(os.Getenv("CAUSAL_REVIEW_STORE_PATH"))
+	if reviewStorePath == "" {
+		reviewStorePath = "./data/causal_reviews.jsonl"
+	}
 	return &CausalReasoningHandler{
 		extractor:       causal_reasoning.NewEntityExtractor(llmClient),
 		inferenceEngine: inferenceEngine,
 		graphBuilder:    graphBuilder,
 		graphWriter:     graphBuilder,
-		reviewStore:     NewFileCausalReviewStore("./data/causal_reviews.jsonl"),
+		reviewStore:     NewFileCausalReviewStore(reviewStorePath),
 		securityService: securityService,
 	}
 }
@@ -93,7 +98,13 @@ func (h *CausalReasoningHandler) ExtractCausalRelations(c *gin.Context) {
 			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "causal input security check failed"})
 			return
 		}
-		req.Text = scanResult.RedactedContent
+		// Preserve the source text for span-grounded extraction when the
+		// deterministic scanner found no sensitive span. Replacing it with an
+		// empty or normalized-only derivative would silently destroy evidence
+		// offsets while reporting a successful scan.
+		if len(scanResult.SensitiveInfos) > 0 {
+			req.Text = scanResult.RedactedContent
+		}
 		seen := make(map[string]struct{})
 		for _, item := range scanResult.SensitiveInfos {
 			typeName := string(item.Type)

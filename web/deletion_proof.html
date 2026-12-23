@@ -594,8 +594,12 @@
     const SESSION_ID = 'eval_retrieval_test';
 
     const isFixture = new URLSearchParams(location.search).get('mode') === 'fixture' || new URLSearchParams(location.search).get('mode') === 'offline_fixture';
-    const authHeaders = () => {
+    const getAuthToken = () => {
       const token = sessionStorage.getItem('auth_token');
+      return token && token !== 'eval_token_placeholder' ? token : '';
+    };
+    const authHeaders = () => {
+      const token = getAuthToken();
       return token ? { Authorization: `Bearer ${token}`, Accept: 'application/json' } : { Accept: 'application/json' };
     };
     const responsePayload = async response => {
@@ -686,12 +690,31 @@
       document.getElementById('verificationId').textContent = result.verification_id || '--';
       document.getElementById('verifiedAt').textContent = result.verified_at || '--';
       const complete = result.complete === true;
-      setDeletionStatus(complete ? '服务端返回：跨存储删除验证完成。' : `服务端返回：${result.control_scope_status || '部分完成或待复核'}。`, complete ? 'verified' : 'review');
+      if (result.dry_run === true) {
+        // 预演只读取计数，服务端会返回 control_scope_status=not_checked，直接展示会露出英文枚举
+        setDeletionStatus('预演完成：已读取各存储删除前计数，本次未执行删除。', 'review');
+      } else if (complete) {
+        setDeletionStatus('服务端返回：跨存储删除验证完成。', 'verified');
+      } else {
+        const controlScopeLabels = {
+          not_checked: '未校验',
+          partial: '部分完成',
+          pending: '待复核',
+          failed: '校验失败'
+        };
+        const scopeStatus = result.control_scope_status || '';
+        setDeletionStatus(`服务端返回：${controlScopeLabels[scopeStatus] || scopeStatus || '部分完成或待复核'}。`, 'review');
+      }
       return complete;
     }
 
     async function callDeletion(dryRun) {
       requireLive();
+      // 删除证明只允许已登录用户访问；无令牌时直接阻断，不发出请求也不渲染结果
+      if (!getAuthToken()) {
+        setDeletionStatus('未认证：请从门户登录后进入本页，页面不会在无令牌时发起删除请求。', 'failed');
+        throw new Error('请从门户登录后进入');
+      }
       const response = await fetch(`${API_BASE}/api/sessions/${encodeURIComponent(SESSION_ID)}?dry_run=${dryRun}`, { method: 'DELETE', headers: authHeaders(), cache: 'no-store' });
       const body = await responsePayload(response);
       if (!response.ok) throw new Error(body.error || body.message || `HTTP ${response.status}`);

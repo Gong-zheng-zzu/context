@@ -1056,9 +1056,18 @@
 
         // 从本地磁盘加载用户配置
         async function loadUserConfigFromDisk() {
+            const configPath = getDefaultConfigPath();
+            // 浏览器只在 file:// 页面允许读取本地文件；通过本地配置服务（http://）
+            // 打开时直接返回未配置状态，避免被 CSP 拦截并产生无意义的控制台报错。
+            if (location.protocol !== 'file:') {
+                return {
+                    success: false,
+                    config: null,
+                    configPath: configPath,
+                    error: '浏览器端点不能直接读取本地文件，请通过扩展查看磁盘配置'
+                };
+            }
             try {
-                const configPath = getDefaultConfigPath();
-                
                 // 使用文件API读取配置
                 const response = await fetch('file://' + configPath)
                     .catch(() => null);

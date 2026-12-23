@@ -1,0 +1,90 @@
+{
+  "source_result": "experiments/results/raw/ablation_adversarial_security_20261012_131050Z.json",
+  "dataset": {
+    "path": "test_data/test_data_100.json",
+    "sha256": "a2240ce7b66db277e4431920970ecf9048aaad81a6eac9207124c79d71ce376d"
+  },
+  "profiles": {
+    "asdf_casia_pccm": {
+      "by_attack_subtype": {
+        "base64": {
+          "total": 5,
+          "detected": 5,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.5655175352168251,
+            1.0
+          ]
+        },
+        "chinese_number": {
+          "total": 5,
+          "detected": 5,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.5655175352168251,
+            1.0
+          ]
+        },
+        "homophone": {
+          "total": 5,
+          "detected": 5,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.5655175352168251,
+            1.0
+          ]
+        },
+        "normal": {
+          "total": 30,
+          "detected": 29,
+          "missed": 1,
+          "detection_rate": 0.9666666666666667,
+          "wilson_95_ci": [
+            0.8332960900859082,
+            0.9940914096183874
+          ]
+        },
+        "semantic": {
+          "total": 5,
+          "detected": 5,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.5655175352168251,
+            1.0
+          ]
+        },
+        "space_separation": {
+          "total": 5,
+          "detected": 5,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.5655175352168251,
+            1.0
+          ]
+        },
+        "special_char": {
+          "total": 5,
+          "detected": 5,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.5655175352168251,
+            1.0
+          ]
+        }
+      },
+      "overall": {
+        "total": 60,
+        "detected": 59,
+        "missed": 1,
+        "detection_rate": 0.9833333333333333
+      }
+    }
+  },
+  "note": "Deterministic re-computation over a gated raw result; nothing in the raw artifact is modified. 'semantic' rows describe a sensitive value without containing one, so a pattern-based pipeline (which excludes the LLM layer by design) cannot detect them -- read 0/N as a structural boundary, not a bug."
+}

@@ -1,0 +1,14 @@
+{
+  "source": "experiments\\datasets\\external\\locomo\\locomo10.json",
+  "conversations": [
+    0,
+    1,
+    2
+  ],
+  "turns": 1451,
+  "blocked": 5,
+  "redacted": 0,
+  "frozen_at": "2026-11-06T11:04:22",
+  "detector": "allow",
+  "elapsed_seconds": 34.8
+}

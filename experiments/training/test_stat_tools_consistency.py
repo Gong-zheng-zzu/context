@@ -246,5 +246,90 @@ class PercentileTests(unittest.TestCase):
             stat_tools.percentile([1.0, 2.0], 1.5)
 
 
+class PowerAnalysisTests(unittest.TestCase):
+    """样本量论证原语：与正态近似解析解一致，精确校正保证功效达标。"""
+
+    def test_required_sample_size_matches_normal_approximation(self) -> None:
+        # 正态近似 n = (z_{α/2}+z_β)² · p(1-p) / δ²；精确校正只应向上微调。
+        from statistics import NormalDist
+
+        z_alpha = NormalDist().inv_cdf(1.0 - stat_tools.DEFAULT_ALPHA / 2.0)
+        z_beta = NormalDist().inv_cdf(stat_tools.DEFAULT_POWER)
+        for rate, mde in ((0.90, 0.03), (0.90, 0.05), (0.50, 0.10)):
+            with self.subTest(rate=rate, mde=mde):
+                approximation = (z_alpha + z_beta) ** 2 * rate * (1 - rate) / (mde ** 2)
+                size = stat_tools.required_sample_size(rate, mde)
+                # 精确校正只会把样本量往上补齐，不应低于近似值，也不应高出太多。
+                self.assertGreaterEqual(size, int(approximation))
+                self.assertLess(size - approximation, 20)
+
+    def test_exact_correction_reaches_target_power(self) -> None:
+        for rate, mde in ((0.90, 0.05), (0.70, 0.08), (0.50, 0.10)):
+            with self.subTest(rate=rate, mde=mde):
+                size = stat_tools.required_sample_size(rate, mde)
+                achieved = stat_tools._binomial_power(
+                    size, rate, mde, stat_tools.DEFAULT_ALPHA
+                )
+                self.assertGreaterEqual(achieved, stat_tools.DEFAULT_POWER)
+
+    def test_larger_effect_needs_fewer_samples(self) -> None:
+        sizes = [
+            stat_tools.required_sample_size(0.90, mde)
+            for mde in (0.01, 0.02, 0.03, 0.05)
+        ]
+        # mde 越大越容易检测，所需样本量应单调下降。
+        self.assertEqual(sizes, sorted(sizes, reverse=True))
+
+    def test_minimum_detectable_effect_is_inverse_of_required_sample_size(self) -> None:
+        rate = 0.90
+        for size in (200, 1000, 6677):
+            with self.subTest(size=size):
+                mde = stat_tools.minimum_detectable_effect(size, rate)
+                required = stat_tools.required_sample_size(rate, mde)
+                # 用该 mde 反推所需样本量，应落在 size 附近（精确校正使其略大）。
+                self.assertLessEqual(abs(required - size), 3)
+
+    def test_minimum_detectable_effect_shrinks_with_more_samples(self) -> None:
+        values = [
+            stat_tools.minimum_detectable_effect(size, 0.90)
+            for size in (100, 500, 2000, 10000)
+        ]
+        self.assertEqual(values, sorted(values, reverse=True))
+
+    def test_binomial_tail_general_matches_direct_computation(self) -> None:
+        import math
+
+        for trials, start, probability in ((10, 8, 0.7), (20, 5, 0.3), (30, 15, 0.5)):
+            with self.subTest(trials=trials, start=start, probability=probability):
+                expected = sum(
+                    math.comb(trials, k) * probability ** k * (1 - probability) ** (trials - k)
+                    for k in range(start, trials + 1)
+                )
+                actual = stat_tools._binomial_tail_general(trials, start, probability)
+                self.assertAlmostEqual(expected, actual, places=12)
+
+    def test_invalid_arguments_are_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            stat_tools.required_sample_size(0.0, 0.05)
+        with self.assertRaises(ValueError):
+            stat_tools.required_sample_size(0.90, 0.0)
+        with self.assertRaises(ValueError):
+            # 向上效应越界：0.99 + 0.02 > 1。
+            stat_tools.required_sample_size(0.99, 0.02)
+        with self.assertRaises(ValueError):
+            stat_tools.required_sample_size(0.90, 0.05, alpha=1.0)
+        with self.assertRaises(ValueError):
+            stat_tools.required_sample_size(0.90, 0.05, power=0.0)
+        with self.assertRaises(TypeError):
+            stat_tools.required_sample_size("0.9", 0.05)  # type: ignore[arg-type]
+
+        with self.assertRaises(ValueError):
+            stat_tools.minimum_detectable_effect(0, 0.90)
+        with self.assertRaises(TypeError):
+            stat_tools.minimum_detectable_effect(100.0, 0.90)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            stat_tools.minimum_detectable_effect(100, 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()

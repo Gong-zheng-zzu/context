@@ -353,6 +353,71 @@
     .side-links {
       flex-wrap: wrap;
     }
+
+    /* 数据真实性提示条 */
+    .auth-banner {
+      max-width: 1760px;
+      margin: 14px auto 0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent-amber, #f0b429);
+      background: rgba(128, 91, 12, 0.16);
+      color: var(--accent-amber, #f0b429);
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: baseline;
+    }
+
+    .auth-banner[hidden] {
+      display: none;
+    }
+
+    .auth-banner strong {
+      letter-spacing: 1px;
+      font-family: var(--mono, monospace);
+    }
+
+    .auth-action {
+      color: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .auth-banner.unauthenticated,
+    .auth-banner.unavailable {
+      border-color: var(--accent-red, #e5484d);
+      background: rgba(155, 35, 57, 0.16);
+      color: var(--accent-red, #e5484d);
+    }
+
+    .mock-badge {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 2px 8px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      font-family: var(--mono, monospace);
+      border: 1px solid var(--accent-amber, #f0b429);
+      color: var(--accent-amber, #f0b429);
+      vertical-align: middle;
+    }
+
+    .mock-badge[hidden] {
+      display: none;
+    }
+
+    .status-strip .dot.warn {
+      background: var(--accent-amber, #f0b429);
+      box-shadow: 0 0 7px var(--accent-amber, #f0b429);
+    }
+
+    .status-strip .dot.error {
+      background: var(--accent-red, #e5484d);
+      box-shadow: 0 0 7px var(--accent-red, #e5484d);
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 </head>
@@ -369,16 +434,21 @@
       </div>
     </div>
     <div class="status-strip">
-      <span><i class="dot ok"></i>STATUS <b>ONLINE</b></span>
+      <span><i id="runtimeDot" class="dot ok"></i>STATUS <b id="runtimeStatus">ONLINE</b></span>
       <span>ENGINE <b>PCCM-RRF</b></span>
       <span class="id">SESSION <b id="systemStatus">ACTIVE</b></span>
     </div>
   </header>
 
+  <div id="dataAuthenticity" class="auth-banner" role="status" aria-live="polite">
+    <strong id="dataStateLabel">等待数据</strong>
+    <span id="dataStateDetail">正在请求受保护接口…</span>
+  </div>
+
   <main>
     <!-- 技术突破一：三维协同长期记忆 -->
     <section class="tech-card">
-      <h2>技术突破一：三维协同长期记忆 (PCCM)</h2>
+      <h2>技术突破一：三维协同长期记忆 (PCCM)<span class="mock-badge" id="pccmMockBadge" hidden>MOCK</span></h2>
       <p style="color: var(--text-secondary); margin-bottom: 20px;">
         时间维 + 语义维 + 关系维协同检索，解决NaiveRAG时序混淆问题
       </p>
@@ -461,7 +531,7 @@
 
     <!-- 技术突破二：全生命周期安全治理 -->
     <section class="tech-card">
-      <h2>技术突破二：全生命周期安全治理</h2>
+      <h2>技术突破二：全生命周期安全治理<span class="mock-badge" id="threatMockBadge" hidden>MOCK</span></h2>
       <p style="color: var(--text-secondary); margin-bottom: 20px;">
         五层防护网：写入免疫 + Namespace隔离 + ADL可证明删除 + 审计链
       </p>
@@ -673,7 +743,103 @@
   <script>
     // API基础配置
     const API_BASE = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
-    let token = sessionStorage.getItem('auth_token') || '';
+
+    // 门户登录使用 jwt_token。页面不能自行构造 JWT，否则服务端必然返回 401，
+    // 也会把“没有登录”误导成“实时接口异常”。
+    const authStorage = window.CONFIG && window.CONFIG.AUTH_STORAGE === 'local'
+      ? window.localStorage
+      : window.sessionStorage;
+    let token = authStorage.getItem('jwt_token') || '';
+
+    // 数据真实性状态：区分“未认证”“不可用”和“MOCK 占位”
+    const sourceState = {
+      pccm: { live: false, kind: '', detail: '' },
+      threat: { live: false, kind: '', detail: '' }
+    };
+
+    function setMockBadge(id, isMock) {
+      const badge = document.getElementById(id);
+      if (badge) badge.hidden = !isMock;
+    }
+
+    function noteFetchFailure(source, error) {
+      const entry = sourceState[source];
+      entry.live = false;
+      if (error && error.httpStatus === 401) {
+        entry.kind = 'unauthenticated';
+        entry.detail = '受保护接口返回 401，请从门户登录后再查看实时指标。';
+      } else {
+        entry.kind = 'unavailable';
+        entry.detail = '接口不可用：' + (error && error.message ? error.message : '未知错误');
+      }
+    }
+
+    function noteFetchSuccess(source) {
+      sourceState[source] = { live: true, kind: '', detail: '' };
+    }
+
+    function renderAuthenticity() {
+      const banner = document.getElementById('dataAuthenticity');
+      const label = document.getElementById('dataStateLabel');
+      const detail = document.getElementById('dataStateDetail');
+      if (!banner || !label || !detail) return;
+
+      let authAction = document.getElementById('authAction');
+      if (!authAction) {
+        authAction = document.createElement('a');
+        authAction.id = 'authAction';
+        authAction.className = 'auth-action';
+        authAction.href = 'role_selection.html';
+        authAction.textContent = '前往门户登录';
+        banner.appendChild(authAction);
+      }
+
+      setMockBadge('pccmMockBadge', !sourceState.pccm.live);
+      setMockBadge('threatMockBadge', !sourceState.threat.live);
+
+      const entries = Object.values(sourceState);
+      const anyMock = entries.some((entry) => !entry.live);
+      const unauthenticated = entries.some((entry) => entry.kind === 'unauthenticated');
+      const unavailable = entries.some((entry) => entry.kind === 'unavailable');
+
+      banner.classList.toggle('unauthenticated', unauthenticated);
+      banner.classList.toggle('unavailable', unavailable);
+
+      const systemStatus = document.getElementById('systemStatus');
+      const runtimeStatus = document.getElementById('runtimeStatus');
+      const runtimeDot = document.getElementById('runtimeDot');
+      if (systemStatus) {
+        systemStatus.textContent = unauthenticated ? 'UNAUTHENTICATED' : (unavailable ? 'DEGRADED' : 'ACTIVE');
+      }
+      if (runtimeStatus) {
+        runtimeStatus.textContent = unauthenticated ? 'UNAUTHENTICATED' : (unavailable ? 'DEGRADED' : 'ONLINE');
+      }
+      if (runtimeDot) {
+        runtimeDot.classList.toggle('ok', !unauthenticated && !unavailable);
+        runtimeDot.classList.toggle('warn', unavailable);
+        runtimeDot.classList.toggle('error', unauthenticated);
+      }
+
+      if (!anyMock) {
+        banner.hidden = true;
+        authAction.hidden = true;
+        return;
+      }
+
+      banner.hidden = false;
+      if (unauthenticated) {
+        label.textContent = '未认证 · MOCK';
+        authAction.hidden = false;
+      } else if (unavailable) {
+        label.textContent = '服务不可用 · MOCK';
+        authAction.hidden = true;
+      } else {
+        label.textContent = 'MOCK 占位数据';
+        authAction.hidden = true;
+      }
+      const failureDetail = entries.find((entry) => !entry.live && entry.detail);
+      detail.textContent = failureDetail ? failureDetail.detail : '部分指标尚未从服务端获取，当前显示的是占位数值。';
+    }
 
     // 工具函数
     function formatTime(date) {
@@ -699,6 +865,28 @@
       requestAnimationFrame(update);
     }
 
+    function clearPCCMMetrics() {
+      ['timeDimRate', 'semanticDimRate', 'relationDimRate', 'rrfFusionRate'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = '--';
+      });
+      ['timeDimProgress', 'semanticDimProgress', 'relationDimProgress', 'rrfFusionProgress'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.style.width = '0%';
+      });
+      updatePCCMRadarChart(0, 0, 0, 0);
+    }
+
+    function clearThreatMetrics() {
+      ['trojanCount', 'conditionalCount', 'residualCount'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = '--';
+      });
+      const total = document.getElementById('totalBlockRate');
+      if (total) total.textContent = '--';
+      updateThreatBarChart(0, 0, 0);
+    }
+
     // 刷新PCCM指标
     async function refreshPCCMMetrics() {
       const loading = document.getElementById('pccmLoading');
@@ -714,7 +902,9 @@
         });
 
         if (!response.ok) {
-          throw new Error(`API请求失败: ${response.status}`);
+          const apiError = new Error(`API请求失败: ${response.status}`);
+          apiError.httpStatus = response.status;
+          throw apiError;
         }
 
         const result = await response.json();
@@ -723,6 +913,8 @@
         }
 
         const data = result.data;
+        noteFetchSuccess('pccm');
+        renderAuthenticity();
 
         // 转换为百分比
         const timeDim = (data.time_dim * 100);
@@ -745,9 +937,18 @@
 
       } catch (error) {
         console.error('刷新PCCM指标失败:', error);
-        console.log('降级到模拟数据显示');
+        noteFetchFailure('pccm', error);
 
-        // 使用模拟数据
+        if (error && error.httpStatus === 401) {
+          // 认证失败时不能用占位数值掩盖真实状态。
+          clearPCCMMetrics();
+          renderAuthenticity();
+          return;
+        }
+
+        console.log('降级到模拟数据显示（页面已标记 MOCK）');
+
+        // 使用模拟数据（仅供页面布局演示，已加 MOCK 标记）
         const timeDim = 87.3;
         const semanticDim = 92.1;
         const relationDim = 78.6;
@@ -765,6 +966,7 @@
 
         // 更新雷达图
         updatePCCMRadarChart(timeDim, semanticDim, relationDim, rrfFusion);
+        renderAuthenticity();
       } finally {
         loading.style.display = 'none';
       }
@@ -785,7 +987,9 @@
         });
 
         if (!response.ok) {
-          throw new Error(`API请求失败: ${response.status}`);
+          const apiError = new Error(`API请求失败: ${response.status}`);
+          apiError.httpStatus = response.status;
+          throw apiError;
         }
 
         const result = await response.json();
@@ -794,6 +998,8 @@
         }
 
         const data = result.data;
+        noteFetchSuccess('threat');
+        renderAuthenticity();
         const blockRate = (data.intercept_rate * 100).toFixed(1);
 
         animateValue(document.getElementById('trojanCount'), data.trojan_hippo);
@@ -806,9 +1012,17 @@
 
       } catch (error) {
         console.error('刷新威胁统计失败:', error);
-        console.log('降级到模拟数据显示');
+        noteFetchFailure('threat', error);
 
-        // 使用模拟数据
+        if (error && error.httpStatus === 401) {
+          clearThreatMetrics();
+          renderAuthenticity();
+          return;
+        }
+
+        console.log('降级到模拟数据显示（页面已标记 MOCK）');
+
+        // 使用模拟数据（仅供页面布局演示，已加 MOCK 标记）
         const trojanCount = 23;
         const conditionalCount = 7;
         const residualCount = 2;
@@ -821,6 +1035,7 @@
 
         // 更新柱状图
         updateThreatBarChart(trojanCount, conditionalCount, residualCount);
+        renderAuthenticity();
       } finally {
         loading.style.display = 'none';
       }
@@ -828,6 +1043,7 @@
 
     // 初始化数据
     function init() {
+      renderAuthenticity();
       refreshPCCMMetrics();
       refreshThreatStats();
       initCharts();

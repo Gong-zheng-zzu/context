@@ -282,7 +282,7 @@ main() {
         log_info "1. 确保所有容器正在运行: docker-compose ps"
         log_info "2. 查看容器日志: docker-compose logs -f"
         log_info "3. 确保 Ollama 正在运行: ollama list"
-        log_info "4. 查看完整文档: docs/DOCKER_DEPLOYMENT.md"
+        log_info "4. 查看完整文档: docs/deployment/DOCKER_DEPLOYMENT.md"
         echo ""
         exit 1
     fi

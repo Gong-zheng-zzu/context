@@ -1,0 +1,12 @@
+{
+  "dataset_name": "expanded_attack_set_100",
+  "version": "1.0",
+  "created_at": "2026-10-25T14:03:22.714088",
+  "sample_count": 100,
+  "sha256": "76d19dd22d1a83d02af32a636d78fbc917a51b5649bf962635ad1d02485b9de9",
+  "attack_type_distribution": {
+    "<lambda>": 100
+  },
+  "annotation_status": "auto_generated",
+  "purpose": "security_detection_expansion"
+}

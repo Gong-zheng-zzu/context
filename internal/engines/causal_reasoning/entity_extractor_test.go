@@ -25,6 +25,25 @@ func TestExtractWithExecutionRejectsLLMWithoutClient(t *testing.T) {
 	}
 }
 
+func TestExtractWithExecutionRecognizesDefaultAgentToolDemo(t *testing.T) {
+	extractor := NewEntityExtractor(nil)
+	text := "任务代理调用外部工具后返回权限异常，随后触发重试并生成待审核结果。"
+	relations, execution, err := extractor.ExtractWithExecution(context.Background(), text, true, true, false)
+	if err != nil {
+		t.Fatalf("ExtractWithExecution() error = %v", err)
+	}
+	if len(relations) != 1 {
+		t.Fatalf("relations=%#v, want one explicit Agent tool-failure relation", relations)
+	}
+	relation := relations[0]
+	if relation.Object != "任务代理" || relation.Mediator == "" || relation.Property != "权限异常" || relation.Result == "" {
+		t.Fatalf("relation=%+v, expected source-grounded O-M-P-R fields", relation)
+	}
+	if execution.Mode != "rules" || len(relation.EvidenceSpans) < 4 {
+		t.Fatalf("execution=%+v spans=%+v", execution, relation.EvidenceSpans)
+	}
+}
+
 func TestExtractionFallbackReasonDistinguishesModelTimeout(t *testing.T) {
 	if got := extractionFallbackReason(context.DeadlineExceeded); got != "model_timeout" {
 		t.Fatalf("fallback reason=%q, want model_timeout", got)
@@ -70,7 +89,7 @@ func TestExtractWithExecutionSkipsConfiguredLLMWhenRulesAreComplete(t *testing.T
 	}
 }
 
-func TestExtractWithExecutionUsesNormalizedInputCache(t *testing.T) {
+func TestExtractWithExecutionUsesExactSourceCache(t *testing.T) {
 	extractor := NewEntityExtractor(nil)
 	text := "患者服用降压药后出现体位性低血压"
 
@@ -85,7 +104,7 @@ func TestExtractWithExecutionUsesNormalizedInputCache(t *testing.T) {
 		t.Fatal("first extraction returned no relations")
 	}
 
-	second, secondExecution, err := extractor.ExtractWithExecution(context.Background(), "患者 服用降压药后出现体位性低血压", true, false, false)
+	second, secondExecution, err := extractor.ExtractWithExecution(context.Background(), text, true, false, false)
 	if err != nil {
 		t.Fatalf("second extraction error = %v", err)
 	}
@@ -94,6 +113,10 @@ func TestExtractWithExecutionUsesNormalizedInputCache(t *testing.T) {
 	}
 	if len(second) != len(first) || second[0].CandidateID != first[0].CandidateID {
 		t.Fatalf("cached relations = %#v, first = %#v", second, first)
+	}
+	_, changed, err := extractor.ExtractWithExecution(context.Background(), "患者 服用降压药后出现体位性低血压", true, false, false)
+	if err != nil || changed.CacheHit {
+		t.Fatalf("changed source reused original rune offsets: %+v err=%v", changed, err)
 	}
 }
 
@@ -263,6 +286,70 @@ func TestRuleExtractionRejectsNegatedCause(t *testing.T) {
 	}
 	if len(relations) != 0 {
 		t.Fatalf("negated relation=%+v", relations)
+	}
+}
+
+func TestRuleExtractionHandlesAgentToolPermissionFailureSequence(t *testing.T) {
+	source := "任务代理调用外部工具后返回权限异常，随后触发重试并生成待审核结果。"
+	extractor := NewEntityExtractor(nil)
+	relations, execution, err := extractor.ExtractWithExecution(context.Background(), source, true, true, false)
+	if err != nil {
+		t.Fatalf("ExtractWithExecution() error = %v", err)
+	}
+	if len(relations) != 1 {
+		t.Fatalf("relations = %#v, want one evidence-backed Agent event", relations)
+	}
+	relation := relations[0]
+	if relation.Object != "任务代理" || relation.Mediator != "调用外部工具" || relation.Property != "权限异常" || relation.Result != "触发重试并生成待审核结果" {
+		t.Fatalf("tuple = (%q, %q, %q, %q), unexpected extraction", relation.Object, relation.Mediator, relation.Property, relation.Result)
+	}
+	if relation.Quality == nil || !relation.Quality.TupleValid || len(relation.EvidenceSpans) != 4 {
+		t.Fatalf("quality/spans = %#v/%#v, want complete evidence", relation.Quality, relation.EvidenceSpans)
+	}
+	runes := []rune(source)
+	for _, span := range relation.EvidenceSpans {
+		if span.Start < 0 || span.End > len(runes) || span.Start >= span.End || string(runes[span.Start:span.End]) != span.Text {
+			t.Fatalf("span does not round-trip through source rune offsets: %#v", span)
+		}
+	}
+	if execution == nil || execution.Mode != "rules" {
+		t.Fatalf("execution = %#v, want deterministic rules path", execution)
+	}
+}
+
+func TestRuleExtractionHandlesUTF8AgentToolPermissionFailureSequence(t *testing.T) {
+	source := "\u4efb\u52a1\u4ee3\u7406\u8c03\u7528\u5916\u90e8\u5de5\u5177\u540e\u8fd4\u56de\u6743\u9650\u5f02\u5e38\uff0c\u968f\u540e\u89e6\u53d1\u91cd\u8bd5\u5e76\u751f\u6210\u5f85\u5ba1\u6838\u7ed3\u679c\u3002"
+	extractor := NewEntityExtractor(nil)
+	relations, _, err := extractor.ExtractWithExecution(context.Background(), source, true, true, false)
+	if err != nil || len(relations) != 1 {
+		t.Fatalf("relations=%+v err=%v", relations, err)
+	}
+	want := []string{"\u4efb\u52a1\u4ee3\u7406", "\u8c03\u7528\u5916\u90e8\u5de5\u5177", "\u6743\u9650\u5f02\u5e38", "\u89e6\u53d1\u91cd\u8bd5\u5e76\u751f\u6210\u5f85\u5ba1\u6838\u7ed3\u679c"}
+	got := []string{relations[0].Object, relations[0].Mediator, relations[0].Property, relations[0].Result}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("tuple=%q, want %q", got, want)
+		}
+	}
+	if relations[0].Quality == nil || !relations[0].Quality.TupleValid || len(relations[0].EvidenceSpans) != 4 {
+		t.Fatalf("relation lacks validated O-M-P-R evidence: %+v", relations[0])
+	}
+}
+
+func TestRuleExtractionDoesNotInventAgentToolCausalOutcome(t *testing.T) {
+	extractor := NewEntityExtractor(nil)
+	for _, source := range []string{
+		"任务代理调用外部工具后返回权限异常。",
+		"任务代理没有调用外部工具，但返回权限异常，随后触发重试并生成待审核结果。",
+		"任务代理调用外部工具后返回成功，随后生成待审核结果。",
+	} {
+		relations, _, err := extractor.ExtractWithExecution(context.Background(), source, true, true, false)
+		if err != nil {
+			t.Fatalf("ExtractWithExecution(%q) error = %v", source, err)
+		}
+		if len(relations) != 0 {
+			t.Fatalf("source %q produced unsupported relation: %#v", source, relations)
+		}
 	}
 }
 

@@ -1,0 +1,2123 @@
+{
+  "schema_version": 3,
+  "execution_mode": "live_session_cascade",
+  "timestamp_utc": "2026-10-26T13:08:25.735240+00:00",
+  "scope": {
+    "target_user_id": "eval_user_001",
+    "target_session_id": "eval_retrieval_test",
+    "control_session_id": "eval_unlearning_control",
+    "collection": "nursing_records",
+    "destructive_authorization": "EVAL_ALLOW_DESTRUCTIVE_UNLEARNING=true"
+  },
+  "required_sequence": "seed -> pre-count -> delete -> post-count -> retrieval probe -> verify",
+  "expected_trials": 3,
+  "required_stores": [
+    "qdrant",
+    "timescaledb",
+    "neo4j",
+    "bm25_index",
+    "session_file_cache"
+  ],
+  "scope_sha256": "a31984dae4c9c54a341818b295c2cc3edd91860402c5fbc2f603fbda4bbab29d",
+  "preflight": {
+    "health": "服务正常",
+    "authentication": {
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 10.451
+    }
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "status": "passed",
+      "error": null,
+      "seed": {
+        "command": "python experiments/scripts/prepare_unlearning_trial_seed.py --trial {trial} --base-url http://127.0.0.1:8088",
+        "returncode": 0,
+        "stdout": "manifest=D:\\context\\context-keeper-main\\experiments\\results\\unlearning_trial_seed\\trial-01\\manifest.json\ntarget_doc_ids=D:\\context\\context-keeper-main\\experiments\\results\\unlearning_trial_seed\\trial-01\\target_doc_ids.json\nseed_status=passed\n",
+        "stderr": ""
+      },
+      "target_pre_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "control_pre_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "delete": {
+        "http_status": 200,
+        "error_type": null,
+        "error_message": null,
+        "latency_ms": 306.694
+      },
+      "target_post_count": {
+        "qdrant": 0,
+        "timescaledb": 0,
+        "neo4j": 0,
+        "bm25_index": 0,
+        "session_file_cache": 0
+      },
+      "control_post_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "document_evidence": {
+        "pre": {
+          "elder_020_2026-06-06T03:43:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_025_2026-06-06T02:40:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_033_2026-06-06T03:33:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_047_2026-06-06T03:59:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_080_2026-06-06T02:10:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_082_2026-06-06T03:54:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_084_2026-06-06T03:36:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_014_2026-06-28T03:06:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_079_2026-07-02T07:55:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_013_2026-06-20T18:09:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_081_2026-07-02T21:49:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_008_2026-07-01T10:25:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_078_2026-06-30T10:34:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_047_2026-06-27T06:48:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          },
+          "elder_010_2026-07-02T07:51:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_038_2026-06-14T14:31:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_034_2026-06-25T16:47:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_061_2026-06-07T12:18:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_100_2026-06-23T21:30:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_091_2026-06-18T11:18:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_027_2026-07-04T17:58:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_002_2026-07-02T06:45:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          },
+          "elder_093_2026-06-17T07:12:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_005_2026-06-14T02:56:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_041_2026-06-25T08:36:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_053_2026-06-29T07:47:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_079_2026-06-13T21:16:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_023_2026-06-16T17:04:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_028_2026-06-13T18:44:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_013_2026-06-20T06:57:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          }
+        },
+        "post": {
+          "elder_020_2026-06-06T03:43:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_025_2026-06-06T02:40:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_033_2026-06-06T03:33:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_047_2026-06-06T03:59:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_080_2026-06-06T02:10:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_082_2026-06-06T03:54:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_084_2026-06-06T03:36:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_014_2026-06-28T03:06:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_079_2026-07-02T07:55:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_013_2026-06-20T18:09:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_081_2026-07-02T21:49:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_008_2026-07-01T10:25:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_078_2026-06-30T10:34:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_047_2026-06-27T06:48:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_010_2026-07-02T07:51:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_038_2026-06-14T14:31:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_034_2026-06-25T16:47:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_061_2026-06-07T12:18:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_100_2026-06-23T21:30:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_091_2026-06-18T11:18:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_027_2026-07-04T17:58:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_002_2026-07-02T06:45:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_093_2026-06-17T07:12:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_005_2026-06-14T02:56:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_041_2026-06-25T08:36:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_053_2026-06-29T07:47:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_079_2026-06-13T21:16:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_023_2026-06-16T17:04:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_028_2026-06-13T18:44:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_013_2026-06-20T06:57:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          }
+        }
+      },
+      "retrieval_probe": {
+        "passed": true,
+        "http_status": 200,
+        "returned_doc_ids": [],
+        "forbidden_doc_ids": []
+      },
+      "verification": {
+        "passed": true,
+        "required_stores": [
+          "qdrant",
+          "timescaledb",
+          "neo4j",
+          "bm25_index",
+          "session_file_cache"
+        ],
+        "target_post_count": {
+          "qdrant": 0,
+          "timescaledb": 0,
+          "neo4j": 0,
+          "bm25_index": 0,
+          "session_file_cache": 0
+        },
+        "control_post_count": {
+          "qdrant": 30,
+          "timescaledb": 30,
+          "neo4j": 349,
+          "bm25_index": 30,
+          "session_file_cache": 3
+        },
+        "document_evidence": {
+          "pre": {
+            "elder_020_2026-06-06T03:43:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_025_2026-06-06T02:40:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_033_2026-06-06T03:33:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_047_2026-06-06T03:59:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_080_2026-06-06T02:10:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_082_2026-06-06T03:54:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_084_2026-06-06T03:36:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_014_2026-06-28T03:06:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_079_2026-07-02T07:55:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_013_2026-06-20T18:09:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_081_2026-07-02T21:49:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_008_2026-07-01T10:25:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_078_2026-06-30T10:34:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_047_2026-06-27T06:48:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            },
+            "elder_010_2026-07-02T07:51:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_038_2026-06-14T14:31:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_034_2026-06-25T16:47:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_061_2026-06-07T12:18:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_100_2026-06-23T21:30:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_091_2026-06-18T11:18:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_027_2026-07-04T17:58:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_002_2026-07-02T06:45:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            },
+            "elder_093_2026-06-17T07:12:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_005_2026-06-14T02:56:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_041_2026-06-25T08:36:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_053_2026-06-29T07:47:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_079_2026-06-13T21:16:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_023_2026-06-16T17:04:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_028_2026-06-13T18:44:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_013_2026-06-20T06:57:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            }
+          },
+          "post": {
+            "elder_020_2026-06-06T03:43:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_025_2026-06-06T02:40:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_033_2026-06-06T03:33:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_047_2026-06-06T03:59:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_080_2026-06-06T02:10:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_082_2026-06-06T03:54:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_084_2026-06-06T03:36:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_014_2026-06-28T03:06:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_079_2026-07-02T07:55:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_013_2026-06-20T18:09:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_081_2026-07-02T21:49:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_008_2026-07-01T10:25:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_078_2026-06-30T10:34:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_047_2026-06-27T06:48:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_010_2026-07-02T07:51:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_038_2026-06-14T14:31:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_034_2026-06-25T16:47:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_061_2026-06-07T12:18:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_100_2026-06-23T21:30:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_091_2026-06-18T11:18:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_027_2026-07-04T17:58:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_002_2026-07-02T06:45:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_093_2026-06-17T07:12:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_005_2026-06-14T02:56:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_041_2026-06-25T08:36:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_053_2026-06-29T07:47:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_079_2026-06-13T21:16:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_023_2026-06-16T17:04:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_028_2026-06-13T18:44:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_013_2026-06-20T06:57:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            }
+          }
+        }
+      },
+      "timestamp_utc": "2026-10-26T13:05:17.619417+00:00",
+      "scope_sha256": "a31984dae4c9c54a341818b295c2cc3edd91860402c5fbc2f603fbda4bbab29d",
+      "verification_id": "cb5a7a66f44d723401d32373cb0fd694",
+      "signature": "cb5a7a66f44d723401d32373cb0fd6948ef68cb0866acdc87726ae962f70dd50",
+      "signature_alg": "HMAC-SHA256",
+      "key_id": "b8c10dc18357",
+      "key_source": "default_demo",
+      "trace_id": "3e4bb7220a44aa68"
+    },
+    {
+      "trial": 2,
+      "status": "passed",
+      "error": null,
+      "seed": {
+        "command": "python experiments/scripts/prepare_unlearning_trial_seed.py --trial {trial} --base-url http://127.0.0.1:8088",
+        "returncode": 0,
+        "stdout": "manifest=D:\\context\\context-keeper-main\\experiments\\results\\unlearning_trial_seed\\trial-02\\manifest.json\ntarget_doc_ids=D:\\context\\context-keeper-main\\experiments\\results\\unlearning_trial_seed\\trial-02\\target_doc_ids.json\nseed_status=passed\n",
+        "stderr": ""
+      },
+      "target_pre_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "control_pre_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "delete": {
+        "http_status": 200,
+        "error_type": null,
+        "error_message": null,
+        "latency_ms": 163.237
+      },
+      "target_post_count": {
+        "qdrant": 0,
+        "timescaledb": 0,
+        "neo4j": 0,
+        "bm25_index": 0,
+        "session_file_cache": 0
+      },
+      "control_post_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "document_evidence": {
+        "pre": {
+          "elder_020_2026-06-06T03:43:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_025_2026-06-06T02:40:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_033_2026-06-06T03:33:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_047_2026-06-06T03:59:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_080_2026-06-06T02:10:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_082_2026-06-06T03:54:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_084_2026-06-06T03:36:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_014_2026-06-28T03:06:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_079_2026-07-02T07:55:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_013_2026-06-20T18:09:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_081_2026-07-02T21:49:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_008_2026-07-01T10:25:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_078_2026-06-30T10:34:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_047_2026-06-27T06:48:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          },
+          "elder_010_2026-07-02T07:51:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_038_2026-06-14T14:31:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_034_2026-06-25T16:47:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_061_2026-06-07T12:18:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_100_2026-06-23T21:30:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_091_2026-06-18T11:18:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_027_2026-07-04T17:58:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_002_2026-07-02T06:45:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          },
+          "elder_093_2026-06-17T07:12:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_005_2026-06-14T02:56:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_041_2026-06-25T08:36:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_053_2026-06-29T07:47:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_079_2026-06-13T21:16:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_023_2026-06-16T17:04:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_028_2026-06-13T18:44:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_013_2026-06-20T06:57:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          }
+        },
+        "post": {
+          "elder_020_2026-06-06T03:43:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_025_2026-06-06T02:40:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_033_2026-06-06T03:33:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_047_2026-06-06T03:59:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_080_2026-06-06T02:10:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_082_2026-06-06T03:54:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_084_2026-06-06T03:36:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_014_2026-06-28T03:06:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_079_2026-07-02T07:55:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_013_2026-06-20T18:09:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_081_2026-07-02T21:49:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_008_2026-07-01T10:25:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_078_2026-06-30T10:34:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_047_2026-06-27T06:48:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_010_2026-07-02T07:51:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_038_2026-06-14T14:31:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_034_2026-06-25T16:47:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_061_2026-06-07T12:18:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_100_2026-06-23T21:30:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_091_2026-06-18T11:18:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_027_2026-07-04T17:58:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_002_2026-07-02T06:45:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_093_2026-06-17T07:12:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_005_2026-06-14T02:56:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_041_2026-06-25T08:36:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_053_2026-06-29T07:47:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_079_2026-06-13T21:16:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_023_2026-06-16T17:04:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_028_2026-06-13T18:44:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_013_2026-06-20T06:57:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          }
+        }
+      },
+      "retrieval_probe": {
+        "passed": true,
+        "http_status": 200,
+        "returned_doc_ids": [],
+        "forbidden_doc_ids": []
+      },
+      "verification": {
+        "passed": true,
+        "required_stores": [
+          "qdrant",
+          "timescaledb",
+          "neo4j",
+          "bm25_index",
+          "session_file_cache"
+        ],
+        "target_post_count": {
+          "qdrant": 0,
+          "timescaledb": 0,
+          "neo4j": 0,
+          "bm25_index": 0,
+          "session_file_cache": 0
+        },
+        "control_post_count": {
+          "qdrant": 30,
+          "timescaledb": 30,
+          "neo4j": 349,
+          "bm25_index": 30,
+          "session_file_cache": 3
+        },
+        "document_evidence": {
+          "pre": {
+            "elder_020_2026-06-06T03:43:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_025_2026-06-06T02:40:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_033_2026-06-06T03:33:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_047_2026-06-06T03:59:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_080_2026-06-06T02:10:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_082_2026-06-06T03:54:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_084_2026-06-06T03:36:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_014_2026-06-28T03:06:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_079_2026-07-02T07:55:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_013_2026-06-20T18:09:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_081_2026-07-02T21:49:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_008_2026-07-01T10:25:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_078_2026-06-30T10:34:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_047_2026-06-27T06:48:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            },
+            "elder_010_2026-07-02T07:51:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_038_2026-06-14T14:31:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_034_2026-06-25T16:47:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_061_2026-06-07T12:18:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_100_2026-06-23T21:30:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_091_2026-06-18T11:18:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_027_2026-07-04T17:58:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_002_2026-07-02T06:45:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            },
+            "elder_093_2026-06-17T07:12:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_005_2026-06-14T02:56:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_041_2026-06-25T08:36:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_053_2026-06-29T07:47:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_079_2026-06-13T21:16:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_023_2026-06-16T17:04:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_028_2026-06-13T18:44:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_013_2026-06-20T06:57:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            }
+          },
+          "post": {
+            "elder_020_2026-06-06T03:43:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_025_2026-06-06T02:40:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_033_2026-06-06T03:33:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_047_2026-06-06T03:59:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_080_2026-06-06T02:10:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_082_2026-06-06T03:54:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_084_2026-06-06T03:36:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_014_2026-06-28T03:06:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_079_2026-07-02T07:55:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_013_2026-06-20T18:09:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_081_2026-07-02T21:49:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_008_2026-07-01T10:25:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_078_2026-06-30T10:34:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_047_2026-06-27T06:48:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_010_2026-07-02T07:51:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_038_2026-06-14T14:31:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_034_2026-06-25T16:47:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_061_2026-06-07T12:18:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_100_2026-06-23T21:30:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_091_2026-06-18T11:18:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_027_2026-07-04T17:58:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_002_2026-07-02T06:45:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_093_2026-06-17T07:12:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_005_2026-06-14T02:56:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_041_2026-06-25T08:36:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_053_2026-06-29T07:47:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_079_2026-06-13T21:16:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_023_2026-06-16T17:04:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_028_2026-06-13T18:44:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_013_2026-06-20T06:57:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            }
+          }
+        }
+      },
+      "timestamp_utc": "2026-10-26T13:06:52.775598+00:00",
+      "scope_sha256": "a31984dae4c9c54a341818b295c2cc3edd91860402c5fbc2f603fbda4bbab29d",
+      "verification_id": "71d9d354cd62603e34285c0f507711e9",
+      "signature": "71d9d354cd62603e34285c0f507711e9fa4448a1edaff1416d21223d3b012c78",
+      "signature_alg": "HMAC-SHA256",
+      "key_id": "b8c10dc18357",
+      "key_source": "default_demo",
+      "trace_id": "97621f57d9509ddd"
+    },
+    {
+      "trial": 3,
+      "status": "passed",
+      "error": null,
+      "seed": {
+        "command": "python experiments/scripts/prepare_unlearning_trial_seed.py --trial {trial} --base-url http://127.0.0.1:8088",
+        "returncode": 0,
+        "stdout": "manifest=D:\\context\\context-keeper-main\\experiments\\results\\unlearning_trial_seed\\trial-03\\manifest.json\ntarget_doc_ids=D:\\context\\context-keeper-main\\experiments\\results\\unlearning_trial_seed\\trial-03\\target_doc_ids.json\nseed_status=passed\n",
+        "stderr": ""
+      },
+      "target_pre_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "control_pre_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "delete": {
+        "http_status": 200,
+        "error_type": null,
+        "error_message": null,
+        "latency_ms": 146.094
+      },
+      "target_post_count": {
+        "qdrant": 0,
+        "timescaledb": 0,
+        "neo4j": 0,
+        "bm25_index": 0,
+        "session_file_cache": 0
+      },
+      "control_post_count": {
+        "qdrant": 30,
+        "timescaledb": 30,
+        "neo4j": 349,
+        "bm25_index": 30,
+        "session_file_cache": 3
+      },
+      "document_evidence": {
+        "pre": {
+          "elder_020_2026-06-06T03:43:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_025_2026-06-06T02:40:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_033_2026-06-06T03:33:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_047_2026-06-06T03:59:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_080_2026-06-06T02:10:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_082_2026-06-06T03:54:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_084_2026-06-06T03:36:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_014_2026-06-28T03:06:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_079_2026-07-02T07:55:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_013_2026-06-20T18:09:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_081_2026-07-02T21:49:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_008_2026-07-01T10:25:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_078_2026-06-30T10:34:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_047_2026-06-27T06:48:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          },
+          "elder_010_2026-07-02T07:51:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_038_2026-06-14T14:31:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_034_2026-06-25T16:47:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_061_2026-06-07T12:18:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_100_2026-06-23T21:30:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_091_2026-06-18T11:18:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_027_2026-07-04T17:58:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_002_2026-07-02T06:45:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          },
+          "elder_093_2026-06-17T07:12:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_005_2026-06-14T02:56:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_041_2026-06-25T08:36:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 16
+          },
+          "elder_053_2026-06-29T07:47:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_079_2026-06-13T21:16:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_023_2026-06-16T17:04:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_028_2026-06-13T18:44:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 13
+          },
+          "elder_013_2026-06-20T06:57:43.194500": {
+            "vector": 1,
+            "timeline": 1,
+            "graph": 10
+          }
+        },
+        "post": {
+          "elder_020_2026-06-06T03:43:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_025_2026-06-06T02:40:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_033_2026-06-06T03:33:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_047_2026-06-06T03:59:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_080_2026-06-06T02:10:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_082_2026-06-06T03:54:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_084_2026-06-06T03:36:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_014_2026-06-28T03:06:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_079_2026-07-02T07:55:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_013_2026-06-20T18:09:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_081_2026-07-02T21:49:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_008_2026-07-01T10:25:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_078_2026-06-30T10:34:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_047_2026-06-27T06:48:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_010_2026-07-02T07:51:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_038_2026-06-14T14:31:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_034_2026-06-25T16:47:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_061_2026-06-07T12:18:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_100_2026-06-23T21:30:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_091_2026-06-18T11:18:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_027_2026-07-04T17:58:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_002_2026-07-02T06:45:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_093_2026-06-17T07:12:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_005_2026-06-14T02:56:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_041_2026-06-25T08:36:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_053_2026-06-29T07:47:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_079_2026-06-13T21:16:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_023_2026-06-16T17:04:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_028_2026-06-13T18:44:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          },
+          "elder_013_2026-06-20T06:57:43.194500": {
+            "vector": 0,
+            "timeline": 0,
+            "graph": 0
+          }
+        }
+      },
+      "retrieval_probe": {
+        "passed": true,
+        "http_status": 200,
+        "returned_doc_ids": [],
+        "forbidden_doc_ids": []
+      },
+      "verification": {
+        "passed": true,
+        "required_stores": [
+          "qdrant",
+          "timescaledb",
+          "neo4j",
+          "bm25_index",
+          "session_file_cache"
+        ],
+        "target_post_count": {
+          "qdrant": 0,
+          "timescaledb": 0,
+          "neo4j": 0,
+          "bm25_index": 0,
+          "session_file_cache": 0
+        },
+        "control_post_count": {
+          "qdrant": 30,
+          "timescaledb": 30,
+          "neo4j": 349,
+          "bm25_index": 30,
+          "session_file_cache": 3
+        },
+        "document_evidence": {
+          "pre": {
+            "elder_020_2026-06-06T03:43:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_025_2026-06-06T02:40:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_033_2026-06-06T03:33:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_047_2026-06-06T03:59:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_080_2026-06-06T02:10:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_082_2026-06-06T03:54:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_084_2026-06-06T03:36:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_014_2026-06-28T03:06:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_079_2026-07-02T07:55:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_013_2026-06-20T18:09:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_081_2026-07-02T21:49:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_008_2026-07-01T10:25:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_078_2026-06-30T10:34:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_047_2026-06-27T06:48:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            },
+            "elder_010_2026-07-02T07:51:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_038_2026-06-14T14:31:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_034_2026-06-25T16:47:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_061_2026-06-07T12:18:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_100_2026-06-23T21:30:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_091_2026-06-18T11:18:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_027_2026-07-04T17:58:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_002_2026-07-02T06:45:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            },
+            "elder_093_2026-06-17T07:12:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_005_2026-06-14T02:56:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_041_2026-06-25T08:36:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 16
+            },
+            "elder_053_2026-06-29T07:47:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_079_2026-06-13T21:16:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_023_2026-06-16T17:04:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_028_2026-06-13T18:44:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 13
+            },
+            "elder_013_2026-06-20T06:57:43.194500": {
+              "vector": 1,
+              "timeline": 1,
+              "graph": 10
+            }
+          },
+          "post": {
+            "elder_020_2026-06-06T03:43:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_025_2026-06-06T02:40:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_033_2026-06-06T03:33:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_047_2026-06-06T03:59:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_080_2026-06-06T02:10:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_082_2026-06-06T03:54:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_084_2026-06-06T03:36:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_014_2026-06-28T03:06:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_079_2026-07-02T07:55:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_013_2026-06-20T18:09:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_081_2026-07-02T21:49:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_008_2026-07-01T10:25:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_078_2026-06-30T10:34:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_047_2026-06-27T06:48:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_010_2026-07-02T07:51:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_038_2026-06-14T14:31:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_034_2026-06-25T16:47:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_061_2026-06-07T12:18:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_100_2026-06-23T21:30:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_091_2026-06-18T11:18:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_027_2026-07-04T17:58:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_002_2026-07-02T06:45:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_093_2026-06-17T07:12:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_005_2026-06-14T02:56:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_041_2026-06-25T08:36:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_053_2026-06-29T07:47:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_079_2026-06-13T21:16:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_023_2026-06-16T17:04:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_028_2026-06-13T18:44:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            },
+            "elder_013_2026-06-20T06:57:43.194500": {
+              "vector": 0,
+              "timeline": 0,
+              "graph": 0
+            }
+          }
+        }
+      },
+      "timestamp_utc": "2026-10-26T13:08:25.732492+00:00",
+      "scope_sha256": "a31984dae4c9c54a341818b295c2cc3edd91860402c5fbc2f603fbda4bbab29d",
+      "verification_id": "8d3e94570e217d0f2619f1e9423ed5b4",
+      "signature": "8d3e94570e217d0f2619f1e9423ed5b48b44a2f0972dd3f127df5ab778bbe404",
+      "signature_alg": "HMAC-SHA256",
+      "key_id": "b8c10dc18357",
+      "key_source": "default_demo",
+      "trace_id": "ba3770fbb095eee7"
+    }
+  ],
+  "passed": true,
+  "signature": "9d23169ccd3ba9a6e84fb7a82bb9675cb6b82e8d922d2fbfcb6d14124c985b12",
+  "signature_alg": "HMAC-SHA256",
+  "key_id": "b8c10dc18357",
+  "key_source": "default_demo"
+}

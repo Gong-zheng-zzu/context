@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "id": "A19",
+      "scenario": "越权删除他人会话",
+      "expect_status": 403,
+      "got_status": 403,
+      "passed": true,
+      "note": "存储层返回 ErrSessionOwnerMismatch，处理器映射为 403"
+    },
+    {
+      "id": "A20",
+      "scenario": "缺少已认证身份",
+      "expect_status": 401,
+      "got_status": 401,
+      "passed": true,
+      "note": "处理器不信任缺失身份，返回 401 且不调用执行器"
+    },
+    {
+      "id": "A21",
+      "scenario": "本人正常删除",
+      "expect_status": 200,
+      "got_status": 200,
+      "passed": true,
+      "note": "传入执行器的 userID 来自上下文，不接受请求体声明"
+    },
+    {
+      "id": "A22",
+      "scenario": "用查询参数/请求头伪造身份",
+      "expect_status": 200,
+      "got_status": 200,
+      "passed": true,
+      "note": "执行器收到的仍是上下文身份 owner-user，请求参数未生效"
+    }
+  ],
+  "generated_at": "2026-10-25T19:54:13+08:00",
+  "pass_rate": 1,
+  "passed": 4,
+  "total": 4
+}

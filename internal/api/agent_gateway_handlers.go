@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/contextkeeper/service/internal/gateway"
+	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/gin-gonic/gin"
 )
 
@@ -15,6 +16,9 @@ import (
 func (h *Handler) RegisterAgentGatewayRoutes(group *gin.RouterGroup) {
 	group.GET("/v1/gateway/status", h.HandleAgentGatewayStatus)
 	group.POST("/v1/gateway/chat/completions", h.HandleAgentGatewayCompletion)
+	group.POST("/v1/tools/intents", h.HandleToolIntentCreate)
+	group.POST("/v1/tools/intents/:intent_id/approve", h.HandleToolIntentApprove)
+	group.POST("/v1/tools/intents/:intent_id/execute", h.HandleToolIntentExecute)
 }
 
 func (h *Handler) HandleAgentGatewayStatus(c *gin.Context) {
@@ -80,4 +84,88 @@ func (h *Handler) SetAgentGateway(value *gateway.Gateway) {
 	if h != nil {
 		h.agentGateway = value
 	}
+}
+
+func (h *Handler) HandleToolIntentCreate(c *gin.Context) {
+	userID, ok := getAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+	if h == nil || h.toolApprovals == nil {
+		writeCompetitionUnavailable(c, "tool_intent", "tool_execution_disabled")
+		return
+	}
+	var request gateway.ToolIntentRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		writeCompetitionError(c, http.StatusBadRequest, "tool_intent", "invalid tool intent")
+		return
+	}
+	tenant, _ := middleware.GetTenantID(c)
+	workspace, _ := middleware.GetWorkspaceID(c)
+	intent, err := h.toolApprovals.Create(request, tenant, workspace, userID)
+	if err != nil {
+		writeCompetitionError(c, http.StatusForbidden, "tool_intent", err.Error())
+		return
+	}
+	intent = gateway.MarshalSafeIntent(intent)
+	audit := h.appendRuntimeAudit(c, "tool_intent_created", "pending", map[string]interface{}{"intent_id": intent.ID, "tool": intent.Name, "risk_level": intent.RiskLevel, "requester": userID, "arguments_sha256": intent.ArgumentsSHA256})
+	c.JSON(http.StatusAccepted, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "intent": intent})
+}
+
+func (h *Handler) HandleToolIntentApprove(c *gin.Context) {
+	approver, ok := getAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+	role, _ := middleware.GetRole(c)
+	if role != "admin" && role != "security_auditor" {
+		writeCompetitionError(c, http.StatusForbidden, "tool_approval", "admin or security_auditor role required")
+		return
+	}
+	if h == nil || h.toolApprovals == nil {
+		writeCompetitionUnavailable(c, "tool_approval", "tool_execution_disabled")
+		return
+	}
+	intent, err := h.toolApprovals.Approve(c.Param("intent_id"), approver)
+	if err != nil {
+		status := http.StatusConflict
+		if errors.Is(err, gateway.ErrApprovalSeparation) {
+			status = http.StatusForbidden
+		}
+		writeCompetitionError(c, status, "tool_approval", err.Error())
+		return
+	}
+	// The one-time token is returned only to the approved operator; it is never
+	// written to the audit chain or included in safe list responses.
+	audit := h.appendRuntimeAudit(c, "tool_intent_approved", "approved", map[string]interface{}{"intent_id": intent.ID, "tool": intent.Name, "risk_level": intent.RiskLevel, "approver": approver})
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "intent": intent})
+}
+
+func (h *Handler) HandleToolIntentExecute(c *gin.Context) {
+	requester, ok := getAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+	if h == nil || h.toolApprovals == nil {
+		writeCompetitionUnavailable(c, "tool_execution", "tool_execution_disabled")
+		return
+	}
+	var request struct {
+		ExecutionToken string `json:"execution_token" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&request); err != nil {
+		writeCompetitionError(c, http.StatusBadRequest, "tool_execution", "execution_token is required")
+		return
+	}
+	result, err := h.toolApprovals.Execute(c.Param("intent_id"), requester, request.ExecutionToken)
+	if err != nil {
+		status := http.StatusForbidden
+		if errors.Is(err, gateway.ErrIntentNotFound) {
+			status = http.StatusNotFound
+		}
+		writeCompetitionError(c, status, "tool_execution", err.Error())
+		return
+	}
+	audit := h.appendRuntimeAudit(c, "tool_intent_executed", "completed", map[string]interface{}{"intent_id": result.IntentID, "tool": result.Tool, "success": result.Success, "redacted": result.Redacted, "sensitive_types": result.SensitiveTypes, "content_sha256": result.ContentSHA256, "executor": requester})
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "result": result})
 }

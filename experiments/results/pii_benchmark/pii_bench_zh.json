@@ -1,0 +1,339 @@
+{
+  "dataset": {
+    "name": "pii_bench_zh",
+    "path": "experiments\\datasets\\external\\pii_bench_zh\\external_pii_positive.json",
+    "samples": 6677
+  },
+  "caveat": [
+    "语料为纯正样本，只测检出率，不测误报率",
+    "检出判定为文档级（redact / allow），不做 span 级对齐",
+    "规则基线为项目内实现，覆盖常见格式，不含混淆形态归一化"
+  ],
+  "methods": {
+    "regex_naive": {
+      "overall": {
+        "detected": 6593,
+        "total": 6677,
+        "rate": 0.9874194997753483,
+        "wilson": [
+          0.9844519905965073,
+          0.9898264801799829
+        ]
+      },
+      "by_type": {
+        "id_card": {
+          "detected": 2250,
+          "total": 2334,
+          "rate": 0.9640102827763496,
+          "wilson": [
+            0.955659027577598,
+            0.970836647237161
+          ]
+        },
+        "phone": {
+          "detected": 5991,
+          "total": 5991,
+          "rate": 1.0,
+          "wilson": [
+            0.9993592059361235,
+            1.0
+          ]
+        }
+      },
+      "by_category": {
+        "external_chat_noisy": {
+          "detected": 2187,
+          "total": 2271,
+          "rate": 0.9630118890356671,
+          "wilson": [
+            0.9544350304075436,
+            0.9700249981564782
+          ]
+        },
+        "external_formal": {
+          "detected": 4406,
+          "total": 4406,
+          "rate": 1.0,
+          "wilson": [
+            0.9991288895855859,
+            1.0
+          ]
+        }
+      }
+    },
+    "regex_keyword": {
+      "overall": {
+        "detected": 6664,
+        "total": 6677,
+        "rate": 0.9980530178223753,
+        "wilson": [
+          0.9966714951412945,
+          0.9988617832631355
+        ]
+      },
+      "by_type": {
+        "id_card": {
+          "detected": 2321,
+          "total": 2334,
+          "rate": 0.9944301628106256,
+          "wilson": [
+            0.9904934362705314,
+            0.9967420288598768
+          ]
+        },
+        "phone": {
+          "detected": 5991,
+          "total": 5991,
+          "rate": 1.0,
+          "wilson": [
+            0.9993592059361235,
+            1.0
+          ]
+        }
+      },
+      "by_category": {
+        "external_chat_noisy": {
+          "detected": 2258,
+          "total": 2271,
+          "rate": 0.9942756494936151,
+          "wilson": [
+            0.9902303914409099,
+            0.9966515696271971
+          ]
+        },
+        "external_formal": {
+          "detected": 4406,
+          "total": 4406,
+          "rate": 1.0,
+          "wilson": [
+            0.9991288895855859,
+            1.0
+          ]
+        }
+      }
+    },
+    "regex_only": {
+      "overall": {
+        "detected": 5956,
+        "total": 6677,
+        "rate": 0.8920173730717388,
+        "wilson": [
+          0.8843464413084866,
+          0.8992374877919781
+        ]
+      },
+      "by_type": {
+        "id_card": {
+          "detected": 2248,
+          "total": 2334,
+          "rate": 0.9631533847472151,
+          "wilson": [
+            0.9547181465412337,
+            0.9700665482646341
+          ]
+        },
+        "phone": {
+          "detected": 5356,
+          "total": 5991,
+          "rate": 0.8940076781839426,
+          "wilson": [
+            0.885958786060435,
+            0.9015516147448459
+          ]
+        }
+      },
+      "by_category": {
+        "external_chat_noisy": {
+          "detected": 1759,
+          "total": 2271,
+          "rate": 0.7745486569793043,
+          "wilson": [
+            0.756906681899639,
+            0.7912633873439822
+          ]
+        },
+        "external_formal": {
+          "detected": 4197,
+          "total": 4406,
+          "rate": 0.9525646845211075,
+          "wilson": [
+            0.9458842178088094,
+            0.958456683613641
+          ]
+        }
+      }
+    },
+    "asdf": {
+      "overall": {
+        "detected": 6183,
+        "total": 6677,
+        "rate": 0.9260146772502621,
+        "wilson": [
+          0.9194884898907482,
+          0.9320509509215812
+        ]
+      },
+      "by_type": {
+        "id_card": {
+          "detected": 2324,
+          "total": 2334,
+          "rate": 0.9957155098543273,
+          "wilson": [
+            0.9921308702388812,
+            0.9976710649048642
+          ]
+        },
+        "phone": {
+          "detected": 5507,
+          "total": 5991,
+          "rate": 0.9192121515606744,
+          "wilson": [
+            0.9120400252715517,
+            0.9258470205333469
+          ]
+        }
+      },
+      "by_category": {
+        "external_chat_noisy": {
+          "detected": 1986,
+          "total": 2271,
+          "rate": 0.8745046235138706,
+          "wilson": [
+            0.8602441006225784,
+            0.8875003162045264
+          ]
+        },
+        "external_formal": {
+          "detected": 4197,
+          "total": 4406,
+          "rate": 0.9525646845211075,
+          "wilson": [
+            0.9458842178088094,
+            0.958456683613641
+          ]
+        }
+      }
+    },
+    "asdf_casia": {
+      "overall": {
+        "detected": 6182,
+        "total": 6677,
+        "rate": 0.9258649093904449,
+        "wilson": [
+          0.9193329745594833,
+          0.9319071027651288
+        ]
+      },
+      "by_type": {
+        "id_card": {
+          "detected": 2324,
+          "total": 2334,
+          "rate": 0.9957155098543273,
+          "wilson": [
+            0.9921308702388812,
+            0.9976710649048642
+          ]
+        },
+        "phone": {
+          "detected": 5506,
+          "total": 5991,
+          "rate": 0.9190452345184443,
+          "wilson": [
+            0.9118667286203148,
+            0.9256866970190234
+          ]
+        }
+      },
+      "by_category": {
+        "external_chat_noisy": {
+          "detected": 1985,
+          "total": 2271,
+          "rate": 0.8740642888595332,
+          "wilson": [
+            0.8597841374550871,
+            0.8870810972240727
+          ]
+        },
+        "external_formal": {
+          "detected": 4197,
+          "total": 4406,
+          "rate": 0.9525646845211075,
+          "wilson": [
+            0.9458842178088094,
+            0.958456683613641
+          ]
+        }
+      }
+    },
+    "asdf_casia_pccm": {
+      "overall": {
+        "detected": 6291,
+        "total": 6677,
+        "rate": 0.9421896061105287,
+        "wilson": [
+          0.936333229020808,
+          0.9475374684650077
+        ]
+      },
+      "by_type": {
+        "id_card": {
+          "detected": 2334,
+          "total": 2334,
+          "rate": 1.0,
+          "wilson": [
+            0.9983568351882032,
+            1.0
+          ]
+        },
+        "phone": {
+          "detected": 5605,
+          "total": 5991,
+          "rate": 0.9355700216992154,
+          "wilson": [
+            0.9290696433046284,
+            0.9415121787251874
+          ]
+        }
+      },
+      "by_category": {
+        "external_chat_noisy": {
+          "detected": 2001,
+          "total": 2271,
+          "rate": 0.8811096433289299,
+          "wilson": [
+            0.8671502322693595,
+            0.893781916776918
+          ]
+        },
+        "external_formal": {
+          "detected": 4290,
+          "total": 4406,
+          "rate": 0.9736722650930549,
+          "wilson": [
+            0.968516142361203,
+            0.9780031461386236
+          ]
+        }
+      }
+    }
+  },
+  "best_profile": "asdf_casia_pccm",
+  "paired_tests": {
+    "regex_naive -> asdf_casia_pccm": {
+      "wins": 84,
+      "losses": 386,
+      "discordant": 470,
+      "one_sided_exact_p": 1.0,
+      "two_sided_exact_p": 2.6769204710321177e-47,
+      "method": "exact_binomial_integer_arithmetic"
+    },
+    "regex_keyword -> asdf_casia_pccm": {
+      "wins": 13,
+      "losses": 386,
+      "discordant": 399,
+      "one_sided_exact_p": 1.0,
+      "two_sided_exact_p": 1.3722291993893187e-96,
+      "method": "exact_binomial_integer_arithmetic"
+    }
+  }
+}

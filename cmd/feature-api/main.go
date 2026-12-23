@@ -180,6 +180,10 @@ func fmtLayerID(id interface{}) string {
 		return itoa(int(value))
 	case string:
 		return value
+	case security.LayerID:
+		// NineLayerFilter 的层号是具名整数类型，必须显式转换，
+		// 否则页面只能显示 “第?层”。
+		return itoa(int(value))
 	default:
 		return "?"
 	}
@@ -418,5 +422,7 @@ func handleTieredState(c *gin.Context) {
 }
 
 func fmtMemoryID(n int) string {
-	return "记忆-" + itoa(n)
+	// 冷层归档使用 ASDF 文件存储，ID 只允许 ASCII 安全字符，
+	// 因此内存条目标识必须使用 ASCII 前缀（中文标签由前端展示）。
+	return "mem-" + itoa(n)
 }

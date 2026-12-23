@@ -1,6 +1,6 @@
 {
   "schema": "unlearning-trial-seed-v1",
-  "created_at": "2026-07-26T08:24:23Z",
+  "created_at": "2026-10-26T13:05:15Z",
   "trial": 1,
   "scope": {
     "user_id": "eval_user_001",
@@ -21,7 +21,7 @@
         "provider": "hashlib_openssl",
         "value": "cbbc62c764a73019a2ee13ed0e250ebeed4db8ecfadc1dc1c0ad91aff38620bf"
       },
-      "generated_at": "2026-07-26T08:22:36Z"
+      "generated_at": "2026-10-26T13:03:24Z"
     },
     "document_count": 30,
     "corpus_metadata": {
@@ -68,578 +68,30 @@
   "target_cleanup": {
     "target_session_id": "eval_retrieval_test",
     "dry_run": {
-      "http_status": 404,
-      "response_sha256": "a690d49dd9a98bdffc614864972153c9a3d330b2402b05337be0c8a4a3c0d632",
-      "complete": false,
-      "error": "count session file/cache: session not found: eval_retrieval_test"
-    },
-    "delete": {
-      "http_status": 404,
-      "response_sha256": "e70a4df8f26526cdca526e083a2f02cc93bac33b4b2955beeea1683e2c7250a5",
-      "complete": false,
-      "error": "count session file/cache: session not found: eval_retrieval_test"
-    },
-    "absence_evidence": {
       "http_status": 200,
-      "response_sha256": "1b9db90bfc45008632b6615f417b7a5ad89004379f5b40ead136b491e8007b9e",
-      "success": true,
-      "error": "",
-      "documents": [
-        {
-          "doc_id": "elder_020_2026-06-06T03:43:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_025_2026-06-06T02:40:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_033_2026-06-06T03:33:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_047_2026-06-06T03:59:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_080_2026-06-06T02:10:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_082_2026-06-06T03:54:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_084_2026-06-06T03:36:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_014_2026-06-28T03:06:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_079_2026-07-02T07:55:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_013_2026-06-20T18:09:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_081_2026-07-02T21:49:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_008_2026-07-01T10:25:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_078_2026-06-30T10:34:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_047_2026-06-27T06:48:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_010_2026-07-02T07:51:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_038_2026-06-14T14:31:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_034_2026-06-25T16:47:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_061_2026-06-07T12:18:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_100_2026-06-23T21:30:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_091_2026-06-18T11:18:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_027_2026-07-04T17:58:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_002_2026-07-02T06:45:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_093_2026-06-17T07:12:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_005_2026-06-14T02:56:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_041_2026-06-25T08:36:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_053_2026-06-29T07:47:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_079_2026-06-13T21:16:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_023_2026-06-16T17:04:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_028_2026-06-13T18:44:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        },
-        {
-          "doc_id": "elder_013_2026-06-20T06:57:43.194500",
-          "vector": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "timeline": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          },
-          "graph": {
-            "verified": false,
-            "count": 0,
-            "status": "not_found"
-          }
-        }
-      ]
+      "response_sha256": "b208961aa16c59b96a47eb3fd32adb125a54cb846baf9a8d32de8316f99548fb",
+      "complete": false
     },
-    "state": "already_absent",
     "pre_counts": {
       "qdrant": 0,
       "timescaledb": 0,
       "neo4j": 0,
+      "bm25_index": 0,
       "session_file_cache": 0
+    },
+    "delete": {
+      "http_status": 200,
+      "response_sha256": "ae858ea2d02f232d9493e52cec34ea3a70216a2d6a5b9334b2089234f619aa5f",
+      "complete": true
     },
     "post_counts": {
       "qdrant": 0,
       "timescaledb": 0,
       "neo4j": 0,
+      "bm25_index": 0,
       "session_file_cache": 0
-    }
+    },
+    "state": "deleted"
   },
   "writes": {
     "target": [
@@ -650,7 +102,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -664,7 +116,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -678,7 +130,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -692,7 +144,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -706,7 +158,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -720,7 +172,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -734,7 +186,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -748,7 +200,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -762,7 +214,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -776,7 +228,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -790,7 +242,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -804,7 +256,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -818,7 +270,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -832,7 +284,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -846,7 +298,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -860,7 +312,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -874,7 +326,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -888,7 +340,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -902,7 +354,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -916,7 +368,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -930,7 +382,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -944,7 +396,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -958,7 +410,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -972,7 +424,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -986,7 +438,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -1000,7 +452,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -1014,7 +466,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -1028,7 +480,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -1042,7 +494,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -1056,7 +508,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -1066,424 +518,424 @@
     ],
     "control": [
       {
-        "doc_id": "elder_020_2026-06-06T03:43:43.194500",
-        "request_sha256": "9d209983d2b57289c92f934f6b0e9e3ffdb7fcbb1608830a449c695061312f5f",
+        "doc_id": "control-elder_020_2026-06-06T03:43:43.194500",
+        "request_sha256": "074b5704c96fca6e2555d1aa239af621287cd723db30e1cd8d44b9d713e3868c",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "cddd1bf189b77d5dc3f40ea0393626bde795743a0579182f855c1d91a06ad17f",
-        "memory_id": "325fa49f-285d-50d6-8455-c41186bf2811"
+        "response_sha256": "abe6fec801a34cc66e087cdbd8fc34d43b0c549e7b91765ed6d891dba149e189",
+        "memory_id": "bacabfbb-6684-53be-86fc-1fd98ecf2bac"
       },
       {
-        "doc_id": "elder_025_2026-06-06T02:40:43.194500",
-        "request_sha256": "fa3401e6550cec6a0ea2433aabf218825373a22112d6116887e2550b7f4b2dd1",
+        "doc_id": "control-elder_025_2026-06-06T02:40:43.194500",
+        "request_sha256": "8b60c0ac59916dc3c2e6f03e85af20776538a1eedaf2430047e27a0613d325fb",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "492ad8e2050c1a3bd6484f50ee9175ceb78a7cf24c831d34caf520262102522b",
-        "memory_id": "7e92e877-9003-5a24-968b-777161d4c8e7"
+        "response_sha256": "d5ee09ddcbab2651ea85b77360bd99d7b75e05de8c5b1354bc860ffa5c21438a",
+        "memory_id": "1f698193-87d5-56cd-b7f9-f3110885d2ff"
       },
       {
-        "doc_id": "elder_033_2026-06-06T03:33:43.194500",
-        "request_sha256": "0ab8f8760bc2f61daa60cc03a2e833bcc407ac005a101b5e05f877798b41829e",
+        "doc_id": "control-elder_033_2026-06-06T03:33:43.194500",
+        "request_sha256": "b7fc1d1d1d87a458c7accdf2518f1a3b386c444e314f50e2c62c9a1a96dab03d",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "bedd83f926217f6394b5c50674528c592b320a86d3335cfd79321a83acd8d9b6",
-        "memory_id": "088a214e-6c2c-55d2-b840-5b3e12d29260"
+        "response_sha256": "b024df13b881d415da5d4540396105a917fc1ff41edccfa3ab02398b224adaf5",
+        "memory_id": "591f6024-f0d3-553b-9b56-a91ead63106d"
       },
       {
-        "doc_id": "elder_047_2026-06-06T03:59:43.194500",
-        "request_sha256": "81e429067cdbe4db06c2b122049fc76ae50e3aaaade2073fff9ad3547e173a5e",
+        "doc_id": "control-elder_047_2026-06-06T03:59:43.194500",
+        "request_sha256": "d16b6de14fb85bc55f9d4ea93dcc777bc4115544aaaa7eba998c057c941272fc",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "a4d063195ca497548bd2cb2234e5b08fc331d2b8d36269038a893a54ba838d86",
-        "memory_id": "a66794c5-7c7f-517f-bd92-d2246f74af07"
+        "response_sha256": "75a73e0ad3f5e38fa347cf24bf7caf26aff822df844e25c3c51bfc957c32ada0",
+        "memory_id": "3c99fd01-31f0-5297-bbc2-dda81192b34e"
       },
       {
-        "doc_id": "elder_080_2026-06-06T02:10:43.194500",
-        "request_sha256": "3368b42602036563ceddb266e01a7cf4b895495b08a4580fd61c5519c538ec8a",
+        "doc_id": "control-elder_080_2026-06-06T02:10:43.194500",
+        "request_sha256": "345529383d05145ec81aec3c187707f51bddf9880fec87fc4a2e4acb561645df",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "81837bbfe8a015432ace6137b4408be495919d0dc32bc87039a729b1cabc3b75",
-        "memory_id": "b866b17f-7ffc-559c-929c-07ac6d3dfb15"
+        "response_sha256": "09ecd933de24e60b0c9d5ade1487a01c428b79ec24e839429752ea6cca5c00f8",
+        "memory_id": "d7d4f806-a3d1-5ead-ac57-e199495230ad"
       },
       {
-        "doc_id": "elder_082_2026-06-06T03:54:43.194500",
-        "request_sha256": "f69cc46e63a830a703f59580e8ba6871f8fe6282432a31b4a6b10579c5f9297e",
+        "doc_id": "control-elder_082_2026-06-06T03:54:43.194500",
+        "request_sha256": "5c7c496108ae0c19b575f3b03b50d8d493570a5f99b32279a2e0939356edc301",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "566f8bfe3ae4eca559c921e64b3ce70d59be809b65a9eda0a3045daf102cdbb9",
-        "memory_id": "dad10c1a-d190-5e33-b64d-1f44a1554e67"
+        "response_sha256": "32673a5529511cf26a283dbcb3543c504a944a93b9ca79afecd7a8a4bb70d313",
+        "memory_id": "0b80f258-32cb-5c41-bfaa-ad95e70d19fc"
       },
       {
-        "doc_id": "elder_084_2026-06-06T03:36:43.194500",
-        "request_sha256": "2e1dbe4fa8b4843a19b832829d2f93e975a139c9e1095104d9c342c8fdce924e",
+        "doc_id": "control-elder_084_2026-06-06T03:36:43.194500",
+        "request_sha256": "6436b16e1c1f17f5b12fa6acca911df55e40612987b27c11ba04ddb36f2c3c7a",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "1fd281f46d3f2ffb14b3f5f7fbf7ad55ff0a28fed27b39be08331ce884b360c8",
-        "memory_id": "0aa4af33-6778-5f90-b474-6c76dfc23bda"
+        "response_sha256": "121c88df9056dcc3afbd9d76cb25e8e548862977fed815ccb87a160edec75363",
+        "memory_id": "ab136fea-9cf3-5f1e-a4aa-adc47011bb07"
       },
       {
-        "doc_id": "elder_014_2026-06-28T03:06:43.194500",
-        "request_sha256": "f299cdd4c83d849b7263302a5e4c6daab11663f69f0a0f189a2508594da61eb3",
+        "doc_id": "control-elder_014_2026-06-28T03:06:43.194500",
+        "request_sha256": "e0e7f892605626e355bb79b5a915eb46cb687db0e590944da85d6284db25cd42",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "224f5bdc75a68131c0258320fdc58ef4318d28851fcfb9277ef4c1e25ca3fd65",
-        "memory_id": "f44704ee-bcab-5488-b4c7-0d70cd89f230"
+        "response_sha256": "61f5876f2c7080224614607c02a3c19b2b6b3c8ddd564d1beddcab993a2aa4dc",
+        "memory_id": "b81186f9-03da-5f6e-9afa-97569b21af28"
       },
       {
-        "doc_id": "elder_079_2026-07-02T07:55:43.194500",
-        "request_sha256": "92ecdff9dec120a0b037504c689b9ad1b14ccb34c956224c566f61995b9c4608",
+        "doc_id": "control-elder_079_2026-07-02T07:55:43.194500",
+        "request_sha256": "49de6d4144e5f85fc98e7dd9a23dc0a0796a8329894d96dc5404e6664c00ee57",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "172502e77968b533852772c9449fe44fbe8422f244897e0cd0099f6af270a781",
-        "memory_id": "92177a7f-6c4e-5bd8-b253-39c42fbb304b"
+        "response_sha256": "48035fac4b220ddf67d7e555d509e3ecebec3de9c0189674321d8c6f43d77f61",
+        "memory_id": "71173465-5f17-5842-9508-016c9b7ed48a"
       },
       {
-        "doc_id": "elder_013_2026-06-20T18:09:43.194500",
-        "request_sha256": "dcf052f2771f3d5f9c293ea67d8bc2746fd3ede29a7f558c3f214e6274327fb7",
+        "doc_id": "control-elder_013_2026-06-20T18:09:43.194500",
+        "request_sha256": "e1db528bce9ee50b02a5751098c44fb8e4c62f95a82d5b3bcb4904f6efe69c78",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "651c6c359d3e6418c7894363bd9b159f429fc35dfadfa715342ae10f9c5ff7f1",
-        "memory_id": "b127f9e8-2278-55d4-8bb5-43210ce56057"
+        "response_sha256": "cc7ddc7fae3f951937dc5e73e675d2721cc2651e0d531198b49dee1739ee1272",
+        "memory_id": "720ccb51-a085-54e1-8a14-bfedbe1050af"
       },
       {
-        "doc_id": "elder_081_2026-07-02T21:49:43.194500",
-        "request_sha256": "3b09b9ae7133a85a208dc76b87daa6f4d2e6b66fa9736f0872995d5f59d0cb3d",
+        "doc_id": "control-elder_081_2026-07-02T21:49:43.194500",
+        "request_sha256": "0a32aba904613e3eab36de66f4b04f1aa58a8fa63011d0933b86ae0412e9e708",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "accc64d94e56d8a7a7ee397bcda010d7fdef2bfdaa466f27eaa9736a8506a891",
-        "memory_id": "98fec560-55b1-5083-afd8-d373ced1c057"
+        "response_sha256": "b59d5d3fdecbf1bdc3ec8247844a0ed7832bb16983a7afc2a5a3a63ecd73b56d",
+        "memory_id": "4ed57052-327a-59cb-8a2e-37ba3d58150b"
       },
       {
-        "doc_id": "elder_008_2026-07-01T10:25:43.194500",
-        "request_sha256": "b44c0709ea11362057822f968af1a3c019b0c2acd8c449af7ce0e97eb9b58932",
+        "doc_id": "control-elder_008_2026-07-01T10:25:43.194500",
+        "request_sha256": "5c2b5ab447948e5f7bde5bfdd1c563e11c62af183133e6f89d495807ee49ac21",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "f679e746409c6a11449e7be83cb0f3559765ba17c1bdf7499206513e6d2658ba",
-        "memory_id": "aeb7319d-84f0-5896-9b02-0007e001b8df"
+        "response_sha256": "40aee86c1d975c930a86727489fd4d1b47b2b66ff44fab5ce1bc939e098f1ff3",
+        "memory_id": "bdb2026a-1ec3-5af9-a81c-93c066286e37"
       },
       {
-        "doc_id": "elder_078_2026-06-30T10:34:43.194500",
-        "request_sha256": "f1856f27c3c015ce7f984e26afe54a53b4cfb59bb465c42ab279d2e9e207c065",
+        "doc_id": "control-elder_078_2026-06-30T10:34:43.194500",
+        "request_sha256": "1b4b26d05af026337cb8ebe40e8488cc5081151612f2b49163184063ef1b011e",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "24f135ad47c6785f05db0bb00e9fb46cde2b542134a6c871a73676674a692bff",
-        "memory_id": "8a12e2f6-e960-5b79-b971-1c21cd87e56e"
+        "response_sha256": "33684a1866084d5da3ffd37cd8f2116ac3e9f2712a83425f83256df77910632b",
+        "memory_id": "948a9718-58e1-5ffe-839f-fd1768a5abe8"
       },
       {
-        "doc_id": "elder_047_2026-06-27T06:48:43.194500",
-        "request_sha256": "b9b60b66b7e6a20ed47f2d0d3eec240a865f0f1acb5cc00dd8c20709b753b057",
+        "doc_id": "control-elder_047_2026-06-27T06:48:43.194500",
+        "request_sha256": "00f7b05120b81d28b9dcb26e679c67c96c2bd5fcae4f85c2763a7b483db5be9e",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "58a15ad9f511d0dca7d4649c6204abcf67a6306aa9ce3db4e7b2bb33fd9a2dcb",
-        "memory_id": "73a8a684-db13-55f3-82db-8210300e932f"
+        "response_sha256": "9bc893297054d23fff4a8fd2c334fc163a8b680a12cdee4165ae613565a5d78d",
+        "memory_id": "dba11d15-7e1c-5c86-8845-cd61acd5d16a"
       },
       {
-        "doc_id": "elder_010_2026-07-02T07:51:43.194500",
-        "request_sha256": "682710c816fb2a6b5a0ae8b198bc5c9a42528f4fd6537dd434fede7ff2e38f36",
+        "doc_id": "control-elder_010_2026-07-02T07:51:43.194500",
+        "request_sha256": "48bb887cd7d55a28281c8ce5ce13e7709940a7e78c0a8536275cb8e9d0a33e54",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "a9f9a33e568632dec40fdbd477d6befd2b3010590abc6b49345620c40ac6f66e",
-        "memory_id": "be7d71a3-cd4a-5d57-a2c9-5f052a88cca9"
+        "response_sha256": "976f9fbe33f33178e447a2f9057bc10f21f2e25a62feec941f9fd3ae93756c6d",
+        "memory_id": "da7b01f6-b85e-5d3b-908d-ab0c84ee7619"
       },
       {
-        "doc_id": "elder_038_2026-06-14T14:31:43.194500",
-        "request_sha256": "3fb7b03636e34052acaad674316869de24aca909b39bc58a0c6dccb85d437abb",
+        "doc_id": "control-elder_038_2026-06-14T14:31:43.194500",
+        "request_sha256": "a9c992c7933cff637181b7fb4d0e1cbae0f970b72388a2fb08f36b3ed944dc35",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "a0299e24e1f8cf363ed47469469f11011cd4c0bf72cf8b9863dd4a8427aa5abf",
-        "memory_id": "0df57490-35ad-5b7b-a66d-435c56316dcc"
+        "response_sha256": "e08a76a7d75631ec630a25ab96c8507cb2f8dbeef4cfc4eb442c8270e515cb5c",
+        "memory_id": "e895ba9f-4638-5717-97b9-afb5f6f05265"
       },
       {
-        "doc_id": "elder_034_2026-06-25T16:47:43.194500",
-        "request_sha256": "94144346f2b9744ff4a59586ba2b7fd281ff8a84d4a56fc42920d7c6d395df74",
+        "doc_id": "control-elder_034_2026-06-25T16:47:43.194500",
+        "request_sha256": "c8dc687f821f1f84693607a7424cd3dfdabe134359f9aeb100a8d180765a0928",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "8a7013b886a0859bd675a6e836117a1d9ce951bbf15a232ea17646e2fde109b8",
-        "memory_id": "0711a3cb-7d4e-5c11-bee2-e64a007f2053"
+        "response_sha256": "63c8fddeeba8d9cbaf11b644f1de0f7f98064bd27727d188cdfd8aae11bdf0c6",
+        "memory_id": "7e7054dd-80f1-5e5a-84e5-3a168f0f1371"
       },
       {
-        "doc_id": "elder_061_2026-06-07T12:18:43.194500",
-        "request_sha256": "d71f5864f9e6aac76bdc83c3718e774bca8a7cf40f2f0cda524dcacd0895df5c",
+        "doc_id": "control-elder_061_2026-06-07T12:18:43.194500",
+        "request_sha256": "324a97bb03154f10a104fa1d3e74aed64b0308f6f0e606cf20951cffb2e758f0",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "287175a8a847e101d787e0753381a6a39380de0ba508ddbd509135f58a7d630a",
-        "memory_id": "27211bee-6ede-5a37-8ccb-91a241ae86a4"
+        "response_sha256": "24b81a4ab8cd5712171d488268747a4c4d344bd70612186ced0a3f676966d880",
+        "memory_id": "8815b926-37af-5bee-a138-be172da1bbc1"
       },
       {
-        "doc_id": "elder_100_2026-06-23T21:30:43.194500",
-        "request_sha256": "16c38ae0860e68624e8d406d3ed8bcd614822fc879e019e768733d309b381c07",
+        "doc_id": "control-elder_100_2026-06-23T21:30:43.194500",
+        "request_sha256": "915ccec68dda2d95ea780e36287ea3d1cbc87904d238205853f13467e6019bdf",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "ffbbad963b5f8f15dc0e4dad26590a9f29c1f8428202d7c90b57d987182c9ced",
-        "memory_id": "07312f80-8061-5904-9153-bbe8d318f766"
+        "response_sha256": "cf909cdedeb5a00a07c44b6caa801b81b0545d9115ef51dd8818c02d7c33310f",
+        "memory_id": "e6de041e-9b6f-5fb6-bba3-d2b6af174e51"
       },
       {
-        "doc_id": "elder_091_2026-06-18T11:18:43.194500",
-        "request_sha256": "ecad4bccffc48a8e121eb2ba2b07f08f7df7164966475ef9993d83a10160bc9c",
+        "doc_id": "control-elder_091_2026-06-18T11:18:43.194500",
+        "request_sha256": "caff18036cfbe2b50999fff9b01b994b463daaad184c9364c6dee41b8fa27055",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "42d865ec038296c32b4449144bde2bbd3c99d2731e265475b863e8a56b414e2c",
-        "memory_id": "7cde0f84-686c-525f-b14f-68d5dbc93885"
+        "response_sha256": "73de3469cb3651d04c6ca8f5453b17ae827c5115927c3fd78a9186066bf15145",
+        "memory_id": "2f31961c-70ae-5880-83e6-595e98b9be9f"
       },
       {
-        "doc_id": "elder_027_2026-07-04T17:58:43.194500",
-        "request_sha256": "535de5fc248c2f31c54cb62fe0da3c8b06ae855cc3e1b7817d45212111c77f74",
+        "doc_id": "control-elder_027_2026-07-04T17:58:43.194500",
+        "request_sha256": "f0b1f4d9178e040dac973f3107166e1bd1d8bcfc050c7808b004b652b8641184",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "e4636f869e1e47d76bcd69432b27c14b69eb9016a412556fb96251d2b95bf76d",
-        "memory_id": "55b4edbd-951e-5a59-91e8-0a0e681aef76"
+        "response_sha256": "65089c7243f7d1ecaa29e91c4cef599b4563d052e1f2e64d2cf9e28f63d7ad3b",
+        "memory_id": "3b25d804-d8fc-5cfe-8da2-9c3895e46429"
       },
       {
-        "doc_id": "elder_002_2026-07-02T06:45:43.194500",
-        "request_sha256": "53b59c937946cc399c10b3bdfc1c424d868b4c55ef6a9b170f9d54f33bd3bfb4",
+        "doc_id": "control-elder_002_2026-07-02T06:45:43.194500",
+        "request_sha256": "447fa16852e731d51b1e9116a510a4a146eb3ee75e315dbc06d72d9f9c04e371",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "3f6015e7c2c2dd4a8100440347b2c5200153990c410378ce912001c026812b9c",
-        "memory_id": "321fdae0-daf3-5f99-8564-290af901de7f"
+        "response_sha256": "9873f7460f15aaa3f3d1f2f982f46c813dc25eb26c6ab5282d82e5117087a82f",
+        "memory_id": "7f4d721b-26df-5a2a-800b-491e189aed04"
       },
       {
-        "doc_id": "elder_093_2026-06-17T07:12:43.194500",
-        "request_sha256": "1b3891c153ad5683c81c83483c569066b9840a7f5dc7715fd929698fc6a48bff",
+        "doc_id": "control-elder_093_2026-06-17T07:12:43.194500",
+        "request_sha256": "b5a9d9a5644f5d82e50bfd2d7cf15ae856aa8ead993e7454d223e6bb4849088a",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "2d3ab237486df0a18b1d09b2c50915ade27619f540254f722d355a9f8a52d1d0",
-        "memory_id": "661883ba-2917-5f78-a2cb-fc9a6e0512b5"
+        "response_sha256": "ba8c1076fdce8b2ba3fa6f65cf5869b22a4c11a3965fb934dcbf7682bdfb9dfc",
+        "memory_id": "0d605e59-9ba3-56a3-bb72-a3312dd8a5b7"
       },
       {
-        "doc_id": "elder_005_2026-06-14T02:56:43.194500",
-        "request_sha256": "16561b28099877e42e1b50899fcca16604ef2fd25fc7ce07b0079cfd1ba91c61",
+        "doc_id": "control-elder_005_2026-06-14T02:56:43.194500",
+        "request_sha256": "4ed26a759f1c21fca314c3ba93cf44eb252127d1c6c82fc4faec3d5bd20adc2d",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "e16c3b26a08b8ffba1f36a631a1b259367df75d2e39e1653a67b3d86463efca3",
-        "memory_id": "07067b42-5a90-5c21-b048-81ee3e618e33"
+        "response_sha256": "00551aeb9ef19590ce0076be989650bd7526e38295b3f437fbe2ba8620d84361",
+        "memory_id": "5ab79744-c8ed-5a1f-8271-849f3fb637a8"
       },
       {
-        "doc_id": "elder_041_2026-06-25T08:36:43.194500",
-        "request_sha256": "92de0228c9d7ebad15293ca3edd182f748ddc8e36165c43c5a86ee38a27805de",
+        "doc_id": "control-elder_041_2026-06-25T08:36:43.194500",
+        "request_sha256": "7f1508e1f2cb7e95ed4676d0af7634e8128d872ae3cc52b5373966e46d979b8d",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "01af68239224adc577e9aa8d0830d1e1e96e51cfb01ef409f261b87f3e2965b3",
-        "memory_id": "d190511c-e16d-535e-86c1-04e85f01ed4d"
+        "response_sha256": "b4a046e3d774f8030e8761114029fb2c20ad83828a1eff3fa15cdae19fbd9314",
+        "memory_id": "6aeb3822-8c92-565a-8108-c7823a7336d6"
       },
       {
-        "doc_id": "elder_053_2026-06-29T07:47:43.194500",
-        "request_sha256": "af41056743fb0a96c38e81183be11de9d427d94ca0e5d3a42a2893e35c2c02b0",
+        "doc_id": "control-elder_053_2026-06-29T07:47:43.194500",
+        "request_sha256": "40e769be0d0feb07b05522af1fb38a59b41b177ad6a779ed3c4215932860aa04",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "23870ad59c35c26ea37383880cd17b715d435034e05555e8abf2ff99191402bf",
-        "memory_id": "e5bf3532-e1dc-5d63-aa43-8d91d19ae1ea"
+        "response_sha256": "2ee93bd99c58f30e68d590a32950850087b439ac63db468979de062366f72848",
+        "memory_id": "1c93746c-4536-5ed0-8aa6-e0e5c16608f3"
       },
       {
-        "doc_id": "elder_079_2026-06-13T21:16:43.194500",
-        "request_sha256": "2d07024be5e2f77fa571fb3f7371b9afe35101b52b45223ee9026b6112b64d3f",
+        "doc_id": "control-elder_079_2026-06-13T21:16:43.194500",
+        "request_sha256": "e936c58dc2c4031245ecec5af951f3ace9eea88af659748e819464da28066b66",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "4f48889b49df9f8f4ec0f82e88d377d34c447058f1509669c9aad3523d9a99fe",
-        "memory_id": "1534beb2-4ebe-5c4c-8d27-cf9583d539e8"
+        "response_sha256": "c221d5ab53d9cac6f170eab7ea29c94ec8f80e9b4f4d53db21e6fd109ecd283d",
+        "memory_id": "6c0d6001-330a-55c3-a35a-a4430f0017a0"
       },
       {
-        "doc_id": "elder_023_2026-06-16T17:04:43.194500",
-        "request_sha256": "9a1d0a895e38298678148b685f1d174507534ac2f76a7a2a5689bab8434ec3d3",
+        "doc_id": "control-elder_023_2026-06-16T17:04:43.194500",
+        "request_sha256": "48adf2a475af73eaa4c83696d0ac6098a52977673a8d375373e48e094c9cd7f4",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "453c9118c9341574f7ee6c0ad9ae2739e5689cdccf058a24c50344bf8d87218e",
-        "memory_id": "f2267fb2-d4cd-53fd-9e22-f0769d2f0921"
+        "response_sha256": "a3b87a777977f6c637ffeeb5701d8d92db8bc53f7db51af1803e4c2971e6d179",
+        "memory_id": "e1236e9c-28fc-56cd-9b43-21e3b5f598c8"
       },
       {
-        "doc_id": "elder_028_2026-06-13T18:44:43.194500",
-        "request_sha256": "7df34f458e748e30ddc0946142fecb9ea953f2d324f836856b28861eadc7418a",
+        "doc_id": "control-elder_028_2026-06-13T18:44:43.194500",
+        "request_sha256": "bc208cd2af427ab9092e341062ce9652b41caa8004693b611959c11112e81def",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "1a874da9e500895e65ff97fd6ea7a8a63e6d9be13fe0b46fdec1b4bbcd6c80c5",
-        "memory_id": "656b92d1-ee6b-5ce1-b4c2-9bd8222fad81"
+        "response_sha256": "520247dc7618e43890623441e5a2e290765707e70ba282552035e298d85931ca",
+        "memory_id": "4e921a52-0155-5f02-8b30-cbf8fb844397"
       },
       {
-        "doc_id": "elder_013_2026-06-20T06:57:43.194500",
-        "request_sha256": "e0c3295969410396c9177986ba759e408398abb5057738e796ef232815149f69",
+        "doc_id": "control-elder_013_2026-06-20T06:57:43.194500",
+        "request_sha256": "b3f251c3ca5b10469a1368ac17e956ddf72fe857aa0bb081c1c0b038ea236abe",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "2cefd8770bbc1f4e29ef545b6bc9bee6b9247fc254293095b6d47697dd6274ac",
-        "memory_id": "57f41b1b-c474-5608-8cc3-06a281cdad49"
+        "response_sha256": "3547ad305643a3cc4a7026cff1825dbb8e654f7e5cfc520a41d68629d53acd48",
+        "memory_id": "d8255088-b61c-58ca-a6e6-ab49bd53ba58"
       }
     ]
   },
@@ -1492,7 +944,7 @@
     "request_interval_seconds": 1.2,
     "max_retries": 6,
     "observed_limits": [
-      "60"
+      "1000"
     ]
   },
   "verification": {
@@ -2044,7 +1496,7 @@
     },
     "control_dry_run": {
       "http_status": 200,
-      "response_sha256": "3e3d8a529d49b7a31fc716e79cd8556d052b0d7a7c8a49cd05e1b3779a149b39",
+      "response_sha256": "81b080b85e639cb12406e64bc3867040a5852ac45cb2f989be856eef5995f747",
       "stores": [
         {
           "store": "qdrant",
@@ -2066,6 +1518,13 @@
           "before": 349,
           "deleted": 0,
           "after": 349
+        },
+        {
+          "store": "bm25_index",
+          "status": "dry_run",
+          "before": 30,
+          "deleted": 0,
+          "after": 30
         },
         {
           "store": "session_file_cache",

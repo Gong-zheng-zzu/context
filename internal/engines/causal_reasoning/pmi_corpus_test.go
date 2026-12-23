@@ -34,6 +34,14 @@ func TestRecordDocumentSeedsPMIConfidence(t *testing.T) {
 // 后续计算 PMI 置信度时能取到非 0 分数。
 func TestExtractWithExecutionSeedsPMICorpus(t *testing.T) {
 	extractor := NewEntityExtractor(nil)
+
+	// 临时禁用伪因果过滤器，专注测试PMI语料库功能
+	originalFilter := extractor.spuriousFilter
+	extractor.spuriousFilter = nil
+	defer func() {
+		extractor.spuriousFilter = originalFilter
+	}()
+
 	text := "王爷爷患有高血压，今晨服用降压药后出现体位性低血压，随后发生跌倒。"
 
 	relations, _, err := extractor.ExtractWithExecution(context.Background(), text, true, true, false)

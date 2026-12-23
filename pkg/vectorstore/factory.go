@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -279,14 +280,34 @@ func (f *VectorStoreFactory) createOpenAIVectorStore(config *models.VectorStoreC
 	return nil, fmt.Errorf("OpenAI向量存储尚未实现")
 }
 
-// createPineconeVectorStore 创建Pinecone向量存储（待实现）
+// createPineconeVectorStore 创建Pinecone向量存储
 func (f *VectorStoreFactory) createPineconeVectorStore(config *models.VectorStoreConfig) (models.VectorStore, error) {
-	return nil, fmt.Errorf("Pinecone向量存储尚未实现")
+	log.Printf("[向量存储工厂] 创建Pinecone向量存储")
+
+	store, err := NewPineconeVectorStore(config)
+	if err != nil {
+		return nil, fmt.Errorf("创建Pinecone存储失败: %w", err)
+	}
+
+	log.Printf("[向量工厂] Pinecone存储创建成功: host=%s, namespace=%s",
+		config.DatabaseConfig.Endpoint, store.DefaultCollection())
+
+	return store, nil
 }
 
-// createLocalVectorStore 创建本地向量存储（待实现）
+// createLocalVectorStore 创建本地向量存储
 func (f *VectorStoreFactory) createLocalVectorStore(config *models.VectorStoreConfig) (models.VectorStore, error) {
-	return nil, fmt.Errorf("本地向量存储尚未实现")
+	log.Printf("[向量存储工厂] 创建本地向量存储")
+
+	store, err := NewLocalVectorStore(config)
+	if err != nil {
+		return nil, fmt.Errorf("创建本地向量存储失败: %w", err)
+	}
+
+	log.Printf("[向量工厂] 本地向量存储创建成功: dir=%s, collection=%s, dimension=%d",
+		store.DataDir(), store.DefaultCollection(), store.GetEmbeddingDimension())
+
+	return store, nil
 }
 
 // GetVectorStoreTypeFromEnv 从环境变量获取向量存储类型
@@ -335,6 +356,8 @@ func LoadConfigFromEnv(storeType models.VectorStoreType) (*models.VectorStoreCon
 		return loadTencentConfigFromEnv()
 	case models.VectorStoreTypeQdrant:
 		return loadQdrantConfigFromEnv()
+	case models.VectorStoreTypeLocal:
+		return loadLocalConfigFromEnv()
 	default:
 		return nil, fmt.Errorf("不支持从环境变量加载配置: %s", storeType)
 	}
@@ -541,12 +564,23 @@ func InitializeFactoryFromEnv() (*VectorStoreFactory, error) {
 		log.Printf("[向量存储工厂] ⚠️ Qdrant配置加载失败: %v", err)
 	}
 
-	// 4. 可以扩展更多类型...
+	// 4. 加载本地向量存储配置
+	// 仅在显式选择 local 或配置了本地目录时注册，避免默认启动就在磁盘创建快照文件
+	if GetVectorStoreTypeFromEnv() == models.VectorStoreTypeLocal || os.Getenv("LOCAL_VECTOR_DIR") != "" {
+		if localConfig, err := loadLocalConfigFromEnv(); err == nil {
+			factory.RegisterConfig(models.VectorStoreTypeLocal, localConfig)
+			log.Printf("[向量存储工厂] ✅ 本地向量存储配置注册成功")
+		} else {
+			log.Printf("[向量存储工厂] ⚠️ 本地向量存储配置加载失败: %v", err)
+		}
+	}
+
+	// 5. 可以扩展更多类型...
 	// if tencentConfig, err := loadTencentConfigFromEnv(); err == nil {
 	//     factory.RegisterConfig(models.VectorStoreTypeTencent, tencentConfig)
 	// }
 
-	// 4. 预初始化所有已注册的向量存储实例
+	// 6. 预初始化所有已注册的向量存储实例
 	if err := factory.InitializeAllInstances(); err != nil {
 		log.Printf("[向量存储工厂] ⚠️ 部分实例初始化失败: %v", err)
 		// 不返回错误，允许部分初始化成功
@@ -740,5 +774,63 @@ func loadQdrantConfigFromEnv() (*models.VectorStoreConfig, error) {
 	}
 
 	log.Printf("[向量存储工厂] Qdrant配置加载完成")
+	return config, nil
+}
+
+// loadLocalConfigFromEnv 从环境变量加载本地向量存储配置
+// 本地存储不需要任何必填的远端配置，未设置 embedding 接口时会使用内置哈希向量
+func loadLocalConfigFromEnv() (*models.VectorStoreConfig, error) {
+	dataDir := strings.TrimSpace(os.Getenv("LOCAL_VECTOR_DIR"))
+	if dataDir == "" {
+		dataDir = filepath.Join("data", "vectorstore")
+	}
+
+	collection := firstNonEmptyString(
+		os.Getenv("VECTOR_DB_COLLECTION"),
+		os.Getenv("LOCAL_VECTOR_COLLECTION"),
+		"context_keeper",
+	)
+
+	embeddingAPIURL := strings.TrimSpace(os.Getenv("EMBEDDING_API_URL"))
+	if embeddingAPIURL == "" {
+		if ollamaHost := strings.TrimSpace(os.Getenv("OLLAMA_HOST")); ollamaHost != "" {
+			embeddingAPIURL = strings.TrimRight(ollamaHost, "/") + "/api/embeddings"
+			log.Printf("[向量存储工厂] 本地存储使用OLLAMA_HOST作为embedding端点: %s", embeddingAPIURL)
+		}
+	}
+
+	embeddingModel := firstNonEmptyString(os.Getenv("EMBEDDING_MODEL"), "nomic-embed-text")
+	dimension := getEnvInt("LOCAL_VECTOR_DIMENSION", 0) // 0 表示自动探测
+	metric := firstNonEmptyString(os.Getenv("LOCAL_VECTOR_METRIC"), "cosine")
+
+	similarityThreshold := 0.3
+	if thresholdStr := os.Getenv("SIMILARITY_THRESHOLD"); thresholdStr != "" {
+		if threshold, err := strconv.ParseFloat(thresholdStr, 64); err == nil {
+			similarityThreshold = threshold
+		}
+	}
+
+	config := &models.VectorStoreConfig{
+		Provider: string(models.VectorStoreTypeLocal),
+		EmbeddingConfig: &models.EmbeddingConfig{
+			APIEndpoint: embeddingAPIURL,
+			APIKey:      os.Getenv("EMBEDDING_API_KEY"),
+			Model:       embeddingModel,
+			Dimension:   dimension,
+		},
+		DatabaseConfig: &models.DatabaseConfig{
+			Endpoint:   dataDir,
+			Collection: collection,
+			Metric:     metric,
+			ExtraParams: map[string]interface{}{
+				"data_dir": dataDir,
+			},
+		},
+		DefaultCollection:   collection,
+		SimilarityThreshold: similarityThreshold,
+	}
+
+	log.Printf("[向量存储工厂] 本地向量存储配置加载完成: dir=%s, collection=%s, embedding=%s",
+		dataDir, collection, firstNonEmptyString(embeddingAPIURL, "内置哈希向量"))
 	return config, nil
 }

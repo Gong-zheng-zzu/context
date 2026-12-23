@@ -1,0 +1,955 @@
+{
+  "schema_version": "contextkeeper-frontend-api-audit-v1",
+  "generated_at": "2026-10-24",
+  "scope": {
+    "frontends": ["web/**", "cursor-integration/**"],
+    "backends": ["cmd/server (-tags http, :8088)", "cmd/feature-api (:8089)", "MCP streamable-http (/mcp)", "third-party (:5001)"],
+    "excluded": ["web/**/*_old*", "web/**/*_backup*", "web/**/*.bak", "cursor-integration/**/out/**", "**/node_modules/**"]
+  },
+  "summary": {
+    "frontend_call_sites": 95,
+    "normalized_endpoints": 49,
+    "aligned": 24,
+    "deviation": 5,
+    "mismatch": 6,
+    "missing_backend": 6,
+    "external_service": 8,
+    "backend_routes_total_http": 96,
+    "backend_routes_unused_by_frontend": 49,
+    "defined_but_not_mounted": 15
+  },
+  "base_url_resolution": {
+    "file": "web/js/config.js",
+    "lines": "8-40",
+    "priority": ["query:api", "window.__CONTEXT_KEEPER_API_BASE__", "meta[name=context-keeper-api]", "staticPortTo8088", "same-origin", "http://localhost:8088"],
+    "static_ports": ["3000", "5173", "5500", "8000", "8080", "8090", "8099", "8889"],
+    "gaps": ["8089 not mapped", "cursor extension hardcodes http://localhost:8088", "chat-common hardcodes http://localhost:5001"]
+  },
+  "auth_baseline": {
+    "token_header": "Authorization: Bearer <token>",
+    "token_sources": ["sessionStorage.jwt_token", "sessionStorage.auth_token", "window.JWT_TOKEN", "in-memory variable", "eval_token_placeholder (invalid)"],
+    "claims": ["user_id", "tenant_id", "workspace_id", "role", "exp(24h)"],
+    "public_routes": ["GET /health", "POST /api/auth/login", "POST /api/role/login", "POST /mcp", "GET /mcp/capabilities", "GET /", "GET /web/*"],
+    "rate_limit": {"default_per_min": 60, "burst": 100, "key": "ClientIP", "exempt": ["/ws*", "/management/*", "/api/users*", "DELETE /api/sessions/:id", "/mcp", "/api/batch-embedding/*"]},
+    "cors": {"file": "cmd/server/main_http.go", "lines": "77-113", "allow_all_origins": false, "allow_credentials": true, "note": "streamable_http.go:58-60 overrides ACAO to * per request"}
+  },
+  "endpoints": [
+    {
+      "id": "API-001",
+      "method": "GET",
+      "path": "/health",
+      "service": "8088",
+      "callers": [
+        {"file": "web/index.html", "line": 807, "mode": "live"},
+        {"file": "web/index-cyber.html", "line": 531, "mode": "live"},
+        {"file": "web/governance_verification.html", "line": 49, "mode": "live"},
+        {"file": "web/competition_console.html", "line": 858, "mode": "live"},
+        {"file": "cursor-integration/mcp-client.js", "line": 856, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/context-keeper-extension.ts", "line": 548, "mode": "live"}
+      ],
+      "request": {"query": [], "body": [], "headers": ["X-Trace-ID (console only)"]},
+      "responseFields": ["status"],
+      "auth": "public",
+      "backend": {"file": "cmd/server/main_http.go", "line": 380, "handler": "Handler.HandleHealth (internal/api/handlers.go:242)", "mounted_at": "main_http.go:380"},
+      "status": "aligned",
+      "notes": "Also exposed by feature-api (:8089) and websocket entry."
+    },
+    {
+      "id": "API-002",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "service": "8088",
+      "callers": [
+        {"file": "web/js/chat-common.js", "line": 224, "mode": "live"},
+        {"file": "web/js/chat-common.js", "line": 1422, "mode": "live"},
+        {"file": "web/js/chat-common.js", "line": 1492, "mode": "live"},
+        {"file": "web/competition_console.html", "line": 885, "mode": "live"},
+        {"file": "web/competition_portal.html", "line": 104, "mode": "live"},
+        {"file": "web/multimodal_demo.html", "line": 945, "mode": "demo"},
+        {"file": "web/demo/安防演示.html", "line": 22, "mode": "demo"},
+        {"file": "web/multimodal_demo_backup.html", "line": 591, "mode": "historical"}
+      ],
+      "request": {"body": ["user_id", "password", "workspace_id"], "contentType": "application/json"},
+      "responseFields": ["success", "data.token", "data.user_id", "data.workspace_id", "data.expires_in", "error"],
+      "auth": "public",
+      "backend": {"file": "cmd/server/main_http.go", "line": 387, "handler": "LoginHandler (internal/api/auth_handlers.go:24)", "mounted_at": "main_http.go:387"},
+      "status": "aligned",
+      "notes": "Password validated by internal/auth.ValidateCredentials; demo password must be configured or 503."
+    },
+    {
+      "id": "API-003",
+      "method": "POST",
+      "path": "/api/role/login",
+      "service": "8088",
+      "callers": [
+        {"file": "web/js/auth-security-override.js", "line": 104, "mode": "live"},
+        {"file": "web/competition_portal.html", "line": 104, "mode": "live"}
+      ],
+      "request": {"body": ["user_id", "password", "role", "workspace_id"], "contentType": "application/json"},
+      "responseFields": ["data.token", "data.user_id", "data.role", "data.role_name", "data.workspace_id", "data.expires_in"],
+      "auth": "public",
+      "backend": {"file": "cmd/server/main_http.go", "line": 388, "handler": "RoleLoginHandler (internal/api/role_handlers.go:88)", "mounted_at": "main_http.go:388"},
+      "status": "aligned",
+      "notes": "RegisterRoleRoutes (role_handlers.go:71) is defined but never mounted; main_http.go re-registers the same handlers inline."
+    },
+    {
+      "id": "API-004",
+      "method": "POST",
+      "path": "/api/users",
+      "service": "8088",
+      "callers": [{"file": "cursor-integration/cursor-vscode-extension.js", "line": 1673, "mode": "live"}],
+      "request": {"body": ["userId", "firstUsed", "lastActive", "deviceInfo", "metadata"], "headers": ["Content-Type"]},
+      "responseFields": ["success", "message", "error"],
+      "auth": "jwt+role:doctor|admin",
+      "backend": {"file": "internal/api/handlers.go", "line": 2873, "handler": "HandleCreateUser (handlers.go:2888)", "mounted_at": "main_http.go:482 via RegisterManagementRoutes"},
+      "status": "mismatch",
+      "notes": "Extension sends no Authorization and hardcodes http://localhost:8088; authorizeUserManagement requires doctor/admin (user_management_auth.go:14-33) => 401/403."
+    },
+    {
+      "id": "API-005",
+      "method": "PUT",
+      "path": "/api/users/:userId",
+      "service": "8088",
+      "callers": [{"file": "cursor-integration/cursor-vscode-extension.js", "line": 1682, "mode": "live"}],
+      "request": {"path": ["userId"], "body": ["firstUsed", "lastActive", "deviceInfo", "metadata"]},
+      "responseFields": ["success", "message"],
+      "auth": "jwt+role:doctor|admin",
+      "backend": {"file": "internal/api/handlers.go", "line": 2874, "handler": "HandleUpdateUser (handlers.go:3006)", "mounted_at": "main_http.go:482"},
+      "status": "mismatch",
+      "notes": "Same as API-004: no token, hardcoded host."
+    },
+    {
+      "id": "API-006",
+      "method": "POST",
+      "path": "/api/chat",
+      "service": "8088",
+      "callers": [{"file": "web/js/chat-common.js", "line": 490, "mode": "live"}],
+      "request": {"body": ["user_id", "session_id", "message", "history (max 10)", "files", "agent_mode"], "headers": ["Authorization", "Content-Type"]},
+      "responseFields": ["success", "data.session_id", "data.message", "data.user_message", "data.timestamp", "data.sensitive_infos", "data.security_warnings", "data.memory_write_applied", "data.agent_execution"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "cmd/server/main_http.go", "line": 404, "handler": "ChatHandler (internal/api/chat_handlers.go:372)", "mounted_at": "main_http.go:403-404"},
+      "status": "aligned",
+      "notes": "user_id from body is overwritten by JWT (chat_handlers.go:395); session owner enforced (chat_handlers.go:409)."
+    },
+    {
+      "id": "API-007",
+      "method": "POST",
+      "path": "/api/files/upload",
+      "service": "8088",
+      "callers": [{"file": "web/js/chat-common.js", "line": 1102, "mode": "live"}],
+      "request": {"body": ["multipart field: file"], "contentType": "multipart/form-data", "limits": "10MB, jpg/jpeg/png/gif/bmp/pdf/doc/docx/txt"},
+      "responseFields": ["file_id", "file_name", "file_size", "file_type", "mime_type", "file_path", "file_hash", "upload_time", "sensitive_types"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/file_handlers.go", "line": 84, "handler": "SecureFileUpload (internal/api/secure_file_handlers.go:40)", "mounted_at": "main_http.go:407-408"},
+      "status": "aligned",
+      "notes": ""
+    },
+    {
+      "id": "API-008",
+      "method": "POST",
+      "path": "/api/v1/nursing/records",
+      "service": "8088",
+      "callers": [{"file": "web/js/chat-common.js", "line": 630, "mode": "live"}],
+      "request": {"body": ["session_id", "content", "category"]},
+      "responseFields": ["data.data.record_id", "data.data.category", "data.data.created_at", "data.data.security_execution"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/health_handlers.go", "line": 159, "handler": "HandleNursingRecord", "mounted_at": "main_http.go:414-415"},
+      "status": "aligned",
+      "notes": ""
+    },
+    {
+      "id": "API-009",
+      "method": "DELETE",
+      "path": "/api/sessions/:sessionId",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 895, "mode": "live"},
+        {"file": "web/competition_portal.html", "line": 108, "mode": "live"},
+        {"file": "web/deletion_proof.html", "line": 695, "mode": "live"}
+      ],
+      "request": {"path": ["sessionId"], "query": ["dry_run=true|false (required)"], "headers": ["Authorization"]},
+      "responseFields": ["complete", "result.verification_id", "result.stores[]", "result.scope_sha256", "result.evidence_sha256", "result.dry_run"],
+      "auth": "jwt (no rate limit, owner check)",
+      "backend": {"file": "internal/api/session_deletion_handlers.go", "line": 104, "handler": "SessionDeletionHandler.DeleteSession (routes at :122-123, JWT group :160-162)", "mounted_at": "main_http.go:482 via handlers.go:2855"},
+      "status": "aligned",
+      "notes": "dry_run must be literal true/false; 403 owner mismatch, 404 not found. deletion_proof.html has no login UI and relies on an existing sessionStorage token."
+    },
+    {
+      "id": "API-010",
+      "method": "GET",
+      "path": "/api/dashboard",
+      "service": "8088",
+      "callers": [{"file": "web/competition_portal.html", "line": 105, "mode": "live"}],
+      "request": {"query": [], "headers": ["Authorization"]},
+      "responseFields": ["role", "role_name", "user_id", "elders", "statistics"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "cmd/server/main_http.go", "line": 445, "handler": "GetDashboardHandler (internal/api/role_handlers.go)", "mounted_at": "main_http.go:445"},
+      "status": "aligned",
+      "notes": ""
+    },
+    {
+      "id": "API-011",
+      "method": "POST",
+      "path": "/api/mcp/tools/retrieve_context",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 874, "mode": "live"},
+        {"file": "web/js/caregiver-trusted-workflow.js", "line": 118, "mode": "live"}
+      ],
+      "request": {"body": ["sessionId", "query", "maxResults", "contextsOnly", "evaluationRetrievalOnly"], "headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["contexts[]", "retrieval_metadata"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/handlers.go", "line": 567, "handler": "HandleMCPRetrieveContext", "mounted_at": "main_http.go:487"},
+      "status": "aligned",
+      "notes": "contextsOnly/evaluationRetrievalOnly returns only {contexts, retrieval_metadata} (handlers.go:645-650)."
+    },
+    {
+      "id": "API-012",
+      "method": "POST",
+      "path": "/api/v1/memory/ingest",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 893, "mode": "live"}],
+      "request": {"body": ["session_id", "agent_id", "doc_id", "source_type", "content", "persist"], "headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["decision (fallback envelope.security_decision)", "stored", "trace_id", "envelope", "security_evidence"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/memory_security_handlers.go", "line": 209, "handler": "HandleMemoryIngest", "mounted_at": "main_http.go:454"},
+      "status": "aligned",
+      "notes": "Top-level decision is absent; envelope.security_decision exists, and the console already falls back (line 893)."
+    },
+    {
+      "id": "API-013",
+      "method": "POST",
+      "path": "/api/v1/security/ablation",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 886, "mode": "live"}],
+      "request": {"body": ["message", "sample_id (must match synthetic_*)", "synthetic=true"], "headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["data.profiles[].profile", "data.profiles[].decision", "data.profiles[].confidence", "data.profiles[].layers", "data.profiles[].early_stop_reason", "data.profiles[].latency_ms", "data.pipeline_version", "data.trace_id"],
+      "auth": "jwt+rate_limit+eval_user",
+      "backend": {"file": "internal/api/security_evaluation_handlers.go", "line": 278, "handler": "HandleSecurityAblationEvaluation", "mounted_at": "main_http.go:433-434"},
+      "status": "aligned",
+      "notes": "Requires EVAL_USER_ID (default eval_user_001) and sample_id regex synthetic_*."
+    },
+    {
+      "id": "API-014",
+      "method": "POST",
+      "path": "/api/v1/security/evaluate-input",
+      "service": "8088",
+      "callers": [{"file": "web/demo/安防演示.html", "line": 26, "mode": "demo"}],
+      "request": {"body": ["input (or message)", "session_id", "sample_id", "attack_type", "name"]},
+      "responseFields": ["data.decision", "data.stage", "data.generation_skipped", "data.security_warning_count"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/security_evaluation_handlers.go", "line": 95, "handler": "HandleSecurityInputEvaluation", "mounted_at": "main_http.go:432-433"},
+      "status": "deviation",
+      "notes": "Response has warnings[]/threats[] but no security_warning_count; UI always renders 0."
+    },
+    {
+      "id": "API-015",
+      "method": "POST",
+      "path": "/api/v1/causal/extract",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 888, "mode": "live"},
+        {"file": "web/competition_portal.html", "line": 106, "mode": "live"},
+        {"file": "web/js/caregiver-trusted-workflow.js", "line": 81, "mode": "live"},
+        {"file": "web/pccm.html", "line": 45, "mode": "live"}
+      ],
+      "request": {"body": ["text", "persist", "use_rules", "use_pmi", "use_llm", "min_confidence"]},
+      "responseFields": ["relations[]", "quality", "execution", "graph_persisted", "persistence", "calibration_version", "count", "process_time_ms", "security_execution"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/causal_reasoning_handlers.go", "line": 592, "handler": "ExtractCausalRelations (causal_reasoning_handlers.go:63)", "mounted_at": "main_http.go:625 (registerAdvancedRoutes)"},
+      "status": "aligned",
+      "notes": "Conditional mount: skipped entirely when Ollama or vector store init fails (main_http.go:600-604,632-636)."
+    },
+    {
+      "id": "API-016",
+      "method": "POST",
+      "path": "/api/v1/causal/reviews",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 891, "mode": "live"}],
+      "request": {"body": ["record_id", "session_id", "source_text", "synthetic", "dataset_version", "rule_version", "model_version", "predicted", "corrected", "issues"]},
+      "responseFields": ["review.status", "review.review_id", "training_applied", "trace_id"],
+      "auth": "jwt+rate_limit+role:evaluator|admin|security_auditor|evaluation|doctor or EVAL_USER_ID; session == EVAL_SESSION_ID",
+      "backend": {"file": "internal/api/causal_review_handlers.go", "line": 110, "handler": "CreateCausalReview", "mounted_at": "main_http.go:625 (causal_reasoning_handlers.go:598)"},
+      "status": "aligned",
+      "notes": "Console logs in as eval_user_001 and uses eval_retrieval_test; otherwise 403."
+    },
+    {
+      "id": "API-017",
+      "method": "GET",
+      "path": "/api/v1/evidence/summary",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 864, "mode": "live"}],
+      "request": {"headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["data.report_eligible", "data.evidence_level", "data.manifest_status", "data.capabilities[]", "trace_id"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/evidence_summary_handlers.go", "line": 116, "handler": "HandleCompetitionEvidenceSummary", "mounted_at": "main_http.go:457"},
+      "status": "aligned",
+      "notes": "GET (confirmed at competition_console.html:864); earlier POST assumption was incorrect."
+    },
+    {
+      "id": "API-018",
+      "method": "POST",
+      "path": "/api/v1/evidence/episodes",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 905, "mode": "live"}],
+      "request": {"body": ["id", "source", "content", "timestamp"]},
+      "responseFields": ["data.content_sha256", "data.episode_id", "data.lifecycle_enabled"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 129, "handler": "HandleCompetitionEpisode", "mounted_at": "main_http.go:453 (routes at :25)"},
+      "status": "aligned",
+      "notes": "Returns 201 Created."
+    },
+    {
+      "id": "API-019",
+      "method": "POST",
+      "path": "/api/v1/evidence/entities",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 906, "mode": "live"}],
+      "request": {"body": ["id", "name", "kind", "episodes[]", "confidence"]},
+      "responseFields": ["data.owner_id", "data.entity_id", "data.kind", "data.episode_count"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 161, "handler": "HandleCompetitionEntity", "mounted_at": "main_http.go:453 (routes at :26)"},
+      "status": "deviation",
+      "notes": "Response omits owner_id, so the console ownership assertion is a no-op."
+    },
+    {
+      "id": "API-020",
+      "method": "POST",
+      "path": "/api/v1/evidence/edges",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 907, "mode": "live"}],
+      "request": {"body": ["id", "source", "target", "relation", "weight", "episodes[]", "confidence"]},
+      "responseFields": ["data.owner_id", "data.edge_id", "data.source", "data.target", "data.relation", "data.provenance_episode_count"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 186, "handler": "HandleCompetitionEdge", "mounted_at": "main_http.go:453 (routes at :27)"},
+      "status": "deviation",
+      "notes": "Same as API-019: owner_id not returned."
+    },
+    {
+      "id": "API-021",
+      "method": "GET",
+      "path": "/api/v1/evidence/communities",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 908, "mode": "live"}],
+      "request": {"headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["data.communities[]", "data.count", "data.owner_scope"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 212, "handler": "HandleCompetitionCommunities", "mounted_at": "main_http.go:453 (routes at :28)"},
+      "status": "aligned",
+      "notes": "Returns empty array instead of error when no communities exist."
+    },
+    {
+      "id": "API-022",
+      "method": "GET",
+      "path": "/api/v1/evidence/graph",
+      "service": "8088",
+      "callers": [
+        {"file": "web/memory_graph.html", "line": 303, "mode": "live_or_fixture"},
+        {"file": "web/三维协同记忆图.html", "line": 89, "mode": "live_or_fixture"},
+        {"file": "web/js/ppt-runtime-status.js", "line": 176, "mode": "live"}
+      ],
+      "request": {"headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["trace_id", "data.implementation", "data.source_status", "data.owner_scope", "data.graph.episodes", "data.graph.entities", "data.graph.edges", "data.graph.communities", "data.counts"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 48, "handler": "HandleEvidenceGraph", "mounted_at": "main_http.go:453 (routes at :29)"},
+      "status": "aligned",
+      "notes": "Returns metadata only (no episode content); pages fall back to fixture on empty/placeholder token."
+    },
+    {
+      "id": "API-023",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/status",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 909, "mode": "live"},
+        {"file": "web/js/ppt-runtime-status.js", "line": 169, "mode": "live"}
+      ],
+      "request": {"headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["data.implementation", "data.status", "data.sensitive_scorer_configured", "data.deletion_integration"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 266, "handler": "HandleCompetitionLifecycleStatus", "mounted_at": "main_http.go:453 (routes at :31)"},
+      "status": "aligned",
+      "notes": ""
+    },
+    {
+      "id": "API-024",
+      "method": "POST",
+      "path": "/api/v1/retrieval/risk-rerank",
+      "service": "8088",
+      "callers": [{"file": "web/competition_console.html", "line": 911, "mode": "live"}],
+      "request": {"body": ["evaluated_evidence", "candidate_origin", "candidates[] (1-50)"]},
+      "responseFields": ["data.status", "data.rrf_invoked", "data.not_rrf_substitute", "data.ranked_candidates", "data.candidate_origin"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/competition_capability_handlers.go", "line": 236, "handler": "HandleCompetitionRiskRerank", "mounted_at": "main_http.go:453 (routes at :30)"},
+      "status": "aligned",
+      "notes": "Ranking array is named ranked_candidates; the console only asserts status flags."
+    },
+    {
+      "id": "API-025",
+      "method": "GET",
+      "path": "/api/v1/audit/traces/:traceId",
+      "service": "8088",
+      "callers": [
+        {"file": "web/黑匣子.html", "line": 45, "mode": "live"},
+        {"file": "web/competition-audit.html", "line": 555, "mode": "live"},
+        {"file": "web/js/ppt-runtime-status.js", "line": 197, "mode": "live"}
+      ],
+      "request": {"path": ["traceId"], "headers": ["Authorization (missing in competition-audit.html)"]},
+      "responseFields": ["data.trace_id", "stage", "status", "data.audit_event_hash", "data.event_hash", "data.stages[]"],
+      "auth": "jwt+rate_limit+owner",
+      "backend": {"file": "internal/api/trace_evidence.go", "line": 127, "handler": "HandleAuditTrace (route registered at :100)", "mounted_at": "main_http.go:456"},
+      "status": "mismatch",
+      "notes": "competition-audit.html sends only Accept => 401. 黑匣子.html and ppt-runtime-status.js send Bearer when a token exists."
+    },
+    {
+      "id": "API-026",
+      "method": "GET",
+      "path": "/api/v1/audit/verify",
+      "service": "8088",
+      "callers": [
+        {"file": "web/黑匣子.html", "line": 46, "mode": "live"},
+        {"file": "web/competition-audit.html", "line": 516, "mode": "live"}
+      ],
+      "request": {"headers": ["Authorization (missing in competition-audit.html)"]},
+      "responseFields": ["success", "status", "implementation", "trace_id"],
+      "auth": "jwt+rate_limit+role:evaluator|admin|security_auditor|evaluation",
+      "backend": {"file": "internal/api/trace_evidence.go", "line": 107, "handler": "HandleAuditChainVerify (route registered at :101)", "mounted_at": "main_http.go:456"},
+      "status": "mismatch",
+      "notes": "Two failures possible: no token => 401; token without privileged role => 403."
+    },
+    {
+      "id": "API-027",
+      "method": "POST",
+      "path": "/api/v1/multimodal/image/deidentify",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 913, "mode": "live"},
+        {"file": "web/js/caregiver-trusted-workflow.js", "line": 157, "mode": "live"},
+        {"file": "web/multimodal_demo.html", "line": 665, "mode": "demo"},
+        {"file": "web/js/ppt-runtime-status.js", "line": 108, "mode": "live"},
+        {"file": "web/multimodal_demo_backup.html", "line": 668, "mode": "historical"}
+      ],
+      "request": {"body": ["multipart field: image", "optional: persist", "optional: session_id"], "contentType": "multipart/form-data", "limits": "JPEG/PNG, <=5MiB, <=4096x4096, <=8M pixels"},
+      "responseFields": ["original_returned", "persisted", "execution_mode", "deidentified_image", "applied_regions", "regions[]", "trace_id"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/multimodal_handlers.go", "line": 80, "handler": "HandleImageDeIdentification (multipart reader at :390)", "mounted_at": "main_http.go:455 (routes at :70)"},
+      "status": "aligned",
+      "notes": "multipart contract matches. multimodal_demo.html uses a placeholder/forged token and will get 401."
+    },
+    {
+      "id": "API-028",
+      "method": "POST",
+      "path": "/api/v1/multimodal/audio/privacy-analysis",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 913, "mode": "live"},
+        {"file": "web/js/caregiver-trusted-workflow.js", "line": 187, "mode": "live"},
+        {"file": "web/multimodal_demo.html", "line": 866, "mode": "demo"},
+        {"file": "web/js/ppt-runtime-status.js", "line": 142, "mode": "live"}
+      ],
+      "request": {"body": ["encoding", "sample_rate", "pcm_base64"], "limits": "pcm_s16le, <=512KiB, <=5s, 8k-48kHz"},
+      "responseFields": ["feature_summary", "transform", "persisted", "raw_pcm_returned", "trace_id"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/multimodal_handlers.go", "line": 217, "handler": "HandlePCMPrivacyAnalysis", "mounted_at": "main_http.go:455 (routes at :72)"},
+      "status": "aligned",
+      "notes": ""
+    },
+    {
+      "id": "API-029",
+      "method": "POST",
+      "path": "/api/v1/agent/execute",
+      "service": "8088",
+      "callers": [
+        {"file": "web/competition_console.html", "line": 887, "mode": "live"},
+        {"file": "web/competition_portal.html", "line": 107, "mode": "live"},
+        {"file": "web/js/caregiver-trusted-workflow.js", "line": 208, "mode": "live"}
+      ],
+      "request": {"body": ["session_id", "query"], "headers": ["Authorization", "X-Trace-ID"]},
+      "responseFields": ["data.answer", "data.execution.steps[]", "data.execution.tool_calls", "data.write_applied", "data.execution_mode", "data.source_evidence", "data.trace_id"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/controlled_agent_handlers.go", "line": 42, "handler": "HandleControlledAgent", "mounted_at": "main_http.go:419-420"},
+      "status": "aligned",
+      "notes": "Read-only tool whitelist; write_applied always false."
+    },
+    {
+      "id": "API-030",
+      "method": "GET",
+      "path": "/api/v1/tech_dashboard/metrics/pccm_realtime",
+      "service": "8088",
+      "callers": [
+        {"file": "web/tech_dashboard.html", "line": 709, "mode": "live_with_mock_fallback"},
+        {"file": "web/tech_dashboard_old.html", "line": 889, "mode": "historical"}
+      ],
+      "request": {"headers": ["Authorization (may be empty 'Bearer ')"]},
+      "responseFields": ["success", "data.time_dim", "data.semantic_dim", "data.relation_dim", "data.rrf_fusion"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/tech_dashboard_handlers.go", "line": 63, "handler": "HandlePCCMRealtimeMetrics (routes at :28)", "mounted_at": "main_http.go:476"},
+      "status": "deviation",
+      "notes": "Backend returns hardcoded mock values; on 401 the page silently renders local hardcoded numbers, masking auth failure."
+    },
+    {
+      "id": "API-031",
+      "method": "GET",
+      "path": "/api/v1/tech_dashboard/metrics/threats/summary",
+      "service": "8088",
+      "callers": [
+        {"file": "web/tech_dashboard.html", "line": 780, "mode": "live_with_mock_fallback"},
+        {"file": "web/tech_dashboard_old.html", "line": 939, "mode": "historical"}
+      ],
+      "request": {"query": ["timeRange (hardcoded 1h)"]},
+      "responseFields": ["success", "data.intercept_rate", "data.trojan_hippo", "data.conditional_wake", "data.residual_leak"],
+      "auth": "jwt+rate_limit",
+      "backend": {"file": "internal/api/tech_dashboard_handlers.go", "line": 98, "handler": "HandleThreatsSummary (routes at :31)", "mounted_at": "main_http.go:476"},
+      "status": "deviation",
+      "notes": "Mock data; silent local fallback on failure."
+    },
+    {
+      "id": "API-032",
+      "method": "POST",
+      "path": "/mcp",
+      "service": "8088",
+      "callers": [
+        {"file": "cursor-integration/cursor-vscode-extension.js", "line": 593, "mode": "live"},
+        {"file": "cursor-integration/mcp-client.js", "line": 197, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/extension.ts", "line": 223, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/extension.ts", "line": 261, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/extension.ts", "line": 286, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/extension.ts", "line": 308, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/extension.ts", "line": 330, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/extension.ts", "line": 351, "mode": "live"}
+      ],
+      "request": {"body": ["jsonrpc", "id", "method=tools/call", "params.name", "params.arguments"], "headers": ["Content-Type", "User-Agent", "X-Client-Version", "X-Request-ID"]},
+      "responseFields": ["result.content[0].text", "result.error"],
+      "auth": "public",
+      "backend": {"file": "internal/api/streamable_http.go", "line": 52, "handler": "HandleStreamableHTTP (routes at :555)", "mounted_at": "main_http.go:518, main_websocket.go:122"},
+      "status": "aligned",
+      "notes": "HTTP status is always 200; errors use JSON-RPC codes. Tool dispatch covers 11 tools (handlers.go:1212)."
+    },
+    {
+      "id": "API-033",
+      "method": "GET",
+      "path": "/ws",
+      "service": "8088",
+      "callers": [
+        {"file": "cursor-integration/cursor-vscode-extension.js", "line": 423, "mode": "live"},
+        {"file": "cursor-integration/vscode-extension/src/context-keeper-extension.ts", "line": 146, "mode": "live"}
+      ],
+      "request": {"query": ["userId", "workspace"], "headers": ["Authorization (not sent; browser API cannot set it)"]},
+      "responseFields": ["websocket messages"],
+      "auth": "jwt (route-level)",
+      "backend": {"file": "internal/api/handlers.go", "line": 2531, "handler": "HandleWebSocket (internal/api/websocket_handler.go:24)", "mounted_at": "main_http.go:481"},
+      "status": "mismatch",
+      "notes": "JWTAuth only reads the Authorization header (jwt_auth.go:120-141), so WebSocket upgrades from the extension are rejected with 401. vscode-extension also omits workspace."
+    },
+    {
+      "id": "API-034",
+      "method": "POST",
+      "path": "/api/ws/register-session",
+      "service": "8088",
+      "callers": [{"file": "cursor-integration/cursor-vscode-extension.js", "line": 520, "mode": "live"}],
+      "request": {"body": ["sessionId", "connectionId"], "headers": ["Content-Type"]},
+      "responseFields": ["connectionId", "status", "message"],
+      "auth": "jwt (route-level)",
+      "backend": {"file": "internal/api/handlers.go", "line": 2540, "handler": "HandleSessionRegister (internal/api/websocket_handler.go:157)", "mounted_at": "main_http.go:481"},
+      "status": "mismatch",
+      "notes": "Extension sends no Authorization => 401."
+    },
+    {
+      "id": "API-035",
+      "method": "GET",
+      "path": "/api/config/schema",
+      "service": "config-ui",
+      "callers": [{"file": "cursor-integration/cursor-config-ui.html", "line": 623, "mode": "live"}],
+      "request": {"query": [], "body": []},
+      "responseFields": ["configSchema.section.fields.default"],
+      "auth": "public",
+      "backend": null,
+      "status": "missing_backend",
+      "notes": "No Go/Node implementation in repo; intended to be served by the extension's local config server."
+    },
+    {
+      "id": "API-036",
+      "method": "GET",
+      "path": "/api/config",
+      "service": "config-ui",
+      "callers": [{"file": "cursor-integration/cursor-config-ui.html", "line": 643, "mode": "live"}],
+      "request": {"query": [], "body": []},
+      "responseFields": ["configData"],
+      "auth": "public",
+      "backend": null,
+      "status": "missing_backend",
+      "notes": "Reads the extension configuration tree."
+    },
+    {
+      "id": "API-037",
+      "method": "POST",
+      "path": "/api/config",
+      "service": "config-ui",
+      "callers": [{"file": "cursor-integration/cursor-config-ui.html", "line": 903, "mode": "live"}],
+      "request": {"body": ["full configuration JSON"]},
+      "responseFields": ["response.ok"],
+      "auth": "public",
+      "backend": null,
+      "status": "missing_backend",
+      "notes": "Writes the extension configuration file."
+    },
+    {
+      "id": "API-038",
+      "method": "POST",
+      "path": "/api/config/reset",
+      "service": "config-ui",
+      "callers": [{"file": "cursor-integration/cursor-config-ui.html", "line": 929, "mode": "live"}],
+      "request": {"query": [], "body": []},
+      "responseFields": ["response.ok"],
+      "auth": "public",
+      "backend": null,
+      "status": "missing_backend",
+      "notes": "Resets configuration to defaults."
+    },
+    {
+      "id": "API-039",
+      "method": "POST",
+      "path": "/api/test-connection",
+      "service": "config-ui",
+      "callers": [{"file": "cursor-integration/cursor-config-ui.html", "line": 863, "mode": "live"}],
+      "request": {"body": ["collectFormData() configuration tree"]},
+      "responseFields": ["result.success", "result.message"],
+      "auth": "public",
+      "backend": null,
+      "status": "missing_backend",
+      "notes": "Should probe serverURL/health and MCP initialize."
+    },
+    {
+      "id": "API-040",
+      "method": "POST",
+      "path": "/api/data/clear",
+      "service": "config-ui",
+      "callers": [{"file": "cursor-integration/cursor-config-ui.html", "line": 953, "mode": "live"}],
+      "request": {"query": [], "body": []},
+      "responseFields": ["response.ok"],
+      "auth": "public",
+      "backend": null,
+      "status": "missing_backend",
+      "notes": "Clears extension-local caches."
+    },
+    {
+      "id": "API-041",
+      "method": "POST",
+      "path": "/api/security/filter",
+      "service": "8089",
+      "callers": [{"file": "web/feature-playground.html", "line": 644, "mode": "demo"}],
+      "request": {"body": ["text"]},
+      "responseFields": ["original", "filtered", "totalMatches", "blocked", "elapsed", "layers[]"],
+      "auth": "public",
+      "backend": {"file": "cmd/feature-api/main.go", "line": 129, "handler": "handleFilter", "mounted_at": "cmd/feature-api/main.go:110"},
+      "status": "external",
+      "notes": "Only available on :8089; opening the page from :8088 yields 404."
+    },
+    {
+      "id": "API-042",
+      "method": "POST",
+      "path": "/api/vision/deidentify",
+      "service": "8089",
+      "callers": [{"file": "web/feature-playground.html", "line": 682, "mode": "demo"}],
+      "request": {"body": []},
+      "responseFields": ["original", "deidentified", "regions[]", "methods[]", "degraded", "applied"],
+      "auth": "public",
+      "backend": {"file": "cmd/feature-api/main.go", "line": 214, "handler": "handleVision", "mounted_at": "cmd/feature-api/main.go:111"},
+      "status": "external",
+      "notes": "Server generates the demo image; no upload."
+    },
+    {
+      "id": "API-043",
+      "method": "POST",
+      "path": "/api/audio/anonymize",
+      "service": "8089",
+      "callers": [{"file": "web/feature-playground.html", "line": 704, "mode": "demo"}],
+      "request": {"body": []},
+      "responseFields": ["before", "after", "reductionPercent"],
+      "auth": "public",
+      "backend": {"file": "cmd/feature-api/main.go", "line": 288, "handler": "handleAudio", "mounted_at": "cmd/feature-api/main.go:112"},
+      "status": "external",
+      "notes": ""
+    },
+    {
+      "id": "API-044",
+      "method": "POST",
+      "path": "/api/tiered/memory",
+      "service": "8089",
+      "callers": [{"file": "web/feature-playground.html", "line": 730, "mode": "demo"}],
+      "request": {"body": ["content"]},
+      "responseFields": ["id", "message"],
+      "auth": "public",
+      "backend": {"file": "cmd/feature-api/main.go", "line": 325, "handler": "handleTieredAdd", "mounted_at": "cmd/feature-api/main.go:113"},
+      "status": "external",
+      "notes": ""
+    },
+    {
+      "id": "API-045",
+      "method": "GET",
+      "path": "/api/tiered/state",
+      "service": "8089",
+      "callers": [{"file": "web/feature-playground.html", "line": 735, "mode": "demo"}],
+      "request": {"query": []},
+      "responseFields": ["items[]", "archiveDir"],
+      "auth": "public",
+      "backend": {"file": "cmd/feature-api/main.go", "line": 386, "handler": "handleTieredState", "mounted_at": "cmd/feature-api/main.go:114"},
+      "status": "external",
+      "notes": ""
+    },
+    {
+      "id": "API-046",
+      "method": "POST",
+      "path": "/api/tiered/cycle",
+      "service": "8089",
+      "callers": [{"file": "web/feature-playground.html", "line": 751, "mode": "demo"}],
+      "request": {"body": []},
+      "responseFields": ["transitions[]", "count"],
+      "auth": "public",
+      "backend": {"file": "cmd/feature-api/main.go", "line": 354, "handler": "handleTieredCycle", "mounted_at": "cmd/feature-api/main.go:115"},
+      "status": "external",
+      "notes": ""
+    },
+    {
+      "id": "API-047",
+      "method": "POST",
+      "path": "http://localhost:5001/generate",
+      "service": "5001",
+      "callers": [{"file": "web/js/chat-common.js", "line": 1595, "mode": "live"}],
+      "request": {"body": ["chart_type", "title", "data_context"]},
+      "responseFields": ["chart_url", "chart_path"],
+      "auth": "public",
+      "backend": null,
+      "status": "external",
+      "notes": "Hardcoded third-party visualization service; failure surfaces a user-visible error."
+    },
+    {
+      "id": "API-048",
+      "method": "GET",
+      "path": "http://localhost:5001/health",
+      "service": "5001",
+      "callers": [{"file": "web/test_simple.html", "line": 20, "mode": "demo"}],
+      "request": {"query": []},
+      "responseFields": ["response.ok"],
+      "auth": "public",
+      "backend": null,
+      "status": "external",
+      "notes": "Self-test page only."
+    },
+    {
+      "id": "API-049",
+      "method": "POST",
+      "path": "/mcp",
+      "service": "8088",
+      "callers": [{"file": "cursor-integration/mcp-client.js", "line": 197, "mode": "live"}],
+      "request": {"body": ["jsonrpc", "id", "method", "params"], "headers": ["X-Request-ID"]},
+      "responseFields": ["result", "error"],
+      "auth": "public",
+      "backend": {"file": "internal/api/streamable_http.go", "line": 52, "handler": "HandleStreamableHTTP", "mounted_at": "main_http.go:518"},
+      "status": "aligned",
+      "notes": "Same endpoint as API-032, listed separately to record the retry/backoff client contract."
+    }
+  ],
+  "differences": [
+    {
+      "id": "P0-1",
+      "endpoint": "GET /ws",
+      "severity": "P0",
+      "problem": "WebSocket upgrade from the extension carries no Authorization; route-level JWTAuth only reads the header, so upgrades fail with 401.",
+      "evidence": ["cursor-integration/cursor-vscode-extension.js:423", "cursor-integration/vscode-extension/src/context-keeper-extension.ts:146", "internal/api/handlers.go:2531", "internal/middleware/jwt_auth.go:120-141"],
+      "recommendation": "Backend: accept a token via query or Sec-WebSocket-Protocol and tighten CheckOrigin. Frontend cannot set headers on WebSocket by design."
+    },
+    {
+      "id": "P0-2",
+      "endpoint": "POST /api/ws/register-session",
+      "severity": "P0",
+      "problem": "Extension calls without Authorization; handler is mounted with JWTAuth => 401.",
+      "evidence": ["cursor-integration/cursor-vscode-extension.js:520", "internal/api/handlers.go:2540"],
+      "recommendation": "Frontend should attach the token; or backend switches to optional JWT plus session ownership checks."
+    },
+    {
+      "id": "P0-3",
+      "endpoint": "POST /api/users, PUT /api/users/:userId",
+      "severity": "P0",
+      "problem": "Extension sends no token, hardcodes http://localhost:8088, and would need doctor/admin role => 401 or 403.",
+      "evidence": ["cursor-integration/cursor-vscode-extension.js:1673", "cursor-integration/cursor-vscode-extension.js:1682", "internal/api/handlers.go:2873-2875", "internal/api/user_management_auth.go:14-33"],
+      "recommendation": "Frontend: use CONFIG base and authenticated requests. Backend alternative: scoped service token for the extension."
+    },
+    {
+      "id": "P0-4",
+      "endpoint": "GET /api/v1/audit/verify, GET /api/v1/audit/traces/:traceId",
+      "severity": "P0",
+      "problem": "competition-audit.html sends no Authorization => 401; audit verify additionally requires evaluator/admin/security_auditor.",
+      "evidence": ["web/competition-audit.html:516", "web/competition-audit.html:555", "internal/api/trace_evidence.go:107-124"],
+      "recommendation": "Frontend: add login and Bearer token. Do not remove role checks from audit verify."
+    },
+    {
+      "id": "P0-5",
+      "endpoint": "GET /api/config/schema, GET/POST /api/config, POST /api/config/reset, POST /api/test-connection, POST /api/data/clear",
+      "severity": "P0",
+      "problem": "No backend implementation in the repository => 404.",
+      "evidence": ["cursor-integration/cursor-config-ui.html:623", "cursor-integration/cursor-config-ui.html:643", "cursor-integration/cursor-config-ui.html:863", "cursor-integration/cursor-config-ui.html:903", "cursor-integration/cursor-config-ui.html:929", "cursor-integration/cursor-config-ui.html:953"],
+      "recommendation": "Implement in the extension's own loopback config server (127.0.0.1 only), not in the Go main service."
+    },
+    {
+      "id": "P1-1",
+      "endpoint": "GET /api/v1/tech_dashboard/metrics/*",
+      "severity": "P1",
+      "problem": "Page sends an empty Bearer value, gets 401, then silently renders hardcoded local numbers; backend metrics are mock data anyway.",
+      "evidence": ["web/tech_dashboard.html:676", "web/tech_dashboard.html:709", "web/tech_dashboard.html:748-767", "internal/api/tech_dashboard_handlers.go:64-77"],
+      "recommendation": "Show an explicit unauthenticated/mock state instead of a silent fallback."
+    },
+    {
+      "id": "P1-2",
+      "endpoint": "POST /api/v1/multimodal/image/deidentify, POST /api/v1/multimodal/audio/privacy-analysis",
+      "severity": "P1",
+      "problem": "multimodal_demo.html forges a JWT and falls back to eval_token_placeholder, then still sends requests => 401.",
+      "evidence": ["web/multimodal_demo.html:589-601", "web/multimodal_demo.html:658", "web/multimodal_demo.html:954-968"],
+      "recommendation": "Block requests when login fails and label the page as unauthenticated demo."
+    },
+    {
+      "id": "P1-3",
+      "endpoint": "DELETE /api/sessions/:sessionId",
+      "severity": "P1",
+      "problem": "deletion_proof.html has no login flow and only reads an existing sessionStorage token, so a cold start is always 401.",
+      "evidence": ["web/deletion_proof.html:597-599", "web/deletion_proof.html:695"],
+      "recommendation": "Add a login redirect or require entry from the portal."
+    },
+    {
+      "id": "P1-4",
+      "endpoint": "POST /api/v1/security/evaluate-input",
+      "severity": "P1",
+      "problem": "Response lacks security_warning_count; the page always displays 0.",
+      "evidence": ["web/demo/安防演示.html:26", "internal/api/security_evaluation_handlers.go:222-246"],
+      "recommendation": "Add the field or read warnings.length on the frontend."
+    },
+    {
+      "id": "P1-5",
+      "endpoint": "POST /api/v1/evidence/entities, POST /api/v1/evidence/edges",
+      "severity": "P1",
+      "problem": "Response omits owner_id, so the console ownership assertion never fires.",
+      "evidence": ["web/competition_console.html:906", "web/competition_console.html:907", "internal/api/competition_capability_handlers.go:181-209"],
+      "recommendation": "Return the server-derived owner_id."
+    },
+    {
+      "id": "P1-6",
+      "endpoint": "feature-playground (:8089 endpoints)",
+      "severity": "P1",
+      "problem": "8089 is not in config.js staticPorts; opening the page from :8088 makes same-origin requests to :8088 and 404s.",
+      "evidence": ["web/js/config.js:35-36", "cmd/feature-api/main.go:103", "cmd/server/main_http.go:568"],
+      "recommendation": "Document the :8089 entry URL or add an explicit API override for this page."
+    }
+  ],
+  "missing_backend_endpoints": [
+    {"method": "GET", "path": "/api/config/schema", "caller": "cursor-config-ui.html:623", "suggested_location": "cursor-integration local config server"},
+    {"method": "GET", "path": "/api/config", "caller": "cursor-config-ui.html:643", "suggested_location": "cursor-integration local config server"},
+    {"method": "POST", "path": "/api/config", "caller": "cursor-config-ui.html:903", "suggested_location": "cursor-integration local config server"},
+    {"method": "POST", "path": "/api/config/reset", "caller": "cursor-config-ui.html:929", "suggested_location": "cursor-integration local config server"},
+    {"method": "POST", "path": "/api/test-connection", "caller": "cursor-config-ui.html:863", "suggested_location": "cursor-integration local config server"},
+    {"method": "POST", "path": "/api/data/clear", "caller": "cursor-config-ui.html:953", "suggested_location": "cursor-integration local config server"}
+  ],
+  "unused_backend_routes": [
+    "DELETE /api/v1/unlearning/users/:user_id",
+    "GET /api/v1/unlearning/verify/:user_id",
+    "GET /api/v1/unlearning/config",
+    "POST /api/v1/unlearning/batch",
+    "GET /api/v1/unlearning/history/:user_id",
+    "DELETE /api/v1/users/:user_id/forget",
+    "POST /api/v1/model-unlearning/jobs",
+    "GET /api/v1/model-unlearning/jobs/:job_id",
+    "POST /api/v1/model-unlearning/jobs/:job_id/verify",
+    "POST /api/v1/causal/infer",
+    "GET /api/v1/causal/chain",
+    "GET /api/v1/causal/stats",
+    "GET /api/v1/causal/causes/:entity",
+    "GET /api/v1/causal/effects/:entity",
+    "GET /api/v1/causal/reviews",
+    "GET /api/v1/tech_dashboard/metrics/rrf_weights",
+    "GET /api/v1/tech_dashboard/metrics/multimodal/stats",
+    "GET /api/v1/tech_dashboard/deletion/:session_id/proof",
+    "GET /api/v1/tech_dashboard/deletion/:session_id/proof/pdf",
+    "POST /api/v1/memory/retrieve",
+    "POST /api/security/scan",
+    "POST /api/security/detect",
+    "POST /api/security/redact",
+    "GET /api/security/stats",
+    "POST /api/health/record",
+    "GET /api/health/history",
+    "GET /api/health/summary",
+    "GET /api/health/report",
+    "POST /api/vital-signs",
+    "GET /api/vital-signs/history",
+    "GET /api/vital-signs/stats",
+    "GET /api/sessions",
+    "GET /api/users/:userId/sessions",
+    "GET /api/users/:userId",
+    "GET /management/sessions",
+    "GET /management/users/:userId/sessions",
+    "POST /api/mcp/tools/programming_context",
+    "POST /api/mcp/tools/associate_file",
+    "POST /api/mcp/tools/record_edit",
+    "POST /api/mcp/tools/local_operation_callback",
+    "POST /api/mcp/tools/list",
+    "POST /api/mcp/tools/call",
+    "POST /mcp/tools/create_context",
+    "POST /mcp/tools/read_context",
+    "POST /api/batch-embedding/submit",
+    "POST /api/batch-embedding/status",
+    "GET /api/batch-embedding/status/:task_id",
+    "GET /api/batch-embedding/queue-status",
+    "GET /api/batch-embedding/health"
+  ],
+  "historical_pages": [
+    {"file": "web/tech_dashboard_old.html", "lines": [889, 939], "duplicate_of": "tech_dashboard.html"},
+    {"file": "web/multimodal_demo_backup.html", "lines": [591, 668], "duplicate_of": "multimodal_demo.html"},
+    {"file": "web/index-old-v1.html", "lines": [529], "duplicate_of": "index.html (/health)"},
+    {"file": "web/index-latest-backup.html", "lines": [529], "duplicate_of": "index.html (/health)"},
+    {"file": "web/index-backup-20261021-204557.html", "lines": [529], "duplicate_of": "index.html (/health)"},
+    {"file": "web/index_v2.html", "lines": [543], "duplicate_of": "index.html (/health link)"}
+  ],
+  "coverage": {
+    "web_pages": 36,
+    "web_call_sites": 74,
+    "cursor_call_sites": 21,
+    "normalized_endpoints": 49,
+    "unclassified": 0,
+    "excluded": ["file:// config read", "iframe screenshot harness", "pure navigation links", "compiled out/ duplicates"]
+  },
+  "cross_checks": [
+    {
+      "source": "docs/api/api-reference.md",
+      "finding": "Claims API authentication is disabled by default (outdated); current code requires JWT for all non-public routes (cmd/server/main_http.go:398-400).",
+      "action": "Update the authentication section of that document."
+    },
+    {
+      "source": "docs/api/api-reference.md",
+      "finding": "Unmounted /api/cursor/* routes and removed legacy MCP and collection routes match this audit.",
+      "action": "No change."
+    },
+    {
+      "source": "docs/security/API_AUTH.md",
+      "finding": "Role matrix matches backend enforcement (audit verify, causal review, model unlearning, user management).",
+      "action": "No change."
+    },
+    {
+      "source": "docs/api/API配置说明.md",
+      "finding": "Base URL resolution described matches web/js/config.js:8-40.",
+      "action": "No change."
+    },
+    {
+      "source": "tests/contract/causal_extract_contract_test.go",
+      "finding": "Requires EVAL_AUTH_TOKEN and skips otherwise, so protected-route contract coverage may be empty in CI.",
+      "action": "Provide the token in CI or add an unauthenticated health/route-existence test."
+    },
+    {
+      "source": "tests/contract/*",
+      "finding": "No frontend contract tests exist.",
+      "action": "Add a frontend contract suite driven by this JSON appendix."
+    }
+  ],
+  "verification_commands": [
+    "rg -n \"fetch\\(|axios|XMLHttpRequest|new WebSocket|EventSource|sendBeacon\" web cursor-integration --glob '!**/out/**' --glob '!**/node_modules/**'",
+    "rg -n \"\\.(GET|POST|PUT|PATCH|DELETE|Any|Handle)\\(\" cmd internal/api --glob '*.go'",
+    "rg -n \"config/schema|test-connection|data/clear\" --glob '!web/**'"
+  ]
+}

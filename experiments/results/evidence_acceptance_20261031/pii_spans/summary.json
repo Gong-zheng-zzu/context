@@ -1,0 +1,221 @@
+{
+  "schema": "pii-span-acceptance-v1",
+  "mode": "offline_real_go_engine",
+  "seed": 20261031,
+  "evidence_level": "external_label_controlled_result",
+  "eligible_for_formal_report": false,
+  "datasets": {
+    "openpii_en": {
+      "path": "D:\\context\\context-keeper-main\\experiments\\datasets\\external\\ai4privacy_openpii\\raw\\ai4privacy_english_openpii_30k.jsonl",
+      "sha256": "5b39bb2fe34b7448ea3d407094d3b0ca0543fb851aa8419f4a183fdb1cdbc94d",
+      "raw_count": 29908,
+      "selected": 300,
+      "rejected": {
+        "gold_offset_mismatch": 2
+      },
+      "unsupported_labels": {
+        "USERNAME": 106,
+        "DRIVERLICENSE": 79,
+        "BOD": 82,
+        "TITLE": 68,
+        "LASTNAME1": 97,
+        "COUNTRY": 71,
+        "BUILDING": 74,
+        "STREET": 74,
+        "CITY": 79,
+        "STATE": 83,
+        "POSTCODE": 83,
+        "GIVENNAME1": 104,
+        "TIME": 129,
+        "SECADDRESS": 35,
+        "DATE": 60,
+        "LASTNAME2": 22,
+        "SEX": 56,
+        "GIVENNAME2": 24,
+        "GEOCOORD": 4,
+        "LASTNAME3": 3
+      },
+      "selection": "sha256(seed,source,row_index), before detection"
+    },
+    "pii_bench_zh": {
+      "path": "D:\\context\\context-keeper-main\\experiments\\datasets\\external\\pii_bench_zh\\raw\\pii_bench_zh.jsonl",
+      "sha256": "bcaa54909fd69c6737b8e442c4d740ce1bf5b95b7d4af70b2f2692010e1ff7a5",
+      "raw_count": 5000,
+      "selected": 300,
+      "rejected": {},
+      "unsupported_labels": {
+        "person": 314,
+        "address": 91,
+        "license_plate": 28
+      },
+      "selection": "sha256(seed,source,row_index), before detection"
+    }
+  },
+  "samples": 600,
+  "profiles": {
+    "openpii_en": {
+      "regex_only": {
+        "supported_label_micro": {
+          "tp": 197,
+          "fp": 116,
+          "fn": 379,
+          "precision": 0.6293929712460063,
+          "recall": 0.3420138888888889,
+          "f1": 0.4431946006749156
+        },
+        "all_label_micro": {
+          "tp": 197,
+          "fp": 116,
+          "fn": 1712,
+          "precision": 0.6293929712460063,
+          "recall": 0.10319539025667888,
+          "f1": 0.1773177317731773
+        },
+        "unmappable_predictions": 0
+      },
+      "asdf": {
+        "supported_label_micro": {
+          "tp": 184,
+          "fp": 126,
+          "fn": 392,
+          "precision": 0.5935483870967742,
+          "recall": 0.3194444444444444,
+          "f1": 0.4153498871331828
+        },
+        "all_label_micro": {
+          "tp": 184,
+          "fp": 127,
+          "fn": 1725,
+          "precision": 0.5916398713826366,
+          "recall": 0.0963855421686747,
+          "f1": 0.16576576576576577
+        },
+        "unmappable_predictions": 14
+      },
+      "asdf_casia": {
+        "supported_label_micro": {
+          "tp": 184,
+          "fp": 126,
+          "fn": 392,
+          "precision": 0.5935483870967742,
+          "recall": 0.3194444444444444,
+          "f1": 0.4153498871331828
+        },
+        "all_label_micro": {
+          "tp": 184,
+          "fp": 127,
+          "fn": 1725,
+          "precision": 0.5916398713826366,
+          "recall": 0.0963855421686747,
+          "f1": 0.16576576576576577
+        },
+        "unmappable_predictions": 14
+      },
+      "asdf_casia_pccm": {
+        "supported_label_micro": {
+          "tp": 184,
+          "fp": 148,
+          "fn": 392,
+          "precision": 0.5542168674698795,
+          "recall": 0.3194444444444444,
+          "f1": 0.4052863436123348
+        },
+        "all_label_micro": {
+          "tp": 184,
+          "fp": 149,
+          "fn": 1725,
+          "precision": 0.5525525525525525,
+          "recall": 0.0963855421686747,
+          "f1": 0.1641391614629795
+        },
+        "unmappable_predictions": 19
+      }
+    },
+    "pii_bench_zh": {
+      "regex_only": {
+        "supported_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "all_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 433,
+          "precision": 1.0,
+          "recall": 0.5318918918918919,
+          "f1": 0.6944248412138321
+        },
+        "unmappable_predictions": 0
+      },
+      "asdf": {
+        "supported_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "all_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 433,
+          "precision": 1.0,
+          "recall": 0.5318918918918919,
+          "f1": 0.6944248412138321
+        },
+        "unmappable_predictions": 0
+      },
+      "asdf_casia": {
+        "supported_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "all_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 433,
+          "precision": 1.0,
+          "recall": 0.5318918918918919,
+          "f1": 0.6944248412138321
+        },
+        "unmappable_predictions": 0
+      },
+      "asdf_casia_pccm": {
+        "supported_label_micro": {
+          "tp": 492,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "all_label_micro": {
+          "tp": 492,
+          "fp": 74,
+          "fn": 433,
+          "precision": 0.8692579505300353,
+          "recall": 0.5318918918918919,
+          "f1": 0.6599597585513078
+        },
+        "unmappable_predictions": 0
+      }
+    }
+  },
+  "coordinate_unit": "unicode_codepoints_half_open",
+  "matching": "exact typed span; no partial credit; duplicates deduped",
+  "limitations": [
+    "Public source labels are not independently double-reviewed here.",
+    "English IDCARD/TEL formats exceed Chinese regex support; not redefined as negatives.",
+    "All-label scores include unsupported entity types as missed gold entities.",
+    "No live latency or general privacy guarantee is inferred."
+  ]
+}

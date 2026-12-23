@@ -1,0 +1,206 @@
+{
+  "definition": {
+    "k": 5,
+    "relevance": "binary",
+    "ground_truth_per_query": "single doc (verified from dataset)",
+    "precision_denominator": "k (fixed)",
+    "recall_denominator": "len(ground_truth_docs)",
+    "not_available": [
+      "Recall@100 / nDCG@10：当前运行只返回前 5 条，无法计算 k>5 的指标，需要在评测接口上放大 top_k 后重跑"
+    ],
+    "statistics": {
+      "resamples": 10000,
+      "seed": 20260920,
+      "confidence": 0.95
+    }
+  },
+  "inputs": {
+    "baseline": "experiments/results/raw/retrieval_20260920_115332.json",
+    "treatment": "experiments/results/raw/retrieval_20260920_115358.json",
+    "groundtruth": "experiments/datasets/retrieval_groundtruth/competition_queries_300_auto.json",
+    "baseline_queries": 300,
+    "treatment_queries": 300,
+    "baseline_fusion_modes": {
+      "not_captured": 300
+    },
+    "treatment_fusion_modes": {
+      "rrf_3_sources": 248,
+      "rrf_2_sources": 52
+    }
+  },
+  "baseline": {
+    "metrics": {
+      "hit": {
+        "mean": 0.3433333333333333,
+        "ci_low": 0.29,
+        "ci_high": 0.39666666666666667,
+        "n": 300,
+        "wilson": [
+          0.29188793516981404,
+          0.398740195813877
+        ]
+      },
+      "mrr": {
+        "mean": 0.22316666666666668,
+        "ci_low": 0.1837777777777778,
+        "ci_high": 0.2654458333333333,
+        "n": 300
+      },
+      "precision": {
+        "mean": 0.06866666666666667,
+        "ci_low": 0.05800000000000001,
+        "ci_high": 0.07933333333333334,
+        "n": 300,
+        "wilson": [
+          0.29188793516981404,
+          0.398740195813877
+        ]
+      },
+      "recall": {
+        "mean": 0.3433333333333333,
+        "ci_low": 0.29,
+        "ci_high": 0.39666666666666667,
+        "n": 300,
+        "wilson": [
+          0.29188793516981404,
+          0.398740195813877
+        ]
+      },
+      "ndcg": {
+        "mean": 0.25310432143501627,
+        "ci_low": 0.21114581954584044,
+        "ci_high": 0.29684675203081057,
+        "n": 300
+      }
+    },
+    "by_query_type": {
+      "causal": {
+        "n": 100,
+        "hit": 0.28,
+        "mrr": 0.15650000000000003,
+        "ndcg": 0.18712666926264795
+      },
+      "general": {
+        "n": 100,
+        "hit": 0.4,
+        "mrr": 0.2618333333333333,
+        "ndcg": 0.2962323874778517
+      },
+      "temporal": {
+        "n": 100,
+        "hit": 0.35,
+        "mrr": 0.2511666666666666,
+        "ndcg": 0.27595390756454924
+      }
+    }
+  },
+  "treatment": {
+    "metrics": {
+      "hit": {
+        "mean": 0.7933333333333333,
+        "ci_low": 0.7466666666666667,
+        "ci_high": 0.84,
+        "n": 300,
+        "wilson": [
+          0.743944983244025,
+          0.8353044736375745
+        ]
+      },
+      "mrr": {
+        "mean": 0.5713333333333334,
+        "ci_low": 0.526,
+        "ci_high": 0.6178902777777778,
+        "n": 300
+      },
+      "precision": {
+        "mean": 0.15866666666666668,
+        "ci_low": 0.14933333333333335,
+        "ci_high": 0.168,
+        "n": 300,
+        "wilson": [
+          0.743944983244025,
+          0.8353044736375745
+        ]
+      },
+      "recall": {
+        "mean": 0.7933333333333333,
+        "ci_low": 0.7466666666666667,
+        "ci_high": 0.84,
+        "n": 300,
+        "wilson": [
+          0.743944983244025,
+          0.8353044736375745
+        ]
+      },
+      "ndcg": {
+        "mean": 0.6268365794156207,
+        "ci_low": 0.5837242892804929,
+        "ci_high": 0.6701961946498781,
+        "n": 300
+      }
+    },
+    "by_query_type": {
+      "causal": {
+        "n": 100,
+        "hit": 0.73,
+        "mrr": 0.3901666666666667,
+        "ndcg": 0.4740628531423327
+      },
+      "general": {
+        "n": 100,
+        "hit": 0.84,
+        "mrr": 0.694,
+        "ndcg": 0.7309900503418773
+      },
+      "temporal": {
+        "n": 100,
+        "hit": 0.81,
+        "mrr": 0.6298333333333334,
+        "ndcg": 0.675456834762652
+      }
+    }
+  },
+  "comparison": {
+    "n_paired": 300,
+    "deltas": {
+      "hit": {
+        "delta": 0.45,
+        "ci_low": 0.3933333333333333,
+        "ci_high": 0.5066666666666667,
+        "crosses_zero": false
+      },
+      "mrr": {
+        "delta": 0.3481666666666667,
+        "ci_low": 0.29794305555555556,
+        "ci_high": 0.3971138888888889,
+        "crosses_zero": false
+      },
+      "precision": {
+        "delta": 0.09,
+        "ci_low": 0.07866666666666668,
+        "ci_high": 0.10133333333333334,
+        "crosses_zero": false
+      },
+      "recall": {
+        "delta": 0.45,
+        "ci_low": 0.3933333333333333,
+        "ci_high": 0.5066666666666667,
+        "crosses_zero": false
+      },
+      "ndcg": {
+        "delta": 0.3737322579806044,
+        "ci_low": 0.32627487403070454,
+        "ci_high": 0.4207587024606887,
+        "crosses_zero": false
+      }
+    },
+    "mcnemar_hit": {
+      "wins": 136,
+      "losses": 1,
+      "discordant": 137,
+      "one_sided_exact_p": 7.920811543626742e-40,
+      "two_sided_exact_p": 1.5841623087253484e-39,
+      "method": "exact_binomial_integer_arithmetic"
+    }
+  }
+}

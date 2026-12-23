@@ -1,0 +1,20 @@
+{
+  "original_strict_f1": 0.2,
+  "relaxed_f1_3plus": 0.4,
+  "relaxed_f1_2plus": 0.7,
+  "field_match_rates": {
+    "object": 0.7,
+    "mediator": 0.55,
+    "property": 0.4,
+    "result": 0.4
+  },
+  "field_macro_f1": null,
+  "partial_match_distribution": {
+    "matched_0": 5,
+    "matched_1": 1,
+    "matched_2": 6,
+    "matched_3": 4,
+    "matched_4": 4
+  },
+  "recommendation": "使用 ≥3/4字段匹配 作为合理标准"
+}

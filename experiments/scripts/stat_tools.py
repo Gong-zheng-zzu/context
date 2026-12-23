@@ -4,8 +4,8 @@
 
 背景
 ----
-评测规模有限时，点估计之间的小差距无法说明「差异是否真实」。本模块提供三类
-原语来回答这个问题：
+评测规模有限时，点估计之间的小差距无法说明「差异是否真实」；而样本量不足时，连
+差异是否有机会被判为显著都无从谈起。本模块提供四类原语来回答这两个层次的问题：
 
 * :func:`mcnemar_exact` —— 配对二分类结果的精确 McNemar 检验。
   适用于同一批样本上的二值判定（命中/未命中、redact/allow）。它正是回答
@@ -15,6 +15,9 @@
   比例检验不适用。
 * :func:`mean_bootstrap_ci` / :func:`wilson_ci` —— 单组均值的区间与单组比例的
   Wilson 区间。
+* :func:`required_sample_size` / :func:`minimum_detectable_effect` —— 样本量论证
+  （Power Analysis）：给定 α 与统计功效反推所需样本量，或给定已有样本量反推可
+  检测的最小效应量，用来论证「数据集是否足够大」。
 
 与既有实现的关系
 ----------------
@@ -37,7 +40,7 @@ from __future__ import annotations
 
 import math
 import random
-from statistics import fmean
+from statistics import NormalDist, fmean
 from typing import Dict, List, Optional, Sequence
 
 __all__ = [
@@ -45,11 +48,15 @@ __all__ = [
     "DEFAULT_RESAMPLES",
     "DEFAULT_SEED",
     "WILSON_Z_95",
+    "DEFAULT_ALPHA",
+    "DEFAULT_POWER",
     "percentile",
     "mcnemar_exact",
     "wilson_ci",
     "mean_bootstrap_ci",
     "paired_bootstrap_ci",
+    "required_sample_size",
+    "minimum_detectable_effect",
 ]
 
 # 精确整数算术的上限。超过它时 2 ** trials 会溢出为浮点，需要退回对数空间。
@@ -61,6 +68,11 @@ DEFAULT_SEED = 20260920
 
 # 与 security_eval.py 的 WILSON_Z_95 保持一致，使两处区间在同一批数据上可比。
 WILSON_Z_95 = 1.959963984540054
+
+# 样本量论证（Power Analysis）的默认参数：双侧显著性水平 α=0.05、统计功效
+# 1-β=0.8。这是行为科学/NLP 评测中最通行的约定，报告引用时需显式写出这两个值。
+DEFAULT_ALPHA = 0.05
+DEFAULT_POWER = 0.8
 
 
 def percentile(values: Sequence[float], quantile: float) -> float:
@@ -304,3 +316,175 @@ def paired_bootstrap_ci(
             None if ci_low is None or ci_high is None else (ci_low <= 0.0 <= ci_high)
         ),
     }
+
+
+# ============================================================================
+# 样本量论证（Power Analysis）
+# ============================================================================
+#
+# 上面三类原语回答「观测到的差异是否真实」；本组回答更前置的问题——「样本量是否
+# 足以让这个差异有机会被判为显著」。二者配套：样本量不足时，即使真实差异存在，
+# 报告也会因区间过宽而无法断言。这里坚持纯标准库实现（用 statistics.NormalDist
+# 取正态分位数），不引入 scipy/statsmodels。
+
+# 精确二项校正的搜索上限。正态近似与真实功效的差距通常只差个位数样本；上限只用来
+# 兜住病态输入，避免整数无限增长。
+MAX_POWER_SEARCH_STEPS = 100000
+
+
+def _normal_quantile(probability: float) -> float:
+    """标准正态分布的上分位数 ``z_p``（使 ``P(Z <= z_p) = p``）。
+
+    基于标准库 ``statistics.NormalDist.inv_cdf``，因此与 ``WILSON_Z_95`` 等既有
+    常量同源，不引入第三方分布库。
+    """
+    if not 0.0 < probability < 1.0:
+        raise ValueError("probability must be within (0, 1)")
+    return NormalDist().inv_cdf(probability)
+
+
+def _binomial_tail_general(trials: int, start: int, probability: float) -> float:
+    """``P(X >= start)``，其中 ``X ~ Binomial(trials, probability)``。
+
+    与 :func:`_binomial_tail_probability`（固定 p=0.5 的精确整数路径）不同，这里
+    ``probability`` 一般不为 0.5、样本量可达数千，因此改用对数空间求和：把每项写成
+    对数、减去峰值再指数化，避免 ``probability ** k`` 下溢为 0。
+    """
+    if trials < 0:
+        raise ValueError("trials must be non-negative")
+    if start <= 0:
+        return 1.0
+    if start > trials:
+        return 0.0
+    if not 0.0 < probability < 1.0:
+        raise ValueError("probability must be within (0, 1)")
+
+    log_p = math.log(probability)
+    log_q = math.log1p(-probability)
+    log_terms = [
+        math.lgamma(trials + 1)
+        - math.lgamma(k + 1)
+        - math.lgamma(trials - k + 1)
+        + k * log_p
+        + (trials - k) * log_q
+        for k in range(start, trials + 1)
+    ]
+    peak = max(log_terms)
+    tail = math.fsum(math.exp(value - peak) for value in log_terms)
+    return min(1.0, math.exp(peak) * tail)
+
+
+def _binomial_upper_critical_count(trials: int, null_rate: float, alpha: float) -> int:
+    """上侧临界计数：最小的 ``k`` 使 ``P(X >= k | trials, null_rate) <= alpha / 2``。
+
+    ``P(X >= k)`` 关于 ``k`` 单调不增，故用二分定位。返回 ``trials + 1`` 表示在
+    该样本量下连临界值都取不到（检验无功效）。
+    """
+    low, high = 0, trials + 1
+    half_alpha = alpha / 2.0
+    while low < high:
+        middle = (low + high) // 2
+        if _binomial_tail_general(trials, middle, null_rate) <= half_alpha:
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+
+def _binomial_power(trials: int, null_rate: float, effect: float, alpha: float) -> float:
+    """单样本比例检验的真实功效（精确二项，而非正态近似）。
+
+    零假设 ``p = null_rate``、备择 ``p = null_rate + effect``：先取上侧临界计数，
+    再在备择分布下算达到该临界值的概率。
+    """
+    alternative = null_rate + effect
+    if not 0.0 < alternative < 1.0:
+        return 0.0
+    critical = _binomial_upper_critical_count(trials, null_rate, alpha)
+    if critical > trials:
+        return 0.0
+    return _binomial_tail_general(trials, critical, alternative)
+
+
+def required_sample_size(
+    baseline_rate: float,
+    mde: float,
+    alpha: float = DEFAULT_ALPHA,
+    power: float = DEFAULT_POWER,
+) -> int:
+    """单样本比例检验所需的样本量。
+
+    参数：
+      * ``baseline_rate`` —— 基线比例（如未加某层时的检出率）；
+      * ``mde`` —— 向上最小可检测效应（相对基线 ``baseline_rate`` 的绝对提升量）；
+      * ``alpha`` —— 双侧显著性水平（默认 0.05）；
+      * ``power`` —— 目标统计功效 ``1 - β``（默认 0.8）。
+
+    先用正态近似 ``n = (z_{α/2} + z_β)² · p(1-p) / mde²`` 取整得到起点，再用
+    :func:`_binomial_power` 做**精确二项校正**向上补齐，保证真实功效不低于目标——
+    正态近似在小样本上会低估所需样本量，直接引用会让报告「高估自己的把握」。
+    """
+    for name, value in (
+        ("baseline_rate", baseline_rate),
+        ("mde", mde),
+        ("alpha", alpha),
+        ("power", power),
+    ):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"{name} must be a real number")
+    if not 0.0 < baseline_rate < 1.0:
+        raise ValueError("baseline_rate must be within (0, 1)")
+    if not 0.0 < mde < 1.0:
+        raise ValueError("mde must be within (0, 1)")
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be within (0, 1)")
+    if not 0.0 < power < 1.0:
+        raise ValueError("power must be within (0, 1)")
+    if baseline_rate + mde >= 1.0:
+        raise ValueError(
+            "baseline_rate + mde must stay below 1: mde is defined as an upward effect "
+            "(detection-rate improvement), not a two-sided deviation"
+        )
+
+    z_alpha = _normal_quantile(1.0 - alpha / 2.0)
+    z_beta = _normal_quantile(power)
+    variance = baseline_rate * (1.0 - baseline_rate)
+    normal_approximation = (z_alpha + z_beta) ** 2 * variance / (mde ** 2)
+    trials = max(1, math.ceil(normal_approximation))
+
+    for _ in range(MAX_POWER_SEARCH_STEPS):
+        if _binomial_power(trials, baseline_rate, mde, alpha) >= power:
+            return trials
+        trials += 1
+    return trials
+
+
+def minimum_detectable_effect(
+    sample_size: int,
+    baseline_rate: float,
+    alpha: float = DEFAULT_ALPHA,
+    power: float = DEFAULT_POWER,
+) -> float:
+    """给定样本量，反算在 α 与功效约束下可检测的最小效应量（正态近似）。
+
+    与 :func:`required_sample_size` 共用同一正态近似，因此
+    ``required_sample_size(baseline_rate, minimum_detectable_effect(n, baseline_rate))``
+    得到的样本量不会显著小于 ``n``（差异仅来自精确二项校正的向上补齐）。
+    """
+    if isinstance(sample_size, bool) or not isinstance(sample_size, int):
+        raise TypeError("sample_size must be an integer")
+    if sample_size <= 0:
+        raise ValueError("sample_size must be positive")
+    if isinstance(baseline_rate, bool) or not isinstance(baseline_rate, (int, float)):
+        raise TypeError("baseline_rate must be a real number")
+    if not 0.0 < baseline_rate < 1.0:
+        raise ValueError("baseline_rate must be within (0, 1)")
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be within (0, 1)")
+    if not 0.0 < power < 1.0:
+        raise ValueError("power must be within (0, 1)")
+
+    z_alpha = _normal_quantile(1.0 - alpha / 2.0)
+    z_beta = _normal_quantile(power)
+    variance = baseline_rate * (1.0 - baseline_rate)
+    return (z_alpha + z_beta) * math.sqrt(variance / sample_size)

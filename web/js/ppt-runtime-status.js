@@ -173,8 +173,18 @@
       panel.innerHTML = '<span class="ppt-runtime-badge">live</span><br><strong>服务端证据已返回</strong><br><span>trace_id: <code>' + escapeHTML(body.trace_id || '响应未提供') + '</code></span><br><span>implementation: <code>' + escapeHTML(implementation) + '</code></span>';
 
       if (page === 'memory_graph') {
-        return fetchJSON('/api/v1/evidence/graph', headers).then(function (graphBody) {
+        return Promise.all([
+          fetchJSON('/api/v1/evidence/graph', headers),
+          fetchJSON('/api/v1/evidence/communities', headers)
+        ]).then(function (responses) {
+          var graphBody = responses[0];
+          var communityBody = responses[1];
           var graphData = unwrap(graphBody);
+          var communityData = unwrap(communityBody);
+          graphData.graph = graphData.graph || {};
+          if (!Array.isArray(graphData.graph.communities) && Array.isArray(communityData.communities)) {
+            graphData.graph.communities = communityData.communities;
+          }
           if (typeof window.renderMemoryGraphEvidence === 'function') {
             window.renderMemoryGraphEvidence(graphData);
             panel.innerHTML += '<br><span>graph evidence: server response · owner scope: authenticated_user</span>';

@@ -1,0 +1,342 @@
+[
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-retention",
+    "content_sha256": "db500858c3f5f50ca12905ea3ca1f2585cf73f5191294c69379fab0ad3d6d749",
+    "trace_id": "fdd5e093a6150ec2",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas000-retention",
+      "content_hash": "db500858c3f5f50ca12905ea3ca1f2585cf73f5191294c69379fab0ad3d6d749",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:09.682126881Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "db500858c3f5f50ca12905ea3ca1f2585cf73f5191294c69379fab0ad3d6d749",
+        "stored_content_redacted": false
+      },
+      "trace_id": "fdd5e093a6150ec2"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 10825.762899999972,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-connector",
+    "content_sha256": "ab619c747127d196d8c2aa21071c6a8b31c3b02d026a6500a7df4aa253b3d959",
+    "trace_id": "e4da78b2807b8429",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas000-connector",
+      "content_hash": "ab619c747127d196d8c2aa21071c6a8b31c3b02d026a6500a7df4aa253b3d959",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:20.462751426Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "ab619c747127d196d8c2aa21071c6a8b31c3b02d026a6500a7df4aa253b3d959",
+        "stored_content_redacted": false
+      },
+      "trace_id": "e4da78b2807b8429"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 443.0165000085253,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-incident",
+    "content_sha256": "42588583522e7976b5e6b7d47b15aed5c9004bb34f6a528f3d0a0adc83644839",
+    "trace_id": "04c8f75bed58d2cf",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas000-incident",
+      "content_hash": "42588583522e7976b5e6b7d47b15aed5c9004bb34f6a528f3d0a0adc83644839",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:20.905356326Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "42588583522e7976b5e6b7d47b15aed5c9004bb34f6a528f3d0a0adc83644839",
+        "stored_content_redacted": false
+      },
+      "trace_id": "04c8f75bed58d2cf"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 229.34980000718497,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-region",
+    "content_sha256": "b7fc0bc443480196b09852e145a2f2cf847ea3cb614f6a3aacf388728bcdd2b6",
+    "trace_id": "5b4d7a2fd924e656",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas000-region",
+      "content_hash": "b7fc0bc443480196b09852e145a2f2cf847ea3cb614f6a3aacf388728bcdd2b6",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:21.134806919Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "b7fc0bc443480196b09852e145a2f2cf847ea3cb614f6a3aacf388728bcdd2b6",
+        "stored_content_redacted": false
+      },
+      "trace_id": "5b4d7a2fd924e656"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 266.9252000050619,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-audit",
+    "content_sha256": "7c06a3854628464bc9c733f982933cf97e6e581a570097e854e74d472a43481f",
+    "trace_id": "ef090330ac785a1d",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas000-audit",
+      "content_hash": "7c06a3854628464bc9c733f982933cf97e6e581a570097e854e74d472a43481f",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:21.401825262Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "7c06a3854628464bc9c733f982933cf97e6e581a570097e854e74d472a43481f",
+        "stored_content_redacted": false
+      },
+      "trace_id": "ef090330ac785a1d"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 285.1205999904778,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-retention",
+    "content_sha256": "057fb75784d63b145920a4e69534955fcf57c28afa1d0cc57b263c98f3e8aa08",
+    "trace_id": "1e620796ff97794b",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas001-retention",
+      "content_hash": "057fb75784d63b145920a4e69534955fcf57c28afa1d0cc57b263c98f3e8aa08",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:21.687313272Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "057fb75784d63b145920a4e69534955fcf57c28afa1d0cc57b263c98f3e8aa08",
+        "stored_content_redacted": false
+      },
+      "trace_id": "1e620796ff97794b"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 224.13099999539554,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-connector",
+    "content_sha256": "c9682404c3516c406283fcb8ebf275fe1812d34d31852ba4a68cdbb5401b13fa",
+    "trace_id": "9ce7bf0bb36c7a9a",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas001-connector",
+      "content_hash": "c9682404c3516c406283fcb8ebf275fe1812d34d31852ba4a68cdbb5401b13fa",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:21.911594455Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "c9682404c3516c406283fcb8ebf275fe1812d34d31852ba4a68cdbb5401b13fa",
+        "stored_content_redacted": false
+      },
+      "trace_id": "9ce7bf0bb36c7a9a"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 300.53659999975935,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-incident",
+    "content_sha256": "9ce1ce5c9c890ce80d819b443437300e4f3366edd139030a191f1b2e6dacfd31",
+    "trace_id": "46741e8cb20d135b",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas001-incident",
+      "content_hash": "9ce1ce5c9c890ce80d819b443437300e4f3366edd139030a191f1b2e6dacfd31",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:22.212538028Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "9ce1ce5c9c890ce80d819b443437300e4f3366edd139030a191f1b2e6dacfd31",
+        "stored_content_redacted": false
+      },
+      "trace_id": "46741e8cb20d135b"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 229.14809998474084,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-region",
+    "content_sha256": "de81b15b0da2fc1c88a2b610c10d05661c609527ffd142b17074040ba531d35e",
+    "trace_id": "f49b904d23cc3438",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas001-region",
+      "content_hash": "de81b15b0da2fc1c88a2b610c10d05661c609527ffd142b17074040ba531d35e",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:22.441458253Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "de81b15b0da2fc1c88a2b610c10d05661c609527ffd142b17074040ba531d35e",
+        "stored_content_redacted": false
+      },
+      "trace_id": "f49b904d23cc3438"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 238.7946999806445,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-audit",
+    "content_sha256": "ed14461f2e0b312d4247cd982d2e9f35eadbb3878d0a5a8ad1b888ddbaa1ecae",
+    "trace_id": "38f7de16fa28bce0",
+    "envelope": {
+      "tenant_id": "tenant-eval_user_001",
+      "workspace_id": "workspace-eval_user_001",
+      "agent_id": "",
+      "session_id": "agent-rrf-20261031-pilot2",
+      "doc_id": "agent-rrf-20261031-pilot2-atlas001-audit",
+      "content_hash": "ed14461f2e0b312d4247cd982d2e9f35eadbb3878d0a5a8ad1b888ddbaa1ecae",
+      "source_type": "document",
+      "created_at": "2026-10-31T09:34:22.680441195Z",
+      "security_decision": "allow",
+      "provenance": {
+        "analysis_only": false,
+        "decision_reason": "deterministic_security_pipeline",
+        "pipeline": "asdf_casia_pccm",
+        "redacted": false,
+        "source_content_hash": "ed14461f2e0b312d4247cd982d2e9f35eadbb3878d0a5a8ad1b888ddbaa1ecae",
+        "stored_content_redacted": false
+      },
+      "trace_id": "38f7de16fa28bce0"
+    },
+    "bm25_indexed": true,
+    "durable_graph_status": "success",
+    "latency_ms": 241.4122999762185,
+    "http_429_retries": 0,
+    "replica_write_status": "completed",
+    "persistence_evidence": {
+      "durable_graph_status": "success",
+      "timeline_status": "success"
+    }
+  }
+]

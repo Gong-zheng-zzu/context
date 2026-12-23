@@ -1,0 +1,590 @@
+{
+  "experiment": "unlearning_scale_test",
+  "dataset": "generated_100_cases",
+  "case_count": 100,
+  "modalities": [
+    "text",
+    "audio",
+    "image",
+    "multimodal"
+  ],
+  "storage_engines": [
+    "qdrant",
+    "neo4j",
+    "bm25",
+    "timescaledb"
+  ],
+  "timestamp": "2026-10-25T06:37:10.268119+00:00",
+  "methods": {
+    "single_engine": {
+      "method": "single_engine",
+      "total_cases": 100,
+      "delete_success_count": 96,
+      "delete_success_rate": 0.96,
+      "verification_pass_count": 89,
+      "verification_pass_rate": 0.89,
+      "total_orphans": 304,
+      "avg_orphans_per_case": 3.04,
+      "avg_latency_ms": 29.14,
+      "by_modality": {
+        "text": {
+          "count": 25,
+          "success_rate": 0.96
+        },
+        "audio": {
+          "count": 25,
+          "success_rate": 0.88
+        },
+        "image": {
+          "count": 25,
+          "success_rate": 1.0
+        },
+        "multimodal": {
+          "count": 25,
+          "success_rate": 1.0
+        }
+      }
+    },
+    "cross_storage": {
+      "method": "cross_storage",
+      "total_cases": 100,
+      "delete_success_count": 98,
+      "delete_success_rate": 0.98,
+      "verification_pass_count": 95,
+      "verification_pass_rate": 0.95,
+      "total_orphans": 9,
+      "avg_orphans_per_case": 0.09,
+      "avg_latency_ms": 199.08,
+      "by_modality": {
+        "text": {
+          "count": 25,
+          "success_rate": 0.96
+        },
+        "audio": {
+          "count": 25,
+          "success_rate": 0.96
+        },
+        "image": {
+          "count": 25,
+          "success_rate": 1.0
+        },
+        "multimodal": {
+          "count": 25,
+          "success_rate": 1.0
+        }
+      }
+    }
+  },
+  "raw_results": [
+    {
+      "case_id": 1,
+      "modality": "text",
+      "user_id": "test_user_001",
+      "session_id": "test_session_001",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 43.35
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 165.1
+        }
+      }
+    },
+    {
+      "case_id": 2,
+      "modality": "text",
+      "user_id": "test_user_002",
+      "session_id": "test_session_002",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 23.16
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 186.6
+        }
+      }
+    },
+    {
+      "case_id": 3,
+      "modality": "text",
+      "user_id": "test_user_003",
+      "session_id": "test_session_003",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 19.68
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 154.24
+        }
+      }
+    },
+    {
+      "case_id": 4,
+      "modality": "text",
+      "user_id": "test_user_004",
+      "session_id": "test_session_004",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 39.5
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 185.58
+        }
+      }
+    },
+    {
+      "case_id": 5,
+      "modality": "text",
+      "user_id": "test_user_005",
+      "session_id": "test_session_005",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 41.69
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 174.42
+        }
+      }
+    },
+    {
+      "case_id": 6,
+      "modality": "text",
+      "user_id": "test_user_006",
+      "session_id": "test_session_006",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 40.73
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 226.18
+        }
+      }
+    },
+    {
+      "case_id": 7,
+      "modality": "text",
+      "user_id": "test_user_007",
+      "session_id": "test_session_007",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 49.32
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 103.04
+        }
+      }
+    },
+    {
+      "case_id": 8,
+      "modality": "text",
+      "user_id": "test_user_008",
+      "session_id": "test_session_008",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 30.69
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 176.28
+        }
+      }
+    },
+    {
+      "case_id": 9,
+      "modality": "text",
+      "user_id": "test_user_009",
+      "session_id": "test_session_009",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 23.04
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 178.09
+        }
+      }
+    },
+    {
+      "case_id": 10,
+      "modality": "text",
+      "user_id": "test_user_010",
+      "session_id": "test_session_010",
+      "methods": {
+        "single_engine": {
+          "method": "single_engine",
+          "primary_engine": "qdrant",
+          "delete_success": true,
+          "engines_deleted": [
+            "qdrant"
+          ],
+          "verification_performed": false,
+          "verified_engines": [],
+          "orphan_count": 3,
+          "latency_ms": 21.42
+        },
+        "cross_storage": {
+          "method": "cross_storage",
+          "delete_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "engines_deleted": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "verification_performed": true,
+          "verification_results": {
+            "qdrant": true,
+            "neo4j": true,
+            "bm25": true,
+            "timescaledb": true
+          },
+          "verified_engines": [
+            "qdrant",
+            "neo4j",
+            "bm25",
+            "timescaledb"
+          ],
+          "orphan_count": 0,
+          "all_verified": true,
+          "latency_ms": 177.45
+        }
+      }
+    }
+  ]
+}

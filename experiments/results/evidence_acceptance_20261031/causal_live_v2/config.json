@@ -1,0 +1,37 @@
+{
+  "schema": "causal-acceptance-v1",
+  "modes": {
+    "rules_only": {
+      "use_rules": true,
+      "use_pmi": false,
+      "use_llm": false
+    },
+    "rules_pccm": {
+      "use_rules": true,
+      "use_pmi": true,
+      "use_llm": false
+    },
+    "qwen_direct": {
+      "use_rules": false,
+      "use_pmi": false,
+      "use_llm": true
+    },
+    "rules_qwen": {
+      "use_rules": true,
+      "use_pmi": true,
+      "use_llm": true
+    }
+  },
+  "dataset_sha256": "970afe68c078f8b37ec5d2ea2200d879a6a203bc28154a352eb18aa53643c376",
+  "runner_sha256": "c619ce671e98c7901564689f5dd0081d55c12f358c93f82df61776b44162c6fa",
+  "runtime_image": "sha256:acbad4ddfb4a5e3fc1242532ecfd807d89c0cc1b128e6365c60810b3743fbe34",
+  "persist": false,
+  "min_confidence": 0.5,
+  "model_requested": "qwen2.5:3b",
+  "server_model_deadline_ms": 2500,
+  "prompt_version": "agent-explicit-two-edge-v1",
+  "extractor_source_sha256": "27ed06055b960b4f66161ee8bde72c7b7579c103fce6600a8681d48a0bf4cfa2",
+  "eligible_for_formal_report": false,
+  "annotation_status": "synthetic_unreviewed",
+  "claims": "controlled linguistic regression only; no reviewed holdout generalization claim"
+}

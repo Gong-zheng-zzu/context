@@ -1,0 +1,50 @@
+[
+  {
+    "query_id": "atlas000-retention",
+    "query": "What retention period is configured for atlas000 snapshots?",
+    "query_sha256": "b508748d44773a989f548562266c0dba7cef96423388971604c8bb3209fb95ad",
+    "relevant_doc_ids": [
+      "agent-rrf-20261031-pilot-atlas000-retention"
+    ]
+  },
+  {
+    "query_id": "atlas000-connector",
+    "query": "Which primary event transport does project atlas000 use?",
+    "query_sha256": "3135e5b0977fc6b80501eb5330b2a88dd26e4c65efb303daa41714933240d31e",
+    "relevant_doc_ids": [
+      "agent-rrf-20261031-pilot-atlas000-connector"
+    ]
+  },
+  {
+    "query_id": "atlas000-incident",
+    "query": "How was the atlas000 indexing outage resolved?",
+    "query_sha256": "362978930938c58aa9f311ff991b8174ef16b18d905a8b809879250ba6bd86d6",
+    "relevant_doc_ids": [
+      "agent-rrf-20261031-pilot-atlas000-incident"
+    ]
+  },
+  {
+    "query_id": "atlas001-retention",
+    "query": "What retention period is configured for atlas001 snapshots?",
+    "query_sha256": "cfbb1eedb4de39fad87a015f5f72cc7762e632c79b0f6135aec83d9f5b7ca827",
+    "relevant_doc_ids": [
+      "agent-rrf-20261031-pilot-atlas001-retention"
+    ]
+  },
+  {
+    "query_id": "atlas001-connector",
+    "query": "Which primary event transport does project atlas001 use?",
+    "query_sha256": "09398e0c8923feb2a9fd5f2c2d05be6fa7607a2cb956807a346d1586f6145b3a",
+    "relevant_doc_ids": [
+      "agent-rrf-20261031-pilot-atlas001-connector"
+    ]
+  },
+  {
+    "query_id": "atlas001-incident",
+    "query": "How was the atlas001 indexing outage resolved?",
+    "query_sha256": "3875bd63bef6445125ab9bc9e81592115da4fc323a929ad34e5adbfec095a55a",
+    "relevant_doc_ids": [
+      "agent-rrf-20261031-pilot-atlas001-incident"
+    ]
+  }
+]

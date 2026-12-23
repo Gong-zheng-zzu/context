@@ -1,19 +1,19 @@
 {
   "configs_tested": [
     {
-      "hash": "42b9ca0fcd270609c612b5784fd452d4b8ef8b902f6b32fa52fced4492e1f861",
+      "hash": "de069112094c658ae892aed35d73ceb7468811fd0ebb6d08b8c21639fc8ea0eb",
       "name": "baseline_naive_rag",
       "path": "D:\\context\\context-keeper-main\\experiments\\configs\\baseline_naive_rag.yaml"
     },
     {
-      "hash": "6821f0bb37af9b26b1e495602c8267d9d0b9cfecd9be143c59ff0aa7c0f805f5",
+      "hash": "4a52234f87c579285fe7ee633507f65ce6f30846ea536aba954bdc5909a065cb",
       "name": "full_system",
       "path": "D:\\context\\context-keeper-main\\experiments\\configs\\full_system.yaml"
     }
   ],
   "differences_count": 6,
   "test_name": "config_switching_contract",
-  "timestamp": "16948",
+  "timestamp": "35304",
   "validations": {
     "baseline_structure_valid": true,
     "config_differences_detectable": true,

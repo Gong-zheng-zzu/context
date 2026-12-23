@@ -1,0 +1,1724 @@
+{
+  "generated_at": "2026-10-26T12:19:50Z",
+  "standards": {
+    "image_region_recall": 0.9,
+    "image_leak_rate": 0.05,
+    "image_structural_residual": 0.1,
+    "image_false_mask_rate": 0.05,
+    "image_preservation": 0.98,
+    "image_output_valid": 1.0,
+    "image_p95_latency_ms": 800.0,
+    "audio_f0_tolerance_hz": 12.0,
+    "audio_f0_pass_rate": 0.9,
+    "audio_duration_drift": 0.05,
+    "audio_contract_pass_rate": 1.0
+  },
+  "image": {
+    "summary": {
+      "samples": 60,
+      "positive": 36,
+      "negative": 24,
+      "corpus_sha256": "0c27e14252738b863d7c8dcdc111f46f9c603285a7eb13f1d36b368bde088251",
+      "region_recall": 0.9548144772376546,
+      "mean_leak": 0.04518552276234568,
+      "structural_residual": 0.08515778383275617,
+      "changed_fraction": 0.9548144772376546,
+      "false_mask_rate": 0.0,
+      "preservation": 0.9751673111600023,
+      "preservation_margin": 0.9869742287540976,
+      "output_valid_rate": 1.0,
+      "latency_p50_ms": 188.18070000270382,
+      "latency_p95_ms": 219.60010001203045,
+      "by_kind": {
+        "qr": {
+          "n": 12,
+          "detected_rate": 1.0,
+          "mean_coverage": 0.8820638020833332,
+          "mean_leak": 0.11793619791666665,
+          "false_mask": 0.0,
+          "kinds_seen": [
+            "bed_plate",
+            "medical_card"
+          ]
+        },
+        "card": {
+          "n": 12,
+          "detected_rate": 1.0,
+          "mean_coverage": 0.9835046296296297,
+          "mean_leak": 0.016495370370370365,
+          "false_mask": 0.0,
+          "kinds_seen": [
+            "bed_plate",
+            "medical_card"
+          ]
+        },
+        "dense": {
+          "n": 12,
+          "detected_rate": 1.0,
+          "mean_coverage": 0.998875,
+          "mean_leak": 0.0011249999999999964,
+          "false_mask": 0.0,
+          "kinds_seen": [
+            "bed_plate",
+            "medical_card"
+          ]
+        },
+        "plain": {
+          "n": 12,
+          "detected_rate": 0.0,
+          "mean_coverage": 0.0,
+          "mean_leak": 1.0,
+          "false_mask": 0.0,
+          "kinds_seen": []
+        },
+        "skin": {
+          "n": 12,
+          "detected_rate": 0.0,
+          "mean_coverage": 0.0,
+          "mean_leak": 1.0,
+          "false_mask": 0.0,
+          "kinds_seen": []
+        }
+      }
+    },
+    "records": [
+      {
+        "kind": "qr",
+        "index": 0,
+        "http_status": 200,
+        "detected": 34,
+        "applied": 34,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.818125,
+        "leak": 0.181875,
+        "structural_residual": 0.24890348792093575,
+        "changed_fraction": 0.818125,
+        "preservation": 0.9741122159090909,
+        "valid_output": true,
+        "latency_ms": 236.15299997618422,
+        "box_coverage": 0.71375,
+        "preservation_margin": 0.9875506322681804
+      },
+      {
+        "kind": "qr",
+        "index": 1,
+        "http_status": 200,
+        "detected": 39,
+        "applied": 39,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9325,
+        "leak": 0.0675,
+        "structural_residual": 0.11015458644732998,
+        "changed_fraction": 0.9325,
+        "preservation": 0.9723792613636364,
+        "valid_output": true,
+        "latency_ms": 167.13700001128018,
+        "box_coverage": 0.855,
+        "preservation_margin": 0.9873909319240988
+      },
+      {
+        "kind": "qr",
+        "index": 2,
+        "http_status": 200,
+        "detected": 29,
+        "applied": 29,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.813671875,
+        "leak": 0.18632812499999996,
+        "structural_residual": 0.24296224377913744,
+        "changed_fraction": 0.813671875,
+        "preservation": 0.9820099431818182,
+        "valid_output": true,
+        "latency_ms": 170.3679999918677,
+        "box_coverage": 0.7003125,
+        "preservation_margin": 0.9935974680236357
+      },
+      {
+        "kind": "qr",
+        "index": 3,
+        "http_status": 200,
+        "detected": 36,
+        "applied": 36,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.912421875,
+        "leak": 0.08757812499999995,
+        "structural_residual": 0.11788919847958697,
+        "changed_fraction": 0.912421875,
+        "preservation": 0.9725106534090909,
+        "valid_output": true,
+        "latency_ms": 172.88840003311634,
+        "box_coverage": 0.8603125,
+        "preservation_margin": 0.9872638975594884
+      },
+      {
+        "kind": "qr",
+        "index": 4,
+        "http_status": 200,
+        "detected": 42,
+        "applied": 42,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.8840625,
+        "leak": 0.11593750000000003,
+        "structural_residual": 0.16923349323508188,
+        "changed_fraction": 0.8840625,
+        "preservation": 0.960703125,
+        "valid_output": true,
+        "latency_ms": 180.0087000010535,
+        "box_coverage": 0.8175,
+        "preservation_margin": 0.979173623310443
+      },
+      {
+        "kind": "qr",
+        "index": 5,
+        "http_status": 200,
+        "detected": 40,
+        "applied": 40,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.955,
+        "leak": 0.04500000000000004,
+        "structural_residual": 0.08291135121807174,
+        "changed_fraction": 0.955,
+        "preservation": 0.9726029829545455,
+        "valid_output": true,
+        "latency_ms": 196.96029997430742,
+        "box_coverage": 0.90125,
+        "preservation_margin": 0.9876195937803975
+      },
+      {
+        "kind": "qr",
+        "index": 6,
+        "http_status": 200,
+        "detected": 43,
+        "applied": 43,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9775,
+        "leak": 0.022499999999999964,
+        "structural_residual": 0.04646519530611042,
+        "changed_fraction": 0.9775,
+        "preservation": 0.9735262784090909,
+        "valid_output": true,
+        "latency_ms": 193.61030001891777,
+        "box_coverage": 0.9475,
+        "preservation_margin": 0.9876195937803975
+      },
+      {
+        "kind": "qr",
+        "index": 7,
+        "http_status": 200,
+        "detected": 51,
+        "applied": 51,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.994375,
+        "leak": 0.005624999999999991,
+        "structural_residual": 0.03289090269168207,
+        "changed_fraction": 0.994375,
+        "preservation": 0.9572620738636364,
+        "valid_output": true,
+        "latency_ms": 194.09320002887398,
+        "box_coverage": 0.9875,
+        "preservation_margin": 0.9766365655715095
+      },
+      {
+        "kind": "qr",
+        "index": 8,
+        "http_status": 200,
+        "detected": 32,
+        "applied": 32,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.92,
+        "leak": 0.07999999999999996,
+        "structural_residual": 0.12741195750699813,
+        "changed_fraction": 0.92,
+        "preservation": 0.9895454545454545,
+        "valid_output": true,
+        "latency_ms": 186.7163999704644,
+        "box_coverage": 0.824453125,
+        "preservation_margin": 0.99939023504987
+      },
+      {
+        "kind": "qr",
+        "index": 9,
+        "http_status": 200,
+        "detected": 31,
+        "applied": 31,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9248828125,
+        "leak": 0.07511718749999996,
+        "structural_residual": 0.10722911047227239,
+        "changed_fraction": 0.9248828125,
+        "preservation": 0.9858522727272727,
+        "valid_output": true,
+        "latency_ms": 216.6154999868013,
+        "box_coverage": 0.875,
+        "preservation_margin": 0.9962143759346099
+      },
+      {
+        "kind": "qr",
+        "index": 10,
+        "http_status": 200,
+        "detected": 28,
+        "applied": 28,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.5544140625,
+        "leak": 0.4455859375,
+        "structural_residual": 0.5544983613489798,
+        "changed_fraction": 0.5544140625,
+        "preservation": 0.9636896306818182,
+        "valid_output": true,
+        "latency_ms": 209.11590004106984,
+        "box_coverage": 0.45,
+        "preservation_margin": 0.9811081752057956
+      },
+      {
+        "kind": "qr",
+        "index": 11,
+        "http_status": 200,
+        "detected": 47,
+        "applied": 47,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.8978125,
+        "leak": 0.10218749999999999,
+        "structural_residual": 0.1588697625984454,
+        "changed_fraction": 0.8978125,
+        "preservation": 0.9542045454545455,
+        "valid_output": true,
+        "latency_ms": 181.7954999860376,
+        "box_coverage": 0.83109375,
+        "preservation_margin": 0.974230171750461
+      },
+      {
+        "kind": "card",
+        "index": 0,
+        "http_status": 200,
+        "detected": 80,
+        "applied": 80,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 1.0,
+        "leak": 0.0,
+        "structural_residual": 0.041053465829112026,
+        "changed_fraction": 1.0,
+        "preservation": 0.9444837758112095,
+        "valid_output": true,
+        "latency_ms": 175.744499952998,
+        "box_coverage": 0.9989444444444444,
+        "preservation_margin": 0.9706952581471988
+      },
+      {
+        "kind": "card",
+        "index": 1,
+        "http_status": 200,
+        "detected": 74,
+        "applied": 74,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9377777777777778,
+        "leak": 0.06222222222222218,
+        "structural_residual": 0.08117143876577433,
+        "changed_fraction": 0.9377777777777778,
+        "preservation": 0.9445759587020649,
+        "valid_output": true,
+        "latency_ms": 196.8195000081323,
+        "box_coverage": 0.9128888888888889,
+        "preservation_margin": 0.9685669168802636
+      },
+      {
+        "kind": "card",
+        "index": 2,
+        "http_status": 200,
+        "detected": 73,
+        "applied": 73,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9595555555555556,
+        "leak": 0.040444444444444394,
+        "structural_residual": 0.06693761732853253,
+        "changed_fraction": 0.9595555555555556,
+        "preservation": 0.9300479351032448,
+        "valid_output": true,
+        "latency_ms": 188.18070000270382,
+        "box_coverage": 0.9386666666666666,
+        "preservation_margin": 0.9584592029781521
+      },
+      {
+        "kind": "card",
+        "index": 3,
+        "http_status": 200,
+        "detected": 81,
+        "applied": 81,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9988333333333334,
+        "leak": 0.0011666666666666492,
+        "structural_residual": 0.05287894245306494,
+        "changed_fraction": 0.9988333333333334,
+        "preservation": 0.9446312684365782,
+        "valid_output": true,
+        "latency_ms": 196.25490001635626,
+        "box_coverage": 0.9965,
+        "preservation_margin": 0.969955297204931
+      },
+      {
+        "kind": "card",
+        "index": 4,
+        "http_status": 200,
+        "detected": 67,
+        "applied": 67,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9806666666666667,
+        "leak": 0.019333333333333313,
+        "structural_residual": 0.0672531201669693,
+        "changed_fraction": 0.9806666666666667,
+        "preservation": 0.9708480825958702,
+        "valid_output": true,
+        "latency_ms": 169.1071999957785,
+        "box_coverage": 0.9648888888888889,
+        "preservation_margin": 0.9920129989015013
+      },
+      {
+        "kind": "card",
+        "index": 5,
+        "http_status": 200,
+        "detected": 71,
+        "applied": 71,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 1.0,
+        "leak": 0.0,
+        "structural_residual": 0.040745599795524945,
+        "changed_fraction": 1.0,
+        "preservation": 0.9725258112094395,
+        "valid_output": true,
+        "latency_ms": 190.3102000360377,
+        "box_coverage": 0.98,
+        "preservation_margin": 0.9925660624923716
+      },
+      {
+        "kind": "card",
+        "index": 6,
+        "http_status": 200,
+        "detected": 71,
+        "applied": 71,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 1.0,
+        "leak": 0.0,
+        "structural_residual": 0.04147646014991863,
+        "changed_fraction": 1.0,
+        "preservation": 0.9720353982300884,
+        "valid_output": true,
+        "latency_ms": 195.69329998921603,
+        "box_coverage": 0.9866666666666667,
+        "preservation_margin": 0.9947592456975467
+      },
+      {
+        "kind": "card",
+        "index": 7,
+        "http_status": 200,
+        "detected": 78,
+        "applied": 78,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9813333333333333,
+        "leak": 0.01866666666666672,
+        "structural_residual": 0.046406171654271806,
+        "changed_fraction": 0.9813333333333333,
+        "preservation": 0.9590781710914454,
+        "valid_output": true,
+        "latency_ms": 165.7998999580741,
+        "box_coverage": 0.9685555555555555,
+        "preservation_margin": 0.9863297937263518
+      },
+      {
+        "kind": "card",
+        "index": 8,
+        "http_status": 200,
+        "detected": 77,
+        "applied": 77,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9945555555555555,
+        "leak": 0.005444444444444474,
+        "structural_residual": 0.06267173771640576,
+        "changed_fraction": 0.9945555555555555,
+        "preservation": 0.9510324483775812,
+        "valid_output": true,
+        "latency_ms": 178.61180001636967,
+        "box_coverage": 0.989,
+        "preservation_margin": 0.9730486390821433
+      },
+      {
+        "kind": "card",
+        "index": 9,
+        "http_status": 200,
+        "detected": 78,
+        "applied": 78,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 1.0,
+        "leak": 0.0,
+        "structural_residual": 0.05511645521860675,
+        "changed_fraction": 1.0,
+        "preservation": 0.940962389380531,
+        "valid_output": true,
+        "latency_ms": 201.13250002032146,
+        "box_coverage": 1.0,
+        "preservation_margin": 0.9697493286952277
+      },
+      {
+        "kind": "card",
+        "index": 10,
+        "http_status": 200,
+        "detected": 74,
+        "applied": 74,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9653333333333334,
+        "leak": 0.03466666666666662,
+        "structural_residual": 0.05136184715333563,
+        "changed_fraction": 0.9653333333333334,
+        "preservation": 0.9291445427728614,
+        "valid_output": true,
+        "latency_ms": 189.33530000504106,
+        "box_coverage": 0.9393333333333334,
+        "preservation_margin": 0.9580548944220676
+      },
+      {
+        "kind": "card",
+        "index": 11,
+        "http_status": 200,
+        "detected": 76,
+        "applied": 76,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.984,
+        "leak": 0.016000000000000014,
+        "structural_residual": 0.04557970300314653,
+        "changed_fraction": 0.984,
+        "preservation": 0.9448783185840708,
+        "valid_output": true,
+        "latency_ms": 164.4395999610424,
+        "box_coverage": 0.9700555555555556,
+        "preservation_margin": 0.9710156536067375
+      },
+      {
+        "kind": "dense",
+        "index": 0,
+        "http_status": 200,
+        "detected": 55,
+        "applied": 55,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9992857142857143,
+        "leak": 0.0007142857142856673,
+        "structural_residual": 0.03662737579611996,
+        "changed_fraction": 0.9992857142857143,
+        "preservation": 0.968230659025788,
+        "valid_output": true,
+        "latency_ms": 185.95280003501102,
+        "box_coverage": 0.987,
+        "preservation_margin": 0.9826046074283028
+      },
+      {
+        "kind": "dense",
+        "index": 1,
+        "http_status": 200,
+        "detected": 61,
+        "applied": 61,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 1.0,
+        "leak": 0.0,
+        "structural_residual": 0.03144086016000637,
+        "changed_fraction": 1.0,
+        "preservation": 0.9644949856733525,
+        "valid_output": true,
+        "latency_ms": 183.31479997141287,
+        "box_coverage": 1.0,
+        "preservation_margin": 0.985201428067701
+      },
+      {
+        "kind": "dense",
+        "index": 2,
+        "http_status": 200,
+        "detected": 63,
+        "applied": 63,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9995357142857143,
+        "leak": 0.00046428571428569487,
+        "structural_residual": 0.03176773677443744,
+        "changed_fraction": 0.9995357142857143,
+        "preservation": 0.9510816618911174,
+        "valid_output": true,
+        "latency_ms": 186.9159999769181,
+        "box_coverage": 0.9951428571428571,
+        "preservation_margin": 0.9725515691114246
+      },
+      {
+        "kind": "dense",
+        "index": 3,
+        "http_status": 200,
+        "detected": 62,
+        "applied": 62,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 1.0,
+        "leak": 0.0,
+        "structural_residual": 0.027294044572834044,
+        "changed_fraction": 1.0,
+        "preservation": 0.9638216332378223,
+        "valid_output": true,
+        "latency_ms": 170.98490003263578,
+        "box_coverage": 1.0,
+        "preservation_margin": 0.9842795016455101
+      },
+      {
+        "kind": "dense",
+        "index": 4,
+        "http_status": 200,
+        "detected": 59,
+        "applied": 59,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.999,
+        "leak": 0.0010000000000000009,
+        "structural_residual": 0.03965043740452914,
+        "changed_fraction": 0.999,
+        "preservation": 0.9436031518624641,
+        "valid_output": true,
+        "latency_ms": 220.0676000211388,
+        "box_coverage": 0.9952857142857143,
+        "preservation_margin": 0.9635086095439587
+      },
+      {
+        "kind": "dense",
+        "index": 5,
+        "http_status": 200,
+        "detected": 59,
+        "applied": 59,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.99875,
+        "leak": 0.0012499999999999734,
+        "structural_residual": 0.03977865615228129,
+        "changed_fraction": 0.99875,
+        "preservation": 0.9435494269340974,
+        "valid_output": true,
+        "latency_ms": 185.70269999327138,
+        "box_coverage": 0.9952857142857143,
+        "preservation_margin": 0.9634828984485191
+      },
+      {
+        "kind": "dense",
+        "index": 6,
+        "http_status": 200,
+        "detected": 60,
+        "applied": 60,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9977142857142857,
+        "leak": 0.0022857142857143353,
+        "structural_residual": 0.04405863392474299,
+        "changed_fraction": 0.9977142857142857,
+        "preservation": 0.9436425501432665,
+        "valid_output": true,
+        "latency_ms": 178.46530000679195,
+        "box_coverage": 0.9914285714285714,
+        "preservation_margin": 0.9658887223789375
+      },
+      {
+        "kind": "dense",
+        "index": 7,
+        "http_status": 200,
+        "detected": 59,
+        "applied": 59,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9975,
+        "leak": 0.0024999999999999467,
+        "structural_residual": 0.033645495862539,
+        "changed_fraction": 0.9975,
+        "preservation": 0.9667621776504298,
+        "valid_output": true,
+        "latency_ms": 184.62269997689873,
+        "box_coverage": 0.9873571428571428,
+        "preservation_margin": 0.9841215620592384
+      },
+      {
+        "kind": "dense",
+        "index": 8,
+        "http_status": 200,
+        "detected": 59,
+        "applied": 59,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.999,
+        "leak": 0.0010000000000000009,
+        "structural_residual": 0.03118757979118317,
+        "changed_fraction": 0.999,
+        "preservation": 0.9449426934097421,
+        "valid_output": true,
+        "latency_ms": 209.77520005544648,
+        "box_coverage": 0.9952857142857143,
+        "preservation_margin": 0.9634461683121768
+      },
+      {
+        "kind": "dense",
+        "index": 9,
+        "http_status": 200,
+        "detected": 57,
+        "applied": 57,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.9994642857142857,
+        "leak": 0.000535714285714306,
+        "structural_residual": 0.029333960328841065,
+        "changed_fraction": 0.9994642857142857,
+        "preservation": 0.9435924068767908,
+        "valid_output": true,
+        "latency_ms": 193.3189999544993,
+        "box_coverage": 0.992,
+        "preservation_margin": 0.9614553949224259
+      },
+      {
+        "kind": "dense",
+        "index": 10,
+        "http_status": 200,
+        "detected": 63,
+        "applied": 63,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.99725,
+        "leak": 0.00275000000000003,
+        "structural_residual": 0.03409855506073539,
+        "changed_fraction": 0.99725,
+        "preservation": 0.9664828080229226,
+        "valid_output": true,
+        "latency_ms": 193.7478999607265,
+        "box_coverage": 0.9941071428571429,
+        "preservation_margin": 0.9842574635637047
+      },
+      {
+        "kind": "dense",
+        "index": 11,
+        "http_status": 200,
+        "detected": 59,
+        "applied": 59,
+        "kinds": [
+          "bed_plate",
+          "medical_card"
+        ],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.999,
+        "leak": 0.0010000000000000009,
+        "structural_residual": 0.03472467191167733,
+        "changed_fraction": 0.999,
+        "preservation": 0.9471919770773639,
+        "valid_output": true,
+        "latency_ms": 209.86880001146346,
+        "box_coverage": 0.9952857142857143,
+        "preservation_margin": 0.9646472437705689
+      },
+      {
+        "kind": "plain",
+        "index": 0,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 172.942100034561,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 1,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 170.40290002478287,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 2,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 219.60010001203045,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 3,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 197.10779999149963,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 4,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 201.2115999823436,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 5,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 202.2486999630928,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 6,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 187.63290002243593,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 7,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 232.0432999986224,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 8,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 208.08579999720678,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 9,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 196.92900002701208,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 10,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 191.88639998901635,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "plain",
+        "index": 11,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 163.3919000159949,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 0,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 179.68040000414476,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 1,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 175.75720004970208,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 2,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 189.73359995288774,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 3,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 190.18899998627603,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 4,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 172.33109998051077,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 5,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 184.10850001964718,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 6,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 179.69850002555177,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 7,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 192.69139994867146,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 8,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 176.76629999186844,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 9,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 177.80950001906604,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 10,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 193.96730000153184,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      },
+      {
+        "kind": "skin",
+        "index": 11,
+        "http_status": 200,
+        "detected": 0,
+        "applied": 0,
+        "kinds": [],
+        "methods": [
+          "pigo_cascade",
+          "heuristic"
+        ],
+        "degraded": false,
+        "coverage": 0.0,
+        "leak": 1.0,
+        "structural_residual": null,
+        "changed_fraction": 0.0,
+        "preservation": 1.0,
+        "valid_output": true,
+        "latency_ms": 171.66780005209148,
+        "preservation_margin": 1.0,
+        "false_mask": false
+      }
+    ]
+  },
+  "audio": {
+    "summary": {
+      "samples": 12,
+      "f0_target_hz": 130.0,
+      "f0_error_mean_hz": 4.589895013123358,
+      "f0_error_max_hz": 5.0,
+      "f0_pass_rate": 1.0,
+      "duration_drift_max": 0.008333333333333333,
+      "mel_similarity_mean": 0.9253721915135169,
+      "raw_pcm_returned": false,
+      "contract_pass_rate": 1.0,
+      "deterministic": true,
+      "latency_p95_ms": 110.74920004466549
+    },
+    "cases": [
+      {
+        "f0_source_hz": 110.0,
+        "seconds": 0.6,
+        "http_status": 200,
+        "f0_before": 110.34482758620689,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.008333333333333333,
+        "mel_similarity": 0.8352003507605336,
+        "raw_pcm_returned": false,
+        "latency_ms": 59.580300003290176
+      },
+      {
+        "f0_source_hz": 110.0,
+        "seconds": 1.0,
+        "http_status": 200,
+        "f0_before": 110.34482758620689,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.005,
+        "mel_similarity": 0.9293517472717732,
+        "raw_pcm_returned": false,
+        "latency_ms": 60.43220002902672
+      },
+      {
+        "f0_source_hz": 110.0,
+        "seconds": 1.8,
+        "http_status": 200,
+        "f0_before": 110.34482758620689,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.002777777777777778,
+        "mel_similarity": 0.9379462837525158,
+        "raw_pcm_returned": false,
+        "latency_ms": 108.1265999819152
+      },
+      {
+        "f0_source_hz": 150.0,
+        "seconds": 0.6,
+        "http_status": 200,
+        "f0_before": 149.53271028037383,
+        "f0_after": 125.98425196850394,
+        "f0_error_hz": 4.015748031496059,
+        "duration_drift": 0.008333333333333333,
+        "mel_similarity": 0.9359132795258964,
+        "raw_pcm_returned": false,
+        "latency_ms": 41.601000004448
+      },
+      {
+        "f0_source_hz": 150.0,
+        "seconds": 1.0,
+        "http_status": 200,
+        "f0_before": 149.53271028037383,
+        "f0_after": 125.98425196850394,
+        "f0_error_hz": 4.015748031496059,
+        "duration_drift": 0.005,
+        "mel_similarity": 0.9278945240947774,
+        "raw_pcm_returned": false,
+        "latency_ms": 62.543599982745945
+      },
+      {
+        "f0_source_hz": 150.0,
+        "seconds": 1.8,
+        "http_status": 200,
+        "f0_before": 149.53271028037383,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.002777777777777778,
+        "mel_similarity": 0.9184579799938931,
+        "raw_pcm_returned": false,
+        "latency_ms": 116.42669996945187
+      },
+      {
+        "f0_source_hz": 190.0,
+        "seconds": 0.6,
+        "http_status": 200,
+        "f0_before": 190.47619047619048,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.008333333333333333,
+        "mel_similarity": 0.9529013178516478,
+        "raw_pcm_returned": false,
+        "latency_ms": 40.55149998748675
+      },
+      {
+        "f0_source_hz": 190.0,
+        "seconds": 1.0,
+        "http_status": 200,
+        "f0_before": 190.47619047619048,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.005,
+        "mel_similarity": 0.9444194765124821,
+        "raw_pcm_returned": false,
+        "latency_ms": 60.74719998287037
+      },
+      {
+        "f0_source_hz": 190.0,
+        "seconds": 1.8,
+        "http_status": 200,
+        "f0_before": 190.47619047619048,
+        "f0_after": 125,
+        "f0_error_hz": 5.0,
+        "duration_drift": 0.002777777777777778,
+        "mel_similarity": 0.9283440910826949,
+        "raw_pcm_returned": false,
+        "latency_ms": 110.74920004466549
+      },
+      {
+        "f0_source_hz": 230.0,
+        "seconds": 0.6,
+        "http_status": 200,
+        "f0_before": 228.57142857142858,
+        "f0_after": 125.98425196850394,
+        "f0_error_hz": 4.015748031496059,
+        "duration_drift": 0.008333333333333333,
+        "mel_similarity": 0.9289591931205092,
+        "raw_pcm_returned": false,
+        "latency_ms": 40.097600023727864
+      },
+      {
+        "f0_source_hz": 230.0,
+        "seconds": 1.0,
+        "http_status": 200,
+        "f0_before": 228.57142857142858,
+        "f0_after": 125.98425196850394,
+        "f0_error_hz": 4.015748031496059,
+        "duration_drift": 0.005,
+        "mel_similarity": 0.9150511181270699,
+        "raw_pcm_returned": false,
+        "latency_ms": 61.597099993377924
+      },
+      {
+        "f0_source_hz": 230.0,
+        "seconds": 1.8,
+        "http_status": 200,
+        "f0_before": 228.57142857142858,
+        "f0_after": 125.98425196850394,
+        "f0_error_hz": 4.015748031496059,
+        "duration_drift": 0.002777777777777778,
+        "mel_similarity": 0.950026936068411,
+        "raw_pcm_returned": false,
+        "latency_ms": 110.46850000275299
+      }
+    ],
+    "contract": [
+      {
+        "case": "合法输入",
+        "status": 200,
+        "expected": 200,
+        "ok": true
+      },
+      {
+        "case": "编码非 pcm_s16le",
+        "status": 415,
+        "expected": 415,
+        "ok": true
+      },
+      {
+        "case": "采样率越界",
+        "status": 400,
+        "expected": 400,
+        "ok": true
+      },
+      {
+        "case": "时长超限",
+        "status": 413,
+        "expected": 413,
+        "ok": true
+      },
+      {
+        "case": "字节超限",
+        "status": 413,
+        "expected": 413,
+        "ok": true
+      }
+    ]
+  },
+  "verdict": {
+    "checks": {
+      "图像区域召回 ≥ 0.90": true,
+      "图像泄漏率 ≤ 0.05": true,
+      "结构残留 ≤ 0.10": true,
+      "负样本误掩 ≤ 0.05": true,
+      "非敏感区保持（扣除设计扩边带）≥ 0.98": true,
+      "输出有效率 = 1.00": true,
+      "图像 P95 ≤ 800 ms": true,
+      "语音 F0 达标率 ≥ 0.90": true,
+      "语音时长漂移 ≤ 0.05": true,
+      "语音契约用例全通过": true
+    },
+    "passed": true,
+    "failed": []
+  }
+}

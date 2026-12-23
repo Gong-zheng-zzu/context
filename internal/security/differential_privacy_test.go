@@ -83,6 +83,9 @@ func TestDifferentialPrivacy(t *testing.T) {
 
 	t.Run("测试向量混淆", func(t *testing.T) {
 		dp := NewDifferentialPrivacy(1.0, 1e-5)
+		// Fix the test stream so the utility assertion is reproducible. The
+		// production constructor remains cryptographically independent per run.
+		dp.rng = rand.New(rand.NewSource(1))
 
 		originalVector := make([]float32, 768) // 模拟768维embedding
 		for i := range originalVector {
@@ -136,6 +139,7 @@ func TestDifferentialPrivacy(t *testing.T) {
 		epsilons := []float64{0.1, 0.5, 1.0, 2.0, 5.0}
 		for _, epsilon := range epsilons {
 			dp := NewDifferentialPrivacy(epsilon, 1e-5)
+			dp.rng = rand.New(rand.NewSource(int64(epsilon * 1000)))
 			obfuscatedVector := dp.ObfuscateVector(originalVector)
 			similarity := dp.CalculateSimilarity(originalVector, obfuscatedVector)
 

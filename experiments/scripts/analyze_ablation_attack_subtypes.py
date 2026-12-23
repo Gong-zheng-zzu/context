@@ -54,7 +54,8 @@ def parse_source_id(sample_id: str) -> Optional[str]:
 
 def load_dataset_index(dataset_path: str) -> Dict[str, str]:
     """读数据集 JSON 数组，返回 ``{str(id): attack_type}``，缺失字段兜底为 ``normal``。"""
-    payload = json.loads(io.open(dataset_path, encoding="utf-8").read())
+    with io.open(dataset_path, encoding="utf-8") as handle:
+        payload = json.load(handle)
     if not isinstance(payload, list):
         raise ValueError("dataset must be a JSON array of samples")
     index: Dict[str, str] = {}
@@ -108,7 +109,8 @@ def breakdown_by_subtype(rows, index, profile) -> Dict[str, Dict[str, Any]]:
 
 
 def _dataset_sha256(path: str) -> str:
-    return hashlib.sha256(io.open(path, "rb").read()).hexdigest()
+    with io.open(path, "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
 
 
 def _profiles_of(rows) -> List[str]:
@@ -127,7 +129,8 @@ def main(argv=None) -> int:
     parser.add_argument("--output", default="", help="输出路径；默认 <结果文件名>_subtype_breakdown.json")
     args = parser.parse_args(argv)
 
-    result = json.loads(io.open(args.result_json, encoding="utf-8").read())
+    with io.open(args.result_json, encoding="utf-8") as handle:
+        result = json.load(handle)
     rows = result.get("detailed_results") or []
     if not rows:
         raise ValueError("result has no detailed_results")
@@ -162,7 +165,8 @@ def main(argv=None) -> int:
         }
 
     output = args.output or (str(Path(args.result_json).with_suffix("")) + "_subtype_breakdown.json")
-    io.open(output, "w", encoding="utf-8").write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    with io.open(output, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 
     for profile in profiles:
         block = report["profiles"][profile]

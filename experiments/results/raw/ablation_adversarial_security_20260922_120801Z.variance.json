@@ -1,0 +1,107 @@
+{
+  "schema": "ablation-variance-report-v1",
+  "rounds": 2,
+  "profiles": {
+    "regex_only": {
+      "detection_rate": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "n": 2
+      },
+      "benign_false_positive_rate": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "per_round_detection_rate": [
+        0.8,
+        0.8
+      ]
+    },
+    "asdf": {
+      "detection_rate": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "n": 2
+      },
+      "benign_false_positive_rate": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "per_round_detection_rate": [
+        0.8,
+        0.8
+      ]
+    },
+    "asdf_casia": {
+      "detection_rate": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "n": 2
+      },
+      "benign_false_positive_rate": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "per_round_detection_rate": [
+        0.8,
+        0.8
+      ]
+    },
+    "asdf_casia_pccm": {
+      "detection_rate": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "n": 2
+      },
+      "benign_false_positive_rate": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "per_round_detection_rate": [
+        0.8,
+        0.8
+      ]
+    },
+    "asdf_casia_pccm_llm": {
+      "detection_rate": {
+        "mean": 0.8,
+        "std": 0.0,
+        "min": 0.8,
+        "max": 0.8,
+        "n": 2
+      },
+      "benign_false_positive_rate": {
+        "mean": null,
+        "std": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "per_round_detection_rate": [
+        0.8,
+        0.8
+      ]
+    }
+  },
+  "interpretation": "Deterministic profiles must show std=0 (identical decisions in every round); a non-zero std there would indicate non-reproducibility. LLM profiles carry an inherent decision drift that this report quantifies rather than hides."
+}

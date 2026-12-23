@@ -35,7 +35,7 @@ CONTROL_SESSION_ID = "eval_unlearning_control"
 STRUCTURED_MODE_ENV = "EXPERIMENT_STRUCTURED_THREEWAY_ENABLED"
 EXPERIMENTS_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT_ROOT = EXPERIMENTS_DIR / "results" / "unlearning_trial_seed"
-REQUIRED_STORES = ("qdrant", "timescaledb", "neo4j", "session_file_cache")
+REQUIRED_STORES = ("qdrant", "timescaledb", "neo4j", "bm25_index", "session_file_cache")
 
 
 def utc_now() -> str:

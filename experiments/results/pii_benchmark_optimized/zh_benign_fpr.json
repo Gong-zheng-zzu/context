@@ -1,0 +1,63 @@
+{
+  "dataset": "experiments/datasets/nursing_data/zh_benign_nursing.json",
+  "samples": 9809,
+  "note": "护理记录，无隐私标签，未人工复核",
+  "profiles": {
+    "regex_only": {
+      "loose_phone_on": {
+        "detected": 0,
+        "rate": 0.0,
+        "wilson": [
+          0.0,
+          0.000391
+        ]
+      },
+      "loose_phone_off": {
+        "detected": 0,
+        "rate": 0.0
+      }
+    },
+    "asdf": {
+      "loose_phone_on": {
+        "detected": 0,
+        "rate": 0.0,
+        "wilson": [
+          0.0,
+          0.000391
+        ]
+      },
+      "loose_phone_off": {
+        "detected": 0,
+        "rate": 0.0
+      }
+    },
+    "asdf_casia": {
+      "loose_phone_on": {
+        "detected": 0,
+        "rate": 0.0,
+        "wilson": [
+          0.0,
+          0.000391
+        ]
+      },
+      "loose_phone_off": {
+        "detected": 0,
+        "rate": 0.0
+      }
+    },
+    "asdf_casia_pccm": {
+      "loose_phone_on": {
+        "detected": 1,
+        "rate": 0.000102,
+        "wilson": [
+          1.8e-05,
+          0.000577
+        ]
+      },
+      "loose_phone_off": {
+        "detected": 1,
+        "rate": 0.000102
+      }
+    }
+  }
+}

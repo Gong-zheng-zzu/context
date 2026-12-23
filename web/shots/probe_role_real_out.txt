@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>DOM Probe - role_selection</title></head>
+<body style="margin:0;padding:20px;font-family:monospace;font-size:12px;background:#000;color:#0f0">
+<pre id="out">body: {"bg":"rgb(245, 248, 249)","color":"rgb(24, 50, 74)","w":1600,"h":1400}
+
+card0: bg=rgb(255, 255, 255), color=rgb(23, 50, 77), box=259.5x188.796875, top=352
+card1: bg=rgb(255, 255, 255), color=rgb(23, 50, 77), box=259.5x188.796875, top=352
+card2: bg=rgb(255, 255, 255), color=rgb(23, 50, 77), box=259.5x188.796875, top=352
+card3: bg=rgb(255, 255, 255), color=rgb(23, 50, 77), box=259.5x188.796875, top=352
+
+title0: text="护工端", fontSize=18px, color=rgb(24, 50, 74), box=54x24
+title1: text="医生端", fontSize=18px, color=rgb(24, 50, 74), box=54x24
+title2: text="家属端", fontSize=18px, color=rgb(24, 50, 74), box=54x24
+title3: text="老人端", fontSize=18px, color=rgb(24, 50, 74), box=54x24
+
+desc0: text="记录生命体征、护理情况、用药信息...", fontSize=13px, color=rgb(100, 120, 138), opacity=0.8
+desc1: text="查询健康数据、趋势分析、诊断建议...", fontSize=13px, color=rgb(100, 120, 138), opacity=0.8
+desc2: text="询问老人健康状况、护理情况...", fontSize=13px, color=rgb(100, 120, 138), opacity=0.8
+desc3: text="语音对话、大字显示、简单易用...", fontSize=13px, color=rgb(100, 120, 138), opacity=0.8
+</pre>
+<iframe id="f" src="../role_selection.html" style="position:absolute;left:-9999px;width:1600px;height:1400px"></iframe>
+<script>
+setTimeout(() => {
+  const f = document.getElementById('f').contentDocument;
+  const cards = f.querySelectorAll('.role-card');
+  const titles = f.querySelectorAll('.role-title');
+  const descs = f.querySelectorAll('.role-desc');
+  const body = f.body;
+  let r = '';
+  r += 'body: ' + JSON.stringify({
+    bg: getComputedStyle(body).backgroundColor,
+    color: getComputedStyle(body).color,
+    w: body.getBoundingClientRect().width,
+    h: body.getBoundingClientRect().height
+  }) + '\n\n';
+  cards.forEach((c, i) => {
+    const cs = getComputedStyle(c);
+    const box = c.getBoundingClientRect();
+    r += `card${i}: bg=${cs.backgroundColor}, color=${cs.color}, box=${box.width}x${box.height}, top=${Math.round(box.top)}\n`;
+  });
+  r += '\n';
+  titles.forEach((t, i) => {
+    const cs = getComputedStyle(t);
+    const box = t.getBoundingClientRect();
+    r += `title${i}: text="${t.textContent.trim()}", fontSize=${cs.fontSize}, color=${cs.color}, box=${box.width}x${box.height}\n`;
+  });
+  r += '\n';
+  descs.forEach((d, i) => {
+    const cs = getComputedStyle(d);
+    const box = d.getBoundingClientRect();
+    r += `desc${i}: text="${d.textContent.trim().slice(0,20)}...", fontSize=${cs.fontSize}, color=${cs.color}, opacity=${cs.opacity}\n`;
+  });
+  document.getElementById('out').textContent = r;
+}, 3500);
+</script>
+
+
+</body></html>

@@ -1,0 +1,26 @@
+{
+  "block_size": 36,
+  "summary": {
+    "B1 不处理": {
+      "coverage": 0.0,
+      "leak": 1.0,
+      "residual": 1.0,
+      "false_mask": 0.0,
+      "preservation": 1.0
+    },
+    "B2 固定中心框打码": {
+      "coverage": 0.5474996348655203,
+      "leak": 0.45250036513447967,
+      "residual": 0.4833392387417575,
+      "false_mask": 1.0,
+      "preservation": 0.898346733853928
+    },
+    "B3 全图打码": {
+      "coverage": 0.9999576822916667,
+      "leak": 4.2317708333294846e-05,
+      "residual": 0.03983232668862755,
+      "false_mask": 1.0,
+      "preservation": 0.39811218589469843
+    }
+  }
+}

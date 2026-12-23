@@ -1,0 +1,455 @@
+{
+  "dataset": {
+    "name": "ai4privacy_en",
+    "path": "experiments\\datasets\\external\\ai4privacy_openpii\\external_ai4privacy_positive.json",
+    "samples": 14177
+  },
+  "caveat": [
+    "语料为纯正样本，只测检出率",
+    "检出判定为文档级（redact / allow），不做 span 级对齐",
+    "规则基线为项目内实现，覆盖常见格式，不含混淆形态归一化"
+  ],
+  "methods": {
+    "regex_naive": {
+      "overall": {
+        "detected": 7111,
+        "total": 14177,
+        "rate": 0.5015870776610002,
+        "wilson": [
+          0.49335730960338703,
+          0.5098159858692881
+        ]
+      },
+      "by_type": {
+        "email": {
+          "detected": 5938,
+          "total": 5970,
+          "rate": 0.9946398659966499,
+          "wilson": [
+            0.9924430895152019,
+            0.9962004894467869
+          ]
+        },
+        "id_card": {
+          "detected": 2392,
+          "total": 5482,
+          "rate": 0.43633710324699015,
+          "wilson": [
+            0.423258180415741,
+            0.4495051859265939
+          ]
+        },
+        "passport": {
+          "detected": 2156,
+          "total": 5299,
+          "rate": 0.40686922060766184,
+          "wilson": [
+            0.3937145361856945,
+            0.4201588357292373
+          ]
+        },
+        "phone": {
+          "detected": 1891,
+          "total": 4742,
+          "rate": 0.39877688738928724,
+          "wilson": [
+            0.3849278364780947,
+            0.4127898057293311
+          ]
+        }
+      },
+      "by_category": {
+        "external_openpii_english": {
+          "detected": 7111,
+          "total": 14177,
+          "rate": 0.5015870776610002,
+          "wilson": [
+            0.49335730960338703,
+            0.5098159858692881
+          ]
+        }
+      }
+    },
+    "regex_keyword": {
+      "overall": {
+        "detected": 9583,
+        "total": 14177,
+        "rate": 0.6759540100162235,
+        "wilson": [
+          0.668203214331994,
+          0.6836094770719259
+        ]
+      },
+      "by_type": {
+        "email": {
+          "detected": 5945,
+          "total": 5970,
+          "rate": 0.9958123953098827,
+          "wilson": [
+            0.9938252717743068,
+            0.9971618578320214
+          ]
+        },
+        "id_card": {
+          "detected": 3339,
+          "total": 5482,
+          "rate": 0.6090842758117475,
+          "wilson": [
+            0.5960952708506614,
+            0.6219205083106102
+          ]
+        },
+        "passport": {
+          "detected": 4127,
+          "total": 5299,
+          "rate": 0.778826193621438,
+          "wilson": [
+            0.7674516688120383,
+            0.7897967465794273
+          ]
+        },
+        "phone": {
+          "detected": 2680,
+          "total": 4742,
+          "rate": 0.5651623787431463,
+          "wilson": [
+            0.5510055561841778,
+            0.5792137116447917
+          ]
+        }
+      },
+      "by_category": {
+        "external_openpii_english": {
+          "detected": 9583,
+          "total": 14177,
+          "rate": 0.6759540100162235,
+          "wilson": [
+            0.668203214331994,
+            0.6836094770719259
+          ]
+        }
+      }
+    },
+    "regex_only": {
+      "overall": {
+        "detected": 11303,
+        "total": 14177,
+        "rate": 0.797277280101573,
+        "wilson": [
+          0.7905793844093288,
+          0.803814116461315
+        ]
+      },
+      "by_type": {
+        "email": {
+          "detected": 5956,
+          "total": 5970,
+          "rate": 0.9976549413735344,
+          "wilson": [
+            0.9960673079250775,
+            0.9986025441223554
+          ]
+        },
+        "id_card": {
+          "detected": 3838,
+          "total": 5482,
+          "rate": 0.7001094491061657,
+          "wilson": [
+            0.6878432594041456,
+            0.7120953856458793
+          ]
+        },
+        "passport": {
+          "detected": 5028,
+          "total": 5299,
+          "rate": 0.948858275146254,
+          "wilson": [
+            0.9425951965836644,
+            0.9544710342174193
+          ]
+        },
+        "phone": {
+          "detected": 3371,
+          "total": 4742,
+          "rate": 0.7108814846056516,
+          "wilson": [
+            0.697811491840428,
+            0.7236100868941014
+          ]
+        }
+      },
+      "by_category": {
+        "external_openpii_english": {
+          "detected": 11303,
+          "total": 14177,
+          "rate": 0.797277280101573,
+          "wilson": [
+            0.7905793844093288,
+            0.803814116461315
+          ]
+        }
+      }
+    },
+    "asdf": {
+      "overall": {
+        "detected": 11381,
+        "total": 14177,
+        "rate": 0.8027791493263737,
+        "wilson": [
+          0.7961476675984287,
+          0.8092465909108224
+        ]
+      },
+      "by_type": {
+        "email": {
+          "detected": 5956,
+          "total": 5970,
+          "rate": 0.9976549413735344,
+          "wilson": [
+            0.9960673079250775,
+            0.9986025441223554
+          ]
+        },
+        "id_card": {
+          "detected": 3848,
+          "total": 5482,
+          "rate": 0.7019336008755929,
+          "wilson": [
+            0.6896873131239378,
+            0.7138970807414928
+          ]
+        },
+        "passport": {
+          "detected": 5031,
+          "total": 5299,
+          "rate": 0.9494244197018306,
+          "wilson": [
+            0.9431920114457013,
+            0.9550056882191214
+          ]
+        },
+        "phone": {
+          "detected": 3446,
+          "total": 4742,
+          "rate": 0.7266975959510755,
+          "wilson": [
+            0.7138336229793508,
+            0.7391945741602687
+          ]
+        }
+      },
+      "by_category": {
+        "external_openpii_english": {
+          "detected": 11381,
+          "total": 14177,
+          "rate": 0.8027791493263737,
+          "wilson": [
+            0.7961476675984287,
+            0.8092465909108224
+          ]
+        }
+      }
+    },
+    "asdf_casia": {
+      "overall": {
+        "detected": 11381,
+        "total": 14177,
+        "rate": 0.8027791493263737,
+        "wilson": [
+          0.7961476675984287,
+          0.8092465909108224
+        ]
+      },
+      "by_type": {
+        "email": {
+          "detected": 5956,
+          "total": 5970,
+          "rate": 0.9976549413735344,
+          "wilson": [
+            0.9960673079250775,
+            0.9986025441223554
+          ]
+        },
+        "id_card": {
+          "detected": 3848,
+          "total": 5482,
+          "rate": 0.7019336008755929,
+          "wilson": [
+            0.6896873131239378,
+            0.7138970807414928
+          ]
+        },
+        "passport": {
+          "detected": 5031,
+          "total": 5299,
+          "rate": 0.9494244197018306,
+          "wilson": [
+            0.9431920114457013,
+            0.9550056882191214
+          ]
+        },
+        "phone": {
+          "detected": 3446,
+          "total": 4742,
+          "rate": 0.7266975959510755,
+          "wilson": [
+            0.7138336229793508,
+            0.7391945741602687
+          ]
+        }
+      },
+      "by_category": {
+        "external_openpii_english": {
+          "detected": 11381,
+          "total": 14177,
+          "rate": 0.8027791493263737,
+          "wilson": [
+            0.7961476675984287,
+            0.8092465909108224
+          ]
+        }
+      }
+    },
+    "asdf_casia_pccm": {
+      "overall": {
+        "detected": 11478,
+        "total": 14177,
+        "rate": 0.8096212174649079,
+        "wilson": [
+          0.803075091997459,
+          0.8159995958828805
+        ]
+      },
+      "by_type": {
+        "email": {
+          "detected": 5956,
+          "total": 5970,
+          "rate": 0.9976549413735344,
+          "wilson": [
+            0.9960673079250775,
+            0.9986025441223554
+          ]
+        },
+        "id_card": {
+          "detected": 3901,
+          "total": 5482,
+          "rate": 0.7116016052535571,
+          "wilson": [
+            0.6994646643828686,
+            0.7234421982042132
+          ]
+        },
+        "passport": {
+          "detected": 5042,
+          "total": 5299,
+          "rate": 0.9515002830722777,
+          "wilson": [
+            0.9453821022355727,
+            0.956964316596293
+          ]
+        },
+        "phone": {
+          "detected": 3502,
+          "total": 4742,
+          "rate": 0.738506959088992,
+          "wilson": [
+            0.7258098553769807,
+            0.7508179501717722
+          ]
+        }
+      },
+      "by_category": {
+        "external_openpii_english": {
+          "detected": 11478,
+          "total": 14177,
+          "rate": 0.8096212174649079,
+          "wilson": [
+            0.803075091997459,
+            0.8159995958828805
+          ]
+        }
+      }
+    }
+  },
+  "false_positive": {
+    "dataset": {
+      "path": "experiments\\datasets\\external\\ai4privacy_openpii\\external_ai4privacy_benign.json",
+      "samples": 3482
+    },
+    "methods": {
+      "regex_naive": {
+        "detected": 15,
+        "total": 3482,
+        "rate": 0.00430786904078116,
+        "wilson": [
+          0.0026124127900478684,
+          0.007095848248348047
+        ]
+      },
+      "regex_keyword": {
+        "detected": 18,
+        "total": 3482,
+        "rate": 0.005169442848937392,
+        "wilson": [
+          0.0032724745529035216,
+          0.008157035162714186
+        ]
+      },
+      "regex_only": {
+        "detected": 25,
+        "total": 3482,
+        "rate": 0.007179781734635267,
+        "wilson": [
+          0.0048679891914241045,
+          0.010577767437711116
+        ]
+      },
+      "asdf": {
+        "detected": 30,
+        "total": 3482,
+        "rate": 0.00861573808156232,
+        "wilson": [
+          0.006041786083739828,
+          0.012272718340765047
+        ]
+      },
+      "asdf_casia": {
+        "detected": 30,
+        "total": 3482,
+        "rate": 0.00861573808156232,
+        "wilson": [
+          0.006041786083739828,
+          0.012272718340765047
+        ]
+      },
+      "asdf_casia_pccm": {
+        "detected": 39,
+        "total": 3482,
+        "rate": 0.011200459506031017,
+        "wilson": [
+          0.008204296178193774,
+          0.015273954277976473
+        ]
+      }
+    }
+  },
+  "best_profile": "asdf_casia_pccm",
+  "paired_tests": {
+    "regex_naive -> asdf_casia_pccm": {
+      "wins": 4689,
+      "losses": 322,
+      "discordant": 5011,
+      "one_sided_exact_p": 0.0,
+      "two_sided_exact_p": 0.0,
+      "method": "exact_binomial_log_space"
+    },
+    "regex_keyword -> asdf_casia_pccm": {
+      "wins": 2382,
+      "losses": 487,
+      "discordant": 2869,
+      "one_sided_exact_p": 1.8564951696797225e-298,
+      "two_sided_exact_p": 3.712990339359445e-298,
+      "method": "exact_binomial_log_space"
+    }
+  }
+}

@@ -36,6 +36,7 @@ Context-Keeper是一个专为Cursor/VSCode设计的智能编程上下文管理�
 - **WebSocket功能**: 自动用户ID检查、连接管理、消息处理
 - **本地指令执行**: 文件写入、短期记忆存储
 - **配置管理**: 完整的配置界面和持久化
+- **统一鉴权**: 使用 `userSettings.userId` + `accessCode` 调用 `POST /api/auth/login` 换取 Bearer 令牌（仅内存缓存），WebSocket 握手、会话注册与用户上报均携带该令牌；未配置凭据时跳过服务端同步而不是制造 401 噪声
 
 **核心功能**：
 ```javascript
@@ -87,7 +88,45 @@ class ContextKeeperMCPClient {
 - **表单验证**: 必填字段、数值范围验证
 - **实时连接测试**: 自动测试服务器连接状态
 - **响应式设计**: 支持移动端适配
-- **高级功能**: 数据清除、配置导出等
+- **高级功能**: 数据清除、配置重置等
+
+**必须通过本地服务打开（file:// 无法调用接口）：**
+
+```bash
+node config-server.js
+# ✅ 访问地址: http://127.0.0.1:8765/
+```
+
+服务默认监听 `127.0.0.1:8765`，端口被占用时自动回退到随机端口并在启动日志中打印实际地址。可通过环境变量覆盖：
+
+| 变量 | 说明 | 默认值 |
+| --- | --- | --- |
+| `CK_CONFIG_PORT` | 监听端口 | `8765` |
+| `CK_CONFIG_PATH` | 配置文件路径 | `./config/default-config.json` |
+| `CK_DATA_DIR` | `cache/` 与 `logs/` 的父目录 | 与 `config-server.js` 同目录 |
+
+**接口清单（仅本机可访问）：**
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/` | 配置页面 |
+| GET | `/api/config/schema` | 配置 schema（字段类型、默认值、范围） |
+| GET | `/api/config` | 读取当前配置（缺失字段回填默认值） |
+| POST | `/api/config` | 校验并原子写入配置（临时文件 + rename） |
+| POST | `/api/config/reset` | 备份后重置为默认值 |
+| POST | `/api/test-connection` | 3 秒超时探测 `${serverURL}/health` |
+| POST | `/api/data/clear` | 仅清理 `cache/` 与 `logs/` |
+
+安全约束：请求体上限 256KB；Host 必须是回环地址；Origin 为空或回环地址；静态托管拒绝路径穿越，且 `config/`（含访问码）不可下载。
+
+#### 4.1 `config-server.js` / `config-schema.json` - 本地配置服务 ⭐⭐
+**职能**: 为配置页提供同源接口，替代 `file://` 直接打开
+- **只监听回环地址**: 默认 `127.0.0.1:8765`，端口占用时回退随机端口
+- **原子写入**: 临时文件 + `fsync` + `rename`，避免半写文件
+- **安全校验**: Host/Origin 必须为回环地址，请求体上限 256KB，静态托管拒绝路径穿越且不暴露 `config/`
+- **单一数据源**: `config-schema.json` 同时驱动页面表单与服务端校验
+
+测试：`node --test config-server.test.js`
 
 #### 5. `icon.png` - 扩展图标 ⭐
 **职能**: VSCode扩展的显示图标

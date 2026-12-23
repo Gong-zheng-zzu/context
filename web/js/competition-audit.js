@@ -5,7 +5,8 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const REQUIRED_SOURCE_NAMES = ['vector', 'knowledge', 'timeline'];
+  const LEGACY_SOURCE_NAMES = ['vector', 'knowledge', 'timeline'];
+  const CONTRACT_SOURCE_NAMES = ['vector', 'bm25', 'graph_2hop'];
   const OPTIONAL_SOURCE_NAMES = ['bm25', 'graph_2hop'];
 
   function object(value) {
@@ -32,23 +33,32 @@
     const envelope = object(response);
     const payload = object(envelope.data && typeof envelope.data === 'object' ? envelope.data : envelope);
     const metadata = object(first(payload, ['retrieval_metadata', 'retrievalMetadata'], {}));
-    const statuses = object(first(metadata, ['source_statuses', 'retrieval_source_statuses'], {}));
-    const latencies = object(first(metadata, ['source_latency_ms', 'retrieval_source_latency_ms'], {}));
-    const counts = object(first(metadata, ['source_candidate_counts', 'retrieval_source_candidate_counts'], {}));
+    const contractStatusesValue = first(metadata, ['retrieval_contract_source_statuses', 'retrieval_contract_sources'], null);
+    const hasContractStatuses = contractStatusesValue !== null && typeof contractStatusesValue === 'object' && !Array.isArray(contractStatusesValue);
+    const statuses = object(hasContractStatuses ? contractStatusesValue : first(metadata, ['source_statuses', 'retrieval_source_statuses'], {}));
+    const latencies = object(first(metadata, hasContractStatuses
+      ? ['retrieval_contract_source_latency_ms', 'source_latency_ms', 'retrieval_source_latency_ms']
+      : ['source_latency_ms', 'retrieval_source_latency_ms'], {}));
+    const counts = object(first(metadata, hasContractStatuses
+      ? ['retrieval_contract_source_candidate_counts', 'source_candidate_counts', 'retrieval_source_candidate_counts']
+      : ['source_candidate_counts', 'retrieval_source_candidate_counts'], {}));
     const activeSources = stringArray(first(metadata, ['retrieval_active_sources', 'active_sources'], []));
     const emptySources = stringArray(first(metadata, ['retrieval_empty_sources', 'empty_sources'], []));
-    const fusionMode = String(first(metadata, ['retrieval_fusion_mode', 'fusion_mode'], 'unknown'));
+    const fusionMode = String(first(metadata, hasContractStatuses
+      ? ['retrieval_contract_fusion_mode', 'retrieval_fusion_mode', 'fusion_mode']
+      : ['retrieval_fusion_mode', 'fusion_mode'], 'unknown'));
     const aliases = object(metadata.retrieval_source_aliases);
     const wallClockLatencyMs = numberOrNull(first(metadata, ['wall_clock_latency_ms', 'retrieval_wall_clock_latency_ms'], null));
     const rawContexts = first(payload, ['contexts', 'retrieved_contexts', 'retrievedContexts'], []);
     const contexts = Array.isArray(rawContexts) ? rawContexts : [];
 
-    const sources = [...REQUIRED_SOURCE_NAMES, ...OPTIONAL_SOURCE_NAMES].map(name => ({
+    const sourceNames = hasContractStatuses ? CONTRACT_SOURCE_NAMES : [...LEGACY_SOURCE_NAMES, ...OPTIONAL_SOURCE_NAMES];
+    const sources = sourceNames.map(name => ({
       name,
       status: typeof statuses[name] === 'string' && statuses[name].trim() ? statuses[name].trim() : OPTIONAL_SOURCE_NAMES.includes(name) ? (aliases[name] && aliases[name].status) || 'skipped' : 'unknown',
       latencyMs: numberOrNull(latencies[name]),
       candidateCount: numberOrNull(counts[name]),
-      active: activeSources.includes(name),
+      active: activeSources.includes(name) || statuses[name] === 'success',
       empty: emptySources.includes(name)
     }));
 
@@ -64,7 +74,8 @@
       };
     });
 
-    const hasSourceAudit = REQUIRED_SOURCE_NAMES.every(name => Object.prototype.hasOwnProperty.call(statuses, name));
+    const hasSourceAudit = sourceNames.slice(0, 3).every(name => Object.prototype.hasOwnProperty.call(statuses, name));
+    const hasTimingAudit = sourceNames.slice(0, 3).every(name => Object.prototype.hasOwnProperty.call(latencies, name)) && wallClockLatencyMs !== null;
     const hasFusionAudit = fusionMode !== 'unknown';
     return {
       fusionMode,
@@ -73,7 +84,7 @@
       emptySources,
       sources,
       results,
-      auditComplete: hasSourceAudit && hasFusionAudit,
+      auditComplete: hasSourceAudit && hasTimingAudit && hasFusionAudit,
       evidencePresent: results.length > 0
     };
   }
@@ -150,5 +161,5 @@
     else installEvidenceLevelCard();
   }
 
-  return { normalizeRRFResponse, SOURCE_NAMES: [...REQUIRED_SOURCE_NAMES, ...OPTIONAL_SOURCE_NAMES], installEvidenceLevelCard };
+  return { normalizeRRFResponse, SOURCE_NAMES: [...LEGACY_SOURCE_NAMES, ...OPTIONAL_SOURCE_NAMES], installEvidenceLevelCard };
 }));

@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-11-05T00:32:40",
+  "endpoint": "/api/v1/memory/retrieve",
+  "http_status": 200,
+  "has_per_source_ranks": true,
+  "rank_fields_found": [
+    "source_rankings"
+  ],
+  "source_statuses": {
+    "bm25": "success",
+    "graph_2hop": "success",
+    "vector": "success"
+  },
+  "source_candidate_counts": {
+    "bm25": 1,
+    "graph_2hop": 1,
+    "vector": 1
+  },
+  "fusion_mode": "rrf_3_sources",
+  "available_evidence": {
+    "three_way_vs_bm25": {
+      "system_hit5": 0.6202020202020202,
+      "bm25_hit5": 0.509090909090909,
+      "delta_pp": 11.11111111111111,
+      "mcnemar_p": 2.492833870927045e-08,
+      "queries": 495,
+      "note": "融合 vs 词法基线的配对比较，已具备"
+    }
+  },
+  "blocked_reason": "",
+  "required_change": "",
+  "status": "ok"
+}

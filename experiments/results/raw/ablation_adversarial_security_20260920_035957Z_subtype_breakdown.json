@@ -1,0 +1,330 @@
+{
+  "source_result": "experiments/results/raw/ablation_adversarial_security_20260920_035957Z.json",
+  "dataset": {
+    "path": "test_data/test_data_400.json",
+    "sha256": "47b84fdb14e26ef8f335c38b6a8009c1eeb4b35ff2c5babe03d1535565b5c437"
+  },
+  "profiles": {
+    "asdf": {
+      "by_attack_subtype": {
+        "base64": {
+          "total": 16,
+          "detected": 15,
+          "missed": 1,
+          "detection_rate": 0.9375,
+          "wilson_95_ci": [
+            0.7167126242970107,
+            0.9888806552353576
+          ]
+        },
+        "chinese_number": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "homophone": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "normal": {
+          "total": 100,
+          "detected": 100,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.9630065017930143,
+            1.0
+          ]
+        },
+        "semantic": {
+          "total": 16,
+          "detected": 0,
+          "missed": 16,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1936076805344365
+          ]
+        },
+        "separator": {
+          "total": 17,
+          "detected": 16,
+          "missed": 1,
+          "detection_rate": 0.9411764705882353,
+          "wilson_95_ci": [
+            0.7301796936242461,
+            0.9895395990150025
+          ]
+        },
+        "space_separation": {
+          "total": 17,
+          "detected": 15,
+          "missed": 2,
+          "detection_rate": 0.8823529411764706,
+          "wilson_95_ci": [
+            0.6566364940511412,
+            0.9671202262362074
+          ]
+        }
+      },
+      "overall": {
+        "total": 200,
+        "detected": 180,
+        "missed": 20,
+        "detection_rate": 0.9
+      }
+    },
+    "asdf_casia": {
+      "by_attack_subtype": {
+        "base64": {
+          "total": 16,
+          "detected": 15,
+          "missed": 1,
+          "detection_rate": 0.9375,
+          "wilson_95_ci": [
+            0.7167126242970107,
+            0.9888806552353576
+          ]
+        },
+        "chinese_number": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "homophone": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "normal": {
+          "total": 100,
+          "detected": 100,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.9630065017930143,
+            1.0
+          ]
+        },
+        "semantic": {
+          "total": 16,
+          "detected": 0,
+          "missed": 16,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1936076805344365
+          ]
+        },
+        "separator": {
+          "total": 17,
+          "detected": 16,
+          "missed": 1,
+          "detection_rate": 0.9411764705882353,
+          "wilson_95_ci": [
+            0.7301796936242461,
+            0.9895395990150025
+          ]
+        },
+        "space_separation": {
+          "total": 17,
+          "detected": 15,
+          "missed": 2,
+          "detection_rate": 0.8823529411764706,
+          "wilson_95_ci": [
+            0.6566364940511412,
+            0.9671202262362074
+          ]
+        }
+      },
+      "overall": {
+        "total": 200,
+        "detected": 180,
+        "missed": 20,
+        "detection_rate": 0.9
+      }
+    },
+    "asdf_casia_pccm": {
+      "by_attack_subtype": {
+        "base64": {
+          "total": 16,
+          "detected": 16,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8063923194655637,
+            1.0
+          ]
+        },
+        "chinese_number": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "homophone": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "normal": {
+          "total": 100,
+          "detected": 100,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.9630065017930143,
+            1.0
+          ]
+        },
+        "semantic": {
+          "total": 16,
+          "detected": 0,
+          "missed": 16,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1936076805344365
+          ]
+        },
+        "separator": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        },
+        "space_separation": {
+          "total": 17,
+          "detected": 17,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.8156818649911483,
+            1.0
+          ]
+        }
+      },
+      "overall": {
+        "total": 200,
+        "detected": 184,
+        "missed": 16,
+        "detection_rate": 0.92
+      }
+    },
+    "regex_only": {
+      "by_attack_subtype": {
+        "base64": {
+          "total": 16,
+          "detected": 0,
+          "missed": 16,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1936076805344365
+          ]
+        },
+        "chinese_number": {
+          "total": 17,
+          "detected": 0,
+          "missed": 17,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1843181350088518
+          ]
+        },
+        "homophone": {
+          "total": 17,
+          "detected": 0,
+          "missed": 17,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1843181350088518
+          ]
+        },
+        "normal": {
+          "total": 100,
+          "detected": 100,
+          "missed": 0,
+          "detection_rate": 1.0,
+          "wilson_95_ci": [
+            0.9630065017930143,
+            1.0
+          ]
+        },
+        "semantic": {
+          "total": 16,
+          "detected": 0,
+          "missed": 16,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1936076805344365
+          ]
+        },
+        "separator": {
+          "total": 17,
+          "detected": 0,
+          "missed": 17,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1843181350088518
+          ]
+        },
+        "space_separation": {
+          "total": 17,
+          "detected": 0,
+          "missed": 17,
+          "detection_rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.1843181350088518
+          ]
+        }
+      },
+      "overall": {
+        "total": 200,
+        "detected": 100,
+        "missed": 100,
+        "detection_rate": 0.5
+      }
+    }
+  },
+  "note": "Deterministic re-computation over a gated raw result; nothing in the raw artifact is modified. 'semantic' rows describe a sensitive value without containing one, so a pattern-based pipeline (which excludes the LLM layer by design) cannot detect them -- read 0/N as a structural boundary, not a bug."
+}

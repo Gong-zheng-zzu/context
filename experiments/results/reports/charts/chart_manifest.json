@@ -1,6 +1,6 @@
 {
   "schema": "evidence-chart-manifest-v1",
-  "generated_at_utc": "2026-10-25T06:09:41.311773+00:00",
+  "generated_at_utc": "2026-10-25T11:51:21.182704+00:00",
   "chart_directory": "experiments/results/reports/charts",
   "artifacts": [
     {
@@ -27,14 +27,14 @@
     {
       "file": "experiments/results/reports/charts/causal_quality_comparison.png",
       "title": "O-M-P-R 因果抽取",
-      "source": "experiments\\results\\raw\\causal_20260717_104645Z.json",
+      "source": "experiments\\results\\raw\\causal_20261025_112337Z.json",
       "evidence_level": "历史问题基线",
-      "note": "历史运行基线 · causal_20260717_104645Z.json · 平均延迟 7826 ms；扩展冻结集仍需重新评测"
+      "note": "历史运行基线 · causal_20261025_112337Z.json · 平均延迟 138 ms；扩展冻结集仍需重新评测"
     },
     {
       "file": "experiments/results/reports/charts/cross_store_deletion_verification.png",
       "title": "跨存储删除验证",
-      "source": "experiments\\results\\raw\\unlearning_20260717_121746Z.json",
+      "source": "experiments\\results\\raw\\unlearning_20261025_113224Z.json",
       "evidence_level": "受控初步结果",
       "note": "跨存储删除验证 · 3 次历史试验 · 不代表参数级模型遗忘"
     },

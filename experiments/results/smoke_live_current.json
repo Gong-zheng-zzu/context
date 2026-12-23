@@ -1,0 +1,9 @@
+{
+  "mode": "live",
+  "base_url": "http://localhost:8088",
+  "passed": false,
+  "failure": "authentication",
+  "error_type": "auth_not_configured",
+  "message": "Set EVAL_AUTH_TOKEN or EVAL_USER_ID and EVAL_PASSWORD for protected API tests.",
+  "checks": []
+}

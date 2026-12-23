@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 POSITIONING = ROOT / "docs" / "competition" / "比赛定位与可信边界.md"
 RUNBOOK = ROOT / "experiments" / "COMPETITION_DEMO_RUNBOOK.md"
 INTERACTIVE = ROOT / "experiments" / "scripts" / "interactive_demo.sh"
-DEMO_GUIDE = ROOT / "docs" / "DEMO_GUIDE.md"
+DEMO_GUIDE = ROOT / "docs" / "demo" / "DEMO_GUIDE.md"
 MEMORY_GRAPH = ROOT / "web" / "三维协同记忆图.html"
 LEGACY_COMPETITION_COPY = (
     ROOT / "docs" / "competition" / "核心创新点总结.md",
@@ -29,16 +29,10 @@ class CompetitionPositioningTests(unittest.TestCase):
         cls.memory_graph = MEMORY_GRAPH.read_text(encoding="utf-8")
 
     def test_governance_first_title_and_boundaries_are_present(self):
-        # The positioning document was deliberately retitled on 2026-09-17 from
-        # "护理数据智能治理与可信辅助决策平台" to "AI Agent 记忆安全治理底座"
-        # (elderly care is now framed as the first demonstration scenario rather
-        # than the whole product). This assertion tracks the current title; the
-        # three assertions below are the governance boundaries that must survive
-        # any future rewording.
-        self.assertIn("AI Agent 记忆安全治理底座", self.positioning)
-        self.assertIn("不替代护工、医生", self.positioning)
-        self.assertIn("离线夹具模式", self.positioning)
-        self.assertIn("不宣称已经实现梯度投影式模型遗忘", self.positioning)
+        self.assertIn("AI Agent 记忆安全治理平台", self.positioning)
+        self.assertIn("护理代码、页面及样本仅作为 legacy", self.positioning)
+        self.assertIn("离线夹具只展示", self.positioning)
+        self.assertIn("模型遗忘接口应明确返回 `model_unlearning_not_run`", self.positioning)
 
     def test_runbook_links_positioning_and_qualifies_deletion(self):
         self.assertIn("比赛定位与可信边界", self.runbook)

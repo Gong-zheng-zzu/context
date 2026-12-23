@@ -1,0 +1,203 @@
+{
+  "plan_type": "realistic_large_scale_experiments",
+  "datasets": {
+    "PII检测 (AI4Privacy)": {
+      "path": "experiments/datasets/external/ai4privacy_openpii/external_ai4privacy_positive.json",
+      "size_mb": 11.0
+    },
+    "PII检测 (PII Bench ZH)": {
+      "path": "experiments/datasets/external/pii_bench_zh/external_pii_positive.json",
+      "size_mb": 2.6
+    },
+    "安全攻击样本": {
+      "path": "experiments/datasets/attack_samples/all_attack_samples.json",
+      "size_mb": 0.17
+    },
+    "因果推理 (已标注)": {
+      "path": "experiments/datasets/causal_reasoning/annotated_nursing_records.json",
+      "size_mb": 0.01
+    },
+    "因果推理 (冻结测试集)": {
+      "path": "experiments/datasets/causal/frozen_test_100.jsonl",
+      "size_mb": 0.01
+    },
+    "因果推理 (扩展测试集)": {
+      "path": "experiments/datasets/generated/causal_ompr_expanded_v1/test.jsonl",
+      "size_mb": 0.23
+    }
+  },
+  "comparison_experiments": [
+    {
+      "name": "实验1: 三维记忆检索对比",
+      "dataset": "paired_retrieval_300q.json (已有真实结果)",
+      "methods": {
+        "baseline_vector_only": {
+          "name": "仅向量检索",
+          "description": "Qdrant余弦相似度检索",
+          "status": "已完成",
+          "result_file": "experiments/results/raw/paired_retrieval_300q.json",
+          "key_metric": "MRR (vector) = 约0.22"
+        },
+        "ours_rrf_fusion": {
+          "name": "RRF三路融合",
+          "description": "向量+图谱+BM25 RRF融合",
+          "status": "已完成",
+          "result_file": "experiments/results/raw/paired_retrieval_300q.json",
+          "key_metric": "MRR (rrf) = 约0.57"
+        }
+      },
+      "conclusion": "RRF融合比单纯向量检索MRR提升约 +158% (+0.35绝对值)"
+    },
+    {
+      "name": "实验2: 安全检测对比 (计划扩大规模)",
+      "dataset": "AI4Privacy 14,177条 → 抽样2,000条",
+      "methods": {
+        "baseline_regex_only": {
+          "name": "仅正则表达式",
+          "description": "传统正则匹配11类PII",
+          "status": "需运行",
+          "script": "experiments/scripts/run_baseline_regex.py"
+        },
+        "ours_asdf": {
+          "name": "ASDF 5检测器",
+          "description": "空格分隔+同音字+Base64+特殊字符+中文数字",
+          "status": "需运行",
+          "script": "experiments/scripts/run_asdf_detection.py"
+        },
+        "ours_full_chain": {
+          "name": "ASDF+CASIA+PCCM完整链",
+          "description": "检测+语义分级+置信度融合",
+          "status": "已有部分结果 (5样本)",
+          "result_file": "experiments/results/raw/ablation_adversarial_security_20260922_120801Z.json",
+          "key_metric": "检测率 80% (小样本)"
+        }
+      },
+      "plan": "扩大到2,000样本，对比三种方法的检测率、误报率、延迟"
+    },
+    {
+      "name": "实验3: 因果推理对比",
+      "dataset": "causal_ompr_expanded_v1/test.jsonl (约1800条)",
+      "methods": {
+        "baseline_rule_only": {
+          "name": "仅规则引擎",
+          "description": "基于医疗领域规则库 (约50条规则)",
+          "status": "需运行",
+          "script": "experiments/scripts/run_rule_only_causal.py"
+        },
+        "baseline_llm_direct": {
+          "name": "仅LLM直接抽取",
+          "description": "直接让LLM输出O-M-P-R四元组",
+          "status": "需运行",
+          "script": "experiments/scripts/run_llm_direct_causal.py"
+        },
+        "ours_pccm_fusion": {
+          "name": "PCCM-C融合",
+          "description": "规则候选生成 + PMI统计 + LLM裁决 + 置信度融合",
+          "status": "已有部分结果",
+          "result_file": "experiments/results/raw/causal_20260726_081306Z.json",
+          "key_metric": "API成功率 100%，需补充F1评估"
+        }
+      },
+      "plan": "在1800条测试集上对比三种方法的Tuple F1、字段准确率、延迟"
+    }
+  ],
+  "scale_up_plans": [
+    {
+      "task": "任务1: 安全检测大规模测试",
+      "action": "从AI4Privacy 14,177条中分层抽样2,000条",
+      "method": "确保覆盖所有11类PII (姓名/邮箱/电话/地址/身份证等)",
+      "baseline": "运行仅正则方法 (baseline_regex.py)",
+      "ours": "运行ASDF+CASIA+PCCM完整链",
+      "metrics": "检测率、误报率、F1、延迟 (ms)",
+      "deliverable": "security_2k_comparison.json",
+      "estimate": "约2-3小时 (含API调用)"
+    },
+    {
+      "task": "任务2: 因果推理完整评估",
+      "action": "使用causal_ompr_expanded_v1/test.jsonl (1800条)",
+      "method": "三种方法在相同测试集上运行",
+      "baseline": "规则引擎 + LLM直接抽取",
+      "ours": "PCCM-C融合 (规则+PMI+LLM)",
+      "metrics": "Tuple F1 (严格/放宽)、字段准确率、延迟",
+      "deliverable": "causal_1800_comparison.json",
+      "estimate": "约4-6小时 (含LLM调用)"
+    },
+    {
+      "task": "任务3: 检索性能验证",
+      "action": "使用paired_retrieval_300q.json已有结果",
+      "method": "提取vector和rrf的对比数据",
+      "baseline": "已完成 (MRR=0.22)",
+      "ours": "已完成 (MRR=0.57)",
+      "metrics": "MRR、P@5、Recall@5、延迟",
+      "deliverable": "retrieval_comparison_report.json",
+      "estimate": "1小时 (数据分析)"
+    },
+    {
+      "task": "任务4: 物理遗忘规模化测试",
+      "action": "生成100个多模态记录，测试跨存储删除",
+      "method": "text/audio/image/multimodal 各25个",
+      "baseline": "单引擎删除 (仅Qdrant)",
+      "ours": "跨存储删除验证 (Qdrant+Neo4j+BM25)",
+      "metrics": "删除成功率、验证通过率、延迟",
+      "deliverable": "unlearning_100_cases.json",
+      "estimate": "约2小时"
+    }
+  ],
+  "execution_scripts": [
+    {
+      "file": "run_security_large_scale.py",
+      "purpose": "安全检测大规模实验 (2000样本)",
+      "inputs": [
+        "AI4Privacy 14,177条"
+      ],
+      "outputs": [
+        "security_2k_comparison.json"
+      ],
+      "key_logic": "分层抽样 → baseline_regex → asdf → asdf+casia+pccm → 对比"
+    },
+    {
+      "file": "run_causal_full_evaluation.py",
+      "purpose": "因果推理完整评估 (1800样本)",
+      "inputs": [
+        "causal_ompr_expanded_v1/test.jsonl"
+      ],
+      "outputs": [
+        "causal_1800_comparison.json"
+      ],
+      "key_logic": "规则引擎 → LLM直接 → PCCM-C → 计算F1/准确率"
+    },
+    {
+      "file": "extract_retrieval_comparison.py",
+      "purpose": "提取检索对比结果",
+      "inputs": [
+        "paired_retrieval_300q.json"
+      ],
+      "outputs": [
+        "retrieval_comparison_report.json"
+      ],
+      "key_logic": "解析已有结果 → 计算提升百分比 → 生成报告"
+    },
+    {
+      "file": "run_unlearning_scale_test.py",
+      "purpose": "物理遗忘规模化测试 (100案例)",
+      "inputs": [
+        "自动生成多模态记录"
+      ],
+      "outputs": [
+        "unlearning_100_cases.json"
+      ],
+      "key_logic": "生成记录 → 跨存储写入 → 删除 → 验证 → 统计"
+    },
+    {
+      "file": "generate_final_comparison_viz.py",
+      "purpose": "生成最终对比可视化",
+      "inputs": [
+        "所有comparison.json"
+      ],
+      "outputs": [
+        "final_comparison_report.html"
+      ],
+      "key_logic": "汇总所有对比结果 → 生成对比表格和图表"
+    }
+  ]
+}

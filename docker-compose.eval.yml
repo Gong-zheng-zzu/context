@@ -1,0 +1,14 @@
+# 评测专用覆盖文件：仅用于离线批量测（InjecAgent 2,108 条、投毒 900 条）。
+#
+# 为什么需要：生产默认限流是 60 次/分钟、突发 100，批量评测每秒发 20+ 请求会被 429 截断，
+# 导致“没被拦”与“没跑到”混在一起，指标失真。这里只放宽限流，不改任何检测逻辑。
+#
+# 用法：
+#   docker compose -f docker-compose.yml -f docker-compose.eval.yml up -d context-keeper
+#   ... 跑评测 ...
+#   docker compose up -d context-keeper     # 恢复生产限流
+services:
+  context-keeper:
+    environment:
+      RATE_LIMIT_PER_MIN: "100000"
+      RATE_LIMIT_BURST: "100000"

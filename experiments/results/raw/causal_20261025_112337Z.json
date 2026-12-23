@@ -1,0 +1,6386 @@
+{
+  "schema_version": 3,
+  "execution_mode": "live_api",
+  "timestamp_utc": "2026-10-25T11:23:37.001728+00:00",
+  "base_url": "http://127.0.0.1:8088",
+  "run_label": "unified_mother_test_live_20261025",
+  "case_file": "experiments\\results\\_tmp\\unified_causal_cases.json",
+  "case_file_sha256": "5748c1acfd8089d8565707e6c319d1a8e3c4446893c0b575e301fe14aa1feda9",
+  "requested_min_confidence": 0.01,
+  "api_contract": {
+    "login_endpoint": "/api/auth/login",
+    "extraction_endpoint": "/api/v1/causal/extract",
+    "authentication": "Bearer JWT"
+  },
+  "preflight": {
+    "health": "服务正常",
+    "authentication": {
+      "http_status": 200,
+      "error_type": null
+    }
+  },
+  "scoring": {
+    "dataset": "100 annotated O-M-P-R causal test cases",
+    "matching": "NFKC/case normalization plus whole-label containment; no semantic similarity model",
+    "strict_tuple_metrics": "Precision/Recall/F1 use case-scoped, exact normalized O-M-P-R tuples across every returned relation; API/contract failures are excluded.",
+    "business_metric_denominator": "only HTTP-successful, contract-valid responses",
+    "empty_relations": "valid business response scored as an extraction miss",
+    "latency_percentiles": "nearest-rank p50/p95 over HTTP-successful, contract-valid responses",
+    "field_f1": "per-field F1 penalizes extra returned relations as false positives"
+  },
+  "detailed_results": [
+    {
+      "case_id": "evt_001601",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 2533.67,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "15025a16f271521d6225157041a47b9d796d57c1969f3e3644a4052575c196f9",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_timeout",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 2503,
+          "persistence": 0,
+          "security": 0,
+          "total": 2504
+        }
+      },
+      "timestamp": "2026-10-25T19:23:25.731493"
+    },
+    {
+      "case_id": "evt_001602",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 2509.391,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "8674a31e8a27723baa64cc678381ac05442c7ec237e08db09aee5806524a513e",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_timeout",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 2501,
+          "persistence": 0,
+          "security": 0,
+          "total": 2501
+        }
+      },
+      "timestamp": "2026-10-25T19:23:28.240884"
+    },
+    {
+      "case_id": "evt_001603",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 2508.096,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d71ad9386d3b415aa27e2b01b77558d4542b7b4ce949a4569c58fe2a3c9e4299",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_timeout",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 2501,
+          "persistence": 0,
+          "security": 0,
+          "total": 2501
+        }
+      },
+      "timestamp": "2026-10-25T19:23:30.748980"
+    },
+    {
+      "case_id": "evt_001604",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 2520.556,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "81e5866e3deba86834519e741f1d8249d0d16e41e10e651a63e27cfc9c72e1d8",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_timeout",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 2501,
+          "persistence": 0,
+          "security": 0,
+          "total": 2502
+        }
+      },
+      "timestamp": "2026-10-25T19:23:33.270106"
+    },
+    {
+      "case_id": "evt_001605",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 2526.3140000000003,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "ef32418974e5795480ca86ee99c0d4882d34f6409788cb7fc6f981e24e8006d4",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_timeout",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 2501,
+          "persistence": 0,
+          "security": 0,
+          "total": 2502
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.796420"
+    },
+    {
+      "case_id": "evt_001606",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.984,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "da1889f5e3179ea9cfcbe70533f833049ee9fb2a3ddf2ea953138fd3ea6b7504",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.803921"
+    },
+    {
+      "case_id": "evt_001607",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 18.857,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "269ca7dcedd48ea43a0fbefe37824fb3c9563a151507be0da93709d998807be2",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.822778"
+    },
+    {
+      "case_id": "evt_001608",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.938,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3208884ff20d48a6cf99e69ea1fd85bf6e11b6d6f155f5d78d5f2cae6b69100b",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 1,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.830325"
+    },
+    {
+      "case_id": "evt_001701",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 21.256,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "794c140b733651a7f254cc891598bbcb049a788b24187416be75b9a0a30d3b11",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.852279"
+    },
+    {
+      "case_id": "evt_001702",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.675999999999999,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "20d977dd9d8fb639f9f38b87f006216d696b91862f721c4d53fe0c9223ae80a8",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.858523"
+    },
+    {
+      "case_id": "evt_001703",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.07,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "2bfbb395b1e0f74ef6feaf5f821a1bc63838d62f4f3e8b82ecc78b7f71ab2db0",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.864137"
+    },
+    {
+      "case_id": "evt_001704",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 31.982999999999997,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "5bc3be32ebd4a9269f3a580e91a76fc2fb08aaa040363e3a0cbdb7c136579186",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.896120"
+    },
+    {
+      "case_id": "evt_001705",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 7.512,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "dd6e97f6ab5744a460049b9189bd05e483cc5e9f4e0eab6483c413dbc0619a1e",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.904759"
+    },
+    {
+      "case_id": "evt_001706",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 19.208,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "fb502b150e94b7c80028e81970fe0379106449ba4298a56714308f2d3cafe594",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.924470"
+    },
+    {
+      "case_id": "evt_001707",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.425,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "1b9c4e3fc09c9e36ce03ddd100aeaca597e2620b1c7a5aa3a70b2b0a72783d55",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 1,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.931319"
+    },
+    {
+      "case_id": "evt_001708",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 30.346999999999998,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "5a791f84c3c4af457a4d23b70c411feac1fb0bb3ec6a80dee5fc9f940a3b3b8a",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.962216"
+    },
+    {
+      "case_id": "evt_001801",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 7.738,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3af35dd363f3b1966521814d5c1b607db5f8e87cc1ffd14ae6129eef697a1808",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.970431"
+    },
+    {
+      "case_id": "evt_001802",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.75,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "6c60f8ff06b51d046d6de5abbad788670f25fb2b9134ae6f3b592bd9aea68056",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:35.977721"
+    },
+    {
+      "case_id": "evt_001803",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 35.846999999999994,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "a7237d1967ab71a3a0fe1882ce36790b9e18eda7b413c60702f546c0327975f2",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.014120"
+    },
+    {
+      "case_id": "evt_001804",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 20.492,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "ed8d9ebf51e8f2d8f2128aba93289cff66f9ff7a65be1077477812be5ef33008",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.035444"
+    },
+    {
+      "case_id": "evt_001805",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.854,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "accb1b8237adfc903ec8024485192f2fd9ba08d7a284a330f21b4e110487b0c1",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.041864"
+    },
+    {
+      "case_id": "evt_001806",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 23.444,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "7e9c140845ae4750773a300ec3d1344e0cbb2a8e52af5ca9138b2dfbc021a9de",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.065308"
+    },
+    {
+      "case_id": "evt_001807",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.369,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "4fbae3c10b7a092f89d164c6a2d5227bca8295b4dc1274c2783659fd41c5b2ae",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.071677"
+    },
+    {
+      "case_id": "evt_001808",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.041,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "1b3a82254f1ef9cbd15ea38f3ecf128cc3fb32ceb2893c474fe3c8526a51149c",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.077718"
+    },
+    {
+      "case_id": "evt_001901",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 34.138000000000005,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "4149952a85a2688dab875487f778bff02aa16d1c2883075d8f891ddb05529f95",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.111856"
+    },
+    {
+      "case_id": "evt_001902",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 25.756999999999998,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "5f9ba981c35df9b45c261d29d5241a43d3a82d9b14175dfecabe8af27ac7de9c",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 1,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.138154"
+    },
+    {
+      "case_id": "evt_001903",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.813,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "821126d4366c764a539f833df6ea1813db4e0d2c1bcd7b0163da04ad6b543e4d",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.145495"
+    },
+    {
+      "case_id": "evt_001904",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.46,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "b97fa22be03c2b5421568af0cb8c4922727d5bf56c0cbc23e88ec22393d6f83a",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.151486"
+    },
+    {
+      "case_id": "evt_001905",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.881,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3fbf183e388df3fdf6302c1af509717c1b835072586599f1fc4dae7c75d3d59f",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.157926"
+    },
+    {
+      "case_id": "evt_001906",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.025,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "abbd242097425aa51bba480569269e3fa6e8ff03dbe9e59e902667f059a8837c",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.163496"
+    },
+    {
+      "case_id": "evt_001907",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.201,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "da7c978e1f558986583238ecaa6a79ec01e69e9ea1f42c2f1244f4aaf1454203",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.169299"
+    },
+    {
+      "case_id": "evt_001908",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.263,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "02364f033b2e5b21930616b2ef6513e58478ed8a6a25913961c6dfac31f8d60d",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.174562"
+    },
+    {
+      "case_id": "evt_001609",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.211,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "f77b9fb1aba34b73aa3c613d33a336fcffbf101c77e53418f8fefa01c31141cf",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.179773"
+    },
+    {
+      "case_id": "evt_001610",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.472,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "cca82934be31c29fca9d1a3e12a850e17c8250f5af1ea68cceea36bb4db992cb",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.185819"
+    },
+    {
+      "case_id": "evt_001611",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.7219999999999995,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "a63b5da198d9b3c6b51cc394a88e966b5aff4277a40cacae8ec02d81b77ed094",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.192541"
+    },
+    {
+      "case_id": "evt_001612",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 9.225000000000001,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "7abe484da039c20f7e68dcbd545fe1a08ed61fb01935386db45f55a3d26abfe8",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.201766"
+    },
+    {
+      "case_id": "evt_001613",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 7.127,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d3f801af566e6baef68466a7058d77b80aeb00056b20713b792893b246c63afa",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.209546"
+    },
+    {
+      "case_id": "evt_001614",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 24.985,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "f6b943beb6ca04107b76130e2110dc91bf54aec024cf4f5422936b37ee8503a2",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.234531"
+    },
+    {
+      "case_id": "evt_001615",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 19.427,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "ef4aef90920109aa5579d130abbcc1bcab2498e49053978afe55ab5f18ed6554",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.253958"
+    },
+    {
+      "case_id": "evt_001616",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 12.338,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "63e2994bdbb648603780eaf1b4199f7807018fcfb3c78982a8e0b92aa5a3e29b",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.266296"
+    },
+    {
+      "case_id": "evt_001617",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 23.699,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3a6e77733be9311760b84b714c00d1fc9f4e4fa92daf35edc801f4855a501c57",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.290603"
+    },
+    {
+      "case_id": "evt_001618",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 31.047,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "53bdaf3fad1418ba0c1557f4602bf1d89febac7f44d9066721f5ff57a5c69340",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.321650"
+    },
+    {
+      "case_id": "evt_001619",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.595,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "39a981c21019da143e30150fcfe77c8f7542a4c0a2c351fdb383d8aee215a965",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 1,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.328245"
+    },
+    {
+      "case_id": "evt_001620",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.514,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "519dba4dcf7afeda27c1393d79a1c4e5b8f2eec2839b916a44e592c1f67e2fa7",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.334759"
+    },
+    {
+      "case_id": "evt_001621",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 22.127000000000002,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "68eeaceae90069dc50514d531fa3ca8c761a886b60a528de99746832b5708678",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.356886"
+    },
+    {
+      "case_id": "evt_001622",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 29.065,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d1de1059895193ea6feccb32bfba660333f8055fe5575a1eafed8a830e0496a6",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.386693"
+    },
+    {
+      "case_id": "evt_001623",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 18.28,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "5a1276b4bb11360d6631a3280f01cf4869b4440b6f8c22f0cd1059912981321f",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.405518"
+    },
+    {
+      "case_id": "evt_001624",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.0809999999999995,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d8debbc94565404a7860d872a73d6b290ab9e3fcfb77daf4a5e4fb2b88fe1a4e",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.410599"
+    },
+    {
+      "case_id": "evt_001625",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.489,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "fc211e43ac5a8b006c05dd2a6437ae7091d8aa5d51ac0350c9ec41c57ffefe6f",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.416088"
+    },
+    {
+      "case_id": "evt_001626",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 18.03,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "1006939be5047ed90be05be3aee7c04e6bdf724e6612e8ee74e1b547e1f46c6a",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.435314"
+    },
+    {
+      "case_id": "evt_001627",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 21.28,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "cbba8759047de64c7cb5af0ed909d7d619487de84331c9d51151cafa13cdc7d4",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.456594"
+    },
+    {
+      "case_id": "evt_001628",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.426,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "0d3649d93c1c628019b1d40a73116491dfa06e3e3f230a211d36791ed5327263",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.461020"
+    },
+    {
+      "case_id": "evt_001629",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 17.173000000000002,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "9f4ad5ef04d0fe2916f55ef6ea150752ae00de6d026c1f0757dcb4a9f07bd9e1",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.478710"
+    },
+    {
+      "case_id": "evt_001630",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 20.665,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "bb08b3c493205d5e36bafc3d3f082953daaad20b3cff250e2c4984ded48e47e4",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.499375"
+    },
+    {
+      "case_id": "evt_001631",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.684,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "66221bc20a14ce7b62525ec826f4211bc25aadf890038707c5b15ec75ab15b80",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.505059"
+    },
+    {
+      "case_id": "evt_001632",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 7.680000000000001,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "057e17f6fc1c4e275a91ee26f3cdff505d4a0c0fbbda8e74c5515671c6429636",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.513261"
+    },
+    {
+      "case_id": "evt_001633",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.954,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d0da7725caa9c404777438f263326a9a15bbef39f70494fef37089978f81edf2",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.519215"
+    },
+    {
+      "case_id": "evt_001634",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.119000000000001,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3f413372973384c663def62a67e456289230eb28154876066e153606862595ef",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.525334"
+    },
+    {
+      "case_id": "evt_001635",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.172000000000001,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3f9d62af607462932462f70d652c89551ee2653ecb882b87ae65e2bfefa5dba5",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.530506"
+    },
+    {
+      "case_id": "evt_001636",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 24.601000000000003,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "0c6889973e1fae96173dc3bdc33be8e3721713d3c2c8b0a88364a0785ddbc5ca",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.555107"
+    },
+    {
+      "case_id": "evt_001637",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.413,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "445d16310df5aa73d1ded4de62d45dd4c3500f1bc53fd2d36697d1d9d7826d34",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.561042"
+    },
+    {
+      "case_id": "evt_001638",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 18.916999999999998,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "955e7e547ddbcd5767a7d2d48a164c858a6ba0a8efcbe41a2ec44c52dbadc65d",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.579959"
+    },
+    {
+      "case_id": "evt_001639",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 29.935,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "20f2afb4525dfb085155274c65390244793986c6c110576c8e8e8f08338ccb60",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.609894"
+    },
+    {
+      "case_id": "evt_001640",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 26.286,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "30f8409770f2f57a3493c49c86277f74ff0e456cf9b6f133cccdc654e4918ab8",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 1,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.636704"
+    },
+    {
+      "case_id": "evt_001641",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 19.851,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "92312943558e27042b90602f89f0ef2ec927308d8f6ae115937aaefe6b3da9a9",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.656555"
+    },
+    {
+      "case_id": "evt_001642",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 15.427,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "a6f2e9515a4ce97c5abc4e45cfee75f063d4d1936e2bdb52b7989a6b6848b617",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.671982"
+    },
+    {
+      "case_id": "evt_001643",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.5040000000000004,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "ef7da397292998b98e226d0487d8d86960b6ea7b83dac1b996a94bdb1465de4a",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.678092"
+    },
+    {
+      "case_id": "evt_001644",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.42,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "832d9a0349f66ad9966391666c0c5a3a9aabbe656543d14d6bdcfb2d62717bf7",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.682512"
+    },
+    {
+      "case_id": "evt_001645",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 7.744,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "7a1f3be7523485405dfb266cdee8e98b59654816e454b383be19a2c6ed4f95b9",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 1,
+          "total": 1
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.690256"
+    },
+    {
+      "case_id": "evt_001646",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.869,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "4a5a980717ff5339c91c5bc13275620b0cb26e5d9d889efc182b097a4bc3fb42",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.695745"
+    },
+    {
+      "case_id": "evt_001647",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.942,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "774bd334c6b52f6734fb2b3a678f60ec5bd4893246cba4c5cab0e4547a37f2dc",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.701297"
+    },
+    {
+      "case_id": "evt_001648",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 20.404,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "872a3555d05c857eebc6ea206113627cbcd9232c239295149af28f4f45f864bf",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.721701"
+    },
+    {
+      "case_id": "evt_001649",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 31.042,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "8e56278b3d5fec5080f333253f25ede51d1e8275796f3b0dbe659a3f24deeb91",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.753266"
+    },
+    {
+      "case_id": "evt_001650",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 25.372,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "f9c5933c66cd21c084fe751f5c02c6b4b9b55a6714892b79487dfcc0f204fa2e",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.778638"
+    },
+    {
+      "case_id": "evt_001651",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.409,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "14c04f0bbb2813e6bb38ba208239368bfb59019233ec75525da72a4f1dec5e38",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.784560"
+    },
+    {
+      "case_id": "evt_001652",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 3.14,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "944fb8478edd2940c1cfbf599c190ab9dd06f758a610e3ffc40bd4bf16096576",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.788214"
+    },
+    {
+      "case_id": "evt_001653",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.284,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "79bbc65e60f8897697e52c5d5168ac18a9594fe0e270db9b396fee1aefe3a57a",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.793498"
+    },
+    {
+      "case_id": "evt_001654",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.765000000000001,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "a35ca30e794ebdb6f18b9dec61c8e2989cf21fd89cb4b9fe87e57da7c29a6f7b",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.798898"
+    },
+    {
+      "case_id": "evt_001655",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.301,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d7c7d3e4800d10f37d7da797356bb13e44c85783b785d524acd3851c702972d3",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.803734"
+    },
+    {
+      "case_id": "evt_001656",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 19.666,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "b39307366caf4174d9c7ca646392e3e3f11a89fe91a1bdac1064fae133f1ad97",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.823400"
+    },
+    {
+      "case_id": "evt_001657",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 16.163,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "0eec99ac56527b656231d020576998c89e7eaec6941561fa524f86046cea8995",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.839563"
+    },
+    {
+      "case_id": "evt_001658",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 14.322,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "201b4225251b207168ed4709235bb725045da93054a25a3f1ca3a42b6b25a19e",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.854676"
+    },
+    {
+      "case_id": "evt_001659",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.731,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "5b647c95b0cda02a0bfb31cfb90107929bafb0a3a79765752f1692276faa4abf",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.859407"
+    },
+    {
+      "case_id": "evt_001660",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 3.855,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "58f433c8951f7f1f5b117a0da4c96c95e2b288b8c2d263887938baaaac7e1746",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.863262"
+    },
+    {
+      "case_id": "evt_001661",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.212,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "1c51b050ced98c43bf61a51d3cbfccb68da323ac8c8d0478f66779fa8e5ac9f4",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.867474"
+    },
+    {
+      "case_id": "evt_001662",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.354,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "0cf7e8ccb98016902a547985a84ecae929ecade043c642e98faf913a461d83b0",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.872346"
+    },
+    {
+      "case_id": "evt_001663",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 3.169,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "1b43c7753161e1d32d5ae9d39ae0e74f345efa0260fbee721ab948e02007a66f",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.876074"
+    },
+    {
+      "case_id": "evt_001664",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 30.889,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d7f311c4090446c1ce3f50f8a0eabccb5ab4208e5470e9f25db97078007bfb37",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.906963"
+    },
+    {
+      "case_id": "evt_001665",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.267,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "f56bd0ff368885cec1bf0c2a7e2713da356eabe5f99196ffbc813b42c86c3c35",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.913230"
+    },
+    {
+      "case_id": "evt_001666",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.178,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "a7656cbbb30c756f404c96de25cef05974cafc4fe688153517412bdc12d7347f",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.919408"
+    },
+    {
+      "case_id": "evt_001667",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.095,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "b264591c8451c0ff824ed1359dc735ade1ec6028ae9590aec7c99ec22620ab62",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.925503"
+    },
+    {
+      "case_id": "evt_001668",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.071,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "fc60dd9ca3f58ce01aff4a8ee8b886ccda754a33d37bbdf35fa11188eb4687a1",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.930574"
+    },
+    {
+      "case_id": "evt_001669",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.063,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "ab695b7a361ec528c570b419e6f424f113555992eadf54d0557491be53ab0177",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.936637"
+    },
+    {
+      "case_id": "evt_001670",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 6.327,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d56f273bf3d573fd330f1d798f132dacbe0efab77f22ccb03690359c81745cae",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.942964"
+    },
+    {
+      "case_id": "evt_001671",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.0520000000000005,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "3d18a962a527fa4963aa5034de2995af29f60464a6237a2242e2da3aa01fc14f",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.948993"
+    },
+    {
+      "case_id": "evt_001672",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 4.61,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "2f0871b53da49c94333b57b2256abe4a852d63c4645f053893001c6441025114",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.954358"
+    },
+    {
+      "case_id": "evt_001673",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 19.333,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent00",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "a5947e33ca6a1f6619de7f767ac033d60627c75a648892501f496f8945802f3e",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.973691"
+    },
+    {
+      "case_id": "evt_001674",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.47,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent01",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "d5625c27e117e3dce0368dbaa148979e85086e42f87db980dca421ad78f4c5c9",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.979867"
+    },
+    {
+      "case_id": "evt_001675",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 5.025,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent02",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "06f51bbc63efc4ae3f7dbe79172dd83243e1355aa1f4d954e0bc5e018ffcf533",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:36.985502"
+    },
+    {
+      "case_id": "evt_001676",
+      "run_label": "unified_mother_test_live_20261025",
+      "http_status": 200,
+      "error_type": null,
+      "error_message": null,
+      "latency_ms": 15.751999999999999,
+      "relation_count": 0,
+      "extracted": false,
+      "best_relation": null,
+      "field_matches": {
+        "object": false,
+        "mediator": false,
+        "property": false,
+        "result": false
+      },
+      "tuple_match": false,
+      "confidence_threshold": 0.5,
+      "confidence_threshold_met": false,
+      "expected_tuple": [
+        "agent03",
+        "policyconflict",
+        "riskscoreincreased",
+        "reviewtaskcreated"
+      ],
+      "predicted_tuples": [],
+      "input_sha256": "415b8d0aab076a3cc14edec6e3a0456e7be9e2f5955bc71ed13060908c926c92",
+      "quality": {
+        "tuple_valid": true,
+        "evidence_coverage": 0,
+        "negation_checked": true,
+        "temporal_consistent": true,
+        "review_required": true,
+        "confidence_level": "insufficient_evidence",
+        "validation_errors": [
+          "no_relations"
+        ]
+      },
+      "execution": {
+        "mode": "rules_fallback",
+        "use_rules": true,
+        "use_pmi": true,
+        "use_llm": true,
+        "llm_available": true,
+        "model_status": "unavailable",
+        "model": "qwen2.5:3b",
+        "fallback_reason": "model_request_failed",
+        "pccm_weights": {
+          "rule_weight": 0.85,
+          "pmi_weight": 0.1,
+          "llm_weight": 0.05
+        },
+        "model_tier": "rules",
+        "cache_hit": false,
+        "latency_breakdown_ms": {
+          "extract": 0,
+          "persistence": 0,
+          "security": 0,
+          "total": 0
+        }
+      },
+      "timestamp": "2026-10-25T19:23:37.001254"
+    }
+  ],
+  "metrics": {
+    "run_label": "unified_mother_test_live_20261025",
+    "total_samples": 100,
+    "api_success_count": 100,
+    "api_error_count": 0,
+    "relation_found_count": 0,
+    "tuple_match_count": 0,
+    "tuple_and_confidence_pass_count": 0,
+    "object_match_count": 0,
+    "mediator_match_count": 0,
+    "property_match_count": 0,
+    "result_match_count": 0,
+    "relation_found_rate": 0.0,
+    "tuple_accuracy": 0.0,
+    "tuple_and_confidence_accuracy": 0.0,
+    "object_accuracy": 0.0,
+    "mediator_accuracy": 0.0,
+    "property_accuracy": 0.0,
+    "result_accuracy": 0.0,
+    "predicted_tuple_count": 0,
+    "expected_tuple_count": 100,
+    "matched_tuple_count": 0,
+    "false_positive_tuple_count": 0,
+    "false_negative_tuple_count": 100,
+    "strict_tuple_precision": null,
+    "strict_tuple_recall": 0.0,
+    "strict_tuple_f1": null,
+    "avg_best_relation_confidence": null,
+    "avg_latency_ms": 137.75172999999992,
+    "latency_p50_ms": 6.813,
+    "latency_p95_ms": 35.846999999999994,
+    "field_macro_f1": null,
+    "field_f1": {
+      "object": null,
+      "mediator": null,
+      "property": null,
+      "result": null
+    },
+    "evidence_gate": {
+      "passed": false,
+      "thresholds": {
+        "strict_tuple_f1_min": 0.75,
+        "field_macro_f1_min": 0.88,
+        "p95_latency_ms_max": 3000.0
+      },
+      "checks": {
+        "complete_sample_coverage": true,
+        "strict_tuple_f1": false,
+        "field_macro_f1": false,
+        "p95_latency_ms": true
+      }
+    }
+  }
+}

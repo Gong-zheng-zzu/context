@@ -14,9 +14,12 @@
 ~/.context-keeper/                    # 主安装目录
 ├── config/                          # 配置目录
 │   ├── cursor-config-ui.html        # 🌐 图形化配置界面
-│   └── default-config.json          # 📄 默认配置文件
+│   ├── config-schema.json           # 🧩 配置项结构定义
+│   ├── config-server.js             # 🖥️ 本地配置服务（仅监听 127.0.0.1）
+│   ├── start-config.sh              # 🚀 启动配置服务
+│   └── default-config.json          # 📄 配置文件（含访问码，勿外传）
 ├── extensions/                       # 扩展目录
-│   └── cursor-extension.js          # Cursor扩展文件
+│   └── cursor-vscode-extension.js   # Cursor扩展文件
 ├── logs/                            # 📊 日志目录
 │   ├── cursor-extension.log         # 扩展运行日志
 │   ├── mcp-client.log              # MCP客户端日志
@@ -43,15 +46,17 @@
 
 ### 方法1: 图形化配置界面（推荐）
 
-**1. 在浏览器中打开配置界面：**
+**1. 启动本地配置服务并在浏览器打开：**
 
 ```bash
-# 复制以下地址到浏览器地址栏：
-file:///Users/你的用户名/.context-keeper/config/cursor-config-ui.html
+# 启动（默认监听 127.0.0.1:8765）
+~/.context-keeper/config/start-config.sh
 
-# 或者直接在终端打开：
-open ~/.context-keeper/config/cursor-config-ui.html
+# 然后在浏览器访问（不要用 file:// 打开，页面需要同源接口）：
+# http://127.0.0.1:8765/
 ```
+
+如果 8765 端口已被占用，服务会自动回退到随机端口，并在启动日志中打印实际地址，请以日志中的 `访问地址` 为准。服务只监听回环地址，且会校验 Host 与 Origin，非本机访问一律返回 403。
 
 **2. 配置界面功能：**
 
@@ -60,7 +65,8 @@ open ~/.context-keeper/config/cursor-config-ui.html
   - 连接超时: `15000ms`
   
 - 👤 **用户设置**
-  - 用户ID: 自动生成或手动设置
+  - 用户ID: 与服务端凭据一致的用户 ID
+  - 访问码: 用于换取 Bearer 令牌（仅保存在本地配置文件）
   - 基础目录: `~/.context-keeper`
   
 - 🤖 **自动化功能**
@@ -68,23 +74,22 @@ open ~/.context-keeper/config/cursor-config-ui.html
   - 自动关联: ✅ 开启  
   - 自动记录: ✅ 开启
   - 捕获间隔: `30秒`
-  
-- 🔄 **重试配置**
-  - 最大重试次数: `3次`
-  - 重试延迟: `1000ms`
-  - 退避倍数: `2`
+
+- 🔄 **实时连接**
+  - 自动连接 WebSocket: ✅ 开启
+  - 重连次数: `5`
+  - 心跳间隔: `30000ms`
   
 - 📊 **日志设置**
   - 启用日志: ✅ 开启
   - 日志级别: `info`
-  - 文件日志: 可选开启
 
 **3. 配置界面操作：**
 
-- 🧪 **测试连接** - 验证服务器连接
-- 💾 **保存配置** - 保存当前设置  
-- 🔄 **重置默认** - 恢复默认配置
-- 🗑️ **清除数据** - 清理所有用户数据
+- 🧪 **测试连接** - 验证 `${serverURL}/health` 可达（3 秒超时）
+- 💾 **保存配置** - 校验后原子写入 `default-config.json`
+- 🔄 **重置默认** - 先把现有配置备份为 `default-config.json.bak-<时间戳>`，再写回默认值
+- 🗑️ **清除数据** - 只清理 `cache/` 与 `logs/`，不删除配置文件与用户数据
 
 ### 方法2: 手动编辑配置文件
 
@@ -103,31 +108,37 @@ code ~/.context-keeper/config/default-config.json
 {
   "serverConnection": {
     "serverURL": "http://localhost:8088",
+    "websocketURL": "",
     "timeout": 15000
   },
   "userSettings": {
     "userId": "your-unique-user-id",
+    "accessCode": "your-access-code",
     "baseDir": "~/.context-keeper"
   },
   "automationFeatures": {
     "autoCapture": true,
-    "autoAssociate": true, 
+    "autoAssociate": true,
     "autoRecord": true,
     "captureInterval": 30
   },
-  "retryConfig": {
-    "maxRetries": 3,
-    "retryDelay": 1000,
-    "backoffMultiplier": 2
+  "webSocket": {
+    "autoConnect": true,
+    "reconnectAttempts": 5,
+    "heartbeatInterval": 30000
+  },
+  "ui": {
+    "showStatusBar": true,
+    "showNotifications": true
   },
   "logging": {
     "enabled": true,
-    "level": "info",
-    "logToFile": true,
-    "logFile": "~/.context-keeper/logs/cursor-extension.log"
+    "level": "info"
   }
 }
 ```
+
+> ⚠️ `accessCode` 是换取 Bearer 令牌的凭据，配置文件权限应为 600，且不要提交到版本库。服务端与扩展都不会把令牌写入日志。
 
 ---
 
@@ -279,14 +290,28 @@ cat ~/.context-keeper/users/your-user-id/histories/session-xxx.json
 
 ### 常见问题
 
-**1. 找不到配置界面**
+**1. 配置界面打不开 / 页面一直显示“未连接”**
 ```bash
 # 确认文件存在
 ls -la ~/.context-keeper/config/cursor-config-ui.html
+ls -la ~/.context-keeper/config/config-server.js
+
+# 启动本地服务（不要用 file:// 直接打开页面）
+~/.context-keeper/config/start-config.sh
+
+# 端口 8765 被占用时会回退到随机端口，请使用启动日志中的“访问地址”
+# 若浏览器返回 403，说明 Host/Origin 不是回环地址，请改用 127.0.0.1 访问
 
 # 重新安装
 cd /path/to/context-keeper/cursor-integration
 ./install.sh
+```
+
+**1.1 扩展提示“未认证 / 未配置访问凭据”**
+```bash
+# 在配置页填写 userSettings.userId 与 accessCode，或在 VS Code 设置中填写
+# context-keeper.userId / context-keeper.accessCode
+# 扩展会用它们调用 POST /api/auth/login 换取令牌，再连接 /ws 与 /api/ws/register-session
 ```
 
 **2. 日志文件不生成**

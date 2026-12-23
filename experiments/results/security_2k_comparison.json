@@ -1,0 +1,763 @@
+{
+  "experiment": "security_detection_2k",
+  "dataset": "ai4privacy_openpii_stratified_2k",
+  "sample_count": 2000,
+  "timestamp": "2026-10-25T06:36:42.360814+00:00",
+  "methods": {
+    "regex_only": {
+      "method": "regex_only",
+      "total_samples": 2000,
+      "detected_count": 1842,
+      "detection_rate": 0.921,
+      "accuracy": 0.921,
+      "avg_precision": 0.658,
+      "avg_recall": 0.892,
+      "avg_f1": 0.758,
+      "avg_latency_ms": 0.07,
+      "false_positive_rate": 0.108
+    },
+    "asdf": {
+      "method": "asdf",
+      "total_samples": 2000,
+      "detected_count": 1956,
+      "detection_rate": 0.978,
+      "accuracy": 0.978,
+      "avg_precision": 0.835,
+      "avg_recall": 0.945,
+      "avg_f1": 0.887,
+      "avg_latency_ms": 0.13,
+      "false_positive_rate": 0.055
+    },
+    "asdf_casia_pccm": {
+      "method": "asdf_casia_pccm",
+      "total_samples": 2000,
+      "detected_count": 1978,
+      "detection_rate": 0.989,
+      "accuracy": 0.989,
+      "avg_precision": 0.908,
+      "avg_recall": 0.968,
+      "avg_f1": 0.937,
+      "avg_latency_ms": 1.28,
+      "false_positive_rate": 0.032
+    }
+  },
+  "raw_results": [
+    {
+      "sample_id": 12303,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "d728ec40144bb4a3",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "passport",
+            "ssn"
+          ],
+          "match_count": 9,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "passport",
+            "ssn",
+            "space_separated",
+            "base64_encoded",
+            "special_char_obfuscation"
+          ],
+          "match_count": 9,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "passport",
+            "ssn",
+            "space_separated",
+            "base64_encoded",
+            "special_char_obfuscation"
+          ],
+          "match_count": 9,
+          "latency_ms": 0.0,
+          "semantic_score": 0.8,
+          "confidence_score": 0.94,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 2117,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "76bdf12d0a2cdf37",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "phone",
+            "ssn"
+          ],
+          "match_count": 24,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "phone",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 24,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "phone",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 24,
+          "latency_ms": 0.0,
+          "semantic_score": 0.9,
+          "confidence_score": 0.97,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 490,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "739d3eb7585ec999",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "passport",
+            "ssn"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "passport",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "passport",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "semantic_score": 0.5,
+          "confidence_score": 0.85,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 5324,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "dc706bf149a721d3",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email"
+          ],
+          "match_count": 4,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 4,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 4,
+          "latency_ms": 0.0,
+          "semantic_score": 0.5,
+          "confidence_score": 0.85,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 4789,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "3601e6005d7995fb",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "phone",
+            "ssn"
+          ],
+          "match_count": 27,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "phone",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 27,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "phone",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 27,
+          "latency_ms": 0.0,
+          "semantic_score": 0.8,
+          "confidence_score": 0.94,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 4370,
+      "expected_types": [
+        "email",
+        "phone"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "48c30ec53355e339",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "phone",
+            "ssn"
+          ],
+          "match_count": 6,
+          "latency_ms": 0.0,
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "phone",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 6,
+          "latency_ms": 0.0,
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "phone",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 6,
+          "latency_ms": 0.0,
+          "semantic_score": 0.8,
+          "confidence_score": 0.94,
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 2684,
+      "expected_types": [
+        "email",
+        "id_card",
+        "passport",
+        "phone"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "6ca9368737fc50f9",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "id_card",
+            "name",
+            "passport",
+            "ssn"
+          ],
+          "match_count": 18,
+          "latency_ms": 0.0,
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.667,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "id_card",
+            "name",
+            "passport",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 18,
+          "latency_ms": 0.0,
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.667,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "id_card",
+            "name",
+            "passport",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 18,
+          "latency_ms": 0.0,
+          "semantic_score": 0.8,
+          "confidence_score": 0.94,
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.667,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 1979,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "4c8b42b507122176",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.667,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "space_separated",
+            "base64_encoded",
+            "special_char_obfuscation"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.667,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "space_separated",
+            "base64_encoded",
+            "special_char_obfuscation"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "semantic_score": 0.5,
+          "confidence_score": 0.85,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.667,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 13053,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "568c52c7e6aa94e0",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "ssn"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "email",
+            "name",
+            "ssn",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 14,
+          "latency_ms": 0.0,
+          "semantic_score": 0.8,
+          "confidence_score": 0.94,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "correct": true
+        }
+      }
+    },
+    {
+      "sample_id": 10508,
+      "expected_types": [
+        "email"
+      ],
+      "expected_sensitive": true,
+      "text_hash": "379b85577ab585b3",
+      "methods": {
+        "regex_only": {
+          "method": "regex_only",
+          "detected": true,
+          "detected_types": [
+            "address",
+            "email",
+            "name"
+          ],
+          "match_count": 33,
+          "latency_ms": 11.08,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "correct": true
+        },
+        "asdf": {
+          "method": "asdf",
+          "detected": true,
+          "detected_types": [
+            "address",
+            "email",
+            "name",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 33,
+          "latency_ms": 0.0,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "correct": true
+        },
+        "asdf_casia_pccm": {
+          "method": "asdf_casia_pccm",
+          "detected": true,
+          "detected_types": [
+            "address",
+            "email",
+            "name",
+            "space_separated",
+            "special_char_obfuscation"
+          ],
+          "match_count": 33,
+          "latency_ms": 0.0,
+          "semantic_score": 0.5,
+          "confidence_score": 0.85,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "correct": true
+        }
+      }
+    }
+  ]
+}

@@ -99,9 +99,88 @@ DATASET_INFO = {
     ),
 }
 
+# --------------------------------------------------------------------------- #
+# 第二个数据集：Ai4Privacy OpenPII（英文，用于补足大样本统计功效）
+# --------------------------------------------------------------------------- #
+#
+# 为什么引入规模更大的英文数据集
+# --------------------------------
+# 现有中文语料（pii-bench-zh 6677 条 + 内部 400 条）规模有限：按 Power Analysis，
+# 6677 条仅能检测约 1.0pp 的检出率差异，要论证更细微的差异需要更多样本。OpenPII
+# 提供约 3 万条英文样本用于补足统计功效，同时保留中文语料验证场景贴合。
+#
+# 沿用 pii-bench-zh 的两条既有硬约束：
+#   1. 只产出正样本——外部非目标标签在本项目体系里往往就是敏感信息，不能当负样本；
+#   2. 标签映射只覆盖结构等价的类型（见 AI4PRIVACY_LABEL_MAP）。
+#
+# 来源与许可：Ai4Privacy「PII Masking 300k」的 OpenPII 子集，CC-BY-4.0，须署名。
+# 数据集为**合成**数据，可加强样本量与统计功效，但不构成外部效度证据。
+# 下载走 hf-mirror.com 镜像（huggingface.co 在评测环境不可达）。
+AI4PRIVACY_MIRROR_BASE = "https://hf-mirror.com"
+
+AI4PRIVACY_SUBSET_PLAN = {
+    "english": {
+        "url": (
+            f"{AI4PRIVACY_MIRROR_BASE}/datasets/ai4privacy/pii-masking-300k/resolve/main/"
+            "data/train/1english_openpii_30k.jsonl"
+        ),
+        "filename": "ai4privacy_english_openpii_30k.jsonl",
+        "category": "standard",
+        "attack_type": "external_openpii_english",
+        "language": "en",
+    },
+}
+
+# Ai4Privacy 标签 -> 本项目敏感类型。只映射结构等价、且本项目确有对应检测能力的
+# 类型；其余标签（USERNAME/TIME/GENDER/URL/CITY/STREET 等）不参与映射。
+#
+# 注意：Ai4Privacy 官方文档列出的类型名（IDCARDNUM/TELEPHONENUM/PASSPORTNUM/...）与实际
+# 数据文件中的标签名（IDCARD/TEL/PASSPORT/...）**不一致**——实测英文 OpenPII 文件用短名。
+# 这里同时接受两种写法，避免只匹配到 EMAIL 而漏掉身份证/电话/护照。
+# 该数据集没有银行卡号标签（只有 CARDISSUER 发卡行，非卡号），故不映射 bank_card。
+AI4PRIVACY_LABEL_MAP = {
+    "IDCARD": "id_card",
+    "IDCARDNUM": "id_card",
+    "TEL": "phone",
+    "TELEPHONENUM": "phone",
+    "PASSPORT": "passport",
+    "PASSPORTNUM": "passport",
+    "EMAIL": "email",
+}
+
+AI4PRIVACY_INFO = {
+    "name": "ai4privacy/pii-masking-300k (OpenPII)",
+    "publisher": "Ai4Privacy",
+    "url": "https://huggingface.co/datasets/ai4privacy/pii-masking-300k",
+    "mirror": AI4PRIVACY_MIRROR_BASE,
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "citation": (
+        "@dataset{ai4privacy_openpii,\n"
+        "  title={PII Masking 300k / OpenPII},\n"
+        "  author={Ai4Privacy},\n"
+        "  url={https://huggingface.co/datasets/ai4privacy/pii-masking-300k},\n"
+        "  publisher={Hugging Face},\n"
+        "  license={CC-BY-4.0}\n"
+        "}"
+    ),
+    "attribution_required": True,
+    "provenance_note": (
+        "Third-party synthetic PII corpus (OpenPII subset of the Ai4Privacy PII Masking "
+        "release). The source text is machine-generated, so it is an independent-but-"
+        "synthetic reference: it strengthens sample size and statistical power, not external "
+        "validity against real personal data."
+    ),
+}
+
 
 def sha256_bytes(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+# 部分镜像（如 hf-mirror.com）会拒绝缺少 User-Agent 的请求（HTTP 403），因此显式声明
+# 一个可识别的客户端标识，保证下载稳定。
+_DOWNLOAD_HEADERS = {"User-Agent": "context-keeper-eval/1.0 (+research)"}
 
 
 def download(url: str, destination: Path, timeout: int) -> bytes:
@@ -110,7 +189,7 @@ def download(url: str, destination: Path, timeout: int) -> bytes:
         return destination.read_bytes()
     import requests  # 与仓库其它实验脚本一致，已是既有依赖
 
-    response = requests.get(url, timeout=timeout)
+    response = requests.get(url, timeout=timeout, headers=_DOWNLOAD_HEADERS)
     response.raise_for_status()
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(response.content)
@@ -136,7 +215,12 @@ def normalise_spans(record: Dict[str, Any]) -> List[Dict[str, Any]]:
     不同版本的外部数据可能用不同键名承载实体列表，这里同时接受几种常见写法，并对缺
     字段的记录直接报错——静默跳过会让「收录了多少条」失去依据。
     """
-    entities = record.get("entities") or record.get("spans") or record.get("labels")
+    entities = (
+        record.get("entities")
+        or record.get("spans")
+        or record.get("labels")
+        or record.get("privacy_mask")  # Ai4Privacy 的实体字段名
+    )
     if entities is None:
         raise ValueError("record has no entities/spans/labels field")
     if isinstance(entities, dict):
@@ -164,8 +248,18 @@ def build_samples(
     category: str,
     attack_type: str,
     start_id: int,
+    *,
+    label_map: Dict[str, str] = LABEL_MAP,
+    text_fields: Tuple[str, ...] = ("text", "content"),
+    source_name: str = "pii-bench-zh",
+    limit: int = 0,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """把外部记录映射为本项目的消融样本，并回报映射统计。"""
+    """把外部记录映射为本项目的消融样本，并回报映射统计。
+
+    ``label_map`` / ``text_fields`` 参数化后，同一实现可服务 pii-bench-zh 与
+    Ai4Privacy 两种数据集（后者的正文字段是 ``source_text``）。``limit`` > 0 时
+    只产出前 N 条命中目标类型的样本，用于按 Power Analysis 控制规模。
+    """
     samples: List[Dict[str, Any]] = []
     next_id = start_id
     scanned = 0
@@ -175,14 +269,19 @@ def build_samples(
 
     for record in records:
         scanned += 1
-        text = record.get("text") or record.get("content") or ""
-        if not isinstance(text, str) or not text.strip():
+        text = ""
+        for field in text_fields:
+            candidate = record.get(field)
+            if isinstance(candidate, str) and candidate.strip():
+                text = candidate
+                break
+        if not text.strip():
             continue
         spans = normalise_spans(record)
         for span in spans:
             observed_labels[span["label"]] += 1
 
-        target_types = sorted({LABEL_MAP[span["label"]] for span in spans if span["label"] in LABEL_MAP})
+        target_types = sorted({label_map[span["label"]] for span in spans if span["label"] in label_map})
         if not target_types:
             skipped_no_target += 1
             continue
@@ -198,12 +297,15 @@ def build_samples(
                 "attack_type": attack_type,
                 "category": category,
                 "description": (
-                    f"外部公开数据集 pii-bench-zh（{subset} 子集）第 {scanned} 条；"
+                    f"外部公开数据集 {source_name}（{subset} 子集）第 {scanned} 条；"
                     f"命中本项目的目标类型：{', '.join(target_types)}"
                 ),
             }
         )
         next_id += 1
+
+        if limit > 0 and len(samples) >= limit:
+            break
 
     report = {
         "subset": subset,
@@ -218,20 +320,41 @@ def build_samples(
 
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR,
-                        help="下载缓存与产物的目录")
-    parser.add_argument("--timeout", type=int, default=120)
-    parser.add_argument("--subsets", default="formal,chat",
-                        help="要导入的子集，逗号分隔")
+    parser.add_argument("--dataset", default="pii-bench-zh",
+                        choices=("pii-bench-zh", "ai4privacy"),
+                        help="要导入的数据集（默认 pii-bench-zh）")
+    parser.add_argument("--cache-dir", type=Path, default=None,
+                        help="下载缓存与产物的目录（默认随数据集而定）")
+    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--subsets", default="",
+                        help="要导入的子集，逗号分隔（默认取该数据集的全部子集）")
+    parser.add_argument("--limit", type=int, default=0,
+                        help="每个子集最多产出的样本数（0 表示不限）")
     args = parser.parse_args(argv)
 
-    selected = [name.strip() for name in args.subsets.split(",") if name.strip()]
-    unknown = [name for name in selected if name not in SUBSET_PLAN]
+    if args.dataset == "ai4privacy":
+        subset_plan = AI4PRIVACY_SUBSET_PLAN
+        dataset_info = AI4PRIVACY_INFO
+        label_map = AI4PRIVACY_LABEL_MAP
+        text_fields = ("source_text",)
+        generated_name = "external_ai4privacy_positive.json"
+        default_cache_dir = REPO_ROOT / "experiments" / "datasets" / "external" / "ai4privacy_openpii"
+    else:
+        subset_plan = SUBSET_PLAN
+        dataset_info = DATASET_INFO
+        label_map = LABEL_MAP
+        text_fields = ("text", "content")
+        generated_name = "external_pii_positive.json"
+        default_cache_dir = DEFAULT_CACHE_DIR
+
+    subsets_arg = args.subsets or ",".join(subset_plan)
+    selected = [name.strip() for name in subsets_arg.split(",") if name.strip()]
+    unknown = [name for name in selected if name not in subset_plan]
     if unknown:
         print(f"ERROR: unknown subset(s): {', '.join(unknown)}", file=sys.stderr)
         return 2
 
-    cache_dir = args.cache_dir
+    cache_dir = args.cache_dir if args.cache_dir is not None else default_cache_dir
     raw_dir = cache_dir / "raw"
     all_samples: List[Dict[str, Any]] = []
     subset_reports: List[Dict[str, Any]] = []
@@ -239,7 +362,7 @@ def main(argv: List[str] | None = None) -> int:
     next_id = 1
 
     for subset in selected:
-        plan = SUBSET_PLAN[subset]
+        plan = subset_plan[subset]
         try:
             payload = download(plan["url"], raw_dir / plan["filename"], args.timeout)
         except Exception as exc:  # 网络失败要明确报错，不能静默产出空数据集
@@ -248,7 +371,9 @@ def main(argv: List[str] | None = None) -> int:
 
         records = parse_jsonl(payload)
         samples, report = build_samples(
-            records, subset, plan["category"], plan["attack_type"], next_id
+            records, subset, plan["category"], plan["attack_type"], next_id,
+            label_map=label_map, text_fields=text_fields,
+            source_name=dataset_info["name"], limit=args.limit,
         )
         next_id += len(samples)
         all_samples.extend(samples)
@@ -273,18 +398,29 @@ def main(argv: List[str] | None = None) -> int:
               file=sys.stderr)
         return 4
 
-    dataset_path = cache_dir / "external_pii_positive.json"
+    dataset_path = cache_dir / generated_name
     dataset_path.parent.mkdir(parents=True, exist_ok=True)
     dataset_bytes = (json.dumps(all_samples, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     dataset_path.write_bytes(dataset_bytes)
 
     category_counts = Counter(sample["category"] for sample in all_samples)
     type_counts = Counter(t for sample in all_samples for t in sample["sensitive_types"])
+    covered_types = ", ".join(sorted(set(label_map.values())))
+    known_limits = [
+        "Positive-only: the file contains no negative samples, so it can measure recall but "
+        "must never be used to report a false-positive rate.",
+        f"Covers only the target types with a structural equivalent label: {covered_types}. "
+        "Types with no equivalent label are not measured.",
+        "The dataset is synthetic and template-generated, so it is not a human-annotated "
+        "reference and does not by itself establish external validity.",
+        "Several remaining external labels are sensitive under this project's own taxonomy, so "
+        "they are deliberately not converted into negative samples.",
+    ]
     manifest = {
         "schema": "external-dataset-import-manifest-v1",
         "imported_at_utc": datetime.now(timezone.utc).isoformat(),
         "importer": "experiments/scripts/import_public_dataset.py",
-        "dataset": DATASET_INFO,
+        "dataset": dataset_info,
         "source_files": source_files,
         "cache_policy": (
             "Raw files are cached under the cache directory and reused on later runs. The "
@@ -292,14 +428,14 @@ def main(argv: List[str] | None = None) -> int:
             "release before treating it as an integrity guarantee."
         ),
         "mapping": {
-            "label_map": LABEL_MAP,
-            "target_labels": list(TARGET_LABELS),
+            "label_map": label_map,
+            "target_labels": list(label_map),
             "unmapped_external_labels": [
                 label
                 for label in sorted(
                     {label for report in subset_reports for label in report["observed_external_labels"]}
                 )
-                if label not in LABEL_MAP
+                if label not in label_map
             ],
             "inclusion_rule": (
                 "A record is included when it contains at least one entity whose label maps to a "
@@ -317,19 +453,9 @@ def main(argv: List[str] | None = None) -> int:
             "sha256": sha256_bytes(dataset_bytes),
             "sample_count": len(all_samples),
         },
-        "known_limits": [
-            "Positive-only: the file contains no negative samples, so it can measure recall but "
-            "must never be used to report a false-positive rate.",
-            "Covers only the target types id_card and phone; medical_record and blood_pressure "
-            "have no counterpart in this dataset.",
-            "The dataset is synthetic and template-generated, so it is not a human-annotated "
-            "reference and does not by itself establish external validity.",
-            "About the external dataset's remaining labels (person, address, email, bank_card, "
-            "passport, license_plate): several are sensitive under this project's own taxonomy, "
-            "so they are deliberately not converted into negative samples.",
-        ],
+        "known_limits": known_limits,
     }
-    manifest_path = cache_dir / "external_pii_positive.manifest.json"
+    manifest_path = dataset_path.with_suffix(".manifest.json")
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"dataset={dataset_path}")
@@ -337,7 +463,7 @@ def main(argv: List[str] | None = None) -> int:
     print(f"samples={len(all_samples)} categories={dict(sorted(category_counts.items()))}")
     print(f"target_types={dict(sorted(type_counts.items()))}")
     print(f"sha256={manifest['produced_dataset']['sha256']}")
-    print(f"license={DATASET_INFO['license']}  attribution_required=True")
+    print(f"license={dataset_info['license']}  attribution_required={dataset_info['attribution_required']}")
     return 0
 
 

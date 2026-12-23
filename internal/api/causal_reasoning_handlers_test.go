@@ -10,8 +10,32 @@ import (
 	"testing"
 
 	"github.com/contextkeeper/service/internal/engines/causal_reasoning"
+	"github.com/contextkeeper/service/internal/security"
 	"github.com/gin-gonic/gin"
 )
+
+func TestCausalExtractionKeepsAgentDemoEvidenceAfterSecurityScan(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	t.Setenv("SECURITY_ENCRYPTION_SECRET", strings.Repeat("a", 32))
+	service, err := security.NewSecurityService("../../config/security_policy.yaml", t.TempDir()+"/audit.log")
+	if err != nil {
+		t.Fatalf("NewSecurityService() error = %v", err)
+	}
+	handler := &CausalReasoningHandler{extractor: causal_reasoning.NewEntityExtractor(nil), securityService: service}
+	router := gin.New()
+	router.POST("/causal/extract", handler.ExtractCausalRelations)
+	request := httptest.NewRequest(http.MethodPost, "/causal/extract", strings.NewReader(`{"text":"任务代理调用外部工具后返回权限异常，随后触发重试并生成待审核结果。","persist":false,"use_rules":true,"use_pmi":true,"use_llm":false,"min_confidence":0.5}`))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	var body causal_reasoning.ExtractResponse
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode response: %v; body=%s", err, response.Body.String())
+	}
+	if response.Code != http.StatusOK || len(body.Relations) != 1 {
+		t.Fatalf("status=%d relations=%+v security=%+v body=%s", response.Code, body.Relations, body.SecurityExecution, response.Body.String())
+	}
+}
 
 type recordingCausalGraphWriter struct {
 	calls     int
@@ -98,6 +122,34 @@ func TestExtractCausalRelationsIsAnalysisOnlyWithoutPersistFlag(t *testing.T) {
 	}
 	if body.StartedAt.IsZero() || body.CompletedAt.IsZero() || body.CompletedAt.Before(body.StartedAt) {
 		t.Fatalf("invalid lifecycle timestamps: started=%v completed=%v", body.StartedAt, body.CompletedAt)
+	}
+}
+
+func TestExtractCausalRelationsRecognizesAgentToolEventFromDemo(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	handler := &CausalReasoningHandler{extractor: causal_reasoning.NewEntityExtractor(nil)}
+	request := httptest.NewRequest(http.MethodPost, "/causal/extract", strings.NewReader(`{"text":"任务代理调用外部工具后返回权限异常，随后触发重试并生成待审核结果。","persist":false,"use_rules":true,"use_pmi":true,"use_llm":true,"min_confidence":0.5}`))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	router := gin.New()
+	router.POST("/causal/extract", handler.ExtractCausalRelations)
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
+	}
+	var body causal_reasoning.ExtractResponse
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if body.Count != 1 || len(body.Relations) != 1 || body.Relations[0].Quality == nil || !body.Relations[0].Quality.TupleValid {
+		t.Fatalf("demo extraction = %#v, want one validated tuple", body)
+	}
+	if body.Quality == nil || body.Quality.EvidenceCoverage == 0 || len(body.Relations[0].EvidenceSpans) != 4 {
+		t.Fatalf("demo audit evidence = quality:%#v spans:%#v, want aggregate coverage and four field spans", body.Quality, body.Relations[0].EvidenceSpans)
+	}
+	if !body.AnalysisOnly || body.GraphPersisted || body.Execution == nil || body.Execution.ModelTier != "rules" {
+		t.Fatalf("demo execution = %#v, want analysis-only deterministic rules", body)
 	}
 }
 

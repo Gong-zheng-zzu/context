@@ -85,6 +85,7 @@ type Handler struct {
 	memoryWorkerCancel      context.CancelFunc
 	memoryWorkerDone        chan struct{}
 	agentGateway            *gateway.Gateway
+	toolApprovals           *gateway.ToolApprovalService
 }
 
 // GetBatchEmbeddingHandler 获取批量embedding处理器
@@ -136,6 +137,7 @@ func NewHandler(contextService *services.LLMDrivenContextService, vectorService 
 	} else {
 		log.Printf("[AgentGateway] initialization unavailable: %v", err)
 	}
+	h.toolApprovals = gateway.NewToolApprovalServiceFromEnv()
 	if cfg != nil && strings.TrimSpace(cfg.StoragePath) != "" {
 		if chain, err := services.NewAuditChain(filepath.Join(cfg.StoragePath, "audit", "events.jsonl")); err == nil {
 			h.auditChain = chain

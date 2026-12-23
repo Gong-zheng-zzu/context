@@ -1,0 +1,151 @@
+{
+  "serverConnection": {
+    "title": "服务器连接",
+    "fields": {
+      "serverURL": {
+        "type": "string",
+        "label": "服务器地址",
+        "default": "http://localhost:8088",
+        "description": "Context-Keeper 后端 HTTP 地址，扩展的登录、用户上报与 WebSocket 派生地址都以此为准。",
+        "placeholder": "http://localhost:8088",
+        "required": true
+      },
+      "websocketURL": {
+        "type": "string",
+        "label": "WebSocket 地址",
+        "default": "",
+        "description": "留空时由服务器地址自动派生（http→ws / https→wss）。",
+        "placeholder": "ws://localhost:8088/ws"
+      },
+      "timeout": {
+        "type": "number",
+        "label": "请求超时（毫秒）",
+        "default": 15000,
+        "description": "普通 HTTP 请求的超时时间。",
+        "min": 1000,
+        "max": 60000,
+        "step": 1000
+      }
+    }
+  },
+  "userSettings": {
+    "title": "用户与凭据",
+    "fields": {
+      "userId": {
+        "type": "string",
+        "label": "用户 ID",
+        "default": "",
+        "description": "与服务端 DEMO_AUTH_CREDENTIALS 中的用户 ID 一致，用于换取 Bearer 令牌。",
+        "placeholder": "user_xxxxxxxx",
+        "required": true
+      },
+      "accessCode": {
+        "type": "string",
+        "label": "访问码",
+        "default": "",
+        "description": "登录密码，仅保存在本地配置文件，不会写入日志。",
+        "placeholder": "访问码"
+      },
+      "baseDir": {
+        "type": "string",
+        "label": "本地数据目录",
+        "default": "~/.context-keeper",
+        "description": "扩展保存用户配置与缓存的目录。"
+      }
+    }
+  },
+  "automationFeatures": {
+    "title": "自动化功能",
+    "fields": {
+      "autoCapture": {
+        "type": "boolean",
+        "label": "自动捕获编程活动",
+        "default": true,
+        "description": "在编辑器中自动记录上下文片段。"
+      },
+      "autoAssociate": {
+        "type": "boolean",
+        "label": "自动关联相关文件",
+        "default": true,
+        "description": "根据当前编辑内容关联相关文件。"
+      },
+      "autoRecord": {
+        "type": "boolean",
+        "label": "自动记录代码编辑",
+        "default": true,
+        "description": "记录编辑事件用于上下文检索。"
+      },
+      "captureInterval": {
+        "type": "number",
+        "label": "捕获间隔（秒）",
+        "default": 30,
+        "min": 10,
+        "max": 300,
+        "step": 5
+      }
+    }
+  },
+  "webSocket": {
+    "title": "实时连接",
+    "fields": {
+      "autoConnect": {
+        "type": "boolean",
+        "label": "自动连接 WebSocket",
+        "default": true,
+        "description": "扩展启动后自动建立实时连接（需要有效的 userId 与访问码）。"
+      },
+      "reconnectAttempts": {
+        "type": "number",
+        "label": "重连次数",
+        "default": 5,
+        "min": 1,
+        "max": 20,
+        "step": 1
+      },
+      "heartbeatInterval": {
+        "type": "number",
+        "label": "心跳间隔（毫秒）",
+        "default": 30000,
+        "min": 5000,
+        "max": 120000,
+        "step": 1000
+      }
+    }
+  },
+  "ui": {
+    "title": "界面",
+    "fields": {
+      "showStatusBar": {
+        "type": "boolean",
+        "label": "显示状态栏",
+        "default": true
+      },
+      "showNotifications": {
+        "type": "boolean",
+        "label": "显示通知",
+        "default": true
+      }
+    }
+  },
+  "logging": {
+    "title": "日志",
+    "fields": {
+      "enabled": {
+        "type": "boolean",
+        "label": "启用日志记录",
+        "default": true
+      },
+      "level": {
+        "type": "select",
+        "label": "日志级别",
+        "default": "info",
+        "options": [
+          { "value": "debug", "label": "debug" },
+          { "value": "info", "label": "info" },
+          { "value": "warn", "label": "warn" },
+          { "value": "error", "label": "error" }
+        ]
+      }
+    }
+  }
+}

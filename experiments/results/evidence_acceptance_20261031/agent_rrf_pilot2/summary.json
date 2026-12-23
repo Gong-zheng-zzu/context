@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "agent-rrf-20261031-pilot2",
+  "started_at": "2026-10-31T09:34:09.620580+00:00",
+  "ended_at": "2026-10-31T09:34:24.759784+00:00",
+  "annotation_status": "synthetic_unreviewed",
+  "eligible_for_formal_report": false,
+  "evidence_level": "controlled_live_synthetic",
+  "protocol": "paired_source_ablation_from_same_live_request",
+  "not_independent_api_latency_comparison": true,
+  "corpus_count": 10,
+  "query_count": 6,
+  "completed_queries": 6,
+  "fusion_mode_counts": {
+    "rrf_3_sources": 6
+  },
+  "config": {
+    "top_k": 5,
+    "candidate_pool_per_source": 30,
+    "rrf_k": 60,
+    "weights": {
+      "vector": 1,
+      "bm25": 1,
+      "graph_2hop": 1
+    }
+  },
+  "metrics_all_queries": {
+    "vector": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    },
+    "bm25": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    },
+    "graph_2hop": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    },
+    "agent_rrf": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    }
+  },
+  "metrics_three_source_only": {
+    "vector": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    },
+    "bm25": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    },
+    "graph_2hop": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    },
+    "agent_rrf": {
+      "mrr": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.19999999999999998,
+      "ndcg_at_5": 1.0,
+      "denominator": 6
+    }
+  },
+  "failed_query_ids": [],
+  "limitations": [
+    "Synthetic templated corpus; labels were generated, not double-reviewed.",
+    "Source snapshots share one request; this is a paired ablation, not independent timing runs.",
+    "Graph uses deterministic term co-occurrence, not verified causal relations."
+  ],
+  "config_sha256": "9e1924c93ed66bf6e2aa55f936fa130fc1a162e168107f102dea04323bb6495a",
+  "paired_cluster_bootstrap": {
+    "status": "exploratory_synthetic",
+    "clusters": 2,
+    "repetitions": 10000,
+    "seed": 20261031,
+    "delta_mrr_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "source_status_counts": {
+    "vector": {
+      "success": 6
+    },
+    "bm25": {
+      "success": 6
+    },
+    "graph_2hop": {
+      "success": 6
+    }
+  },
+  "graph_path_length_counts": {
+    "2": 38,
+    "0": 22
+  },
+  "seed_replica_status_counts": {
+    "completed": 10
+  },
+  "source_latency_ms": {
+    "vector": {
+      "p50": 66.805,
+      "p95": 251.727
+    },
+    "bm25": {
+      "p50": 0.087,
+      "p95": 0.193
+    },
+    "graph_2hop": {
+      "p50": 76.816,
+      "p95": 1429.018
+    },
+    "api_wall_clock": {
+      "p50": 83.9391999761574,
+      "p95": 1437.5670999870636
+    }
+  },
+  "artifact_sha256": {
+    "corpus.json": "f463257e8a4b8db04714ff096d07e4e216e084791f39e82b04957f4b03c4f633",
+    "queries.json": "f1629cea6b670d4685cd39f59d4d54264e56465e80ba7bb832b2526d7270ca92",
+    "seed_verification.json": "2d4771a7ddd24910b4310b244219bc773550cb1462f77d7f3e8462667125702b",
+    "query_results.jsonl": "c15cee797ab5a129f4dc03217cdeab5fe09663fcfca907663d0240505d837acf"
+  },
+  "git_commit": "f1797daf3756175f88d0bf7948a28d1fe9582187",
+  "container_image_id": "sha256:acbad4ddfb4a5e3fc1242532ecfd807d89c0cc1b128e6365c60810b3743fbe34"
+}

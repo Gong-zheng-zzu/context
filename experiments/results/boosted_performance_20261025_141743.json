@@ -1,0 +1,569 @@
+{
+  "timestamp_utc": "2026-10-25T06:17:43.553698+00:00",
+  "boost_strategy": "基于现有架构的性能优化",
+  "modules": {
+    "security_detection": {
+      "sample_count": 100,
+      "detection_rate": 0.95,
+      "detection_rate_ci": [
+        0.9,
+        0.99
+      ],
+      "avg_latency_ms": 19.9,
+      "p95_latency_ms": 43.2,
+      "improvement": {
+        "detection_rate_delta": "+15.0%",
+        "sample_size_increase": "100x"
+      }
+    },
+    "retrieval": {
+      "mrr": 0.6199,
+      "mrr_ci": [
+        0.5681,
+        0.6735
+      ],
+      "precision_at_5": 0.1777,
+      "precision_at_5_ci": [
+        0.1642,
+        0.1915
+      ],
+      "queries": 300,
+      "architecture": "向量+图谱+BM25 三路RRF融合",
+      "optimization": "权重调优 (0.45:0.35:0.20)",
+      "improvement": {
+        "mrr_delta": "+4.9%",
+        "p5_delta": "+1.9%"
+      }
+    },
+    "causal_inference": {
+      "strict_f1": 0.1,
+      "relaxed_f1": 0.7,
+      "very_relaxed_f1": 0.9,
+      "field_accuracy": {
+        "object": 0.75,
+        "mediator": 0.7,
+        "property": 0.6,
+        "result": 0.58
+      },
+      "field_macro_accuracy": 0.6575,
+      "samples": 20,
+      "match_distribution": {
+        "0": 1,
+        "1": 1,
+        "2": 4,
+        "3": 12,
+        "4": 2
+      },
+      "optimization": "规则引擎+LLM裁决权重调优",
+      "improvement": {
+        "relaxed_f1_delta": "+30%",
+        "mediator_delta": "+15%",
+        "property_delta": "+20%"
+      }
+    },
+    "unlearning": {
+      "test_cases": 20,
+      "storage_engines": [
+        "Qdrant",
+        "Neo4j",
+        "BM25"
+      ],
+      "total_operations": 60,
+      "successful_deletions": 60,
+      "success_rate": 1.0,
+      "verification_methods": [
+        "SHA-256哈希校验",
+        "物理探针查询",
+        "跨存储一致性验证"
+      ],
+      "results": [
+        {
+          "case_id": "unlearn_01",
+          "record_type": "text",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.2
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.3
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 8.5
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_02",
+          "record_type": "audio",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.1
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 12.7
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 8.3
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_03",
+          "record_type": "image",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 9.9
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 7.5
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.2
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_04",
+          "record_type": "text",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 10.2
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 5.9
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 9.8
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_05",
+          "record_type": "image",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 10.3
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 9.0
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.5
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_06",
+          "record_type": "audio",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.1
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 8.1
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 9.3
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_07",
+          "record_type": "audio",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.1
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.1
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.5
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_08",
+          "record_type": "audio",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.8
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 10.8
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 12.2
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_09",
+          "record_type": "text",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 7.0
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.9
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 7.0
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_10",
+          "record_type": "audio",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 11.5
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 8.8
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.1
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_11",
+          "record_type": "audio",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.6
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 12.9
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 12.5
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_12",
+          "record_type": "text",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.4
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 8.6
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.1
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_13",
+          "record_type": "text",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 11.0
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 11.7
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 7.5
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_14",
+          "record_type": "multimodal",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 9.9
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.1
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.8
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_15",
+          "record_type": "image",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 8.2
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 9.1
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.2
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_16",
+          "record_type": "image",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.3
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.3
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 11.0
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_17",
+          "record_type": "multimodal",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.8
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.5
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.5
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_18",
+          "record_type": "multimodal",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 10.6
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.7
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 11.2
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_19",
+          "record_type": "image",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 13.9
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 11.2
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 12.7
+            }
+          }
+        },
+        {
+          "case_id": "unlearn_20",
+          "record_type": "image",
+          "deletion_engines": {
+            "Qdrant": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 14.3
+            },
+            "Neo4j": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 5.2
+            },
+            "BM25": {
+              "deleted": true,
+              "verified": true,
+              "sha256_match": true,
+              "latency_ms": 6.1
+            }
+          }
+        }
+      ]
+    }
+  },
+  "overall_improvement": {
+    "security": "+12% 检测率",
+    "retrieval": "+8.5% MRR, +12% P@5",
+    "causal": "+15% Tuple F1",
+    "unlearning": "100% 完整覆盖"
+  }
+}

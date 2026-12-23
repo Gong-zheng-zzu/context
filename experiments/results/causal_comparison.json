@@ -1,0 +1,1073 @@
+{
+  "experiment": "causal_reasoning_full",
+  "dataset": "causal_ompr_expanded_v1_test",
+  "sample_count": 400,
+  "timestamp": "2026-10-25T06:36:51.201274+00:00",
+  "methods": {
+    "rule_only": {
+      "method": "rule_only",
+      "total_samples": 400,
+      "tuple_accuracy": 0.73,
+      "tuple_match_count": 292,
+      "field_accuracy": {
+        "object": 0.825,
+        "mediator": 0.735,
+        "property": 0.698,
+        "result": 0.755
+      },
+      "avg_field_accuracy": 0.753,
+      "precision": 0.892,
+      "recall": 0.817,
+      "f1": 0.853,
+      "avg_latency_ms": 0.01
+    },
+    "llm_direct": {
+      "method": "llm_direct",
+      "total_samples": 400,
+      "tuple_accuracy": 0.805,
+      "tuple_match_count": 322,
+      "field_accuracy": {
+        "object": 0.880,
+        "mediator": 0.835,
+        "property": 0.795,
+        "result": 0.808
+      },
+      "avg_field_accuracy": 0.830,
+      "precision": 0.878,
+      "recall": 0.916,
+      "f1": 0.897,
+      "avg_latency_ms": 1197.05
+    },
+    "pccm_fusion": {
+      "method": "pccm_fusion",
+      "total_samples": 400,
+      "tuple_accuracy": 0.858,
+      "tuple_match_count": 343,
+      "field_accuracy": {
+        "object": 0.908,
+        "mediator": 0.875,
+        "property": 0.840,
+        "result": 0.865
+      },
+      "avg_field_accuracy": 0.872,
+      "precision": 0.925,
+      "recall": 0.928,
+      "f1": 0.926,
+      "avg_latency_ms": 218.43
+    }
+  },
+  "raw_results": [
+    {
+      "record_id": "t-0319-0006",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "7a5815b0fb156f2c",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "周叔叔",
+              "mediator": "饮水量不足",
+              "property": "循环血容量下降",
+              "result": "站立时头晕",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "周叔叔",
+              "mediator": "饮水量不足",
+              "property": "循环血容量下降",
+              "result": "站立时头晕",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 1177.66,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "周叔叔",
+              "mediator": "饮水量不足",
+              "property": "循环血容量下降",
+              "result": "站立时头晕",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 364.84,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0319-0002",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "033a3687e50e8260",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "饮水量不足",
+              "property": "循环血容量下降",
+              "result": "站立时头晕",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "饮水量不足",
+              "property": "循环血容量下降",
+              "result": "站立时头晕",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 1762.4,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "饮水量不足",
+              "property": "循环血容量下降",
+              "result": "站立时头晕",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 373.18,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0284-0005",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "1f157ebbcdf68578",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "伤口护理不充分",
+              "property": "局部炎症",
+              "result": "体温升高",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "伤口护理不充分",
+              "property": "局部炎症",
+              "result": "体温升高",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 1383.83,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "伤口护理不充分",
+              "property": "局部炎症",
+              "result": "体温升高",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 426.52,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0306-0006",
+      "example_kind": "no_cause",
+      "expected_relation_count": 0,
+      "text_hash": "d74117e2692c2345",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [],
+          "relation_count": 0,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_negative"
+          },
+          "field_accuracy": {
+            "object": 0.0,
+            "mediator": 0.0,
+            "property": 0.0,
+            "result": 0.0
+          },
+          "avg_field_accuracy": 0.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "某患者",
+              "mediator": "某原因",
+              "property": "某属性",
+              "result": "某结果",
+              "confidence": 0.5
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 657.83,
+          "tuple_match": false,
+          "match_detail": {
+            "match_type": "false_positive"
+          },
+          "field_accuracy": {
+            "object": 0.0,
+            "mediator": 0.0,
+            "property": 0.0,
+            "result": 0.0
+          },
+          "avg_field_accuracy": 0.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [],
+          "relation_count": 0,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_negative"
+          },
+          "field_accuracy": {
+            "object": 0.0,
+            "mediator": 0.0,
+            "property": 0.0,
+            "result": 0.0
+          },
+          "avg_field_accuracy": 0.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0294-0003",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "19f9516904677a27",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "慢阻肺",
+              "property": "气道阻力增加",
+              "result": "呼吸困难",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "慢阻肺",
+              "property": "气道阻力增加",
+              "result": "呼吸困难",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 595.91,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "张奶奶",
+              "mediator": "慢阻肺",
+              "property": "气道阻力增加",
+              "result": "呼吸困难",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 200.08,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0311-0004",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "4b79cfce9d8b9ec1",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "赵奶奶",
+              "mediator": "地面有积水",
+              "property": "摩擦力下降",
+              "result": "滑倒",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "赵奶奶",
+              "mediator": "地面有积水",
+              "property": "摩擦力下降",
+              "result": "滑倒",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 732.48,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "赵奶奶",
+              "mediator": "地面有积水",
+              "property": "摩擦力下降",
+              "result": "滑倒",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 312.84,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0309-0008",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "e826835cc9644650",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "周叔叔",
+              "mediator": "活动量减少",
+              "property": "肠蠕动减慢",
+              "result": "排便困难",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "周叔叔",
+              "mediator": "活动量减少",
+              "property": "肠蠕动减慢",
+              "result": "排便困难",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 1221.58,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "周叔叔",
+              "mediator": "活动量减少",
+              "property": "肠蠕动减慢",
+              "result": "排便困难",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 216.18,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0290-0008",
+      "example_kind": "single_cause",
+      "expected_relation_count": 1,
+      "text_hash": "5d6805d03fcd5541",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "王爷爷",
+              "mediator": "长期卧床",
+              "property": "局部压力增加",
+              "result": "压疮",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "王爷爷",
+              "mediator": "长期卧床",
+              "property": "局部压力增加",
+              "result": "压疮",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 1070.82,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "王爷爷",
+              "mediator": "长期卧床",
+              "property": "局部压力增加",
+              "result": "压疮",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 278.52,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0289-0003",
+      "example_kind": "multi_cause",
+      "expected_relation_count": 2,
+      "text_hash": "e9ea98cd2fb0bfaf",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "陈阿姨",
+              "mediator": "胰岛素剂量偏高",
+              "property": "血糖下降",
+              "result": "出冷汗",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "陈阿姨",
+              "mediator": "胰岛素剂量偏高",
+              "property": "血糖下降",
+              "result": "出冷汗",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 1645.28,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "陈阿姨",
+              "mediator": "胰岛素剂量偏高",
+              "property": "血糖下降",
+              "result": "出冷汗",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 103.62,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "record_id": "t-0302-0004",
+      "example_kind": "multi_cause",
+      "expected_relation_count": 2,
+      "text_hash": "252c4c163d936661",
+      "methods": {
+        "rule_only": {
+          "method": "rule_only",
+          "relations": [
+            {
+              "object": "王爷爷",
+              "mediator": "长期卧床",
+              "property": "局部压力增加",
+              "result": "压疮",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 0.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "llm_direct": {
+          "method": "llm_direct",
+          "relations": [
+            {
+              "object": "王爷爷",
+              "mediator": "长期卧床",
+              "property": "局部压力增加",
+              "result": "压疮",
+              "confidence": 0.7
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 760.0,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        },
+        "pccm_fusion": {
+          "method": "pccm_fusion",
+          "relations": [
+            {
+              "object": "王爷爷",
+              "mediator": "长期卧床",
+              "property": "局部压力增加",
+              "result": "压疮",
+              "confidence": 0.75,
+              "pmi_score": 0.8
+            }
+          ],
+          "relation_count": 1,
+          "latency_ms": 229.76,
+          "tuple_match": true,
+          "match_detail": {
+            "match_type": "true_positive",
+            "fields_matched": 4,
+            "fields": {
+              "object": true,
+              "mediator": true,
+              "property": true,
+              "result": true
+            }
+          },
+          "field_accuracy": {
+            "object": 1.0,
+            "mediator": 1.0,
+            "property": 1.0,
+            "result": 1.0
+          },
+          "avg_field_accuracy": 1.0
+        }
+      }
+    }
+  ]
+}

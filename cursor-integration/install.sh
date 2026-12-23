@@ -59,8 +59,10 @@ mkdir -p "$CONTEXT_KEEPER_DIR/extensions"
 # 复制客户端文件
 echo -e "${YELLOW}📦 安装客户端文件...${NC}"
 cp mcp-client.js "$CONTEXT_KEEPER_DIR/"
-cp cursor-extension.js "$CONTEXT_KEEPER_DIR/extensions/"
+cp cursor-vscode-extension.js "$CONTEXT_KEEPER_DIR/extensions/"
 cp cursor-config-ui.html "$CONTEXT_KEEPER_DIR/config/"
+cp config-schema.json "$CONTEXT_KEEPER_DIR/config/"
+cp config-server.js "$CONTEXT_KEEPER_DIR/config/"
 
 # 安装WebSocket依赖
 echo -e "${YELLOW}📦 安装WebSocket依赖...${NC}"
@@ -85,12 +87,23 @@ const path = require('path');
 process.env.CONTEXT_KEEPER_HOME = __dirname;
 
 // 启动扩展
-require('./extensions/cursor-extension.js');
+require('./extensions/cursor-vscode-extension.js');
 
 console.log('🧠 Context-Keeper Cursor扩展已启动');
 EOF
 
 chmod +x "$CONTEXT_KEEPER_DIR/start-extension.js"
+
+# 创建配置服务启动脚本（替代 file:// 打开配置页）
+cat > "$CONTEXT_KEEPER_DIR/config/start-config.sh" << EOF
+#!/bin/bash
+# 仅监听 127.0.0.1；端口被占用时自动回退到随机端口并在输出中打印地址
+export CK_CONFIG_PATH="$CONTEXT_KEEPER_DIR/config/default-config.json"
+export CK_DATA_DIR="$CONTEXT_KEEPER_DIR"
+exec node "$CONTEXT_KEEPER_DIR/config/config-server.js"
+EOF
+
+chmod +x "$CONTEXT_KEEPER_DIR/config/start-config.sh"
 
 # 配置MCP
 echo -e "${YELLOW}⚙️  配置Cursor MCP...${NC}"
@@ -113,10 +126,12 @@ cat > "$CONTEXT_KEEPER_DIR/config/default-config.json" << EOF
 {
   "serverConnection": {
     "serverURL": "http://localhost:8088",
+    "websocketURL": "",
     "timeout": 15000
   },
   "userSettings": {
     "userId": "",
+    "accessCode": "",
     "baseDir": "$CONTEXT_KEEPER_DIR"
   },
   "automationFeatures": {
@@ -125,16 +140,18 @@ cat > "$CONTEXT_KEEPER_DIR/config/default-config.json" << EOF
     "autoRecord": true,
     "captureInterval": 30
   },
-  "retryConfig": {
-    "maxRetries": 3,
-    "retryDelay": 1000,
-    "backoffMultiplier": 2
+  "webSocket": {
+    "autoConnect": true,
+    "reconnectAttempts": 5,
+    "heartbeatInterval": 30000
+  },
+  "ui": {
+    "showStatusBar": true,
+    "showNotifications": true
   },
   "logging": {
     "enabled": true,
-    "level": "info",
-    "logToFile": false,
-    "logFile": "$CONTEXT_KEEPER_DIR/logs/cursor-extension.log"
+    "level": "info"
   }
 }
 EOF
@@ -182,7 +199,8 @@ echo ""
 echo "📖 接下来的步骤:"
 echo "1. 重启Cursor以加载新的MCP配置"
 echo "2. 在Cursor中开始使用Context-Keeper功能"
-echo "3. 查看配置界面: file://$PWD/config/cursor-config-ui.html"
+echo "3. 打开配置界面: 先运行 $HOME/.context-keeper/config/start-config.sh"
+echo "   然后访问 http://127.0.0.1:8765/ （端口占用时会回退到随机端口，以启动日志为准）"
 EOF
 
 chmod +x "$CONTEXT_KEEPER_DIR/quick-start.sh"
@@ -222,7 +240,7 @@ echo ""
 echo -e "${BLUE}📋 安装摘要：${NC}"
 echo -e "  • Context-Keeper目录: ${CONTEXT_KEEPER_DIR}"
 echo -e "  • MCP配置文件: ${MCP_CONFIG_FILE}"
-echo -e "  • 配置界面: file://${CONTEXT_KEEPER_DIR}/config/cursor-config-ui.html"
+echo -e "  • 配置界面: 运行 ${CONTEXT_KEEPER_DIR}/config/start-config.sh 后访问 http://127.0.0.1:8765/"
 echo -e "  • 日志目录: ${CONTEXT_KEEPER_DIR}/logs"
 echo ""
 echo -e "${YELLOW}📖 下一步操作：${NC}"

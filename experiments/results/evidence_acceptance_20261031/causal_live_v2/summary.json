@@ -1,0 +1,248 @@
+{
+  "schema": "causal-acceptance-v1",
+  "started_at": "2026-10-31T09:35:16.665672+00:00",
+  "ended_at": "2026-10-31T09:35:37.498763+00:00",
+  "mode": "live",
+  "evidence_level": "controlled_synthetic_unreviewed_live",
+  "eligible_for_formal_report": false,
+  "groups": {
+    "rules_only": {
+      "total": 48,
+      "api_success_count": 48,
+      "api_error_count": 0,
+      "execution_complete": true,
+      "gold_tuple_count": 12,
+      "predicted_tuple_count": 24,
+      "matched_tuple_count": 12,
+      "strict_tuple_f1": 0.6666666666666666,
+      "field_f1": {
+        "object": 0.6666666666666666,
+        "mediator": 0.6666666666666666,
+        "property": 0.6666666666666666,
+        "result": 0.6666666666666666
+      },
+      "field_macro_f1": 0.6666666666666666,
+      "abstention_rate": 0.5,
+      "evidence_span_coverage": 0.75,
+      "span_denominator": 96,
+      "latency_p50_ms": 43.82384999189526,
+      "latency_p95_ms": 43.48141998925712,
+      "model_status_counts": {
+        "not_requested": 48
+      },
+      "no_causal_false_positive_rate": null,
+      "negation_accuracy": null,
+      "temporal_accuracy": null,
+      "category_results": {
+        "negated": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 6,
+          "correct_abstention_rate": 0.5
+        },
+        "no_causal": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": 1.0
+        },
+        "positive": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 12,
+          "correct_abstention_rate": null
+        },
+        "temporal_inversion": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 6,
+          "correct_abstention_rate": 0.5
+        }
+      },
+      "execution_modes": {
+        "rules": 48
+      }
+    },
+    "rules_pccm": {
+      "total": 48,
+      "api_success_count": 48,
+      "api_error_count": 0,
+      "execution_complete": true,
+      "gold_tuple_count": 12,
+      "predicted_tuple_count": 24,
+      "matched_tuple_count": 12,
+      "strict_tuple_f1": 0.6666666666666666,
+      "field_f1": {
+        "object": 0.6666666666666666,
+        "mediator": 0.6666666666666666,
+        "property": 0.6666666666666666,
+        "result": 0.6666666666666666
+      },
+      "field_macro_f1": 0.6666666666666666,
+      "abstention_rate": 0.5,
+      "evidence_span_coverage": 0.75,
+      "span_denominator": 96,
+      "latency_p50_ms": 43.257650002487935,
+      "latency_p95_ms": 43.056665000040084,
+      "model_status_counts": {
+        "not_requested": 48
+      },
+      "no_causal_false_positive_rate": null,
+      "negation_accuracy": null,
+      "temporal_accuracy": null,
+      "category_results": {
+        "negated": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 6,
+          "correct_abstention_rate": 0.5
+        },
+        "no_causal": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": 1.0
+        },
+        "positive": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 12,
+          "correct_abstention_rate": null
+        },
+        "temporal_inversion": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 6,
+          "correct_abstention_rate": 0.5
+        }
+      },
+      "execution_modes": {
+        "rules": 48
+      }
+    },
+    "qwen_direct": {
+      "total": 48,
+      "api_success_count": 0,
+      "api_error_count": 48,
+      "execution_complete": false,
+      "gold_tuple_count": 12,
+      "predicted_tuple_count": 0,
+      "matched_tuple_count": 0,
+      "strict_tuple_f1": null,
+      "field_f1": {
+        "object": null,
+        "mediator": null,
+        "property": null,
+        "result": null
+      },
+      "field_macro_f1": null,
+      "abstention_rate": null,
+      "evidence_span_coverage": null,
+      "span_denominator": 0,
+      "latency_p50_ms": 43.95039999508299,
+      "latency_p95_ms": 43.89305498480098,
+      "model_status_counts": {
+        "unavailable": 48
+      },
+      "no_causal_false_positive_rate": null,
+      "negation_accuracy": null,
+      "temporal_accuracy": null,
+      "category_results": {
+        "negated": {
+          "n": 12,
+          "completed": 0,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": null
+        },
+        "no_causal": {
+          "n": 12,
+          "completed": 0,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": null
+        },
+        "positive": {
+          "n": 12,
+          "completed": 0,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": null
+        },
+        "temporal_inversion": {
+          "n": 12,
+          "completed": 0,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": null
+        }
+      },
+      "execution_modes": {
+        "model_unavailable": 48
+      }
+    },
+    "rules_qwen": {
+      "total": 48,
+      "api_success_count": 48,
+      "api_error_count": 0,
+      "execution_complete": true,
+      "gold_tuple_count": 12,
+      "predicted_tuple_count": 24,
+      "matched_tuple_count": 12,
+      "strict_tuple_f1": 0.6666666666666666,
+      "field_f1": {
+        "object": 0.6666666666666666,
+        "mediator": 0.6666666666666666,
+        "property": 0.6666666666666666,
+        "result": 0.6666666666666666
+      },
+      "field_macro_f1": 0.6666666666666666,
+      "abstention_rate": 0.5,
+      "evidence_span_coverage": 0.75,
+      "span_denominator": 96,
+      "latency_p50_ms": 43.95490000024438,
+      "latency_p95_ms": 43.54946500097867,
+      "model_status_counts": {
+        "not_needed": 24,
+        "unavailable": 24
+      },
+      "no_causal_false_positive_rate": null,
+      "negation_accuracy": null,
+      "temporal_accuracy": null,
+      "category_results": {
+        "negated": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 6,
+          "correct_abstention_rate": 0.5
+        },
+        "no_causal": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 0,
+          "correct_abstention_rate": 1.0
+        },
+        "positive": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 12,
+          "correct_abstention_rate": null
+        },
+        "temporal_inversion": {
+          "n": 12,
+          "completed": 12,
+          "predicted_tuples": 6,
+          "correct_abstention_rate": 0.5
+        }
+      },
+      "execution_modes": {
+        "rules": 24,
+        "rules_fallback": 24
+      }
+    }
+  },
+  "config_sha256": "0da5b04e314ef8a58906f8907fc1ca37e2f2005ecb21930a5031bd4937ede5ce",
+  "limitations": [
+    "Hand-authored synthetic grammar suite, not independent human-reviewed validation.",
+    "Original frozen co-occurrence labels remain unchanged and need human adjudication.",
+    "Rules+PCCM currently shares candidate generation; equal extraction quality does not prove PMI gain.",
+    "Timeouts and HTTP errors disable F1 rather than being hidden or removed from denominator.",
+    "Correct abstention on negation/time subsets is not full causal relation classification accuracy."
+  ]
+}

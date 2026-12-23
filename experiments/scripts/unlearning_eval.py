@@ -8,6 +8,8 @@ Neo4j, and the local session file/cache.
 """
 
 import argparse
+import hashlib
+import hmac
 import json
 import os
 import subprocess
@@ -25,7 +27,7 @@ from base_evaluator import APIResponse, BaseEvaluator
 ALLOWED_USER_ID = "eval_user_001"
 ALLOWED_SESSION_ID = "eval_retrieval_test"
 ALLOWED_COLLECTION = "nursing_records"
-REQUIRED_STORES = ("qdrant", "timescaledb", "neo4j", "session_file_cache")
+REQUIRED_STORES = ("qdrant", "timescaledb", "neo4j", "bm25_index", "session_file_cache")
 
 
 @dataclass
@@ -329,8 +331,73 @@ def response_summary(response: APIResponse) -> Dict[str, Any]:
     }
 
 
+def canonical_digest(payload: Any) -> str:
+    """规范化摘要：键排序 + 紧凑分隔符 + UTF-8，供绑定校验重算。"""
+    return hashlib.sha256(
+        json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+EVIDENCE_HMAC_KEY_ENV = "EVIDENCE_HMAC_KEY"
+_EVIDENCE_DEFAULT_KEY = b"context-keeper-evidence-demo-key-v1"
+
+
+def evidence_key() -> tuple:
+    """返回 (密钥, 来源)。来源会写进证据，避免把演示密钥当成生产密钥。"""
+    raw = os.environ.get(EVIDENCE_HMAC_KEY_ENV, "").strip()
+    if raw:
+        return raw.encode("utf-8"), "env"
+    return _EVIDENCE_DEFAULT_KEY, "default_demo"
+
+
+def sign_snapshot(payload: Any) -> tuple:
+    """用 HMAC-SHA256 签名，返回 (签名, key_id, 密钥来源)。
+
+    为什么不用裸 SHA-256：摘要由公开字段算出，伪造者改完数据重算一次即可自洽。
+    换成带密钥的 HMAC 后，不知道密钥就无法为新内容生成有效签名。
+    """
+    body = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    key, source = evidence_key()
+    signature = hmac.new(key, body, hashlib.sha256).hexdigest()
+    key_id = hashlib.sha256(key).hexdigest()[:12]
+    return signature, key_id, source
+
+
+def binding_snapshot(trial: Dict[str, Any], scope_sha: str) -> Dict[str, Any]:
+    """V6 摘要覆盖的字段，必须与校验方 deletion_proof_verify.py 完全一致。"""
+    return {
+        "scope_sha256": scope_sha,
+        "trial": trial.get("trial"),
+        "target_pre": trial.get("target_pre_count"),
+        "target_post": trial.get("target_post_count"),
+        "control_pre": trial.get("control_pre_count"),
+        "control_post": trial.get("control_post_count"),
+        "probe": (trial.get("retrieval_probe") or {}).get("returned_doc_ids"),
+    }
+
+
 def save_report(evaluator: UnlearningEvaluator, args: argparse.Namespace, trials: List[TrialResult], health_message: str, auth: APIResponse) -> Path:
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%SZ")
+    scope_payload = {
+        "target_user_id": ALLOWED_USER_ID,
+        "target_session_id": ALLOWED_SESSION_ID,
+        "control_session_id": args.control_session,
+        "collection": args.collection,
+    }
+    scope_sha = canonical_digest(scope_payload)
+    trial_dicts = [asdict(trial) for trial in trials]
+    for trial_dict in trial_dicts:
+        trial_dict["scope_sha256"] = scope_sha
+        signature, key_id, key_source = sign_snapshot(binding_snapshot(trial_dict, scope_sha))
+        trial_dict["verification_id"] = signature[:32]
+        trial_dict["signature"] = signature
+        trial_dict["signature_alg"] = "HMAC-SHA256"
+        trial_dict["key_id"] = key_id
+        trial_dict["key_source"] = key_source
+        trial_dict["trace_id"] = canonical_digest({
+            "verification_id": trial_dict["verification_id"],
+            "timestamp_utc": trial_dict["timestamp_utc"],
+        })[:16]
     report = {
         "schema_version": 3,
         "execution_mode": "live_session_cascade",
@@ -343,11 +410,24 @@ def save_report(evaluator: UnlearningEvaluator, args: argparse.Namespace, trials
             "destructive_authorization": "EVAL_ALLOW_DESTRUCTIVE_UNLEARNING=true",
         },
         "required_sequence": "seed -> pre-count -> delete -> post-count -> retrieval probe -> verify",
+        # 轮次声明：校验方据此判断「轮次是否被截断」。缺这个字段时，
+        # 把 3 轮裁成 2 轮在证据上与「本来就只跑 2 轮」不可区分。
+        "expected_trials": args.trials,
         "required_stores": list(REQUIRED_STORES),
+        "scope_sha256": scope_sha,
         "preflight": {"health": health_message, "authentication": response_summary(auth)},
-        "trials": [asdict(trial) for trial in trials],
+        "trials": trial_dicts,
         "passed": len(trials) == args.trials and all(trial.status == "passed" for trial in trials),
     }
+    # 整份证据再签一次，覆盖全部轮次快照；任何一轮被改动都会导致整体签名不匹配。
+    document_signature, document_key_id, document_key_source = sign_snapshot({
+        "scope_sha256": scope_sha,
+        "trials": [binding_snapshot(trial_dict, scope_sha) for trial_dict in trial_dicts],
+    })
+    report["signature"] = document_signature
+    report["signature_alg"] = "HMAC-SHA256"
+    report["key_id"] = document_key_id
+    report["key_source"] = document_key_source
     output = evaluator.results_dir / f"unlearning_{timestamp}.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return output

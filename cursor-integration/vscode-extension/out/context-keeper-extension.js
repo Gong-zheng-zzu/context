@@ -104,10 +104,25 @@ class ContextKeeperExtension {
             this.updateStatusBar('🔄 连接中...', '正在连接到Context-Keeper服务器');
             // 获取用户ID
             await this.ensureUserID();
+            // 服务端要求 Bearer 鉴权；无凭据时不发起必然失败的握手
+            const token = await this.ensureAuthToken();
+            if (!token) {
+                this.log('未配置 userSettings.userId/accessCode，跳过WebSocket连接');
+                this.updateStatusBar('⚠️ 未认证', '请在设置中配置用户ID与访问码');
+                return;
+            }
             // 建立WebSocket连接
             // 🔧 修复：正确处理https到wss的转换
-            const wsUrl = `${this.config.serverURL.replace(/^https?/, this.config.serverURL.startsWith('https') ? 'wss' : 'ws')}/ws?userId=${this.userID}`;
-            this.websocket = new ws_1.default(wsUrl);
+            const baseURL = this.config.serverURL.replace(/\/+$/, '');
+            const wsBase = this.config.websocketURL && this.config.websocketURL.trim()
+                ? this.config.websocketURL.trim()
+                : `${baseURL.replace(/^https?/, baseURL.startsWith('https') ? 'wss' : 'ws')}/ws`;
+            // 工作空间标识用于服务端会话隔离，必须与MCP工具侧一致
+            const workspace = vscode.workspace.workspaceFolders?.[0]?.uri?.fsPath || '';
+            const separator = wsBase.includes('?') ? '&' : '?';
+            const wsUrl = `${wsBase}${separator}userId=${encodeURIComponent(this.userID || '')}&workspace=${encodeURIComponent(workspace)}`;
+            // Node 版 ws 客户端支持自定义握手头，令牌不会出现在 URL 中
+            this.websocket = new ws_1.default(wsUrl, { headers: this.authHeaders() });
             // 设置事件处理器
             this.setupWebSocketHandlers();
             // 等待连接建立
@@ -351,11 +366,53 @@ class ContextKeeperExtension {
     generateUserID() {
         return 'user_' + Math.random().toString(36).substr(2, 9);
     }
+    // 使用已配置的 userId/accessCode 换取 JWT，仅缓存于内存，失败不清空本地配置
+    async ensureAuthToken(force = false) {
+        const userId = (this.config.userId || '').trim();
+        if (this.authToken && !force && this.authTokenUserId === userId) {
+            return this.authToken;
+        }
+        const accessCode = (this.config.accessCode || '').trim();
+        if (!userId || !accessCode) {
+            return undefined;
+        }
+        try {
+            const response = await fetch(`${this.config.serverURL.replace(/\/+$/, '')}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, password: accessCode })
+            });
+            const payload = await response.json().catch(() => ({}));
+            const token = payload?.data?.token;
+            if (!response.ok || !token) {
+                this.log(`鉴权失败: ${response.status} ${payload?.error || ''}`.trim());
+                return undefined;
+            }
+            this.authToken = token;
+            this.authTokenUserId = userId;
+            return token;
+        }
+        catch (error) {
+            this.logError('鉴权请求失败', error);
+            return undefined;
+        }
+    }
+    // 已认证时返回 Bearer 头
+    authHeaders(extra = {}) {
+        const headers = { ...extra };
+        if (this.authToken) {
+            headers['Authorization'] = `Bearer ${this.authToken}`;
+        }
+        return headers;
+    }
     loadConfig() {
         const config = vscode.workspace.getConfiguration('contextKeeper');
         this.config = {
             serverURL: config.get('serverURL', 'http://localhost:8088'),
-            userId: config.get('userId'),
+            websocketURL: config.get('websocketURL', ''),
+            // 与 package.json 中声明的 userSettings.* 配置项保持一致，保留旧键回退
+            userId: config.get('userSettings.userId') || config.get('userId'),
+            accessCode: config.get('userSettings.accessCode'),
             autoConnect: config.get('autoConnect', true),
             retryConfig: config.get('retryConfig', {
                 maxRetries: 3,
@@ -367,7 +424,7 @@ class ContextKeeperExtension {
     async saveConfig(newConfig) {
         const config = vscode.workspace.getConfiguration('contextKeeper');
         await config.update('serverURL', newConfig.serverURL, vscode.ConfigurationTarget.Global);
-        await config.update('userId', newConfig.userId, vscode.ConfigurationTarget.Global);
+        await config.update('userSettings.userId', newConfig.userId, vscode.ConfigurationTarget.Global);
         await config.update('autoConnect', newConfig.autoConnect, vscode.ConfigurationTarget.Global);
         this.config = newConfig;
     }

@@ -141,6 +141,45 @@
       letter-spacing: 0.5px;
     }
 
+    /* 登录区 */
+    .login-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 170px auto auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .login-form input,
+    .login-form select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: rgba(1, 8, 16, 0.9);
+      border: 1px solid rgba(0, 150, 220, 0.32);
+      border-radius: 2px;
+      font-family: var(--mono);
+    }
+
+    .login-form input:focus,
+    .login-form select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(0, 216, 255, 0.22), inset 0 0 16px rgba(0, 140, 220, 0.14);
+    }
+
+    .login-form button {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .login-form button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     /* 运行模式指示器 */
     .mode {
       display: flex;
@@ -407,6 +446,24 @@
       <p>只显示服务端返回的阶段、来源、耗时和完整性元数据。未登录或服务不可用时，页面明确显示失败原因。</p>
     </section>
 
+    <!-- 登录面板 -->
+    <section class="query-panel">
+      <h2>访问身份</h2>
+      <p class="hint">审计接口要求 Bearer 令牌。令牌只保存在当前标签页的会话存储中，关闭标签页即失效。</p>
+      <div class="login-form">
+        <input id="loginUser" placeholder="用户 ID" autocomplete="username">
+        <input id="loginPassword" type="password" placeholder="密码" autocomplete="current-password">
+        <select id="loginRole" aria-label="角色">
+          <option value="evaluator">evaluator</option>
+          <option value="security_auditor">security_auditor</option>
+          <option value="admin">admin</option>
+        </select>
+        <button id="loginBtn" type="button">登录</button>
+        <button id="logoutBtn" type="button" class="ghost" disabled>清除登录</button>
+      </div>
+      <div id="authStatus" class="status">未登录：审计接口将返回 401。</div>
+    </section>
+
     <!-- 查询面板 -->
     <section class="query-panel">
       <h2>查询实时 Trace</h2>
@@ -487,6 +544,117 @@
         el.className = 'status ' + kind;
       }
 
+      // ---- 身份认证（Bearer） ----
+      const TOKEN_KEY = 'ck_audit_token';
+      const ROLE_KEY = 'ck_audit_role';
+      const USER_KEY = 'ck_audit_user';
+
+      function apiBase() {
+        return (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
+      }
+
+      function storageGet(key) {
+        try {
+          const ownToken = sessionStorage.getItem(key) || '';
+          if (ownToken) return ownToken;
+          if (key === TOKEN_KEY) return sessionStorage.getItem('jwt_token') || localStorage.getItem('jwt_token') || '';
+          return '';
+        } catch (_) { return ''; }
+      }
+
+      function storageSet(key, value) {
+        try { sessionStorage.setItem(key, value); } catch (_) { /* 隐私模式下忽略 */ }
+      }
+
+      function storageRemove(key) {
+        try { sessionStorage.removeItem(key); } catch (_) { /* 隐私模式下忽略 */ }
+      }
+
+      function authHeaders(extra = {}) {
+        const headers = { Accept: 'application/json', ...extra };
+        const token = storageGet(TOKEN_KEY);
+        if (token) {
+          headers.Authorization = 'Bearer ' + token;
+        }
+        return headers;
+      }
+
+      function renderAuth() {
+        const token = storageGet(TOKEN_KEY);
+        const role = storageGet(ROLE_KEY);
+        const user = storageGet(USER_KEY);
+        const el = $('authStatus');
+        el.className = 'status ' + (token ? 'ok' : '');
+        el.textContent = token
+          ? '已登录：' + (user || '—') + '（' + (role || 'unknown') + '）'
+          : '未登录：审计接口将返回 401。';
+        $('logoutBtn').disabled = !token;
+      }
+
+      function describeHttpError(httpStatus, detail) {
+        if (httpStatus === 401) {
+          return '未认证（401）：请先在本页登录后再查询';
+        }
+        if (httpStatus === 403) {
+          return '权限不足（403）：需要 evaluator / admin / security_auditor 角色';
+        }
+        if (httpStatus === 503) {
+          return '服务端未配置演示凭据或服务不可用（503）';
+        }
+        return detail || ('HTTP ' + httpStatus);
+      }
+
+      function errorMessage(body, httpStatus) {
+        const raw = body && (body.error || body.message);
+        const detail = typeof raw === 'string' ? raw : (raw && raw.message) || '';
+        return describeHttpError(httpStatus, detail);
+      }
+
+      async function login() {
+        const userId = $('loginUser').value.trim();
+        const password = $('loginPassword').value;
+        const role = $('loginRole').value;
+
+        if (!userId || !password) {
+          status('请输入用户 ID 与密码。', 'bad');
+          return;
+        }
+
+        $('loginBtn').disabled = true;
+        try {
+          const response = await fetch(apiBase() + '/api/role/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ user_id: userId, password: password, role: role })
+          });
+          const body = await response.json().catch(() => ({}));
+          const token = body && body.data && body.data.token;
+
+          if (!response.ok || !token) {
+            throw Error(errorMessage(body, response.status));
+          }
+
+          storageSet(TOKEN_KEY, token);
+          storageSet(ROLE_KEY, (body.data && body.data.role) || role);
+          storageSet(USER_KEY, (body.data && body.data.user_id) || userId);
+          $('loginPassword').value = '';
+          renderAuth();
+          status('登录成功，可以查询受保护审计接口。', 'ok');
+        } catch (e) {
+          status('登录失败：' + e.message, 'bad');
+        } finally {
+          $('loginBtn').disabled = false;
+        }
+      }
+
+      function logout() {
+        storageRemove(TOKEN_KEY);
+        storageRemove(ROLE_KEY);
+        storageRemove(USER_KEY);
+        renderAuth();
+        status('已清除本标签页的登录状态。');
+      }
+
       // 添加打字机效果的实时滚动
       function typeText(element, text, speed = 10) {
         element.textContent = '';
@@ -512,14 +680,13 @@
         typeText($('verifyOutput'), '>> 初始化验证系统...\n>> 连接审计链服务...\n>> 验证中...', 20);
 
         try {
-          const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
-          const r = await fetch(apiBase + '/api/v1/audit/verify', {
-            headers: { Accept: 'application/json' }
+          const r = await fetch(apiBase() + '/api/v1/audit/verify', {
+            headers: authHeaders()
           });
           const body = await r.json().catch(() => ({}));
 
           if (!r.ok) {
-            throw Error((body.error && body.error.message) || body.message || 'HTTP ' + r.status);
+            throw Error(errorMessage(body, r.status));
           }
 
           const output = '>> 验证完成\n\n' + JSON.stringify(body, null, 2);
@@ -551,14 +718,13 @@
         typeText($('traceOutput'), '>> 查询 Trace 记录...\n>> trace_id: ' + id + '\n>> 等待响应...', 15);
 
         try {
-          const apiBase = (window.CONFIG && window.CONFIG.API_BASE_URL) || location.origin;
-          const r = await fetch(apiBase + '/api/v1/audit/traces/' + encodeURIComponent(id), {
-            headers: { Accept: 'application/json' }
+          const r = await fetch(apiBase() + '/api/v1/audit/traces/' + encodeURIComponent(id), {
+            headers: authHeaders()
           });
           const body = await r.json().catch(() => ({}));
 
           if (!r.ok) {
-            throw Error((body.error && body.error.message) || body.message || 'HTTP ' + r.status);
+            throw Error(errorMessage(body, r.status));
           }
 
           const output = '>> Trace 查询成功\n\n' + JSON.stringify(body, null, 2);
@@ -584,6 +750,11 @@
       // 事件监听
       $('verifyBtn').addEventListener('click', verify);
       $('traceBtn').addEventListener('click', trace);
+      $('loginBtn').addEventListener('click', login);
+      $('logoutBtn').addEventListener('click', logout);
+      $('loginPassword').addEventListener('keydown', e => {
+        if (e.key === 'Enter') login();
+      });
       $('fixtureBtn').addEventListener('click', () => {
         const u = new URL(location.href);
         u.searchParams.set('mode', 'fixture');
@@ -595,6 +766,7 @@
 
       // 初始化
       updateMode();
+      renderAuth();
     })();
   </script>
 </body>

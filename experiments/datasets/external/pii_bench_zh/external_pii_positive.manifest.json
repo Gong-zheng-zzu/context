@@ -1,6 +1,6 @@
 {
   "schema": "external-dataset-import-manifest-v1",
-  "imported_at_utc": "2026-09-20T04:01:58.077363+00:00",
+  "imported_at_utc": "2026-09-22T12:04:11.920768+00:00",
   "importer": "experiments/scripts/import_public_dataset.py",
   "dataset": {
     "name": "pii-bench-zh",
@@ -110,8 +110,8 @@
   },
   "known_limits": [
     "Positive-only: the file contains no negative samples, so it can measure recall but must never be used to report a false-positive rate.",
-    "Covers only the target types id_card and phone; medical_record and blood_pressure have no counterpart in this dataset.",
+    "Covers only the target types with a structural equivalent label: id_card, phone. Types with no equivalent label are not measured.",
     "The dataset is synthetic and template-generated, so it is not a human-annotated reference and does not by itself establish external validity.",
-    "About the external dataset's remaining labels (person, address, email, bank_card, passport, license_plate): several are sensitive under this project's own taxonomy, so they are deliberately not converted into negative samples."
+    "Several remaining external labels are sensitive under this project's own taxonomy, so they are deliberately not converted into negative samples."
   ]
 }

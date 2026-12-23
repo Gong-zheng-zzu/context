@@ -26,8 +26,70 @@ func (h *Handler) RegisterCompetitionCapabilityRoutes(group *gin.RouterGroup) {
 	evidence.POST("/entities", h.HandleCompetitionEntity)
 	evidence.POST("/edges", h.HandleCompetitionEdge)
 	evidence.GET("/communities", h.HandleCompetitionCommunities)
+	evidence.GET("/graph", h.HandleEvidenceGraph)
 	group.POST("/v1/retrieval/risk-rerank", h.HandleCompetitionRiskRerank)
 	group.GET("/v1/lifecycle/status", h.HandleCompetitionLifecycleStatus)
+}
+
+// evidenceGraphEpisode is deliberately metadata-only. The original episode
+// text remains server-side and is never exposed by the graph dashboard.
+type evidenceGraphEpisode struct {
+	ID            string                        `json:"id"`
+	OwnerID       string                        `json:"owner_id"`
+	Timestamp     time.Time                     `json:"timestamp"`
+	Source        memory_subgraph.EpisodeSource `json:"source"`
+	ContentSHA256 string                        `json:"content_sha256"`
+	Numbers       map[string]float64            `json:"numbers,omitempty"`
+}
+
+// HandleEvidenceGraph exposes the owner-scoped in-process evidence graph.
+// The source status is intentionally explicit so the UI cannot present this
+// process-local prototype as a persistent Neo4j graph.
+func (h *Handler) HandleEvidenceGraph(c *gin.Context) {
+	owner, ok := competitionCapabilityOwner(c, competitionCapabilityStageEvidence)
+	if !ok {
+		return
+	}
+	service, ok := h.competitionCapabilityService(c, competitionCapabilityStageEvidence)
+	if !ok {
+		return
+	}
+	started := time.Now()
+	snapshot, err := service.EvidenceGraph(owner)
+	if err != nil {
+		writeCompetitionError(c, http.StatusBadRequest, competitionCapabilityStageEvidence, "could not read evidence graph")
+		return
+	}
+	episodes := make([]evidenceGraphEpisode, 0, len(snapshot.Episodes))
+	for _, episode := range snapshot.Episodes {
+		if episode == nil {
+			continue
+		}
+		episodes = append(episodes, evidenceGraphEpisode{
+			ID: episode.ID, OwnerID: episode.OwnerID, Timestamp: episode.Timestamp,
+			Source: episode.Source, ContentSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(episode.Content))),
+			Numbers: episode.Numbers,
+		})
+	}
+	data := gin.H{
+		"implementation": "in_process_memory_subgraph",
+		"source_status":  "controlled_prototype",
+		"owner_scope":    "authenticated_user",
+		"graph": gin.H{
+			"episodes": episodes, "entities": snapshot.Entities,
+			"edges": snapshot.Edges, "communities": snapshot.Communities,
+		},
+		"counts": gin.H{
+			"episodes": len(episodes), "entities": len(snapshot.Entities),
+			"edges": len(snapshot.Edges), "communities": len(snapshot.Communities),
+		},
+	}
+	completed := time.Now().UTC()
+	rememberTraceEvidence(c, competitionCapabilityStageEvidence, "ok", started, completed, gin.H{
+		"implementation": "in_process_memory_subgraph", "source_status": "controlled_prototype",
+		"owner_scope": "authenticated_user", "counts": data["counts"],
+	})
+	c.JSON(http.StatusOK, competitionCapabilityResponse(c, competitionCapabilityStageEvidence, started, data))
 }
 
 type competitionEpisodeRequest struct {
@@ -118,6 +180,7 @@ func (h *Handler) HandleCompetitionEntity(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, competitionCapabilityResponse(c, competitionCapabilityStageEvidence, started, gin.H{
 		"entity_id": entity.ID, "kind": entity.Kind, "episode_count": len(entity.Episodes),
+		"owner_id": owner,
 	}))
 }
 
@@ -144,6 +207,7 @@ func (h *Handler) HandleCompetitionEdge(c *gin.Context) {
 	c.JSON(http.StatusCreated, competitionCapabilityResponse(c, competitionCapabilityStageEvidence, started, gin.H{
 		"edge_id": edge.ID, "source": edge.Source, "target": edge.Target, "relation": edge.Relation,
 		"provenance_episode_count": len(edge.Episodes),
+		"owner_id":                 owner,
 	}))
 }
 
@@ -264,7 +328,8 @@ func validEpisodeSource(source memory_subgraph.EpisodeSource) bool {
 
 func validEntityKind(kind memory_subgraph.EntityKind) bool {
 	switch kind {
-	case memory_subgraph.EntityElder, memory_subgraph.EntityDepartment, memory_subgraph.EntityLesion, memory_subgraph.EntityDrug, memory_subgraph.EntitySymptom, memory_subgraph.EntityDisease, memory_subgraph.EntityCareAction, memory_subgraph.EntityOther:
+	case memory_subgraph.EntityElder, memory_subgraph.EntityDepartment, memory_subgraph.EntityLesion, memory_subgraph.EntityDrug, memory_subgraph.EntitySymptom, memory_subgraph.EntityDisease, memory_subgraph.EntityCareAction, memory_subgraph.EntityOther,
+		memory_subgraph.EntityAgentEvent, memory_subgraph.EntityTool, memory_subgraph.EntityTask, memory_subgraph.EntityRisk:
 		return true
 	default:
 		return false

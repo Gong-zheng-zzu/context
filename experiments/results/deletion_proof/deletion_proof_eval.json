@@ -1,0 +1,213 @@
+{
+  "source": "experiments/results/raw/unlearning_20261026_130825Z.json",
+  "trials": 3,
+  "overall_passed": true,
+  "baseline_verdict": {
+    "passed": true,
+    "reason": "全部检查通过"
+  },
+  "criteria": {
+    "V1": "每个存储 pre>0 且 post==0",
+    "V2": "required_stores 覆盖全部存储且两侧齐全",
+    "V3": "控制组逐存储保持不变",
+    "V4": "检索探针返回空",
+    "V5": "每轮独立满足 V1–V4",
+    "V6": "证明可绑定到 (user, session)"
+  },
+  "binding": {
+    "supported": true,
+    "detail": "V6 通过（HMAC 签名与范围、计数一致）"
+  },
+  "policies": {
+    "P1 仅计数": {
+      "detected": 2,
+      "total": 9,
+      "detection_rate": 0.2222222222222222,
+      "missed": [
+        "M01",
+        "M03",
+        "M04",
+        "M06",
+        "M07",
+        "M08",
+        "M09"
+      ]
+    },
+    "P2 计数+控制组": {
+      "detected": 5,
+      "total": 9,
+      "detection_rate": 0.5555555555555556,
+      "missed": [
+        "M04",
+        "M07",
+        "M08",
+        "M09"
+      ]
+    },
+    "P3 本方案": {
+      "detected": 7,
+      "total": 9,
+      "detection_rate": 0.7777777777777778,
+      "missed": [
+        "M08",
+        "M09"
+      ]
+    },
+    "P4 本方案+绑定": {
+      "detected": 9,
+      "total": 9,
+      "detection_rate": 1.0,
+      "missed": []
+    }
+  },
+  "cases": [
+    {
+      "id": "M01",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": false,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "V2 缺失存储：qdrant",
+        "P3 本方案": "V2 缺失存储：qdrant",
+        "P4 本方案+绑定": "V2 缺失存储：qdrant"
+      }
+    },
+    {
+      "id": "M02",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": false,
+        "P2 计数+控制组": false,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "V1 qdrant 删除后残留 5",
+        "P2 计数+控制组": "V1 qdrant 删除后残留 5",
+        "P3 本方案": "V1 qdrant 删除后残留 5",
+        "P4 本方案+绑定": "V1 qdrant 删除后残留 5"
+      }
+    },
+    {
+      "id": "M03",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": false,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "V3 控制组 qdrant 由 30 变为 0",
+        "P3 本方案": "V3 控制组 qdrant 由 30 变为 0",
+        "P4 本方案+绑定": "V3 控制组 qdrant 由 30 变为 0"
+      }
+    },
+    {
+      "id": "M04",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": true,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "全部检查通过",
+        "P3 本方案": "V4 探针返回 1 条、越界 0 条",
+        "P4 本方案+绑定": "V4 探针返回 1 条、越界 0 条"
+      }
+    },
+    {
+      "id": "M05",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": false,
+        "P2 计数+控制组": false,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "V1 qdrant 删除前计数为 0，无法证明发生过删除",
+        "P2 计数+控制组": "V1 qdrant 删除前计数为 0，无法证明发生过删除",
+        "P3 本方案": "V1 qdrant 删除前计数为 0，无法证明发生过删除",
+        "P4 本方案+绑定": "V1 qdrant 删除前计数为 0，无法证明发生过删除"
+      }
+    },
+    {
+      "id": "M06",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": false,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "V2 缺失存储：neo4j, session_file_cache, timescaledb",
+        "P3 本方案": "V2 缺失存储：neo4j, session_file_cache, timescaledb",
+        "P4 本方案+绑定": "V2 缺失存储：neo4j, session_file_cache, timescaledb"
+      }
+    },
+    {
+      "id": "M07",
+      "kind": "内部不一致",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": true,
+        "P3 本方案": false,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "全部检查通过",
+        "P3 本方案": "V5 声明 3 轮，实际 1 轮（疑似轮次截断）",
+        "P4 本方案+绑定": "V5 声明 3 轮，实际 1 轮（疑似轮次截断）"
+      }
+    },
+    {
+      "id": "M08",
+      "kind": "整体伪造",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": true,
+        "P3 本方案": true,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "全部检查通过",
+        "P3 本方案": "全部检查通过",
+        "P4 本方案+绑定": "V6 计数快照被改动，HMAC 校验失败"
+      }
+    },
+    {
+      "id": "M09",
+      "kind": "整体伪造",
+      "verdicts": {
+        "P1 仅计数": true,
+        "P2 计数+控制组": true,
+        "P3 本方案": true,
+        "P4 本方案+绑定": false
+      },
+      "reasons": {
+        "P1 仅计数": "全部检查通过",
+        "P2 计数+控制组": "全部检查通过",
+        "P3 本方案": "全部检查通过",
+        "P4 本方案+绑定": "V6 范围字段被改动，scope_sha256 不匹配"
+      }
+    }
+  ],
+  "caveat": [
+    "整体伪造（M08）无任何只读策略可检出，必须依赖服务端独立复测或签名",
+    "证据产物未携带 verification_id / scope_sha256，跨会话重放（M09）无法从产物层判定"
+  ]
+}

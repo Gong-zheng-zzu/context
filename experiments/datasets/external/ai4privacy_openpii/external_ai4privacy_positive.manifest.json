@@ -1,0 +1,141 @@
+{
+  "schema": "external-dataset-import-manifest-v1",
+  "imported_at_utc": "2026-09-22T12:05:31.818138+00:00",
+  "importer": "experiments/scripts/import_public_dataset.py",
+  "dataset": {
+    "name": "ai4privacy/pii-masking-300k (OpenPII)",
+    "publisher": "Ai4Privacy",
+    "url": "https://huggingface.co/datasets/ai4privacy/pii-masking-300k",
+    "mirror": "https://hf-mirror.com",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "citation": "@dataset{ai4privacy_openpii,\n  title={PII Masking 300k / OpenPII},\n  author={Ai4Privacy},\n  url={https://huggingface.co/datasets/ai4privacy/pii-masking-300k},\n  publisher={Hugging Face},\n  license={CC-BY-4.0}\n}",
+    "attribution_required": true,
+    "provenance_note": "Third-party synthetic PII corpus (OpenPII subset of the Ai4Privacy PII Masking release). The source text is machine-generated, so it is an independent-but-synthetic reference: it strengthens sample size and statistical power, not external validity against real personal data."
+  },
+  "source_files": [
+    {
+      "subset": "english",
+      "url": "https://hf-mirror.com/datasets/ai4privacy/pii-masking-300k/resolve/main/data/train/1english_openpii_30k.jsonl",
+      "filename": "ai4privacy_english_openpii_30k.jsonl",
+      "bytes": 102804743,
+      "sha256": "5b39bb2fe34b7448ea3d407094d3b0ca0543fb851aa8419f4a183fdb1cdbc94d",
+      "source_records": 29908
+    }
+  ],
+  "cache_policy": "Raw files are cached under the cache directory and reused on later runs. The recorded sha256 is a first-observation digest: verify it against the upstream release before treating it as an integrity guarantee.",
+  "mapping": {
+    "label_map": {
+      "IDCARD": "id_card",
+      "IDCARDNUM": "id_card",
+      "TEL": "phone",
+      "TELEPHONENUM": "phone",
+      "PASSPORT": "passport",
+      "PASSPORTNUM": "passport",
+      "EMAIL": "email"
+    },
+    "target_labels": [
+      "IDCARD",
+      "IDCARDNUM",
+      "TEL",
+      "TELEPHONENUM",
+      "PASSPORT",
+      "PASSPORTNUM",
+      "EMAIL"
+    ],
+    "unmapped_external_labels": [
+      "BOD",
+      "BUILDING",
+      "CARDISSUER",
+      "CITY",
+      "COUNTRY",
+      "DATE",
+      "DRIVERLICENSE",
+      "GEOCOORD",
+      "GIVENNAME1",
+      "GIVENNAME2",
+      "IP",
+      "LASTNAME1",
+      "LASTNAME2",
+      "LASTNAME3",
+      "PASS",
+      "POSTCODE",
+      "SECADDRESS",
+      "SEX",
+      "SOCIALNUMBER",
+      "STATE",
+      "STREET",
+      "TIME",
+      "TITLE",
+      "USERNAME"
+    ],
+    "inclusion_rule": "A record is included when it contains at least one entity whose label maps to a target type. Co-occurring non-target entities do not change the expectation."
+  },
+  "counts": {
+    "samples": 14177,
+    "by_category": {
+      "standard": 14177
+    },
+    "by_target_type": {
+      "email": 5970,
+      "id_card": 5482,
+      "passport": 5299,
+      "phone": 4742
+    },
+    "per_subset": [
+      {
+        "subset": "english",
+        "records_scanned": 29908,
+        "records_without_target_type": 15731,
+        "samples_emitted": 14177,
+        "observed_external_labels": {
+          "BOD": 8461,
+          "BUILDING": 7383,
+          "CARDISSUER": 5,
+          "CITY": 7657,
+          "COUNTRY": 5875,
+          "DATE": 6780,
+          "DRIVERLICENSE": 8698,
+          "EMAIL": 9759,
+          "GEOCOORD": 703,
+          "GIVENNAME1": 7895,
+          "GIVENNAME2": 2102,
+          "IDCARD": 9609,
+          "IP": 8145,
+          "LASTNAME1": 9066,
+          "LASTNAME2": 2275,
+          "LASTNAME3": 734,
+          "PASS": 5637,
+          "PASSPORT": 9020,
+          "POSTCODE": 7458,
+          "SECADDRESS": 3117,
+          "SEX": 7496,
+          "SOCIALNUMBER": 9599,
+          "STATE": 7590,
+          "STREET": 7359,
+          "TEL": 7312,
+          "TIME": 14676,
+          "TITLE": 7560,
+          "USERNAME": 11115
+        },
+        "mapped_type_counts": {
+          "email": 5970,
+          "id_card": 5482,
+          "passport": 5299,
+          "phone": 4742
+        }
+      }
+    ]
+  },
+  "produced_dataset": {
+    "path": "experiments/datasets/external/ai4privacy_openpii/external_ai4privacy_positive.json",
+    "sha256": "9fc08971388fec94e347012650c47a24ad76bb2ddf3b372535f727b73de2db83",
+    "sample_count": 14177
+  },
+  "known_limits": [
+    "Positive-only: the file contains no negative samples, so it can measure recall but must never be used to report a false-positive rate.",
+    "Covers only the target types with a structural equivalent label: email, id_card, passport, phone. Types with no equivalent label are not measured.",
+    "The dataset is synthetic and template-generated, so it is not a human-annotated reference and does not by itself establish external validity.",
+    "Several remaining external labels are sensitive under this project's own taxonomy, so they are deliberately not converted into negative samples."
+  ]
+}

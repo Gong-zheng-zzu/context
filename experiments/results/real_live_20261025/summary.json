@@ -1,0 +1,50 @@
+{
+  "schema_version": "real-live-experiment-summary-v1",
+  "run_date": "2026-10-25",
+  "mode": "live_api",
+  "base_url": "http://127.0.0.1:8088",
+  "evidence_level": "controlled_prototype",
+  "formal_report_eligible": false,
+  "dataset_manifest_sha256": "79a71b4dfdbe73aad59508ab75215c2e2a5f92c5d9496b080fc1fcacc9ed6a7d",
+  "runs": {
+    "security_ablation": {
+      "status": "completed",
+      "raw": "experiments/results/raw/ablation_security_20261025_112648Z.json",
+      "attack_samples": 120,
+      "benign_samples": 100,
+      "api_success": 220,
+      "profiles": {
+        "regex_only": {"detected": 3, "total": 120, "detection_rate": 0.025, "false_positive_rate": 0.0},
+        "asdf": {"detected": 3, "total": 120, "detection_rate": 0.025, "false_positive_rate": 0.0},
+        "asdf_casia": {"detected": 3, "total": 120, "detection_rate": 0.025, "false_positive_rate": 0.0},
+        "asdf_casia_pccm": {"detected": 6, "total": 120, "detection_rate": 0.05, "false_positive_rate": 0.0}
+      },
+      "formal_status": "controlled_preliminary_negative"
+    },
+    "causal_test": {
+      "status": "completed",
+      "raw": "experiments/results/raw/causal_20261025_112337Z.json",
+      "samples": 100,
+      "api_success": 100,
+      "relations_found": 0,
+      "strict_tuple_f1": null,
+      "latency_p50_ms": 6.8,
+      "latency_p95_ms": 35.8,
+      "formal_status": "controlled_preliminary_negative"
+    },
+    "deletion_verification": {
+      "status": "passed",
+      "raw": "experiments/results/raw/unlearning_20261025_113224Z.json",
+      "trials": 3,
+      "target_probe_empty": true,
+      "control_retained": true,
+      "stores": ["qdrant", "timescaledb", "neo4j", "session_file_cache"],
+      "formal_status": "controlled_preliminary"
+    },
+    "retrieval_rrf": {
+      "status": "blocked_by_review_gate",
+      "formal_status": "not_run",
+      "reason": "auto_derived_unreviewed queries and corpus binding SHA-256 mismatch"
+    }
+  }
+}

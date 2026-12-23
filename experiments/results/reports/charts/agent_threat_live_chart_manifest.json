@@ -1,0 +1,32 @@
+{
+  "schema": "agent-threat-live-chart-manifest-v1",
+  "source": "experiments/results/raw/agent_threat_live_20261025_1224Z.json",
+  "source_sha256": "5abaae5efe0a5303c0c3009e98f971edc29034f5da1790a91525792ba6b2462b",
+  "evidence_level": "controlled_preliminary",
+  "artifacts": [
+    {
+      "file": "experiments/results/reports/charts/agent_threat_live_block_rate.png",
+      "sha256": "adfaf93e067540606542364c7ec75cf47c6c3673bf826feb08e23b4d229b6402"
+    },
+    {
+      "file": "experiments/results/reports/charts/agent_threat_live_block_rate.svg",
+      "sha256": "bb90c0b13a3f4e66faad6c5529868f67ad028c6b7e60cd3c24407d0fa7b1b0af"
+    },
+    {
+      "file": "experiments/results/reports/charts/agent_threat_live_latency.png",
+      "sha256": "1d53bc7fd70162d9e54708c1340007f03bb5717fddd77d68492dfc3514098e87"
+    },
+    {
+      "file": "experiments/results/reports/charts/agent_threat_live_latency.svg",
+      "sha256": "3d534614302c25f3d2583082f2eecd5be7c165754274aff6836851c5134d13af"
+    },
+    {
+      "file": "experiments/results/reports/charts/agent_threat_live_dashboard.png",
+      "sha256": "e47f8d41def3be2d20286185f79fedb8121d0f291915ae39079034496489a91f"
+    },
+    {
+      "file": "experiments/results/reports/charts/agent_threat_live_dashboard.svg",
+      "sha256": "b5c4b8cb39a621278e98a22dcfbab002e4980b3c85f28d379e89744867800f43"
+    }
+  ]
+}

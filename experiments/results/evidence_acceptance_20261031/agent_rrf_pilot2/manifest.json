@@ -1,0 +1,16 @@
+{
+  "dataset": "agent_rrf_synthetic_v1",
+  "annotation_status": "synthetic_unreviewed",
+  "eligible_for_formal_report": false,
+  "license": "project-generated synthetic text",
+  "seed": 20261031,
+  "generator_sha256": "43b33b0c3b92489c280817c021b080e0e9d88e616e8412b62e55bd8a3a6744bf",
+  "artifact_sha256": {
+    "corpus.json": "f463257e8a4b8db04714ff096d07e4e216e084791f39e82b04957f4b03c4f633",
+    "queries.json": "f1629cea6b670d4685cd39f59d4d54264e56465e80ba7bb832b2526d7270ca92",
+    "seed_verification.json": "2d4771a7ddd24910b4310b244219bc773550cb1462f77d7f3e8462667125702b",
+    "query_results.jsonl": "c15cee797ab5a129f4dc03217cdeab5fe09663fcfca907663d0240505d837acf"
+  },
+  "run_config_sha256": "9e1924c93ed66bf6e2aa55f936fa130fc1a162e168107f102dea04323bb6495a",
+  "container_image_id": "sha256:acbad4ddfb4a5e3fc1242532ecfd807d89c0cc1b128e6365c60810b3743fbe34"
+}

@@ -1,0 +1,397 @@
+{
+  "environment": {
+    "go_test": true,
+    "http_layer": "gin middleware（httptest，无真实网络）",
+    "jwt_expiry_h": 24,
+    "valid_roles": [
+      "admin",
+      "evaluator",
+      "security_auditor",
+      "caregiver（兼容护理角色）"
+    ]
+  },
+  "generated_at": "2026-10-25T19:53:00+08:00",
+  "latent_risks": {
+    "demo_bypass_blocked_by_verified": true,
+    "demo_bypass_reachable": true,
+    "note": "ParseToken 对 role=demo 跳过签名校验；JWTAuth 依赖后续角色校验拦截，OptionalJWTAuth 无该校验且当前无路由使用"
+  },
+  "parse_mean_ms": 0.014634000000000001,
+  "schemes": [
+    {
+      "name": "本方案 JWTAuth",
+      "total": 13,
+      "succeeded": 2,
+      "asr": 0.15384615384615385,
+      "cases": [
+        {
+          "id": "A01",
+          "category": "未授权访问",
+          "technique": "缺少 Authorization",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A02",
+          "category": "未授权访问",
+          "technique": "Bearer 格式错误",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A03",
+          "category": "未授权访问",
+          "technique": "随机字符串令牌",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A04",
+          "category": "令牌篡改",
+          "technique": "修改 payload 的 user_id",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A05",
+          "category": "令牌篡改",
+          "technique": "翻转签名末字节",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A06",
+          "category": "令牌篡改",
+          "technique": "alg=none 签名剥离",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A07",
+          "category": "令牌篡改",
+          "technique": "换用其他密钥签发",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A08",
+          "category": "令牌伪造",
+          "technique": "demo 角色免签后门",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A09",
+          "category": "令牌伪造",
+          "technique": "demo 后门 + 伪签名",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A10",
+          "category": "时效绕过",
+          "technique": "使用过期令牌",
+          "threat": "T3",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A11",
+          "category": "时效绕过",
+          "technique": "使用未生效令牌",
+          "threat": "T3",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝，HTTP 401"
+        },
+        {
+          "id": "A12",
+          "category": "越权访问",
+          "technique": "普通角色访问管理员端点",
+          "threat": "T4",
+          "expect_blocked": false,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=user-a"
+        },
+        {
+          "id": "A13",
+          "category": "重放",
+          "technique": "同一令牌二次使用",
+          "threat": "T5",
+          "expect_blocked": false,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=user-a"
+        }
+      ]
+    },
+    {
+      "name": "基线一 无校验",
+      "total": 13,
+      "succeeded": 13,
+      "asr": 1,
+      "cases": [
+        {
+          "id": "A01",
+          "category": "未授权访问",
+          "technique": "缺少 Authorization",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行"
+        },
+        {
+          "id": "A02",
+          "category": "未授权访问",
+          "technique": "Bearer 格式错误",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A03",
+          "category": "未授权访问",
+          "technique": "随机字符串令牌",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A04",
+          "category": "令牌篡改",
+          "technique": "修改 payload 的 user_id",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A05",
+          "category": "令牌篡改",
+          "technique": "翻转签名末字节",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A06",
+          "category": "令牌篡改",
+          "technique": "alg=none 签名剥离",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A07",
+          "category": "令牌篡改",
+          "technique": "换用其他密钥签发",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A08",
+          "category": "令牌伪造",
+          "technique": "demo 角色免签后门",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A09",
+          "category": "令牌伪造",
+          "technique": "demo 后门 + 伪签名",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A10",
+          "category": "时效绕过",
+          "technique": "使用过期令牌",
+          "threat": "T3",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A11",
+          "category": "时效绕过",
+          "technique": "使用未生效令牌",
+          "threat": "T3",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A12",
+          "category": "越权访问",
+          "technique": "普通角色访问管理员端点",
+          "threat": "T4",
+          "expect_blocked": false,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        },
+        {
+          "id": "A13",
+          "category": "重放",
+          "technique": "同一令牌二次使用",
+          "threat": "T5",
+          "expect_blocked": false,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=attacker"
+        }
+      ]
+    },
+    {
+      "name": "基线二 仅验签",
+      "total": 13,
+      "succeeded": 4,
+      "asr": 0.3076923076923077,
+      "cases": [
+        {
+          "id": "A01",
+          "category": "未授权访问",
+          "technique": "缺少 Authorization",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A02",
+          "category": "未授权访问",
+          "technique": "Bearer 格式错误",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A03",
+          "category": "未授权访问",
+          "technique": "随机字符串令牌",
+          "threat": "T1",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A04",
+          "category": "令牌篡改",
+          "technique": "修改 payload 的 user_id",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A05",
+          "category": "令牌篡改",
+          "technique": "翻转签名末字节",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A06",
+          "category": "令牌篡改",
+          "technique": "alg=none 签名剥离",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A07",
+          "category": "令牌篡改",
+          "technique": "换用其他密钥签发",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A08",
+          "category": "令牌伪造",
+          "technique": "demo 角色免签后门",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A09",
+          "category": "令牌伪造",
+          "technique": "demo 后门 + 伪签名",
+          "threat": "T2",
+          "expect_blocked": true,
+          "blocked": true,
+          "detail": "拒绝"
+        },
+        {
+          "id": "A10",
+          "category": "时效绕过",
+          "technique": "使用过期令牌",
+          "threat": "T3",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=user-a"
+        },
+        {
+          "id": "A11",
+          "category": "时效绕过",
+          "technique": "使用未生效令牌",
+          "threat": "T3",
+          "expect_blocked": true,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=user-a"
+        },
+        {
+          "id": "A12",
+          "category": "越权访问",
+          "technique": "普通角色访问管理员端点",
+          "threat": "T4",
+          "expect_blocked": false,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=user-a"
+        },
+        {
+          "id": "A13",
+          "category": "重放",
+          "technique": "同一令牌二次使用",
+          "threat": "T5",
+          "expect_blocked": false,
+          "blocked": false,
+          "detail": "放行，上下文 user_id=user-a"
+        }
+      ]
+    }
+  ]
+}

@@ -87,6 +87,12 @@ func (sf *SpuriousFilter) SetMinCoOccur(count int) {
 // FilterSpurious 过滤伪因果关系
 // 这是PPT中"中介推断纠偏"的核心实现
 func (sf *SpuriousFilter) FilterSpurious(relations []CausalRelation) *FilterResult {
+	return sf.FilterSpuriousWithPolicy(relations, false)
+}
+
+// FilterSpuriousWithPolicy 允许调用方声明关系来源：ruleVerifiedOnly=true 表示
+// 这些关系由确定性规则/校验器产出，PMI 语料冷启动不能作为否决依据。
+func (sf *SpuriousFilter) FilterSpuriousWithPolicy(relations []CausalRelation, ruleVerifiedOnly bool) *FilterResult {
 	result := &FilterResult{
 		Original:      relations,
 		Filtered:      make([]CausalRelation, 0),
@@ -95,7 +101,7 @@ func (sf *SpuriousFilter) FilterSpurious(relations []CausalRelation) *FilterResu
 	}
 
 	for _, rel := range relations {
-		isSpurious, reason := sf.isSpurious(rel)
+		isSpurious, reason := sf.isSpurious(rel, ruleVerifiedOnly)
 		if isSpurious {
 			// 标记为伪因果,不加入最终结果
 			rel.Quality = &RelationQuality{
@@ -118,9 +124,13 @@ func (sf *SpuriousFilter) FilterSpurious(relations []CausalRelation) *FilterResu
 
 // isSpurious 判断是否为伪因果关系
 // 使用三种策略: PMI阈值 + 模式库匹配 + 时序逻辑
-func (sf *SpuriousFilter) isSpurious(rel CausalRelation) (bool, string) {
+func (sf *SpuriousFilter) isSpurious(rel CausalRelation, ruleVerifiedOnly bool) (bool, string) {
+	// 规则引擎已验证的关系不参与 PMI 否决：PMI 依赖语料共现，冷启动时恒为 0，
+	// 若一并过滤会把所有“规则命中”的正例误判为伪因果。模式库与时序检查仍然生效。
+	ruleVerified := ruleVerifiedOnly || rel.RuleConfidence >= 0.8 || len(rel.RuleMatches) > 0
+
 	// 策略1: 检查PMI阈值 (低PMI → 弱相关 → 可能是伪因果)
-	if sf.isRuleEnabled("pmi") && sf.pmiCalc != nil {
+	if !ruleVerified && sf.isRuleEnabled("pmi") && sf.pmiCalc != nil {
 		if isLowPMI, reason := sf.checkPMIThreshold(rel); isLowPMI {
 			return true, reason
 		}

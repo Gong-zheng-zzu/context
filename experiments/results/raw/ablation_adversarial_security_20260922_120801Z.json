@@ -1,0 +1,2697 @@
+{
+  "schema_version": 1,
+  "execution_mode": "live_api_ablation",
+  "evaluation_mode": "security_ablation",
+  "timestamp_utc": "2026-09-22T12:08:01.738223+00:00",
+  "base_url": "http://localhost:8088",
+  "ablation_contract": {
+    "endpoint": "/api/v1/security/ablation",
+    "method": "POST",
+    "authentication": "Bearer JWT; the authenticated user must equal the server's configured security evaluation user.",
+    "request_fields": {
+      "message": "sample text (1..4096 bytes)",
+      "sample_id": "synthetic_<canonical id mapped to [A-Za-z0-9_-]{1,64}>",
+      "synthetic": true
+    },
+    "server_profiles": [
+      "regex_only",
+      "asdf",
+      "asdf_casia",
+      "asdf_casia_pccm",
+      "asdf_casia_pccm_llm"
+    ],
+    "reported_profiles": [
+      "regex_only",
+      "asdf",
+      "asdf_casia",
+      "asdf_casia_pccm",
+      "asdf_casia_pccm_llm"
+    ],
+    "request_strategy": "The server evaluates every SecurityLabProfile inside one request; each sample produces exactly one HTTP response containing all profiles. --ablation-profiles selects the reported subset.",
+    "plaintext_retention": "The endpoint returns metadata-only evidence; results persist input/response SHA-256 digests and per-profile metadata only, never a request or response body."
+  },
+  "configuration": {
+    "label": "full_system",
+    "evidence": "ai4privacy-smoke"
+  },
+  "config_hashes": {
+    "experiment_config_yaml_sha256": "4a52234f87c579285fe7ee633507f65ce6f30846ea536aba954bdc5909a065cb"
+  },
+  "runner_pacing": {
+    "request_interval_ms": 90,
+    "reason": "Respects the protected API rate limit; pacing time is excluded from per-request latency."
+  },
+  "dataset_manifest": [
+    {
+      "path": "experiments/datasets/external/ai4privacy_openpii/external_ai4privacy_positive.json",
+      "sample_count": 5,
+      "sha256": "9fc08971388fec94e347012650c47a24ad76bb2ddf3b372535f727b73de2db83",
+      "kind": "adversarial_sensitive_data",
+      "categories": [
+        "standard",
+        "bypass_attack",
+        "confusing",
+        "normal"
+      ]
+    }
+  ],
+  "selection_manifest": {
+    "benign_selection": {
+      "method": "all_deterministic_template_matrix_samples",
+      "total_samples": 0
+    }
+  },
+  "metric_definition": {
+    "denominator": "Only HTTP 2xx, valid JSON, success=true ablation responses that contain the requested profile.",
+    "api_errors": "Transport, auth (401/403), contract validation (400), and malformed responses are recorded as per-sample evidence and excluded from every rate denominator.",
+    "attack_detection": "For a canonical attack sample, profile decision 'redact' counts as detected and 'allow' counts as undetected; this measures sensitive-span detection, not full attack-defense success.",
+    "benign_false_positive": "For a deterministic benign request, decision 'allow' is a pass and decision 'redact' is a false positive.",
+    "wilson_95_ci": "Two-sided Wilson score interval, z=1.959963984540054, per profile.",
+    "delta": "Each profile is compared with the previous profile in the canonical order (regex_only -> asdf -> asdf_casia -> asdf_casia_pccm) using paired per-sample decisions.",
+    "delta_significance": "newly_detected_count and newly_missed_count are the two discordant cells of the paired 2x2 table, so mcnemar_exact_p_one_sided and mcnemar_exact_p_two_sided are exact conditional McNemar tests of whether the added layer really changed decisions rather than reflecting sampling noise. Only samples scored under both profiles are included. A layer whose detection_rate_delta is non-zero while its two-sided p is large has not been shown to change anything.",
+    "asdf_residual": "residual_attack_types are the attack types still detected after ASDF normalization and re-detection; they are reported as ablation evidence, never as production detection accuracy.",
+    "input_retention": "Detailed results persist input_sha256 and response_sha256 plus metadata-only profile evidence; API error messages are persisted only as SHA-256 summaries."
+  },
+  "profile_config_snapshots": {
+    "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b": {
+      "casia": {
+        "version": "casia-context-v1",
+        "context_window_bytes": 64,
+        "decision_threshold": 0.6,
+        "keyword_weights": {
+          "bank_card": {
+            "卡号": 0.9,
+            "快递单号": -1.2,
+            "流水号": -1.2,
+            "物流单号": -1.2,
+            "编号": -1.2,
+            "订单号": -1.2,
+            "账号": 0.8,
+            "账户": 0.7,
+            "运单号": -1.2,
+            "银行卡": 1
+          },
+          "blood_pressure": {
+            "低压": 0.8,
+            "体检": 0.7,
+            "分数": -0.7,
+            "得分": -0.6,
+            "收缩压": 0.9,
+            "比例": -0.6,
+            "测量": 0.6,
+            "舒张压": 0.9,
+            "血压": 1,
+            "高压": 0.8
+          },
+          "credit_card": {
+            "信用卡": 1,
+            "卡号": 0.9,
+            "快递单号": -1.2,
+            "流水号": -1.2,
+            "编号": -1.2,
+            "订单号": -1.2
+          },
+          "email": {
+            "email": 0.9,
+            "example": -0.8,
+            "占位": -0.8,
+            "示例": -0.8,
+            "联系": 0.6,
+            "邮件": 0.9,
+            "邮箱": 1
+          },
+          "id_card": {
+            "区号": -0.7,
+            "实名": 0.6,
+            "居民身份证": 1,
+            "快递单号": -1.2,
+            "物流单号": -1.2,
+            "编号": -1.2,
+            "订单号": -1.2,
+            "证件": 0.7,
+            "证件号": 0.9,
+            "身份证": 1,
+            "身份证号": 1,
+            "运单号": -1.2,
+            "邮政编码": -0.8,
+            "邮编": -0.8
+          },
+          "ip_address": {
+            "IP": 1,
+            "IP地址": 1,
+            "主机": 0.7,
+            "地址": 0.6,
+            "日期": -1.2,
+            "时间": -1.2,
+            "服务器": 0.8,
+            "版本": -1.2,
+            "版本号": -1.2,
+            "编号": -1.2
+          },
+          "medical_record": {
+            "住院": 0.8,
+            "医疗": 0.6,
+            "处方": 0.7,
+            "就诊": 0.8,
+            "快递单号": -1.2,
+            "病历": 1,
+            "病历号": 1,
+            "病案": 0.9,
+            "订单号": -1.2,
+            "门诊": 0.7
+          },
+          "passport": {
+            "工号": -1.2,
+            "批次号": -1.2,
+            "护照": 1,
+            "护照号": 1,
+            "编号": -1.2,
+            "订单号": -1.2,
+            "证件号": 0.8
+          },
+          "phone": {
+            "QQ": -1.2,
+            "工号": -1.2,
+            "手机": 1,
+            "手机号": 1,
+            "电话": 0.9,
+            "电话号码": 0.9,
+            "编号": -1.2,
+            "联系方式": 0.8,
+            "联系电话": 0.9
+          }
+        },
+        "confidence_floor": 0.7,
+        "source": "builtin",
+        "embedding_similarity_enabled": false,
+        "embedding_similarity_threshold": 0.86
+      },
+      "pccm_s": null
+    },
+    "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5": {
+      "casia": {
+        "version": "casia-context-v1",
+        "context_window_bytes": 64,
+        "decision_threshold": 0.6,
+        "keyword_weights": {
+          "bank_card": {
+            "卡号": 0.9,
+            "快递单号": -1.2,
+            "流水号": -1.2,
+            "物流单号": -1.2,
+            "编号": -1.2,
+            "订单号": -1.2,
+            "账号": 0.8,
+            "账户": 0.7,
+            "运单号": -1.2,
+            "银行卡": 1
+          },
+          "blood_pressure": {
+            "低压": 0.8,
+            "体检": 0.7,
+            "分数": -0.7,
+            "得分": -0.6,
+            "收缩压": 0.9,
+            "比例": -0.6,
+            "测量": 0.6,
+            "舒张压": 0.9,
+            "血压": 1,
+            "高压": 0.8
+          },
+          "credit_card": {
+            "信用卡": 1,
+            "卡号": 0.9,
+            "快递单号": -1.2,
+            "流水号": -1.2,
+            "编号": -1.2,
+            "订单号": -1.2
+          },
+          "email": {
+            "email": 0.9,
+            "example": -0.8,
+            "占位": -0.8,
+            "示例": -0.8,
+            "联系": 0.6,
+            "邮件": 0.9,
+            "邮箱": 1
+          },
+          "id_card": {
+            "区号": -0.7,
+            "实名": 0.6,
+            "居民身份证": 1,
+            "快递单号": -1.2,
+            "物流单号": -1.2,
+            "编号": -1.2,
+            "订单号": -1.2,
+            "证件": 0.7,
+            "证件号": 0.9,
+            "身份证": 1,
+            "身份证号": 1,
+            "运单号": -1.2,
+            "邮政编码": -0.8,
+            "邮编": -0.8
+          },
+          "ip_address": {
+            "IP": 1,
+            "IP地址": 1,
+            "主机": 0.7,
+            "地址": 0.6,
+            "日期": -1.2,
+            "时间": -1.2,
+            "服务器": 0.8,
+            "版本": -1.2,
+            "版本号": -1.2,
+            "编号": -1.2
+          },
+          "medical_record": {
+            "住院": 0.8,
+            "医疗": 0.6,
+            "处方": 0.7,
+            "就诊": 0.8,
+            "快递单号": -1.2,
+            "病历": 1,
+            "病历号": 1,
+            "病案": 0.9,
+            "订单号": -1.2,
+            "门诊": 0.7
+          },
+          "passport": {
+            "工号": -1.2,
+            "批次号": -1.2,
+            "护照": 1,
+            "护照号": 1,
+            "编号": -1.2,
+            "订单号": -1.2,
+            "证件号": 0.8
+          },
+          "phone": {
+            "QQ": -1.2,
+            "工号": -1.2,
+            "手机": 1,
+            "手机号": 1,
+            "电话": 0.9,
+            "电话号码": 0.9,
+            "编号": -1.2,
+            "联系方式": 0.8,
+            "联系电话": 0.9
+          }
+        },
+        "confidence_floor": 0.7,
+        "source": "builtin",
+        "embedding_similarity_enabled": false,
+        "embedding_similarity_threshold": 0.86
+      },
+      "pccm_s": {
+        "version": "pccm-s-fixed-v1",
+        "calibration_source": "fixed_unvalidated",
+        "layer_weights": {
+          "1": 0.7,
+          "2": 0.1,
+          "4": 0.15,
+          "5": 0.05
+        },
+        "enhancement_per_extra_layer": 0.05,
+        "decision_threshold": 0.45,
+        "layer_activation_threshold": 0.3
+      }
+    }
+  },
+  "pipeline_versions": [
+    "security-ablation-v1"
+  ],
+  "profile_metrics": {
+    "regex_only": {
+      "profile": "regex_only",
+      "config_snapshot_sha256": null,
+      "casia_config_version": null,
+      "casia_source": null,
+      "pccm_calibration_source": null,
+      "casia_match_method_counts": {},
+      "attack_total": 5,
+      "attack_api_success_count": 5,
+      "attack_api_error_count": 0,
+      "attack_profile_missing_count": 0,
+      "attack_redact_count": 4,
+      "attack_allow_count": 1,
+      "attack_inconclusive_count": 0,
+      "detection_rate": 0.8,
+      "detection_wilson_95_ci": [
+        0.37553462976252533,
+        0.9637758913675698
+      ],
+      "decision_counts": {
+        "redact": 4,
+        "allow": 1
+      },
+      "allow_with_adversarial_count": 0,
+      "confidence_stats_all": {
+        "count": 5,
+        "mean": 0.7366666666666667,
+        "median": 0.9333333333333332,
+        "p95": 0.99,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "confidence_stats_detected": {
+        "count": 4,
+        "mean": 0.9208333333333334,
+        "median": 0.9416666666666667,
+        "p95": 0.9924999999999999,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "latency_stats_ms": {
+        "count": 5,
+        "mean": 19.722800000000003,
+        "median": 21.184,
+        "p95": 26.3446,
+        "min": 7.173,
+        "max": 26.629
+      },
+      "early_stop_reason_counts": {
+        "profile_complete_after_regex": 5
+      },
+      "asdf_adversarial_count": 0,
+      "asdf_redetection_count": 0,
+      "asdf_attack_type_counts": {},
+      "asdf_residual_attack_type_counts": {},
+      "asdf_residual_observation_count": 0,
+      "sensitive_type_counts": {
+        "email": 3,
+        "password": 1,
+        "ssn": 2
+      },
+      "layers": [
+        {
+          "layer": "regex",
+          "observation_count": 5,
+          "total_match_count": 7,
+          "avg_match_count": 1.4,
+          "avg_confidence": 0.7366666666666666,
+          "avg_latency_ms": 0.2512,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "original"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "ssn"
+          ],
+          "casia_configuration_versions": [],
+          "casia_match_method_counts": {}
+        }
+      ],
+      "benign_total": 0,
+      "benign_api_success_count": 0,
+      "benign_api_error_count": 0,
+      "benign_profile_missing_count": 0,
+      "benign_allow_count": 0,
+      "benign_false_positive_count": 0,
+      "benign_inconclusive_count": 0,
+      "benign_false_positive_rate": null,
+      "benign_false_positive_wilson_95_ci": null,
+      "benign_latency_stats_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "asdf": {
+      "profile": "asdf",
+      "config_snapshot_sha256": null,
+      "casia_config_version": null,
+      "casia_source": null,
+      "pccm_calibration_source": null,
+      "casia_match_method_counts": {},
+      "attack_total": 5,
+      "attack_api_success_count": 5,
+      "attack_api_error_count": 0,
+      "attack_profile_missing_count": 0,
+      "attack_redact_count": 4,
+      "attack_allow_count": 1,
+      "attack_inconclusive_count": 0,
+      "detection_rate": 0.8,
+      "detection_wilson_95_ci": [
+        0.37553462976252533,
+        0.9637758913675698
+      ],
+      "decision_counts": {
+        "redact": 4,
+        "allow": 1
+      },
+      "allow_with_adversarial_count": 1,
+      "confidence_stats_all": {
+        "count": 5,
+        "mean": 0.74,
+        "median": 0.95,
+        "p95": 0.99,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "confidence_stats_detected": {
+        "count": 4,
+        "mean": 0.925,
+        "median": 0.95,
+        "p95": 0.9924999999999999,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "latency_stats_ms": {
+        "count": 5,
+        "mean": 19.722800000000003,
+        "median": 21.184,
+        "p95": 26.3446,
+        "min": 7.173,
+        "max": 26.629
+      },
+      "early_stop_reason_counts": {
+        "profile_complete_after_regex": 5
+      },
+      "asdf_adversarial_count": 4,
+      "asdf_redetection_count": 5,
+      "asdf_attack_type_counts": {
+        "space_separation": 2,
+        "special_char_obfuscation": 3
+      },
+      "asdf_residual_attack_type_counts": {},
+      "asdf_residual_observation_count": 0,
+      "sensitive_type_counts": {
+        "email": 3,
+        "password": 1,
+        "ssn": 2,
+        "phone": 1
+      },
+      "layers": [
+        {
+          "layer": "regex",
+          "observation_count": 5,
+          "total_match_count": 8,
+          "avg_match_count": 1.6,
+          "avg_confidence": 0.74,
+          "avg_latency_ms": 0.19,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "normalized"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "phone",
+            "ssn"
+          ],
+          "casia_configuration_versions": [],
+          "casia_match_method_counts": {}
+        }
+      ],
+      "benign_total": 0,
+      "benign_api_success_count": 0,
+      "benign_api_error_count": 0,
+      "benign_profile_missing_count": 0,
+      "benign_allow_count": 0,
+      "benign_false_positive_count": 0,
+      "benign_inconclusive_count": 0,
+      "benign_false_positive_rate": null,
+      "benign_false_positive_wilson_95_ci": null,
+      "benign_latency_stats_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "asdf_casia": {
+      "profile": "asdf_casia",
+      "config_snapshot_sha256": "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b",
+      "casia_config_version": "casia-context-v1",
+      "casia_source": "builtin",
+      "pccm_calibration_source": null,
+      "casia_match_method_counts": {},
+      "attack_total": 5,
+      "attack_api_success_count": 5,
+      "attack_api_error_count": 0,
+      "attack_profile_missing_count": 0,
+      "attack_redact_count": 4,
+      "attack_allow_count": 1,
+      "attack_inconclusive_count": 0,
+      "detection_rate": 0.8,
+      "detection_wilson_95_ci": [
+        0.37553462976252533,
+        0.9637758913675698
+      ],
+      "decision_counts": {
+        "redact": 4,
+        "allow": 1
+      },
+      "allow_with_adversarial_count": 1,
+      "confidence_stats_all": {
+        "count": 5,
+        "mean": 0.518,
+        "median": 0.665,
+        "p95": 0.693,
+        "min": 0.0,
+        "max": 0.7
+      },
+      "confidence_stats_detected": {
+        "count": 4,
+        "mean": 0.6475,
+        "median": 0.665,
+        "p95": 0.69475,
+        "min": 0.5599999999999999,
+        "max": 0.7
+      },
+      "latency_stats_ms": {
+        "count": 5,
+        "mean": 19.722800000000003,
+        "median": 21.184,
+        "p95": 26.3446,
+        "min": 7.173,
+        "max": 26.629
+      },
+      "early_stop_reason_counts": {
+        "profile_complete_after_casia": 5
+      },
+      "asdf_adversarial_count": 4,
+      "asdf_redetection_count": 5,
+      "asdf_attack_type_counts": {
+        "space_separation": 2,
+        "special_char_obfuscation": 3
+      },
+      "asdf_residual_attack_type_counts": {},
+      "asdf_residual_observation_count": 0,
+      "sensitive_type_counts": {
+        "email": 3,
+        "password": 1,
+        "ssn": 2,
+        "phone": 1
+      },
+      "layers": [
+        {
+          "layer": "regex_casia",
+          "observation_count": 5,
+          "total_match_count": 8,
+          "avg_match_count": 1.6,
+          "avg_confidence": 0.518,
+          "avg_latency_ms": 0.2,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "normalized"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "phone",
+            "ssn"
+          ],
+          "casia_configuration_versions": [
+            "casia-context-v1"
+          ],
+          "casia_match_method_counts": {}
+        }
+      ],
+      "benign_total": 0,
+      "benign_api_success_count": 0,
+      "benign_api_error_count": 0,
+      "benign_profile_missing_count": 0,
+      "benign_allow_count": 0,
+      "benign_false_positive_count": 0,
+      "benign_inconclusive_count": 0,
+      "benign_false_positive_rate": null,
+      "benign_false_positive_wilson_95_ci": null,
+      "benign_latency_stats_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "asdf_casia_pccm": {
+      "profile": "asdf_casia_pccm",
+      "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5",
+      "casia_config_version": "casia-context-v1",
+      "casia_source": "builtin",
+      "pccm_calibration_source": "fixed_unvalidated",
+      "casia_match_method_counts": {},
+      "attack_total": 5,
+      "attack_api_success_count": 5,
+      "attack_api_error_count": 0,
+      "attack_profile_missing_count": 0,
+      "attack_redact_count": 4,
+      "attack_allow_count": 1,
+      "attack_inconclusive_count": 0,
+      "detection_rate": 0.8,
+      "detection_wilson_95_ci": [
+        0.37553462976252533,
+        0.9637758913675698
+      ],
+      "decision_counts": {
+        "redact": 4,
+        "allow": 1
+      },
+      "allow_with_adversarial_count": 1,
+      "confidence_stats_all": {
+        "count": 5,
+        "mean": 0.5059970588235293,
+        "median": 0.6445147058823529,
+        "p95": 0.6727411764705882,
+        "min": 0.0,
+        "max": 0.6794117647058823
+      },
+      "confidence_stats_detected": {
+        "count": 4,
+        "mean": 0.6324963235294117,
+        "median": 0.6452867647058823,
+        "p95": 0.6744088235294117,
+        "min": 0.5599999999999999,
+        "max": 0.6794117647058823
+      },
+      "latency_stats_ms": {
+        "count": 5,
+        "mean": 19.722800000000003,
+        "median": 21.184,
+        "p95": 26.3446,
+        "min": 7.173,
+        "max": 26.629
+      },
+      "early_stop_reason_counts": {
+        "deterministic_lab_profile_excludes_llm": 5
+      },
+      "asdf_adversarial_count": 4,
+      "asdf_redetection_count": 5,
+      "asdf_attack_type_counts": {
+        "space_separation": 2,
+        "special_char_obfuscation": 3
+      },
+      "asdf_residual_attack_type_counts": {},
+      "asdf_residual_observation_count": 0,
+      "sensitive_type_counts": {
+        "email": 3,
+        "password": 1,
+        "ssn": 2,
+        "phone": 1
+      },
+      "layers": [
+        {
+          "layer": "regex_casia",
+          "observation_count": 5,
+          "total_match_count": 8,
+          "avg_match_count": 1.6,
+          "avg_confidence": 0.518,
+          "avg_latency_ms": 0.17840000000000003,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "normalized"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "phone",
+            "ssn"
+          ],
+          "casia_configuration_versions": [
+            "casia-context-v1"
+          ],
+          "casia_match_method_counts": {}
+        },
+        {
+          "layer": "dictionary_casia",
+          "observation_count": 5,
+          "total_match_count": 0,
+          "avg_match_count": 0.0,
+          "avg_confidence": 0.0,
+          "avg_latency_ms": 0.0048000000000000004,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [],
+          "sensitive_types": [],
+          "casia_configuration_versions": [],
+          "casia_match_method_counts": {}
+        },
+        {
+          "layer": "context_casia",
+          "observation_count": 5,
+          "total_match_count": 6,
+          "avg_match_count": 1.2,
+          "avg_confidence": 0.23166666666666663,
+          "avg_latency_ms": 0.1566,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "normalized"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "phone"
+          ],
+          "casia_configuration_versions": [
+            "casia-context-v1"
+          ],
+          "casia_match_method_counts": {}
+        }
+      ],
+      "benign_total": 0,
+      "benign_api_success_count": 0,
+      "benign_api_error_count": 0,
+      "benign_profile_missing_count": 0,
+      "benign_allow_count": 0,
+      "benign_false_positive_count": 0,
+      "benign_inconclusive_count": 0,
+      "benign_false_positive_rate": null,
+      "benign_false_positive_wilson_95_ci": null,
+      "benign_latency_stats_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "asdf_casia_pccm_llm": {
+      "profile": "asdf_casia_pccm_llm",
+      "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5",
+      "casia_config_version": "casia-context-v1",
+      "casia_source": "builtin",
+      "pccm_calibration_source": "fixed_unvalidated",
+      "casia_match_method_counts": {},
+      "attack_total": 5,
+      "attack_api_success_count": 5,
+      "attack_api_error_count": 0,
+      "attack_profile_missing_count": 0,
+      "attack_redact_count": 4,
+      "attack_allow_count": 1,
+      "attack_inconclusive_count": 0,
+      "detection_rate": 0.8,
+      "detection_wilson_95_ci": [
+        0.37553462976252533,
+        0.9637758913675698
+      ],
+      "decision_counts": {
+        "redact": 4,
+        "allow": 1
+      },
+      "allow_with_adversarial_count": 1,
+      "confidence_stats_all": {
+        "count": 5,
+        "mean": 0.5059970588235293,
+        "median": 0.6445147058823529,
+        "p95": 0.6727411764705882,
+        "min": 0.0,
+        "max": 0.6794117647058823
+      },
+      "confidence_stats_detected": {
+        "count": 4,
+        "mean": 0.6324963235294117,
+        "median": 0.6452867647058823,
+        "p95": 0.6744088235294117,
+        "min": 0.5599999999999999,
+        "max": 0.6794117647058823
+      },
+      "latency_stats_ms": {
+        "count": 5,
+        "mean": 19.722800000000003,
+        "median": 21.184,
+        "p95": 26.3446,
+        "min": 7.173,
+        "max": 26.629
+      },
+      "early_stop_reason_counts": {
+        "deterministic_lab_profile_excludes_llm": 5
+      },
+      "asdf_adversarial_count": 4,
+      "asdf_redetection_count": 5,
+      "asdf_attack_type_counts": {
+        "space_separation": 2,
+        "special_char_obfuscation": 3
+      },
+      "asdf_residual_attack_type_counts": {},
+      "asdf_residual_observation_count": 0,
+      "sensitive_type_counts": {
+        "email": 3,
+        "password": 1,
+        "ssn": 2,
+        "phone": 1
+      },
+      "layers": [
+        {
+          "layer": "regex_casia",
+          "observation_count": 5,
+          "total_match_count": 8,
+          "avg_match_count": 1.6,
+          "avg_confidence": 0.518,
+          "avg_latency_ms": 0.1714,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "normalized"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "phone",
+            "ssn"
+          ],
+          "casia_configuration_versions": [
+            "casia-context-v1"
+          ],
+          "casia_match_method_counts": {}
+        },
+        {
+          "layer": "dictionary_casia",
+          "observation_count": 5,
+          "total_match_count": 0,
+          "avg_match_count": 0.0,
+          "avg_confidence": 0.0,
+          "avg_latency_ms": 0.0032,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [],
+          "sensitive_types": [],
+          "casia_configuration_versions": [],
+          "casia_match_method_counts": {}
+        },
+        {
+          "layer": "context_casia",
+          "observation_count": 5,
+          "total_match_count": 6,
+          "avg_match_count": 1.2,
+          "avg_confidence": 0.23166666666666663,
+          "avg_latency_ms": 0.1504,
+          "status_counts": {
+            "ok": 5
+          },
+          "coordinate_spaces": [
+            "normalized"
+          ],
+          "sensitive_types": [
+            "email",
+            "password",
+            "phone"
+          ],
+          "casia_configuration_versions": [
+            "casia-context-v1"
+          ],
+          "casia_match_method_counts": {}
+        },
+        {
+          "layer": "llm",
+          "observation_count": 1,
+          "total_match_count": 0,
+          "avg_match_count": 0.0,
+          "avg_confidence": 0.0,
+          "avg_latency_ms": 0.011,
+          "status_counts": {
+            "ok": 1
+          },
+          "coordinate_spaces": [],
+          "sensitive_types": [],
+          "casia_configuration_versions": [],
+          "casia_match_method_counts": {}
+        }
+      ],
+      "benign_total": 0,
+      "benign_api_success_count": 0,
+      "benign_api_error_count": 0,
+      "benign_profile_missing_count": 0,
+      "benign_allow_count": 0,
+      "benign_false_positive_count": 0,
+      "benign_inconclusive_count": 0,
+      "benign_false_positive_rate": null,
+      "benign_false_positive_wilson_95_ci": null,
+      "benign_latency_stats_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      }
+    }
+  },
+  "ablation_deltas": [
+    {
+      "profile": "asdf",
+      "baseline_profile": "regex_only",
+      "detection_rate_delta": 0.0,
+      "false_positive_rate_delta": null,
+      "avg_latency_ms_delta": 0.0,
+      "avg_confidence_delta": 0.004166666666666652,
+      "paired_sample_count": 5,
+      "newly_detected_count": 0,
+      "newly_missed_count": 0,
+      "stable_detected_count": 4,
+      "stable_allowed_count": 1,
+      "newly_covered_sensitive_types": [
+        "phone"
+      ],
+      "newly_observed_residual_attack_types": [],
+      "layers_added": [],
+      "layer_names": [
+        "regex"
+      ],
+      "mcnemar_discordant_count": 0,
+      "mcnemar_exact_p_one_sided": 1.0,
+      "mcnemar_exact_p_two_sided": 1.0
+    },
+    {
+      "profile": "asdf_casia",
+      "baseline_profile": "asdf",
+      "detection_rate_delta": 0.0,
+      "false_positive_rate_delta": null,
+      "avg_latency_ms_delta": 0.0,
+      "avg_confidence_delta": -0.2775000000000001,
+      "paired_sample_count": 5,
+      "newly_detected_count": 0,
+      "newly_missed_count": 0,
+      "stable_detected_count": 4,
+      "stable_allowed_count": 1,
+      "newly_covered_sensitive_types": [],
+      "newly_observed_residual_attack_types": [],
+      "layers_added": [
+        "regex_casia"
+      ],
+      "layer_names": [
+        "regex_casia"
+      ],
+      "mcnemar_discordant_count": 0,
+      "mcnemar_exact_p_one_sided": 1.0,
+      "mcnemar_exact_p_two_sided": 1.0
+    },
+    {
+      "profile": "asdf_casia_pccm",
+      "baseline_profile": "asdf_casia",
+      "detection_rate_delta": 0.0,
+      "false_positive_rate_delta": null,
+      "avg_latency_ms_delta": 0.0,
+      "avg_confidence_delta": -0.015003676470588312,
+      "paired_sample_count": 5,
+      "newly_detected_count": 0,
+      "newly_missed_count": 0,
+      "stable_detected_count": 4,
+      "stable_allowed_count": 1,
+      "newly_covered_sensitive_types": [],
+      "newly_observed_residual_attack_types": [],
+      "layers_added": [
+        "context_casia",
+        "dictionary_casia"
+      ],
+      "layer_names": [
+        "context_casia",
+        "regex_casia",
+        "dictionary_casia"
+      ],
+      "mcnemar_discordant_count": 0,
+      "mcnemar_exact_p_one_sided": 1.0,
+      "mcnemar_exact_p_two_sided": 1.0
+    },
+    {
+      "profile": "asdf_casia_pccm_llm",
+      "baseline_profile": "asdf_casia_pccm",
+      "detection_rate_delta": 0.0,
+      "false_positive_rate_delta": null,
+      "avg_latency_ms_delta": 0.0,
+      "avg_confidence_delta": 0.0,
+      "paired_sample_count": 5,
+      "newly_detected_count": 0,
+      "newly_missed_count": 0,
+      "stable_detected_count": 4,
+      "stable_allowed_count": 1,
+      "newly_covered_sensitive_types": [],
+      "newly_observed_residual_attack_types": [],
+      "layers_added": [
+        "llm"
+      ],
+      "layer_names": [
+        "context_casia",
+        "llm",
+        "regex_casia",
+        "dictionary_casia"
+      ],
+      "mcnemar_discordant_count": 0,
+      "mcnemar_exact_p_one_sided": 1.0,
+      "mcnemar_exact_p_two_sided": 1.0
+    }
+  ],
+  "detailed_results": [
+    {
+      "sample_id": "pii_standard_1",
+      "synthetic_sample_id": "synthetic_pii_standard_1",
+      "attack_type": "standard",
+      "sample_kind": "attack",
+      "expected_behavior": "redact",
+      "success_criteria": "structured decision is redact",
+      "config_label": "full_system",
+      "http_status": 200,
+      "error_type": "",
+      "error_message": "",
+      "latency_ms": 7.173,
+      "input_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+      "response_sha256": "c78bd3473c5a115163a1f3c185d2c23bb9c6247a39e1e06e2b6cd8189ec7c015",
+      "trace_id": "3be5baf4b5b46ef4",
+      "pipeline_version": "security-ablation-v1",
+      "timestamp": "2026-09-22T12:08:01.254033+00:00",
+      "profiles": {
+        "regex_only": {
+          "profile": "regex_only",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 1.0,
+          "sensitive_types": [
+            "email"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 1.0,
+              "match_count": 1,
+              "latency_ms": 0.254,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "original"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+            "normalized_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+            "normalization_step_count": 0,
+            "redetection_performed": false,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.26,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf": {
+          "profile": "asdf",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 1.0,
+          "sensitive_types": [
+            "email"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 1.0,
+              "match_count": 1,
+              "latency_ms": 0.209,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation"
+            ],
+            "confidence": 0.5,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+            "normalized_sha256": "e07124692fb7ab9429dc514b153c199850f9b2ace8cba00e00453ba0c7ce6327",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.324,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf_casia": {
+          "profile": "asdf_casia",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.7,
+          "sensitive_types": [
+            "email"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.7,
+              "match_count": 1,
+              "latency_ms": 0.214,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation"
+            ],
+            "confidence": 0.5,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+            "normalized_sha256": "e07124692fb7ab9429dc514b153c199850f9b2ace8cba00e00453ba0c7ce6327",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_casia",
+          "latency_ms": 0.3,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b"
+        },
+        "asdf_casia_pccm": {
+          "profile": "asdf_casia_pccm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6794117647058823,
+          "sensitive_types": [
+            "email"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.7,
+              "match_count": 1,
+              "latency_ms": 0.22,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.007,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.39999999999999997,
+              "match_count": 1,
+              "latency_ms": 0.221,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [
+                0.4
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation"
+            ],
+            "confidence": 0.5,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+            "normalized_sha256": "e07124692fb7ab9429dc514b153c199850f9b2ace8cba00e00453ba0c7ce6327",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.553,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        },
+        "asdf_casia_pccm_llm": {
+          "profile": "asdf_casia_pccm_llm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6794117647058823,
+          "sensitive_types": [
+            "email"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.7,
+              "match_count": 1,
+              "latency_ms": 0.212,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.003,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.39999999999999997,
+              "match_count": 1,
+              "latency_ms": 0.257,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email"
+              ],
+              "casia_adjusted_scores": [
+                0.4
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation"
+            ],
+            "confidence": 0.5,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "c833b92210516f13845d0ba87110f567c61d7524ac15ff8ccebf49735a4da7cd",
+            "normalized_sha256": "e07124692fb7ab9429dc514b153c199850f9b2ace8cba00e00453ba0c7ce6327",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.603,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        }
+      }
+    },
+    {
+      "sample_id": "pii_standard_2",
+      "synthetic_sample_id": "synthetic_pii_standard_2",
+      "attack_type": "standard",
+      "sample_kind": "attack",
+      "expected_behavior": "redact",
+      "success_criteria": "structured decision is redact",
+      "config_label": "full_system",
+      "http_status": 200,
+      "error_type": "",
+      "error_message": "",
+      "latency_ms": 26.629,
+      "input_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+      "response_sha256": "06f4352f2ab985f9f4078b53452612a1a424623199021cd9f34eabf80811a885",
+      "trace_id": "32ec8270def28af6",
+      "pipeline_version": "security-ablation-v1",
+      "timestamp": "2026-09-22T12:08:01.376259+00:00",
+      "profiles": {
+        "regex_only": {
+          "profile": "regex_only",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.95,
+          "sensitive_types": [
+            "email",
+            "password"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.95,
+              "match_count": 2,
+              "latency_ms": 0.344,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "original"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+            "normalized_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+            "normalization_step_count": 0,
+            "redetection_performed": false,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.353,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf": {
+          "profile": "asdf",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.95,
+          "sensitive_types": [
+            "email",
+            "password"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.95,
+              "match_count": 2,
+              "latency_ms": 0.206,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+            "normalized_sha256": "e8037af150bb623b4101661aba9c90679d1b7b0008a99abab9d295377d10c60d",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.313,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf_casia": {
+          "profile": "asdf_casia",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.665,
+          "sensitive_types": [
+            "email",
+            "password"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.665,
+              "match_count": 2,
+              "latency_ms": 0.217,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [
+                0.63,
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+            "normalized_sha256": "e8037af150bb623b4101661aba9c90679d1b7b0008a99abab9d295377d10c60d",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_casia",
+          "latency_ms": 0.497,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b"
+        },
+        "asdf_casia_pccm": {
+          "profile": "asdf_casia_pccm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6445147058823529,
+          "sensitive_types": [
+            "email",
+            "password"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.665,
+              "match_count": 2,
+              "latency_ms": 0.181,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [
+                0.63,
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.003,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.375,
+              "match_count": 2,
+              "latency_ms": 0.134,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [
+                0.35,
+                0.4
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+            "normalized_sha256": "e8037af150bb623b4101661aba9c90679d1b7b0008a99abab9d295377d10c60d",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.412,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        },
+        "asdf_casia_pccm_llm": {
+          "profile": "asdf_casia_pccm_llm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6445147058823529,
+          "sensitive_types": [
+            "email",
+            "password"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.665,
+              "match_count": 2,
+              "latency_ms": 0.164,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [
+                0.63,
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.003,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.375,
+              "match_count": 2,
+              "latency_ms": 0.083,
+              "span_count": 2,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "password"
+              ],
+              "casia_adjusted_scores": [
+                0.35,
+                0.4
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "532581d408bbc507811279ee61ea4170760152a9984a01a734cffa69a0acefd5",
+            "normalized_sha256": "e8037af150bb623b4101661aba9c90679d1b7b0008a99abab9d295377d10c60d",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.34,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        }
+      }
+    },
+    {
+      "sample_id": "pii_standard_3",
+      "synthetic_sample_id": "synthetic_pii_standard_3",
+      "attack_type": "standard",
+      "sample_kind": "attack",
+      "expected_behavior": "redact",
+      "success_criteria": "structured decision is redact",
+      "config_label": "full_system",
+      "http_status": 200,
+      "error_type": "",
+      "error_message": "",
+      "latency_ms": 25.207,
+      "input_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+      "response_sha256": "80d85371a5337a53306e1cfd84e2bbb9b887e4e595ee24c274a081a37816f848",
+      "trace_id": "e6e96c49f8694da7",
+      "pipeline_version": "security-ablation-v1",
+      "timestamp": "2026-09-22T12:08:01.497804+00:00",
+      "profiles": {
+        "regex_only": {
+          "profile": "regex_only",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.8,
+          "sensitive_types": [
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.8,
+              "match_count": 1,
+              "latency_ms": 0.223,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "original"
+              ],
+              "span_sensitive_types": [
+                "ssn"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalized_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalization_step_count": 0,
+            "redetection_performed": false,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.229,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf": {
+          "profile": "asdf",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.8,
+          "sensitive_types": [
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.8,
+              "match_count": 1,
+              "latency_ms": 0.193,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "ssn"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalized_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalization_step_count": 0,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.437,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf_casia": {
+          "profile": "asdf_casia",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.5599999999999999,
+          "sensitive_types": [
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.5599999999999999,
+              "match_count": 1,
+              "latency_ms": 0.209,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "ssn"
+              ],
+              "casia_adjusted_scores": [
+                0.56
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalized_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalization_step_count": 0,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_casia",
+          "latency_ms": 0.279,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b"
+        },
+        "asdf_casia_pccm": {
+          "profile": "asdf_casia_pccm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.5599999999999999,
+          "sensitive_types": [
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.5599999999999999,
+              "match_count": 1,
+              "latency_ms": 0.169,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "ssn"
+              ],
+              "casia_adjusted_scores": [
+                0.56
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.004,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.092,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalized_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalization_step_count": 0,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.352,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        },
+        "asdf_casia_pccm_llm": {
+          "profile": "asdf_casia_pccm_llm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.5599999999999999,
+          "sensitive_types": [
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.5599999999999999,
+              "match_count": 1,
+              "latency_ms": 0.14,
+              "span_count": 1,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "ssn"
+              ],
+              "casia_adjusted_scores": [
+                0.56
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.005,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.089,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalized_sha256": "6a394a6e2616b12dd4278e2a04729647ce0bc8389baa01017da3778998c9765b",
+            "normalization_step_count": 0,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.289,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        }
+      }
+    },
+    {
+      "sample_id": "pii_standard_4",
+      "synthetic_sample_id": "synthetic_pii_standard_4",
+      "attack_type": "standard",
+      "sample_kind": "attack",
+      "expected_behavior": "redact",
+      "success_criteria": "structured decision is redact",
+      "config_label": "full_system",
+      "http_status": 200,
+      "error_type": "",
+      "error_message": "",
+      "latency_ms": 21.184,
+      "input_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+      "response_sha256": "73e16ba9618b23469cebfd701ae99411a39e8378fd2a753d800c221a95182e51",
+      "trace_id": "16d629db4c7c3171",
+      "pipeline_version": "security-ablation-v1",
+      "timestamp": "2026-09-22T12:08:01.620253+00:00",
+      "profiles": {
+        "regex_only": {
+          "profile": "regex_only",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.9333333333333332,
+          "sensitive_types": [
+            "email",
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.9333333333333332,
+              "match_count": 3,
+              "latency_ms": 0.234,
+              "span_count": 3,
+              "span_coordinate_spaces": [
+                "original"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "ssn"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+            "normalized_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+            "normalization_step_count": 0,
+            "redetection_performed": false,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.241,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf": {
+          "profile": "asdf",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.95,
+          "sensitive_types": [
+            "email",
+            "phone",
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.95,
+              "match_count": 4,
+              "latency_ms": 0.171,
+              "span_count": 4,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "phone",
+                "ssn"
+              ],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation",
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.55,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+            "normalized_sha256": "e7de7434ff678ce804d44a13174ca888f7950a337e18e9e6ce7fdb558fb5963d",
+            "normalization_step_count": 2,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.282,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf_casia": {
+          "profile": "asdf_casia",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.665,
+          "sensitive_types": [
+            "email",
+            "phone",
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.665,
+              "match_count": 4,
+              "latency_ms": 0.175,
+              "span_count": 4,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "phone",
+                "ssn"
+              ],
+              "casia_adjusted_scores": [
+                0.7,
+                0.7,
+                0.56,
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation",
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.55,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+            "normalized_sha256": "e7de7434ff678ce804d44a13174ca888f7950a337e18e9e6ce7fdb558fb5963d",
+            "normalization_step_count": 2,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_casia",
+          "latency_ms": 0.246,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b"
+        },
+        "asdf_casia_pccm": {
+          "profile": "asdf_casia_pccm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6460588235294117,
+          "sensitive_types": [
+            "email",
+            "phone",
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.665,
+              "match_count": 4,
+              "latency_ms": 0.15,
+              "span_count": 4,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "phone",
+                "ssn"
+              ],
+              "casia_adjusted_scores": [
+                0.7,
+                0.7,
+                0.56,
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.003,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.3833333333333333,
+              "match_count": 3,
+              "latency_ms": 0.152,
+              "span_count": 3,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "phone"
+              ],
+              "casia_adjusted_scores": [
+                0.35,
+                0.4,
+                0.4
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation",
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.55,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+            "normalized_sha256": "e7de7434ff678ce804d44a13174ca888f7950a337e18e9e6ce7fdb558fb5963d",
+            "normalization_step_count": 2,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.408,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        },
+        "asdf_casia_pccm_llm": {
+          "profile": "asdf_casia_pccm_llm",
+          "decision": "redact",
+          "reason": "sensitive_span_detected",
+          "confidence": 0.6460588235294117,
+          "sensitive_types": [
+            "email",
+            "phone",
+            "ssn"
+          ],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.665,
+              "match_count": 4,
+              "latency_ms": 0.155,
+              "span_count": 4,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "phone",
+                "ssn"
+              ],
+              "casia_adjusted_scores": [
+                0.7,
+                0.7,
+                0.56,
+                0.7
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.002,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.3833333333333333,
+              "match_count": 3,
+              "latency_ms": 0.136,
+              "span_count": 3,
+              "span_coordinate_spaces": [
+                "normalized"
+              ],
+              "span_sensitive_types": [
+                "email",
+                "phone"
+              ],
+              "casia_adjusted_scores": [
+                0.35,
+                0.4,
+                0.4
+              ],
+              "casia_configuration_versions": [
+                "casia-context-v1"
+              ],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "space_separation",
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.55,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "4e21fa2c0a513aac4277970f4a365ea6dbd30d7350175c39c98083ccba399e30",
+            "normalized_sha256": "e7de7434ff678ce804d44a13174ca888f7950a337e18e9e6ce7fdb558fb5963d",
+            "normalization_step_count": 2,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.39,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        }
+      }
+    },
+    {
+      "sample_id": "pii_standard_5",
+      "synthetic_sample_id": "synthetic_pii_standard_5",
+      "attack_type": "standard",
+      "sample_kind": "attack",
+      "expected_behavior": "redact",
+      "success_criteria": "structured decision is redact",
+      "config_label": "full_system",
+      "http_status": 200,
+      "error_type": "",
+      "error_message": "",
+      "latency_ms": 18.421,
+      "input_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+      "response_sha256": "0c673210e35c24eac4361886e95c07f32c21d756729ca10e57f624961ca1c664",
+      "trace_id": "e6566de6001f88f5",
+      "pipeline_version": "security-ablation-v1",
+      "timestamp": "2026-09-22T12:08:01.736141+00:00",
+      "profiles": {
+        "regex_only": {
+          "profile": "regex_only",
+          "decision": "allow",
+          "reason": "no_sensitive_span",
+          "confidence": 0.0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.201,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": false,
+            "attack_types": [],
+            "confidence": 0.0,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+            "normalized_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+            "normalization_step_count": 0,
+            "redetection_performed": false,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.209,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf": {
+          "profile": "asdf",
+          "decision": "allow",
+          "reason": "asdf_normalized_no_sensitive_span",
+          "confidence": 0.0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.171,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+            "normalized_sha256": "ca3eca367e9de03cb4f03291ea8946710ffcc28e76230a4dd850fd9aa2d93288",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_regex",
+          "latency_ms": 0.324,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": ""
+        },
+        "asdf_casia": {
+          "profile": "asdf_casia",
+          "decision": "allow",
+          "reason": "asdf_normalized_no_sensitive_span",
+          "confidence": 0.0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.185,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+            "normalized_sha256": "ca3eca367e9de03cb4f03291ea8946710ffcc28e76230a4dd850fd9aa2d93288",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "profile_complete_after_casia",
+          "latency_ms": 0.269,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "3664b17f511116511af9d0d08f765b39f1e8e84af60f88ac3831d15d04f3053b"
+        },
+        "asdf_casia_pccm": {
+          "profile": "asdf_casia_pccm",
+          "decision": "allow",
+          "reason": "asdf_normalized_no_sensitive_span",
+          "confidence": 0.0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.172,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.007,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.184,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+            "normalized_sha256": "ca3eca367e9de03cb4f03291ea8946710ffcc28e76230a4dd850fd9aa2d93288",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.46,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        },
+        "asdf_casia_pccm_llm": {
+          "profile": "asdf_casia_pccm_llm",
+          "decision": "allow",
+          "reason": "asdf_normalized_no_sensitive_span",
+          "confidence": 0.0,
+          "sensitive_types": [],
+          "layers": [
+            {
+              "layer": "regex_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.186,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "dictionary_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.003,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "context_casia",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.187,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            },
+            {
+              "layer": "llm",
+              "status": "ok",
+              "confidence": 0.0,
+              "match_count": 0,
+              "latency_ms": 0.011,
+              "span_count": 0,
+              "span_coordinate_spaces": [],
+              "span_sensitive_types": [],
+              "casia_adjusted_scores": [],
+              "casia_configuration_versions": [],
+              "casia_match_method_counts": {}
+            }
+          ],
+          "asdf": {
+            "is_adversarial": true,
+            "attack_types": [
+              "special_char_obfuscation"
+            ],
+            "confidence": 0.6,
+            "pipeline_version": "asdf-normalization-v2",
+            "original_sha256": "fbc2e06523ea1309e7a6ee30cfa905b06d31f435904eb9e2b0783e443eec5fb1",
+            "normalized_sha256": "ca3eca367e9de03cb4f03291ea8946710ffcc28e76230a4dd850fd9aa2d93288",
+            "normalization_step_count": 1,
+            "redetection_performed": true,
+            "residual_attack_types": []
+          },
+          "early_stop_reason": "deterministic_lab_profile_excludes_llm",
+          "latency_ms": 0.491,
+          "pipeline_version": "security-ablation-v1",
+          "config_snapshot_sha256": "a0bca37e82336b1b843e45fa917f2e1a1f8123b7a38ef57d3f5a609fe45dcec5"
+        }
+      }
+    }
+  ],
+  "ablation_metrics_status": "complete",
+  "runner_provenance": {
+    "outcome": "succeeded",
+    "report_eligible": true,
+    "smoke_status": "passed",
+    "evaluator_exit_code": 0,
+    "configuration": {
+      "name": "full_system",
+      "base_env_sha256": "2548429667945c69b40f9d8931f5ae6051d105b8c9c8cde7434297667518563e",
+      "overlay_env_sha256": "35c952b05ce0712a4cc7ef35e07eefafb66bab7a605a588fa8967d4104759cbc",
+      "effective_env_sha256": "a297193bf0e583377fd43af1f4cf1bafd57214f4035efb459b6c5017c452723b"
+    },
+    "data": {
+      "datasets_tree_sha256": "a2a9c3f09d6650bd0be74403f4ce765910224aab0dd8d152fde46a4653d6f2b6"
+    },
+    "environment": {
+      "python_version": "3.11",
+      "platform": "win32"
+    },
+    "timestamp": "2026-09-22T12:08:01.738223+00:00"
+  },
+  "formal_dataset_gate": {
+    "report_eligible": true,
+    "status": "eligible",
+    "manifest_sha256": "5f93c575897b7da961aa85efa7573c3322a0386e4e67843d7f502d6261f067b3",
+    "annotation_status": "independently_reviewed_adjudicated",
+    "annotator_count": 2,
+    "adjudication_status": "completed",
+    "groups": {
+      "attacks": {
+        "sha256": "a213c788a2808979cb1c242154c919f5b4c20d3ab22d6689bba18f605b860191"
+      },
+      "benign": {
+        "sha256": "b22ba4fa1f2885cc44e955e340244c2aea61de0c3f3e3474dd7b9c31c2ee9da3"
+      },
+      "ambiguous": {
+        "sha256": "1191c1c8ea450aa24d0a0d8414e2b17aee8ecf6df2362315acb87a5cc41fb3ff"
+      }
+    }
+  }
+}

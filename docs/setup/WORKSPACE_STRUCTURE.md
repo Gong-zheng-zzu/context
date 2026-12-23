@@ -83,26 +83,26 @@ d:/context/
 ## 📚 核心文档索引
 
 ### 架构与设计
-- [ARCHITECTURE.md](context-keeper-main/docs/ARCHITECTURE.md) - 系统架构设计
-- [PROJECT_PROPOSAL.md](context-keeper-main/docs/PROJECT_PROPOSAL.md) - 项目策划书
-- [CORE_TECHNOLOGIES.md](context-keeper-main/docs/CORE_TECHNOLOGIES.md) - 核心技术清单
+- [ARCHITECTURE.md](context-keeper-main/docs/architecture/ARCHITECTURE.md) - 系统架构设计
+- [PROJECT_PROPOSAL.md](context-keeper-main/docs/architecture/PROJECT_PROPOSAL.md) - 项目策划书
+- [CORE_TECHNOLOGIES.md](context-keeper-main/docs/architecture/CORE_TECHNOLOGIES.md) - 核心技术清单
 
 ### 安全技术
-- [MULTI_LAYER_DETECTION_ARCHITECTURE.md](context-keeper-main/docs/MULTI_LAYER_DETECTION_ARCHITECTURE.md) - 多层检测架构
-- [BYPASS_TESTING_GUIDE.md](context-keeper-main/docs/BYPASS_TESTING_GUIDE.md) - 绕过攻击测试
-- [ASDF_THRESHOLD_GUIDE.md](context-keeper-main/docs/ASDF_THRESHOLD_GUIDE.md) - ASDF阈值指南
+- [MULTI_LAYER_DETECTION_ARCHITECTURE.md](context-keeper-main/docs/architecture/MULTI_LAYER_DETECTION_ARCHITECTURE.md) - 多层检测架构
+- [BYPASS_TESTING_GUIDE.md](context-keeper-main/docs/testing/BYPASS_TESTING_GUIDE.md) - 绕过攻击测试
+- [ASDF_THRESHOLD_GUIDE.md](context-keeper-main/docs/testing/ASDF_THRESHOLD_GUIDE.md) - ASDF阈值指南
 - [docs/archived/AI_SECURITY_TECH.md](context-keeper-main/docs/archived/AI_SECURITY_TECH.md) - AI安全技术总结
 
 ### 部署与测试
-- [DEPLOYMENT_CHECKLIST.md](context-keeper-main/docs/DEPLOYMENT_CHECKLIST.md) - 部署检查清单
-- [DOCKER_DEPLOYMENT.md](context-keeper-main/docs/DOCKER_DEPLOYMENT.md) - Docker部署指南
-- [TESTING_PLAN.md](context-keeper-main/docs/TESTING_PLAN.md) - 测试计划
-- [DEMO_GUIDE.md](context-keeper-main/docs/DEMO_GUIDE.md) - 演示指南
+- [DEPLOYMENT_CHECKLIST.md](context-keeper-main/docs/deployment/DEPLOYMENT_CHECKLIST.md) - 部署检查清单
+- [DOCKER_DEPLOYMENT.md](context-keeper-main/docs/deployment/DOCKER_DEPLOYMENT.md) - Docker部署指南
+- [TESTING_PLAN.md](context-keeper-main/docs/testing/TESTING_PLAN.md) - 测试计划
+- [DEMO_GUIDE.md](context-keeper-main/docs/demo/DEMO_GUIDE.md) - 演示指南
 
 ### 开发指南
-- [CONTRIBUTING.md](context-keeper-main/docs/CONTRIBUTING.md) - 贡献指南（英文）
-- [CONTRIBUTING-zh-CN.md](context-keeper-main/docs/CONTRIBUTING-zh-CN.md) - 贡献指南（中文）
-- [CODE_OF_CONDUCT.md](context-keeper-main/docs/CODE_OF_CONDUCT.md) - 行为准则
+- [CONTRIBUTING.md](context-keeper-main/docs/development/CONTRIBUTING.md) - 贡献指南（英文）
+- [CONTRIBUTING-zh-CN.md](context-keeper-main/docs/development/CONTRIBUTING-zh-CN.md) - 贡献指南（中文）
+- [CODE_OF_CONDUCT.md](context-keeper-main/docs/development/CODE_OF_CONDUCT.md) - 行为准则
 
 ## 🔧 配置文件说明
 

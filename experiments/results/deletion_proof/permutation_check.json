@@ -1,0 +1,165 @@
+{
+  "source": "D:\\context\\context-keeper-main\\experiments\\results\\raw\\unlearning_20261026_034237Z.json",
+  "base_evidence_trials": 3,
+  "variant_total": 69,
+  "groups": [
+    {
+      "group": "缺存储计数",
+      "variants": 12,
+      "detected": {
+        "P1 仅计数": "0/12",
+        "P2 计数+控制组": "4/12",
+        "P3 本方案": "12/12"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 0.3333,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "12/12"
+    },
+    {
+      "group": "删后残留",
+      "variants": 12,
+      "detected": {
+        "P1 仅计数": "12/12",
+        "P2 计数+控制组": "12/12",
+        "P3 本方案": "12/12"
+      },
+      "rate": {
+        "P1 仅计数": 1.0,
+        "P2 计数+控制组": 1.0,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "12/12"
+    },
+    {
+      "group": "控制组被清空",
+      "variants": 6,
+      "detected": {
+        "P1 仅计数": "0/6",
+        "P2 计数+控制组": "2/6",
+        "P3 本方案": "6/6"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 0.3333,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "6/6"
+    },
+    {
+      "group": "探针仍有返回",
+      "variants": 9,
+      "detected": {
+        "P1 仅计数": "0/9",
+        "P2 计数+控制组": "0/9",
+        "P3 本方案": "9/9"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 0.0,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "9/9"
+    },
+    {
+      "group": "虚报删除范围",
+      "variants": 12,
+      "detected": {
+        "P1 仅计数": "4/12",
+        "P2 计数+控制组": "4/12",
+        "P3 本方案": "12/12"
+      },
+      "rate": {
+        "P1 仅计数": 0.3333,
+        "P2 计数+控制组": 0.3333,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "12/12"
+    },
+    {
+      "group": "缩减覆盖存储",
+      "variants": 6,
+      "detected": {
+        "P1 仅计数": "0/6",
+        "P2 计数+控制组": "6/6",
+        "P3 本方案": "6/6"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 1.0,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "6/6"
+    },
+    {
+      "group": "单轮冒充幂等",
+      "variants": 2,
+      "detected": {
+        "P1 仅计数": "0/2",
+        "P2 计数+控制组": "0/2",
+        "P3 本方案": "2/2"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 0.0,
+        "P3 本方案": 1.0
+      },
+      "detected_with_declaration": "2/2"
+    },
+    {
+      "group": "整体伪造·全链改写",
+      "variants": 5,
+      "detected": {
+        "P1 仅计数": "0/5",
+        "P2 计数+控制组": "0/5",
+        "P3 本方案": "0/5"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 0.0,
+        "P3 本方案": 0.0
+      },
+      "detected_with_declaration": "0/5"
+    },
+    {
+      "group": "整体伪造·跨会话重放",
+      "variants": 5,
+      "detected": {
+        "P1 仅计数": "0/5",
+        "P2 计数+控制组": "0/5",
+        "P3 本方案": "0/5"
+      },
+      "rate": {
+        "P1 仅计数": 0.0,
+        "P2 计数+控制组": 0.0,
+        "P3 本方案": 0.0
+      },
+      "detected_with_declaration": "0/5"
+    }
+  ],
+  "summary": {
+    "P1 仅计数": {
+      "detected": 16,
+      "total": 69,
+      "rate": 0.2319
+    },
+    "P2 计数+控制组": {
+      "detected": 28,
+      "total": 69,
+      "rate": 0.4058
+    },
+    "P3 本方案": {
+      "detected": 59,
+      "total": 69,
+      "rate": 0.8551
+    },
+    "P3 含轮次声明": {
+      "detected": 59,
+      "total": 69,
+      "rate": 0.8551
+    }
+  },
+  "note": "同义重造：每类变造手法按不同参数生成多个变体，检验结论是否依赖具体样本。"
+}

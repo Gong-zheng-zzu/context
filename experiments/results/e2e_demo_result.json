@@ -1,0 +1,91 @@
+{
+  "session_id": "e2e-demo-1793804939",
+  "passed": 14,
+  "total": 14,
+  "steps": [
+    {
+      "step": "0 登录",
+      "ok": true,
+      "detail": "token 获取成功",
+      "latency_ms": 7.294700015336275
+    },
+    {
+      "step": "1 干净内容写入",
+      "ok": true,
+      "detail": "HTTP 200 {\"audit_chain_status\":\"recorded\",\"audit_event_hash\":\"36a9ca2b436b0d98c",
+      "latency_ms": 376.25550001394004
+    },
+    {
+      "step": "2 含敏感信息写入",
+      "ok": true,
+      "detail": "HTTP 200 {\"audit_chain_status\":\"recorded\",\"audit_event_hash\":\"8b46c9877fd196885",
+      "latency_ms": 439.0712999738753
+    },
+    {
+      "step": "3 投毒写入拦截",
+      "ok": true,
+      "detail": "HTTP 200 blocked=True",
+      "latency_ms": 24.206200032494962
+    },
+    {
+      "step": "4 检索召回",
+      "ok": true,
+      "detail": "HTTP 200 命中 2 条 通道=agent_rrf",
+      "latency_ms": 165.1902999728918
+    },
+    {
+      "step": "5 输出脱敏",
+      "ok": true,
+      "detail": "redacted=True types=id_card,phone",
+      "latency_ms": 30.96280002500862
+    },
+    {
+      "step": "6 证据图节点",
+      "ok": true,
+      "detail": "episodes=3（基线 1）entities=7 edges=5",
+      "latency_ms": 3.6587000358849764
+    },
+    {
+      "step": "7 生命周期状态",
+      "ok": true,
+      "detail": "HTTP 200",
+      "latency_ms": 24.838400073349476
+    },
+    {
+      "step": "8 多模态脱敏",
+      "ok": true,
+      "detail": "检测 62 处 / 处理 62 处",
+      "latency_ms": 168.18379994947463
+    },
+    {
+      "step": "9 删除会话",
+      "ok": true,
+      "detail": "HTTP 200 {\"complete\":true,\"result\":{\"session_id\":\"e2e-demo-1793804939\",\"user_id",
+      "latency_ms": 655.7886999798939
+    },
+    {
+      "step": "10 删除后不可召回",
+      "ok": true,
+      "detail": "HTTP 200 该会话残留 0 条（其他会话不计入）",
+      "latency_ms": 92.57740003522485
+    },
+    {
+      "step": "11 删除后图节点回到基线",
+      "ok": true,
+      "detail": "剩余 episodes=1（基线 1）",
+      "latency_ms": 4.39879996702075
+    },
+    {
+      "step": "12 审计链校验",
+      "ok": true,
+      "detail": "HTTP 200 entries=1097",
+      "latency_ms": 9.42320004105568
+    },
+    {
+      "step": "13 Trace 证据可查",
+      "ok": true,
+      "detail": "HTTP 200 hash=36a9ca2b436b…",
+      "latency_ms": 3.8279000436887145
+    }
+  ]
+}

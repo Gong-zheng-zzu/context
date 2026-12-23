@@ -1,0 +1,49 @@
+{
+  "suite": "认证加固回归（路由级）",
+  "cases": [
+    {
+      "case": "A12 护工访问管理面被拒",
+      "ok": true,
+      "detail": "HTTP 403",
+      "latency_ms": 7.6
+    },
+    {
+      "case": "A12 管理员访问管理面放行",
+      "ok": true,
+      "detail": "HTTP 200",
+      "latency_ms": 62.2
+    },
+    {
+      "case": "A12 护工查询他人会话被拒",
+      "ok": true,
+      "detail": "HTTP 403",
+      "latency_ms": 3.8
+    },
+    {
+      "case": "A13 注销前令牌可用",
+      "ok": true,
+      "detail": "HTTP 200",
+      "latency_ms": 15.6
+    },
+    {
+      "case": "A13 注销成功",
+      "ok": true,
+      "detail": "HTTP 200",
+      "latency_ms": 3.1
+    },
+    {
+      "case": "A13 注销后重放被拒",
+      "ok": true,
+      "detail": "HTTP 401",
+      "latency_ms": 16.7
+    },
+    {
+      "case": "A13 其他会话不受影响",
+      "ok": true,
+      "detail": "HTTP 200",
+      "latency_ms": 3.1
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

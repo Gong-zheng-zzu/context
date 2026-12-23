@@ -4,12 +4,43 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
 )
+
+func TestFileCausalReviewStoreCreatesDirectoryAndAppendsRecords(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "nested", "reviews.jsonl")
+	store := NewFileCausalReviewStore(path)
+	for _, id := range []string{"review-1", "review-2"} {
+		if err := store.Append(CausalReviewRecord{ReviewID: id, Status: "pending_second_review"}); err != nil {
+			t.Fatalf("append %s: %v", id, err)
+		}
+	}
+	records, err := store.List()
+	if err != nil {
+		t.Fatalf("list records: %v", err)
+	}
+	if len(records) != 2 || records[0].ReviewID != "review-1" || records[1].ReviewID != "review-2" {
+		t.Fatalf("unexpected records: %+v", records)
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("queue file not created: %v", err)
+	}
+}
+
+func TestCausalReviewStorePathCanBeConfigured(t *testing.T) {
+	want := filepath.Join(t.TempDir(), "reviews", "queue.jsonl")
+	t.Setenv("CAUSAL_REVIEW_STORE_PATH", want)
+	handler := NewCausalReasoningHandler(nil, nil, nil)
+	store, ok := handler.reviewStore.(*FileCausalReviewStore)
+	if !ok || store.path != want {
+		t.Fatalf("configured review store path = %#v, want %q", handler.reviewStore, want)
+	}
+}
 
 func causalReviewRouter(handler *CausalReasoningHandler, userID, role string) *gin.Engine {
 	router := gin.New()
@@ -45,6 +76,32 @@ func TestCausalReviewQueueAcceptsOnlySyntheticEvaluationData(t *testing.T) {
 	var payload map[string]interface{}
 	if err := json.Unmarshal(list.Body.Bytes(), &payload); err != nil || payload["count"].(float64) != 1 {
 		t.Fatalf("list payload=%v err=%v", payload, err)
+	}
+}
+
+func TestCausalReviewQueueAcceptsEvaluatorRoleAndPersistsRecord(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	path := filepath.Join(t.TempDir(), "nested", "reviews.jsonl")
+	handler := &CausalReasoningHandler{reviewStore: NewFileCausalReviewStore(path)}
+	router := causalReviewRouter(handler, "evaluator_001", "evaluator")
+	body := `{"record_id":"synthetic-agent-1","session_id":"eval_retrieval_test","source_text":"agent called tool and received permission error then triggered retry","synthetic":true,"dataset_version":"agent-memory-v1","rule_version":"rules-v1","model_version":"rules","predicted":{"object":"agent","mediator":"tool","property":"permission error","result":"retry"},"corrected":{"object":"agent","mediator":"tool","property":"permission error","result":"retry"},"issues":["confirmed"]}`
+	response := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodPost, "/reviews", strings.NewReader(body))
+	request.Header.Set("Content-Type", "application/json")
+	router.ServeHTTP(response, request)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
+	}
+	var payload map[string]interface{}
+	if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	review, ok := payload["review"].(map[string]interface{})
+	if !ok || review["reviewer_id"] != "evaluator_001" || payload["training_applied"] != false {
+		t.Fatalf("unexpected persisted review response: %#v", payload)
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("review record was not persisted: %v", err)
 	}
 }
 

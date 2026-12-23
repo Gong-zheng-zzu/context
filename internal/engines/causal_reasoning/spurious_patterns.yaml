@@ -1,12 +1,361 @@
-﻿# 伪因果模式库
-# 这些是已知的伪相关模式,用于中介推断纠偏
+﻿# 伪因果模式库 - 医疗护理领域
+# 用于中介推断纠偏引擎，过滤非直接因果关联
+# 版本: v1.0 | 更新日期: 2026-10-21
+version: "1.0"
+domain: "医疗护理"
+
 patterns:
+  # ========== 老年跌倒风险 (10条) ==========
   - cause: "地面湿滑"
     effect: "摔倒"
-    reason: "直接观察而非因果机制"
-    domain: "老年跌倒"
+    mediator: "行走困难"
+    confidence: 0.85
+    reason: "表面现象，中介为步态不稳/平衡能力下降"
+    keywords: ["地板", "水渍", "湿滑", "摔倒", "跌倒"]
 
-  - cause: "雨天"
-    effect: "事故增加"
-    reason: "共同原因(能见度降低)"
-    domain: "交通安全"
+  - cause: "光线昏暗"
+    effect: "跌倒"
+    mediator: "视觉障碍"
+    confidence: 0.80
+    reason: "表面环境因素，中介为视力下降/空间感知受损"
+    keywords: ["光线", "昏暗", "照明不足", "跌倒"]
+
+  - cause: "地毯边缘翘起"
+    effect: "绊倒"
+    mediator: "步态异常"
+    confidence: 0.82
+    reason: "环境障碍，中介为抬脚高度不足/注意力分散"
+    keywords: ["地毯", "绊倒", "障碍物"]
+
+  - cause: "穿拖鞋"
+    effect: "滑倒"
+    mediator: "鞋底摩擦力不足"
+    confidence: 0.75
+    reason: "间接因素，中介为足部支撑不稳"
+    keywords: ["拖鞋", "滑倒", "鞋子"]
+
+  - cause: "起床过快"
+    effect: "晕倒"
+    mediator: "体位性低血压"
+    confidence: 0.88
+    reason: "行为诱因，真正机制是血压调节障碍"
+    keywords: ["起床", "晕倒", "头晕"]
+
+  - cause: "轮椅刹车未锁"
+    effect: "跌倒"
+    mediator: "体位转移失衡"
+    confidence: 0.84
+    reason: "设备使用疏漏，中介为转移时支撑不足"
+    keywords: ["轮椅", "刹车", "跌倒"]
+
+  - cause: "夜间如厕"
+    effect: "摔倒"
+    mediator: "意识朦胧+光线不足"
+    confidence: 0.83
+    reason: "场景描述，中介为意识状态和环境综合"
+    keywords: ["夜间", "如厕", "卫生间", "摔倒"]
+
+  - cause: "地板有水"
+    effect: "骨折"
+    mediator: "摔倒+骨质疏松"
+    confidence: 0.90
+    reason: "环境因素需结合患者基础疾病"
+    keywords: ["水渍", "骨折", "摔倒"]
+
+  - cause: "穿袜子走路"
+    effect: "滑倒"
+    mediator: "摩擦系数降低"
+    confidence: 0.77
+    reason: "摩擦力物理因素"
+    keywords: ["袜子", "滑倒"]
+
+  - cause: "台阶高度不一"
+    effect: "踩空"
+    mediator: "步态预判失误"
+    confidence: 0.81
+    reason: "环境设计问题，中介为感知运动协调"
+    keywords: ["台阶", "楼梯", "踩空"]
+
+  # ========== 药物相关 (15条) ==========
+  - cause: "用药时间"
+    effect: "血糖降低"
+    mediator: "药物起效"
+    confidence: 0.70
+    reason: "时间标记非因果，真正原因是药物作用"
+    keywords: ["用药时间", "服药", "血糖"]
+
+  - cause: "护士提醒"
+    effect: "血压稳定"
+    mediator: "患者按时服药"
+    confidence: 0.68
+    reason: "护理行为是促成因素，非直接药理机制"
+    keywords: ["护士", "提醒", "血压"]
+
+  - cause: "药盒数量减少"
+    effect: "病情好转"
+    mediator: "服药依从性提高"
+    confidence: 0.72
+    reason: "间接观察指标，非治疗机制"
+    keywords: ["药盒", "依从性", "病情"]
+
+  - cause: "输液速度快"
+    effect: "心率增快"
+    mediator: "循环血量骤增"
+    confidence: 0.84
+    reason: "操作参数，需明确血流动力学机制"
+    keywords: ["输液", "心率", "速度"]
+
+  - cause: "更换药物"
+    effect: "症状改善"
+    mediator: "药物敏感性差异"
+    confidence: 0.75
+    reason: "治疗决策，需明确新药物作用靶点"
+    keywords: ["更换", "药物", "症状"]
+
+  - cause: "停用利尿剂"
+    effect: "体重增加"
+    mediator: "水钠潴留"
+    confidence: 0.86
+    reason: "治疗变更，中介为肾脏水盐代谢"
+    keywords: ["利尿剂", "体重", "水肿"]
+
+  - cause: "服药后呕吐"
+    effect: "药效减弱"
+    mediator: "药物吸收不足"
+    confidence: 0.88
+    reason: "药代动力学链条"
+    keywords: ["呕吐", "药效", "吸收"]
+
+  - cause: "联合用药"
+    effect: "副作用增加"
+    mediator: "药物相互作用"
+    confidence: 0.80
+    reason: "多药协同，需明确具体相互作用"
+    keywords: ["联合", "多种药物", "副作用"]
+
+  - cause: "忘记服药"
+    effect: "血压升高"
+    mediator: "降压药物浓度下降"
+    confidence: 0.82
+    reason: "依从性问题，中介为药物代谢"
+    keywords: ["忘记", "漏服", "血压"]
+
+  - cause: "空腹服药"
+    effect: "胃痛"
+    mediator: "胃黏膜刺激"
+    confidence: 0.78
+    reason: "服药时机，中介为胃酸环境"
+    keywords: ["空腹", "胃痛", "服药"]
+
+  - cause: "药物剂量调整"
+    effect: "疗效改变"
+    mediator: "血药浓度变化"
+    confidence: 0.76
+    reason: "剂量参数，需明确浓度-效应关系"
+    keywords: ["剂量", "调整", "疗效"]
+
+  - cause: "饭后服药"
+    effect: "血糖控制改善"
+    mediator: "药物吸收时机优化"
+    confidence: 0.74
+    reason: "给药时间，中介为药代动力学"
+    keywords: ["饭后", "血糖", "服药"]
+
+  - cause: "停药反应"
+    effect: "症状反跳"
+    mediator: "受体敏感性改变"
+    confidence: 0.87
+    reason: "戒断现象，需明确受体适应机制"
+    keywords: ["停药", "反跳", "戒断"]
+
+  - cause: "抗生素使用"
+    effect: "腹泻"
+    mediator: "肠道菌群失调"
+    confidence: 0.85
+    reason: "药物副作用，中介为微生态紊乱"
+    keywords: ["抗生素", "腹泻", "菌群"]
+
+  - cause: "增加胰岛素剂量"
+    effect: "低血糖"
+    mediator: "葡萄糖利用增加"
+    confidence: 0.89
+    reason: "剂量调整，中介为糖代谢"
+    keywords: ["胰岛素", "低血糖", "剂量"]
+
+  # ========== 生理指标关联 (10条) ==========
+  - cause: "天气变化"
+    effect: "血压升高"
+    mediator: "情绪波动+血管收缩"
+    confidence: 0.65
+    reason: "环境因素，中介为神经内分泌调节"
+    keywords: ["天气", "气温", "血压"]
+
+  - cause: "护理记录增多"
+    effect: "病情好转"
+    mediator: "护理质量提升"
+    confidence: 0.60
+    reason: "文书指标非治疗机制"
+    keywords: ["护理记录", "文书", "病情"]
+
+  - cause: "体温升高"
+    effect: "心率加快"
+    mediator: "代谢率增加"
+    confidence: 0.82
+    reason: "生理参数相关，需明确代谢机制"
+    keywords: ["体温", "心率", "发热"]
+
+  - cause: "血氧饱和度下降"
+    effect: "呼吸急促"
+    mediator: "缺氧反射"
+    confidence: 0.88
+    reason: "生理指标与症状，中介为呼吸中枢"
+    keywords: ["血氧", "呼吸", "缺氧"]
+
+  - cause: "血糖波动"
+    effect: "情绪不稳"
+    mediator: "脑葡萄糖供应异常"
+    confidence: 0.73
+    reason: "代谢-精神关联，中介为神经代谢"
+    keywords: ["血糖", "情绪", "烦躁"]
+
+  - cause: "尿量减少"
+    effect: "水肿"
+    mediator: "体液潴留"
+    confidence: 0.84
+    reason: "肾功能指标，中介为水钠平衡"
+    keywords: ["尿量", "水肿", "肾功能"]
+
+  - cause: "体重增加"
+    effect: "血压升高"
+    mediator: "心脏负荷增加"
+    confidence: 0.78
+    reason: "体重是综合指标，需明确血流动力学"
+    keywords: ["体重", "血压", "肥胖"]
+
+  - cause: "睡眠不足"
+    effect: "血糖升高"
+    mediator: "应激激素分泌"
+    confidence: 0.76
+    reason: "生活方式因素，中介为神经内分泌"
+    keywords: ["睡眠", "血糖", "失眠"]
+
+  - cause: "活动减少"
+    effect: "便秘"
+    mediator: "肠蠕动减弱"
+    confidence: 0.80
+    reason: "行为因素，中介为胃肠动力"
+    keywords: ["活动", "卧床", "便秘"]
+
+  - cause: "饮水量减少"
+    effect: "血压波动"
+    mediator: "血容量不足"
+    confidence: 0.71
+    reason: "饮食行为，中介为体液平衡"
+    keywords: ["饮水", "脱水", "血压"]
+
+  # ========== 护理操作相关 (8条) ==========
+  - cause: "家属探视"
+    effect: "康复加速"
+    mediator: "心理状态改善"
+    confidence: 0.69
+    reason: "社会支持因素，中介为心理神经免疫"
+    keywords: ["探视", "家属", "康复"]
+
+  - cause: "更换体位"
+    effect: "血压下降"
+    mediator: "体位性血流重分布"
+    confidence: 0.83
+    reason: "护理操作，中介为血流动力学"
+    keywords: ["体位", "翻身", "血压"]
+
+  - cause: "吸氧治疗"
+    effect: "呼吸平稳"
+    mediator: "血氧分压升高"
+    confidence: 0.91
+    reason: "治疗手段，中介为气体交换"
+    keywords: ["吸氧", "呼吸", "氧疗"]
+
+  - cause: "按摩腹部"
+    effect: "排便"
+    mediator: "肠蠕动刺激"
+    confidence: 0.85
+    reason: "物理刺激，中介为肠道反射"
+    keywords: ["按摩", "腹部", "排便"]
+
+  - cause: "温水擦浴"
+    effect: "体温下降"
+    mediator: "皮肤散热"
+    confidence: 0.87
+    reason: "物理降温，中介为热量传导"
+    keywords: ["擦浴", "降温", "体温"]
+
+  - cause: "床栏升起"
+    effect: "跌倒减少"
+    mediator: "物理防护屏障"
+    confidence: 0.90
+    reason: "安全措施，直接物理防护"
+    keywords: ["床栏", "防护", "跌倒"]
+
+  - cause: "定时翻身"
+    effect: "压疮预防"
+    mediator: "局部血液循环改善"
+    confidence: 0.86
+    reason: "护理措施，中介为组织灌注"
+    keywords: ["翻身", "压疮", "褥疮"]
+
+  - cause: "音乐疗法"
+    effect: "焦虑减轻"
+    mediator: "副交感神经激活"
+    confidence: 0.72
+    reason: "非药物干预，中介为神经调节"
+    keywords: ["音乐", "焦虑", "放松"]
+
+  # ========== 疾病进展相关 (7条) ==========
+  - cause: "季节变化"
+    effect: "哮喘发作"
+    mediator: "过敏原暴露+气道高反应"
+    confidence: 0.74
+    reason: "环境触发因素，中介为免疫炎症"
+    keywords: ["季节", "哮喘", "发作"]
+
+  - cause: "情绪激动"
+    effect: "心绞痛"
+    mediator: "心肌耗氧增加"
+    confidence: 0.81
+    reason: "精神应激，中介为交感激活"
+    keywords: ["情绪", "激动", "心绞痛"]
+
+  - cause: "饮食不当"
+    effect: "血糖升高"
+    mediator: "碳水化合物摄入过多"
+    confidence: 0.79
+    reason: "饮食因素，中介为糖负荷"
+    keywords: ["饮食", "进食", "血糖"]
+
+  - cause: "感染"
+    effect: "血糖难控"
+    mediator: "应激激素升高"
+    confidence: 0.85
+    reason: "应激状态，中介为糖皮质激素"
+    keywords: ["感染", "血糖", "控制不佳"]
+
+  - cause: "长期卧床"
+    effect: "肌肉萎缩"
+    mediator: "废用性变化"
+    confidence: 0.88
+    reason: "失用因素，中介为蛋白质分解"
+    keywords: ["卧床", "肌肉", "萎缩"]
+
+  - cause: "疼痛"
+    effect: "血压升高"
+    mediator: "交感神经兴奋"
+    confidence: 0.84
+    reason: "疼痛应激，中介为神经内分泌"
+    keywords: ["疼痛", "血压", "应激"]
+
+  - cause: "脱水"
+    effect: "谵妄"
+    mediator: "电解质紊乱+脑灌注不足"
+    confidence: 0.82
+    reason: "代谢紊乱，中介为脑功能"
+    keywords: ["脱水", "谵妄", "意识"]

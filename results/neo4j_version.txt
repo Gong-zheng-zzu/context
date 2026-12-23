@@ -1,0 +1,7 @@
+﻿docker : The client is unauthorized due to authentication failure.
+At line:1 char:857
++ ... oding UTF8; docker exec context-keeper-neo4j cypher-shell -u neo4j -p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The client is u...cation failure.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

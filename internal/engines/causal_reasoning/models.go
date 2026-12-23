@@ -148,9 +148,18 @@ type ExtractionExecution struct {
 	PCCMWeights    PCCMWeights    `json:"pccm_weights"`
 	// ModelTier describes the actual serving tier (or deterministic fallback),
 	// rather than the configured model alone.
-	ModelTier          string           `json:"model_tier,omitempty"`
-	CacheHit           bool             `json:"cache_hit"`
-	LatencyBreakdownMs map[string]int64 `json:"latency_breakdown_ms,omitempty"`
+	ModelTier          string                `json:"model_tier,omitempty"`
+	CacheHit           bool                  `json:"cache_hit"`
+	LatencyBreakdownMs map[string]int64      `json:"latency_breakdown_ms,omitempty"`
+	SpuriousFilterStats *SpuriousFilterStats `json:"spurious_filter_stats,omitempty"` // 伪因果过滤统计
+}
+
+// SpuriousFilterStats 伪因果过滤统计信息
+type SpuriousFilterStats struct {
+	TotalCount    int            `json:"total_count"`     // 原始关系总数
+	FilteredCount int            `json:"filtered_count"`  // 保留的关系数
+	SpuriousCount int            `json:"spurious_count"`  // 被过滤的伪因果关系数
+	FilterReasons map[string]int `json:"filter_reasons"`  // 过滤原因统计
 }
 
 // PersistenceExecution reports whether a request was analysis-only or wrote

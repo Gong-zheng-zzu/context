@@ -1,0 +1,72 @@
+[
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-retention",
+    "project": "atlas000",
+    "kind": "retention",
+    "content": "Project atlas000 retention policy: event snapshots expire after 7 days. Archived snapshots follow the same retention schedule.",
+    "content_sha256": "db500858c3f5f50ca12905ea3ca1f2585cf73f5191294c69379fab0ad3d6d749"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-connector",
+    "project": "atlas000",
+    "kind": "connector",
+    "content": "Project atlas000 connector configuration: the primary event transport is redis. Connection retries use exponential backoff.",
+    "content_sha256": "ab619c747127d196d8c2aa21071c6a8b31c3b02d026a6500a7df4aa253b3d959"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-incident",
+    "project": "atlas000",
+    "kind": "incident",
+    "content": "Project atlas000 indexing outage resolution: rebuild the lexical index and replay the checkpoint. The incident was caused by stale checkpoint metadata.",
+    "content_sha256": "42588583522e7976b5e6b7d47b15aed5c9004bb34f6a528f3d0a0adc83644839"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-region",
+    "project": "atlas000",
+    "kind": "region",
+    "content": "Project atlas000 deployment region: the northern cluster hosts its isolated workspace. Regional failover is disabled.",
+    "content_sha256": "b7fc0bc443480196b09852e145a2f2cf847ea3cb614f6a3aacf388728bcdd2b6"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas000-audit",
+    "project": "atlas000",
+    "kind": "audit",
+    "content": "Project atlas000 audit procedure: validate the previous event hash before accepting the next trace. The verifier checks hash-chain continuity.",
+    "content_sha256": "7c06a3854628464bc9c733f982933cf97e6e581a570097e854e74d472a43481f"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-retention",
+    "project": "atlas001",
+    "kind": "retention",
+    "content": "Project atlas001 retention policy: event snapshots expire after 8 days. Archived snapshots follow the same retention schedule.",
+    "content_sha256": "057fb75784d63b145920a4e69534955fcf57c28afa1d0cc57b263c98f3e8aa08"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-connector",
+    "project": "atlas001",
+    "kind": "connector",
+    "content": "Project atlas001 connector configuration: the primary event transport is postgres. Connection retries use exponential backoff.",
+    "content_sha256": "c9682404c3516c406283fcb8ebf275fe1812d34d31852ba4a68cdbb5401b13fa"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-incident",
+    "project": "atlas001",
+    "kind": "incident",
+    "content": "Project atlas001 indexing outage resolution: rebuild the lexical index and replay the checkpoint. The incident was caused by stale checkpoint metadata.",
+    "content_sha256": "9ce1ce5c9c890ce80d819b443437300e4f3366edd139030a191f1b2e6dacfd31"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-region",
+    "project": "atlas001",
+    "kind": "region",
+    "content": "Project atlas001 deployment region: the western cluster hosts its isolated workspace. Regional failover is disabled.",
+    "content_sha256": "de81b15b0da2fc1c88a2b610c10d05661c609527ffd142b17074040ba531d35e"
+  },
+  {
+    "doc_id": "agent-rrf-20261031-pilot2-atlas001-audit",
+    "project": "atlas001",
+    "kind": "audit",
+    "content": "Project atlas001 audit procedure: validate the previous event hash before accepting the next trace. The verifier checks hash-chain continuity.",
+    "content_sha256": "ed14461f2e0b312d4247cd982d2e9f35eadbb3878d0a5a8ad1b888ddbaa1ecae"
+  }
+]

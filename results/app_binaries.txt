@@ -1,0 +1,4 @@
+﻿total 19M
+drwxr-xr-x 1 appuser appgroup 4.0K Oct 20 21:21 .
+drwxr-xr-x 1 appuser appgroup 4.0K Oct 20 21:21 ..
+-rwxr-xr-x 1 appuser appgroup  19M Oct 20 21:21 context-keeper

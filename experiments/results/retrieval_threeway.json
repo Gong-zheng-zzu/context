@@ -1,0 +1,127 @@
+{
+  "dataset": "LoCoMo（公开基准，三段对话合计）",
+  "protocol": "一次 retrieve 同时返回 source_rankings，逐查询配对；配置差异仅来自参与融合的来源，语料与查询完全相同",
+  "rrf_k": 60,
+  "topk": 5,
+  "queries": 495,
+  "summary": {
+    "vector": {
+      "n": 495,
+      "hit": 289,
+      "hit_at_5": 0.5838383838383838,
+      "ci": [
+        0.5399313535258006,
+        0.6264541283586293
+      ]
+    },
+    "bm25": {
+      "n": 495,
+      "hit": 254,
+      "hit_at_5": 0.5131313131313131,
+      "ci": [
+        0.4691674163312377,
+        0.556892960349456
+      ]
+    },
+    "vector_bm25": {
+      "n": 495,
+      "hit": 306,
+      "hit_at_5": 0.6181818181818182,
+      "ci": [
+        0.5746274837027318,
+        0.6599159064235126
+      ]
+    },
+    "three_way": {
+      "n": 495,
+      "hit": 304,
+      "hit_at_5": 0.6141414141414141,
+      "ci": [
+        0.5705341732300683,
+        0.6559906394559626
+      ]
+    }
+  },
+  "delta_pp_three_way_vs_vector": 3.0303030303030276,
+  "delta_pp_three_way_vs_vector_bm25": -0.40404040404040664,
+  "mcnemar": {
+    "three_way_vs_vector": {
+      "a_only": 72,
+      "b_only": 57,
+      "discordant": 129,
+      "p_value": 0.21756125383946115
+    },
+    "three_way_vs_vector_bm25": {
+      "a_only": 14,
+      "b_only": 16,
+      "discordant": 30,
+      "p_value": 0.855535551905632
+    },
+    "vector_vs_bm25": {
+      "a_only": 103,
+      "b_only": 68,
+      "discordant": 171,
+      "p_value": 0.009122083075432042
+    }
+  },
+  "per_conversation": {
+    "0": {
+      "n": 197,
+      "vector": 111,
+      "bm25": 94,
+      "vector_bm25": 111,
+      "three_way": 112
+    },
+    "1": {
+      "n": 105,
+      "vector": 53,
+      "bm25": 57,
+      "vector_bm25": 66,
+      "three_way": 63
+    },
+    "2": {
+      "n": 193,
+      "vector": 125,
+      "bm25": 103,
+      "vector_bm25": 129,
+      "three_way": 129
+    }
+  },
+  "per_category": {
+    "1": {
+      "n": 74,
+      "vector": 46,
+      "bm25": 27,
+      "vector_bm25": 38,
+      "three_way": 39
+    },
+    "2": {
+      "n": 90,
+      "vector": 67,
+      "bm25": 59,
+      "vector_bm25": 75,
+      "three_way": 70
+    },
+    "3": {
+      "n": 19,
+      "vector": 8,
+      "bm25": 2,
+      "vector_bm25": 5,
+      "three_way": 5
+    },
+    "4": {
+      "n": 200,
+      "vector": 121,
+      "bm25": 101,
+      "vector_bm25": 121,
+      "three_way": 123
+    },
+    "5": {
+      "n": 112,
+      "vector": 47,
+      "bm25": 65,
+      "vector_bm25": 67,
+      "three_way": 67
+    }
+  }
+}

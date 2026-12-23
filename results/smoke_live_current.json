@@ -1,0 +1,35 @@
+{
+  "mode": "live",
+  "base_url": "http://127.0.0.1:8088",
+  "passed": true,
+  "checks": [
+    {
+      "name": "security",
+      "passed": true,
+      "http_status": 200,
+      "latency_ms": 22.102,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "name": "causal",
+      "passed": true,
+      "http_status": 200,
+      "latency_ms": 19.788,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "name": "unlearning",
+      "passed": true,
+      "http_status": 200,
+      "latency_ms": 21.005,
+      "error_type": null,
+      "error": null
+    }
+  ],
+  "retrieval": {
+    "status": "not_run",
+    "reason": "retrieval may create session scope; use the dedicated retrieval evaluation runner"
+  }
+}

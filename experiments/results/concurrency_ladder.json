@@ -1,0 +1,45 @@
+{
+  "endpoint": "/api/v1/memory/retrieve",
+  "results": [
+    {
+      "concurrency": 1,
+      "requests": 80,
+      "qps": 14.86,
+      "p50_ms": 61.6,
+      "p95_ms": 86.5,
+      "p99_ms": 119.2,
+      "mean_ms": 66.9,
+      "error_rate": 0.0
+    },
+    {
+      "concurrency": 10,
+      "requests": 80,
+      "qps": 60.45,
+      "p50_ms": 151.8,
+      "p95_ms": 220.5,
+      "p99_ms": 256.6,
+      "mean_ms": 156.1,
+      "error_rate": 0.0
+    },
+    {
+      "concurrency": 30,
+      "requests": 80,
+      "qps": 63.55,
+      "p50_ms": 405.3,
+      "p95_ms": 460.9,
+      "p99_ms": 495.2,
+      "mean_ms": 381.7,
+      "error_rate": 0.0
+    },
+    {
+      "concurrency": 50,
+      "requests": 80,
+      "qps": 55.96,
+      "p50_ms": 678.3,
+      "p95_ms": 842.1,
+      "p99_ms": 858.1,
+      "mean_ms": 644.6,
+      "error_rate": 0.0
+    }
+  ]
+}

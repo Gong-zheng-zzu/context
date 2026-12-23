@@ -248,7 +248,7 @@ show_completion() {
     echo "  - 健康检查:   bash scripts/health-check.sh"
     echo ""
     echo "文档:"
-    echo "  - 部署文档:   docs/DOCKER_DEPLOYMENT.md"
+    echo "  - 部署文档:   docs/deployment/DOCKER_DEPLOYMENT.md"
     echo "  - 项目主页:   https://github.com/redleaves/context-keeper"
     echo ""
 }

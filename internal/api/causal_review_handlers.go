@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -79,8 +80,15 @@ func (s *FileCausalReviewStore) Append(record CausalReviewRecord) error {
 	if err != nil {
 		return err
 	}
-	_, err = file.Write(append(payload, '\n'))
-	return err
+	line := append(payload, '\n')
+	written, err := file.Write(line)
+	if err != nil {
+		return err
+	}
+	if written != len(line) {
+		return fmt.Errorf("short write: wrote %d of %d bytes", written, len(line))
+	}
+	return file.Sync()
 }
 
 func (s *FileCausalReviewStore) List() ([]CausalReviewRecord, error) {
@@ -142,6 +150,7 @@ func (h *CausalReasoningHandler) CreateCausalReview(c *gin.Context) {
 		Status: "pending_second_review", CreatedAt: createdAt,
 	}
 	if err := h.reviewStore.Append(record); err != nil {
+		log.Printf("causal review queue append failed: %v", err)
 		writeCompetitionError(c, http.StatusInternalServerError, "causal_review", "failed to append review")
 		return
 	}
@@ -160,6 +169,7 @@ func (h *CausalReasoningHandler) ListCausalReviews(c *gin.Context) {
 	}
 	records, err := h.reviewStore.List()
 	if err != nil {
+		log.Printf("causal review queue read failed: %v", err)
 		writeCompetitionError(c, http.StatusInternalServerError, "causal_review", "failed to read review queue")
 		return
 	}
@@ -169,7 +179,13 @@ func (h *CausalReasoningHandler) ListCausalReviews(c *gin.Context) {
 func causalReviewAuthorized(c *gin.Context) bool {
 	role, _ := middleware.GetRole(c)
 	userID, _ := middleware.GetUserID(c)
-	return role == "doctor" || userID == evaluationUserID()
+	// 统一角色验证：evaluator, admin, security_auditor 可以访问
+	// 兼容旧的 "evaluation" 别名和 "doctor" 角色
+	if role == "evaluator" || role == "admin" || role == "security_auditor" || role == "evaluation" || role == "doctor" {
+		return true
+	}
+	// 兼容环境变量配置的评测用户
+	return userID == evaluationUserID()
 }
 
 func evaluationUserID() string {

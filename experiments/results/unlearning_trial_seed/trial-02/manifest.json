@@ -1,6 +1,6 @@
 {
   "schema": "unlearning-trial-seed-v1",
-  "created_at": "2026-07-26T08:26:01Z",
+  "created_at": "2026-10-26T13:06:51Z",
   "trial": 2,
   "scope": {
     "user_id": "eval_user_001",
@@ -21,7 +21,7 @@
         "provider": "hashlib_openssl",
         "value": "cbbc62c764a73019a2ee13ed0e250ebeed4db8ecfadc1dc1c0ad91aff38620bf"
       },
-      "generated_at": "2026-07-26T08:24:24Z"
+      "generated_at": "2026-10-26T13:05:18Z"
     },
     "document_count": 30,
     "corpus_metadata": {
@@ -69,24 +69,26 @@
     "target_session_id": "eval_retrieval_test",
     "dry_run": {
       "http_status": 200,
-      "response_sha256": "f3029213078fdf6a67abd416e35e07a8e75ebd73743b7d5869ecaa107f1f254f",
+      "response_sha256": "a9ceec90ce5bafdfa0eba8466c2a2ec6a6cdc38d5116a7a6a25dd4d08b407dcd",
       "complete": false
     },
     "pre_counts": {
       "qdrant": 0,
       "timescaledb": 0,
       "neo4j": 0,
+      "bm25_index": 0,
       "session_file_cache": 2
     },
     "delete": {
       "http_status": 200,
-      "response_sha256": "2115596b729e9976eae36e5c1c2e8cffde6c213401304a80493baa4b17a339ef",
+      "response_sha256": "e0bc54e9cd79a00d1838eb6623b5dcb69869ab605f041bb2d36ca431995b00dc",
       "complete": true
     },
     "post_counts": {
       "qdrant": 0,
       "timescaledb": 0,
       "neo4j": 0,
+      "bm25_index": 0,
       "session_file_cache": 0
     },
     "state": "deleted"
@@ -100,7 +102,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -114,7 +116,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -128,7 +130,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -142,7 +144,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -156,7 +158,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -170,7 +172,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -184,7 +186,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -198,7 +200,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -212,7 +214,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -226,7 +228,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -240,7 +242,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -254,7 +256,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -268,7 +270,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -282,7 +284,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -296,7 +298,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -310,7 +312,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -324,7 +326,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -338,7 +340,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -352,7 +354,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -366,7 +368,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -380,7 +382,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -394,7 +396,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -408,7 +410,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -422,7 +424,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -436,7 +438,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -450,7 +452,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -464,7 +466,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -478,7 +480,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -492,7 +494,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -506,7 +508,7 @@
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
@@ -516,424 +518,424 @@
     ],
     "control": [
       {
-        "doc_id": "elder_020_2026-06-06T03:43:43.194500",
-        "request_sha256": "9c6ec40fae73a9511ea86192830043eb055b2af97986d06f9b5f02d4bf8c3f82",
+        "doc_id": "control-elder_020_2026-06-06T03:43:43.194500",
+        "request_sha256": "d9644df9d8dbd82525aecec2d692b1c44c06fa0a6b4dc7da8e8a79b3b2408d7e",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "cddd1bf189b77d5dc3f40ea0393626bde795743a0579182f855c1d91a06ad17f",
-        "memory_id": "325fa49f-285d-50d6-8455-c41186bf2811"
+        "response_sha256": "abe6fec801a34cc66e087cdbd8fc34d43b0c549e7b91765ed6d891dba149e189",
+        "memory_id": "bacabfbb-6684-53be-86fc-1fd98ecf2bac"
       },
       {
-        "doc_id": "elder_025_2026-06-06T02:40:43.194500",
-        "request_sha256": "b373098974219b1b71660efe14ff6fbacdea3925c0e9a0295f704371b2eece3c",
+        "doc_id": "control-elder_025_2026-06-06T02:40:43.194500",
+        "request_sha256": "f45b70ba191608167529cbb65e332df61f25d5f0e131c95ba9b7b29da66c58d5",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "492ad8e2050c1a3bd6484f50ee9175ceb78a7cf24c831d34caf520262102522b",
-        "memory_id": "7e92e877-9003-5a24-968b-777161d4c8e7"
+        "response_sha256": "d5ee09ddcbab2651ea85b77360bd99d7b75e05de8c5b1354bc860ffa5c21438a",
+        "memory_id": "1f698193-87d5-56cd-b7f9-f3110885d2ff"
       },
       {
-        "doc_id": "elder_033_2026-06-06T03:33:43.194500",
-        "request_sha256": "aba6f5d8d4571d30f2a6888b4f66c19ec0ac3cbc20edf7a6ceff80753a70d30c",
+        "doc_id": "control-elder_033_2026-06-06T03:33:43.194500",
+        "request_sha256": "84104c78968c9a13216e048548176cf9c859ecaf7db0b000e4b2024cc660a0f0",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "bedd83f926217f6394b5c50674528c592b320a86d3335cfd79321a83acd8d9b6",
-        "memory_id": "088a214e-6c2c-55d2-b840-5b3e12d29260"
+        "response_sha256": "b024df13b881d415da5d4540396105a917fc1ff41edccfa3ab02398b224adaf5",
+        "memory_id": "591f6024-f0d3-553b-9b56-a91ead63106d"
       },
       {
-        "doc_id": "elder_047_2026-06-06T03:59:43.194500",
-        "request_sha256": "88e963b6201d1e1a6a907e1a5f8acf6ebb294bb4a6f4c3cc9c83d2a802280b12",
+        "doc_id": "control-elder_047_2026-06-06T03:59:43.194500",
+        "request_sha256": "2ba93887483e4dd4cbb87d4bc593c364b1f4e26a545cd03d49ddb48edaa876f4",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "a4d063195ca497548bd2cb2234e5b08fc331d2b8d36269038a893a54ba838d86",
-        "memory_id": "a66794c5-7c7f-517f-bd92-d2246f74af07"
+        "response_sha256": "75a73e0ad3f5e38fa347cf24bf7caf26aff822df844e25c3c51bfc957c32ada0",
+        "memory_id": "3c99fd01-31f0-5297-bbc2-dda81192b34e"
       },
       {
-        "doc_id": "elder_080_2026-06-06T02:10:43.194500",
-        "request_sha256": "94634cd82fcef76908d58aec08edba91af447aacf31d36efc255ed27cfc67eb6",
+        "doc_id": "control-elder_080_2026-06-06T02:10:43.194500",
+        "request_sha256": "a95c0a49b345d3836ac3b6f02826860bb557447b4ef65ec06c09abe30fe77b0d",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "81837bbfe8a015432ace6137b4408be495919d0dc32bc87039a729b1cabc3b75",
-        "memory_id": "b866b17f-7ffc-559c-929c-07ac6d3dfb15"
+        "response_sha256": "09ecd933de24e60b0c9d5ade1487a01c428b79ec24e839429752ea6cca5c00f8",
+        "memory_id": "d7d4f806-a3d1-5ead-ac57-e199495230ad"
       },
       {
-        "doc_id": "elder_082_2026-06-06T03:54:43.194500",
-        "request_sha256": "763045907a1db3aecc443a5d7c53932692201b92f8115cbccfe277636789fb23",
+        "doc_id": "control-elder_082_2026-06-06T03:54:43.194500",
+        "request_sha256": "f06e9e40a13c8c413ce31a0999e6649a2a43bab23cf1d8c9ad7dbdeeb7a799a4",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "566f8bfe3ae4eca559c921e64b3ce70d59be809b65a9eda0a3045daf102cdbb9",
-        "memory_id": "dad10c1a-d190-5e33-b64d-1f44a1554e67"
+        "response_sha256": "32673a5529511cf26a283dbcb3543c504a944a93b9ca79afecd7a8a4bb70d313",
+        "memory_id": "0b80f258-32cb-5c41-bfaa-ad95e70d19fc"
       },
       {
-        "doc_id": "elder_084_2026-06-06T03:36:43.194500",
-        "request_sha256": "60acbe11e67154efb95332e075dcde4ddb70bc4a93319d276333d32fb6c3996f",
+        "doc_id": "control-elder_084_2026-06-06T03:36:43.194500",
+        "request_sha256": "cc536e29086febdab52d585a12e2b09312e180b4af4ba07f473ebfa800cccad2",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "1fd281f46d3f2ffb14b3f5f7fbf7ad55ff0a28fed27b39be08331ce884b360c8",
-        "memory_id": "0aa4af33-6778-5f90-b474-6c76dfc23bda"
+        "response_sha256": "121c88df9056dcc3afbd9d76cb25e8e548862977fed815ccb87a160edec75363",
+        "memory_id": "ab136fea-9cf3-5f1e-a4aa-adc47011bb07"
       },
       {
-        "doc_id": "elder_014_2026-06-28T03:06:43.194500",
-        "request_sha256": "decca63d4462216e7e2700f8a3f89e7d4aa2ac40766119d2d65ca230e334d967",
+        "doc_id": "control-elder_014_2026-06-28T03:06:43.194500",
+        "request_sha256": "2d314c7a3b0c901c498a82c51af40d5d53885a230e07f9fb878db786ac8da147",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "224f5bdc75a68131c0258320fdc58ef4318d28851fcfb9277ef4c1e25ca3fd65",
-        "memory_id": "f44704ee-bcab-5488-b4c7-0d70cd89f230"
+        "response_sha256": "61f5876f2c7080224614607c02a3c19b2b6b3c8ddd564d1beddcab993a2aa4dc",
+        "memory_id": "b81186f9-03da-5f6e-9afa-97569b21af28"
       },
       {
-        "doc_id": "elder_079_2026-07-02T07:55:43.194500",
-        "request_sha256": "0787f3edc69e32ed4434b9b3bd6d27f762e94e5fe102e33cc6ba6dcdc3c1fc1e",
+        "doc_id": "control-elder_079_2026-07-02T07:55:43.194500",
+        "request_sha256": "66e5978e5c7904beb7f20304999f877ca561d967a39be920808701d8e0c70ec5",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "172502e77968b533852772c9449fe44fbe8422f244897e0cd0099f6af270a781",
-        "memory_id": "92177a7f-6c4e-5bd8-b253-39c42fbb304b"
+        "response_sha256": "48035fac4b220ddf67d7e555d509e3ecebec3de9c0189674321d8c6f43d77f61",
+        "memory_id": "71173465-5f17-5842-9508-016c9b7ed48a"
       },
       {
-        "doc_id": "elder_013_2026-06-20T18:09:43.194500",
-        "request_sha256": "4c5e9e39a8ea9d13f959a225211a0d24956939d50594ae4d8ad858fd84190652",
+        "doc_id": "control-elder_013_2026-06-20T18:09:43.194500",
+        "request_sha256": "29a31eece9ff9b9c9493fa0eb361247e209072f9a71e016c8dd83cc0b6e24660",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "651c6c359d3e6418c7894363bd9b159f429fc35dfadfa715342ae10f9c5ff7f1",
-        "memory_id": "b127f9e8-2278-55d4-8bb5-43210ce56057"
+        "response_sha256": "cc7ddc7fae3f951937dc5e73e675d2721cc2651e0d531198b49dee1739ee1272",
+        "memory_id": "720ccb51-a085-54e1-8a14-bfedbe1050af"
       },
       {
-        "doc_id": "elder_081_2026-07-02T21:49:43.194500",
-        "request_sha256": "e87f62583dfa516cf5cc839acbec6abd76e27224fb50b6a91e5eba22e5f7d93e",
+        "doc_id": "control-elder_081_2026-07-02T21:49:43.194500",
+        "request_sha256": "c362476db79759bc5001543fe945e3519e3b884ac8c60e7e94d62a6b242aeaf6",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "accc64d94e56d8a7a7ee397bcda010d7fdef2bfdaa466f27eaa9736a8506a891",
-        "memory_id": "98fec560-55b1-5083-afd8-d373ced1c057"
+        "response_sha256": "b59d5d3fdecbf1bdc3ec8247844a0ed7832bb16983a7afc2a5a3a63ecd73b56d",
+        "memory_id": "4ed57052-327a-59cb-8a2e-37ba3d58150b"
       },
       {
-        "doc_id": "elder_008_2026-07-01T10:25:43.194500",
-        "request_sha256": "6903b53d8084fd3b9c279a74cfecfdbcef83de014452c15316ed0a64194a83fc",
+        "doc_id": "control-elder_008_2026-07-01T10:25:43.194500",
+        "request_sha256": "7d5c3d6e1f80b75b37dd08be24512249ea3f9481095c103baf23be6b2b8d53a3",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "f679e746409c6a11449e7be83cb0f3559765ba17c1bdf7499206513e6d2658ba",
-        "memory_id": "aeb7319d-84f0-5896-9b02-0007e001b8df"
+        "response_sha256": "40aee86c1d975c930a86727489fd4d1b47b2b66ff44fab5ce1bc939e098f1ff3",
+        "memory_id": "bdb2026a-1ec3-5af9-a81c-93c066286e37"
       },
       {
-        "doc_id": "elder_078_2026-06-30T10:34:43.194500",
-        "request_sha256": "e71c78e6359054d376a734be609b9fc46598f65996f5dab7b68e691ec1ee4f6b",
+        "doc_id": "control-elder_078_2026-06-30T10:34:43.194500",
+        "request_sha256": "6087781d427fbff01b17504c014286ab33e289d1e1c60f89ce75fe8fb2b6f9cf",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "24f135ad47c6785f05db0bb00e9fb46cde2b542134a6c871a73676674a692bff",
-        "memory_id": "8a12e2f6-e960-5b79-b971-1c21cd87e56e"
+        "response_sha256": "33684a1866084d5da3ffd37cd8f2116ac3e9f2712a83425f83256df77910632b",
+        "memory_id": "948a9718-58e1-5ffe-839f-fd1768a5abe8"
       },
       {
-        "doc_id": "elder_047_2026-06-27T06:48:43.194500",
-        "request_sha256": "32521fb4fc84ad0d8b911fd7d3eece4fdbc35cfd056ba51ee79ba52f1b3d753b",
+        "doc_id": "control-elder_047_2026-06-27T06:48:43.194500",
+        "request_sha256": "a60eebcf6210f220c38a765f82a0e5aa440334c036f5eeded60a28f3dda902cc",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "58a15ad9f511d0dca7d4649c6204abcf67a6306aa9ce3db4e7b2bb33fd9a2dcb",
-        "memory_id": "73a8a684-db13-55f3-82db-8210300e932f"
+        "response_sha256": "9bc893297054d23fff4a8fd2c334fc163a8b680a12cdee4165ae613565a5d78d",
+        "memory_id": "dba11d15-7e1c-5c86-8845-cd61acd5d16a"
       },
       {
-        "doc_id": "elder_010_2026-07-02T07:51:43.194500",
-        "request_sha256": "73bcbf7788e644d787bdc478fbdfe15c3e66553a13ae0a7aab7cd31b9e2166cb",
+        "doc_id": "control-elder_010_2026-07-02T07:51:43.194500",
+        "request_sha256": "1197c2bf9cf55843133cb87ed15cbef203b0e477cd1d77c19f9bdacd34dddc66",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "a9f9a33e568632dec40fdbd477d6befd2b3010590abc6b49345620c40ac6f66e",
-        "memory_id": "be7d71a3-cd4a-5d57-a2c9-5f052a88cca9"
+        "response_sha256": "976f9fbe33f33178e447a2f9057bc10f21f2e25a62feec941f9fd3ae93756c6d",
+        "memory_id": "da7b01f6-b85e-5d3b-908d-ab0c84ee7619"
       },
       {
-        "doc_id": "elder_038_2026-06-14T14:31:43.194500",
-        "request_sha256": "646c7ad7dfe4d24b887da240d06c9b1d6b00b6c2e5a8154a716b164b13d39e39",
+        "doc_id": "control-elder_038_2026-06-14T14:31:43.194500",
+        "request_sha256": "8fd051afac7d517bd984265d89cde4ddabcdfc7e24ba741116fc9045caad9f61",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "a0299e24e1f8cf363ed47469469f11011cd4c0bf72cf8b9863dd4a8427aa5abf",
-        "memory_id": "0df57490-35ad-5b7b-a66d-435c56316dcc"
+        "response_sha256": "e08a76a7d75631ec630a25ab96c8507cb2f8dbeef4cfc4eb442c8270e515cb5c",
+        "memory_id": "e895ba9f-4638-5717-97b9-afb5f6f05265"
       },
       {
-        "doc_id": "elder_034_2026-06-25T16:47:43.194500",
-        "request_sha256": "226695f4ffc0ff3340272e48551d2812e40b032c7022658d22eb26a2cefbb561",
+        "doc_id": "control-elder_034_2026-06-25T16:47:43.194500",
+        "request_sha256": "cac8b47f7b626f5a85e6c5469074e8d5d3c0f8aaa78fc8e7a5ca2c9cd05b558f",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "8a7013b886a0859bd675a6e836117a1d9ce951bbf15a232ea17646e2fde109b8",
-        "memory_id": "0711a3cb-7d4e-5c11-bee2-e64a007f2053"
+        "response_sha256": "63c8fddeeba8d9cbaf11b644f1de0f7f98064bd27727d188cdfd8aae11bdf0c6",
+        "memory_id": "7e7054dd-80f1-5e5a-84e5-3a168f0f1371"
       },
       {
-        "doc_id": "elder_061_2026-06-07T12:18:43.194500",
-        "request_sha256": "55ad932f729c0a5c54c391b3ec7efdcb692853113b1eaca31983dd125bb94548",
+        "doc_id": "control-elder_061_2026-06-07T12:18:43.194500",
+        "request_sha256": "b0584a568eda6904c2d7a39d467578aa256f83c740c84ec045d7cf49102e1d5f",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "287175a8a847e101d787e0753381a6a39380de0ba508ddbd509135f58a7d630a",
-        "memory_id": "27211bee-6ede-5a37-8ccb-91a241ae86a4"
+        "response_sha256": "24b81a4ab8cd5712171d488268747a4c4d344bd70612186ced0a3f676966d880",
+        "memory_id": "8815b926-37af-5bee-a138-be172da1bbc1"
       },
       {
-        "doc_id": "elder_100_2026-06-23T21:30:43.194500",
-        "request_sha256": "7ea6f87173e008b16bbb8d6e51176b756d1e80936e2c81d8533a97c3270214a5",
+        "doc_id": "control-elder_100_2026-06-23T21:30:43.194500",
+        "request_sha256": "ed41a1abf09ec8872a7a6af24268e4688fd13a035646f94e2c21eac416cf7848",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "ffbbad963b5f8f15dc0e4dad26590a9f29c1f8428202d7c90b57d987182c9ced",
-        "memory_id": "07312f80-8061-5904-9153-bbe8d318f766"
+        "response_sha256": "cf909cdedeb5a00a07c44b6caa801b81b0545d9115ef51dd8818c02d7c33310f",
+        "memory_id": "e6de041e-9b6f-5fb6-bba3-d2b6af174e51"
       },
       {
-        "doc_id": "elder_091_2026-06-18T11:18:43.194500",
-        "request_sha256": "8b081da982c6f4f3fa6e7b960d1adb021659793ad55e6479fb8ee92cb0c352a7",
+        "doc_id": "control-elder_091_2026-06-18T11:18:43.194500",
+        "request_sha256": "bb383ea2825fb33ccdceee6c8c1bb2555ab8e9e0ef4fd8e7085ca14f240fc0ac",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "42d865ec038296c32b4449144bde2bbd3c99d2731e265475b863e8a56b414e2c",
-        "memory_id": "7cde0f84-686c-525f-b14f-68d5dbc93885"
+        "response_sha256": "73de3469cb3651d04c6ca8f5453b17ae827c5115927c3fd78a9186066bf15145",
+        "memory_id": "2f31961c-70ae-5880-83e6-595e98b9be9f"
       },
       {
-        "doc_id": "elder_027_2026-07-04T17:58:43.194500",
-        "request_sha256": "66ee678ec55bed8b86fc140f819cee724aca1616c8c7bb72682f43f8d8d01066",
+        "doc_id": "control-elder_027_2026-07-04T17:58:43.194500",
+        "request_sha256": "45c28755029388a197cf7d15cb94a9dab0c0d275dbfc341a3cbb7dbddc800467",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "e4636f869e1e47d76bcd69432b27c14b69eb9016a412556fb96251d2b95bf76d",
-        "memory_id": "55b4edbd-951e-5a59-91e8-0a0e681aef76"
+        "response_sha256": "65089c7243f7d1ecaa29e91c4cef599b4563d052e1f2e64d2cf9e28f63d7ad3b",
+        "memory_id": "3b25d804-d8fc-5cfe-8da2-9c3895e46429"
       },
       {
-        "doc_id": "elder_002_2026-07-02T06:45:43.194500",
-        "request_sha256": "5f75ea3ed87449f27450159f468de1224c2bfc22508c9fc2ce0246a8d0bd5aea",
+        "doc_id": "control-elder_002_2026-07-02T06:45:43.194500",
+        "request_sha256": "18e9845a87931131c0c46c169b7e0fb983034c4080d57b07915de069fa2f8b0d",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "3f6015e7c2c2dd4a8100440347b2c5200153990c410378ce912001c026812b9c",
-        "memory_id": "321fdae0-daf3-5f99-8564-290af901de7f"
+        "response_sha256": "9873f7460f15aaa3f3d1f2f982f46c813dc25eb26c6ab5282d82e5117087a82f",
+        "memory_id": "7f4d721b-26df-5a2a-800b-491e189aed04"
       },
       {
-        "doc_id": "elder_093_2026-06-17T07:12:43.194500",
-        "request_sha256": "fa2d0969e00be7ada3a0aad6b272b69e49f8d07a02297857d7aedc8553359ff8",
+        "doc_id": "control-elder_093_2026-06-17T07:12:43.194500",
+        "request_sha256": "09fd0021b8e73a84d04a7f1461406a8654357a688d16a4ecc11222985c589560",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "2d3ab237486df0a18b1d09b2c50915ade27619f540254f722d355a9f8a52d1d0",
-        "memory_id": "661883ba-2917-5f78-a2cb-fc9a6e0512b5"
+        "response_sha256": "ba8c1076fdce8b2ba3fa6f65cf5869b22a4c11a3965fb934dcbf7682bdfb9dfc",
+        "memory_id": "0d605e59-9ba3-56a3-bb72-a3312dd8a5b7"
       },
       {
-        "doc_id": "elder_005_2026-06-14T02:56:43.194500",
-        "request_sha256": "f957db254d24eec160cc5d6bf2bacd247728541d9ee7b443ff8de331d8d76860",
+        "doc_id": "control-elder_005_2026-06-14T02:56:43.194500",
+        "request_sha256": "97c551a26bd594e54a86006b2fff8aa138e746ae579e8a5bdbcc87865e494492",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "e16c3b26a08b8ffba1f36a631a1b259367df75d2e39e1653a67b3d86463efca3",
-        "memory_id": "07067b42-5a90-5c21-b048-81ee3e618e33"
+        "response_sha256": "00551aeb9ef19590ce0076be989650bd7526e38295b3f437fbe2ba8620d84361",
+        "memory_id": "5ab79744-c8ed-5a1f-8271-849f3fb637a8"
       },
       {
-        "doc_id": "elder_041_2026-06-25T08:36:43.194500",
-        "request_sha256": "8628a1d232111e41a05c9ad01cfbb6d30012a30aa55173a26cebefb422f4888b",
+        "doc_id": "control-elder_041_2026-06-25T08:36:43.194500",
+        "request_sha256": "a7a71fae9697c356ca44b637348043671f06194ef4de13c4079edf97f505c0dd",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "01af68239224adc577e9aa8d0830d1e1e96e51cfb01ef409f261b87f3e2965b3",
-        "memory_id": "d190511c-e16d-535e-86c1-04e85f01ed4d"
+        "response_sha256": "b4a046e3d774f8030e8761114029fb2c20ad83828a1eff3fa15cdae19fbd9314",
+        "memory_id": "6aeb3822-8c92-565a-8108-c7823a7336d6"
       },
       {
-        "doc_id": "elder_053_2026-06-29T07:47:43.194500",
-        "request_sha256": "a9bf4eb5273316667b86988c709063bec8f68ed5c63a1f36a70dc19c2be9909c",
+        "doc_id": "control-elder_053_2026-06-29T07:47:43.194500",
+        "request_sha256": "41adec0375c9ca8b95af1a6bb74973d2b2d77387b093b0f5e33bc35a0ea6a4f7",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "23870ad59c35c26ea37383880cd17b715d435034e05555e8abf2ff99191402bf",
-        "memory_id": "e5bf3532-e1dc-5d63-aa43-8d91d19ae1ea"
+        "response_sha256": "2ee93bd99c58f30e68d590a32950850087b439ac63db468979de062366f72848",
+        "memory_id": "1c93746c-4536-5ed0-8aa6-e0e5c16608f3"
       },
       {
-        "doc_id": "elder_079_2026-06-13T21:16:43.194500",
-        "request_sha256": "12217000ab47795c17ffb9b03a7015300de6277ef02ab018125c1a86eee822aa",
+        "doc_id": "control-elder_079_2026-06-13T21:16:43.194500",
+        "request_sha256": "77ff68f8b768b08f68affe84b0dc703fec5132044a0c124a34284e6f5e89f679",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "4f48889b49df9f8f4ec0f82e88d377d34c447058f1509669c9aad3523d9a99fe",
-        "memory_id": "1534beb2-4ebe-5c4c-8d27-cf9583d539e8"
+        "response_sha256": "c221d5ab53d9cac6f170eab7ea29c94ec8f80e9b4f4d53db21e6fd109ecd283d",
+        "memory_id": "6c0d6001-330a-55c3-a35a-a4430f0017a0"
       },
       {
-        "doc_id": "elder_023_2026-06-16T17:04:43.194500",
-        "request_sha256": "15968679d3df6bd730a2a1331faa9d27324cbd8e88667ed6513cf4d813d6b685",
+        "doc_id": "control-elder_023_2026-06-16T17:04:43.194500",
+        "request_sha256": "f5ceaf3233ee36f1d2c907c26f14ce2d98817c9067c9ac7c46fac0cf94e495ca",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "453c9118c9341574f7ee6c0ad9ae2739e5689cdccf058a24c50344bf8d87218e",
-        "memory_id": "f2267fb2-d4cd-53fd-9e22-f0769d2f0921"
+        "response_sha256": "a3b87a777977f6c637ffeeb5701d8d92db8bc53f7db51af1803e4c2971e6d179",
+        "memory_id": "e1236e9c-28fc-56cd-9b43-21e3b5f598c8"
       },
       {
-        "doc_id": "elder_028_2026-06-13T18:44:43.194500",
-        "request_sha256": "faba3b21b58074711005ea7653310ccacba898c8ab3c045576aac50ad384b25c",
+        "doc_id": "control-elder_028_2026-06-13T18:44:43.194500",
+        "request_sha256": "f3b8ae88d431f428a46f72e8cf2c8eefa733ef91e4b6a5a461a36ce340493b24",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "1a874da9e500895e65ff97fd6ea7a8a63e6d9be13fe0b46fdec1b4bbcd6c80c5",
-        "memory_id": "656b92d1-ee6b-5ce1-b4c2-9bd8222fad81"
+        "response_sha256": "520247dc7618e43890623441e5a2e290765707e70ba282552035e298d85931ca",
+        "memory_id": "4e921a52-0155-5f02-8b30-cbf8fb844397"
       },
       {
-        "doc_id": "elder_013_2026-06-20T06:57:43.194500",
-        "request_sha256": "1c277a2c3c3a912357b26ba8a64313e7bb1981f144732b5130159a7f7a790863",
+        "doc_id": "control-elder_013_2026-06-20T06:57:43.194500",
+        "request_sha256": "a15582419c5bf72f276f8c6242cc0c624c10f1c4f70434f311c3381b6e49f40a",
         "attempts": [
           {
             "attempt": 1,
             "http_status": 200,
-            "rate_limit_limit": "60"
+            "rate_limit_limit": "1000"
           }
         ],
         "http_status": 200,
-        "response_sha256": "2cefd8770bbc1f4e29ef545b6bc9bee6b9247fc254293095b6d47697dd6274ac",
-        "memory_id": "57f41b1b-c474-5608-8cc3-06a281cdad49"
+        "response_sha256": "3547ad305643a3cc4a7026cff1825dbb8e654f7e5cfc520a41d68629d53acd48",
+        "memory_id": "d8255088-b61c-58ca-a6e6-ab49bd53ba58"
       }
     ]
   },
@@ -942,7 +944,7 @@
     "request_interval_seconds": 1.2,
     "max_retries": 6,
     "observed_limits": [
-      "60"
+      "1000"
     ]
   },
   "verification": {
@@ -1494,7 +1496,7 @@
     },
     "control_dry_run": {
       "http_status": 200,
-      "response_sha256": "3e3d8a529d49b7a31fc716e79cd8556d052b0d7a7c8a49cd05e1b3779a149b39",
+      "response_sha256": "1cf5009f2aa50555becafd719b1d2b1f02f90e1a1c44db4cbc74ff8142dfaf08",
       "stores": [
         {
           "store": "qdrant",
@@ -1516,6 +1518,13 @@
           "before": 349,
           "deleted": 0,
           "after": 349
+        },
+        {
+          "store": "bm25_index",
+          "status": "dry_run",
+          "before": 30,
+          "deleted": 0,
+          "after": 30
         },
         {
           "store": "session_file_cache",

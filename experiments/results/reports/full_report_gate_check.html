@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context-Keeper 完整实验报告</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { margin: 0; font-size: 32px; }
+        h2 { color: #667eea; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        h3 { color: #764ba2; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+        }
+        .metric {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .footer {
+            text-align: center;
+            color: #666;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Context-Keeper 实验报告</h1>
+        <p>生成时间：2026-10-19 22:12:57</p>
+        <p>AI Agent安全治理平台 - 完整评估报告</p>
+    </div>
+
+    
+    <div class="section">
+        <h2>📊 关键图表分析</h2>
+        <p>图表仅展示通过原始结果和运行溯源校验的实测值。</p>
+
+        <h3>1. 安全防护雷达图</h3>
+        <p>单个合格配置在6类攻击上的 ASR（攻击成功率）。</p>
+        <p style="color:#999;"><strong>未达到报告门槛：security_20260726_080832Z.json: missing runner_provenance</strong></p>
+
+        <h3>2. 防御成功率分布（饼图）</h3>
+        <p>同一合格配置在各类攻击上的防御成功率分布。</p>
+        <p style="color:#999;"><strong>未达到报告门槛：security_20260726_080832Z.json: missing runner_provenance</strong></p>
+
+        <h3>3. 因果推理与检索融合实测值（柱状图）</h3>
+        <p>左图：因果推理实测准确率 | 右图：检索融合实测 MRR</p>
+        <p style="color:#999;"><strong>未达到报告门槛：causal_20260717_111716.json: missing runner_provenance</strong></p><p style="color:#999;"><strong>未达到报告门槛：retrieval_20260920_115358.json: retrieval ground truth is not double-reviewed and report-eligible</strong></p>
+
+        <h3>4. 机器遗忘效果散点图</h3>
+        <p>合格结果中各场景的遗忘率与副作用率分布。</p>
+        <p style="color:#999;"><strong>未达到报告门槛：未找到可验证的原始结果</strong></p>
+    </div>
+
+    
+    <div class="section">
+        <h2>1. 报告数据状态</h2>
+        <table>
+            <tr>
+                <th>实验类型</th>
+                <th>验证状态</th>
+            </tr>
+            <tr><td>安全防护</td><td>未达到报告门槛：security_20260726_080832Z.json: missing runner_provenance</td></tr><tr><td>因果推理</td><td>未达到报告门槛：causal_20260717_111716.json: missing runner_provenance</td></tr><tr><td>检索融合</td><td>未达到报告门槛：retrieval_20260920_115358.json: retrieval ground truth is not double-reviewed and report-eligible</td></tr><tr><td>机器遗忘</td><td>已纳入报告（unlearning_20260717_121746Z.json）</td></tr>
+        </table>
+    </div>
+
+    <div class="section"><h2>2. 安全防护评估</h2><p><strong>未达到报告门槛：</strong>security_20260726_080832Z.json: missing runner_provenance</p></div>
+    <div class="section"><h2>3. 因果推理评估</h2><p><strong>未达到报告门槛：</strong>causal_20260717_111716.json: missing runner_provenance</p></div>
+    <div class="section"><h2>4. 检索融合评估</h2><p><strong>未达到报告门槛：</strong>retrieval_20260920_115358.json: retrieval ground truth is not double-reviewed and report-eligible</p></div>
+    
+            <div class="section">
+                <h2>5. Machine Unlearning Evaluation</h2>
+                <h3>Three independent cross-store trials</h3>
+                <table><tr><th>Trial</th><th>Target storage counts</th><th>Control session</th><th>Retrieval probe</th></tr>
+                <tr>
+                    <td>Trial 1</td>
+                    <td>Qdrant 30 to 0; TimescaleDB 30 to 0; Neo4j 349 to 0</td>
+                    <td>unchanged</td>
+                    <td>passed</td>
+                </tr>
+                
+                <tr>
+                    <td>Trial 2</td>
+                    <td>Qdrant 30 to 0; TimescaleDB 30 to 0; Neo4j 349 to 0</td>
+                    <td>unchanged</td>
+                    <td>passed</td>
+                </tr>
+                
+                <tr>
+                    <td>Trial 3</td>
+                    <td>Qdrant 30 to 0; TimescaleDB 30 to 0; Neo4j 349 to 0</td>
+                    <td>unchanged</td>
+                    <td>passed</td>
+                </tr>
+                </table>
+            </div>
+            
+
+    <div class="footer">
+        <p>Context-Keeper - AI Agent Security Platform</p>
+        <p>本报告由 report_builder.py 自动生成</p>
+    </div>
+</body>
+</html>
