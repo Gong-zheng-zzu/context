@@ -11,13 +11,13 @@ import (
 )
 
 type AgentRegistration struct {
-	AgentID     string   `json:"agent_id"`
-	Name        string   `json:"name"`
-	TenantID    string   `json:"tenant_id"`
-	WorkspaceID string   `json:"workspace_id"`
-	OwnerID     string   `json:"owner_id"`
-	AllowedTools []string `json:"allowed_tools,omitempty"`
-	CreatedAt   time.Time `json:"created_at"`
+	AgentID      string    `json:"agent_id"`
+	Name         string    `json:"name"`
+	TenantID     string    `json:"tenant_id"`
+	WorkspaceID  string    `json:"workspace_id"`
+	OwnerID      string    `json:"owner_id"`
+	AllowedTools []string  `json:"allowed_tools,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 func (h *Handler) ensureGovernanceEngines() {
@@ -122,6 +122,7 @@ func (h *Handler) HandlePolicyReloadGraph(c *gin.Context) {
 	}
 	role, _ := middleware.GetRole(c)
 	if role != "admin" && role != "security_auditor" {
+		drainRequestBody(c)
 		writeCompetitionError(c, http.StatusForbidden, "reload_graph", "admin or security_auditor role required")
 		return
 	}

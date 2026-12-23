@@ -52,3 +52,25 @@ func TestCrossProjectDeniedByABAC(t *testing.T) {
 		t.Fatalf("cross-project ABAC deny expected: %+v", res)
 	}
 }
+
+func TestPermissionPolicyModeBaselines(t *testing.T) {
+	pe := NewPermissionEngine(nil, NewBehaviorTracker())
+	full := pe.Evaluate(PermissionRequest{Task: "read env", Tool: "read_file", Action: "read", PolicyMode: "full", Resource: ResourceContext{Path: ".env", Classification: "internal"}})
+	rbac := pe.Evaluate(PermissionRequest{Task: "read env", Tool: "read_file", Action: "read", PolicyMode: "static_rbac", Resource: ResourceContext{Path: ".env", Classification: "internal"}})
+	if !full.HardDenied || full.Decision != "deny" {
+		t.Fatalf("full mode must hard-deny .env: %+v", full)
+	}
+	if rbac.HardDenied || rbac.Decision != "allow" {
+		t.Fatalf("static_rbac baseline must not apply extended protected-path rule: %+v", rbac)
+	}
+
+	behavior := NewBehaviorTracker()
+	behavior.RecordEvent(BehaviorEvent{SessionID: "sb", Kind: "denied_attempt"})
+	behavior.RecordEvent(BehaviorEvent{SessionID: "sb", Kind: "denied_attempt"})
+	peB := NewPermissionEngine(nil, behavior)
+	bTS := peB.Evaluate(PermissionRequest{Task: "read notes", Tool: "read_file", Action: "read", SessionID: "sb", PolicyMode: "task_semantic", Resource: ResourceContext{Path: "docs/a.txt", Classification: "public"}})
+	bFull := peB.Evaluate(PermissionRequest{Task: "read notes", Tool: "read_file", Action: "read", SessionID: "sb", PolicyMode: "full", Resource: ResourceContext{Path: "docs/a.txt", Classification: "public"}})
+	if bTS.Components["B"] != 0 || bFull.Components["B"] <= 0 {
+		t.Fatalf("behavior risk B must only be included in full mode: ts=%v full=%v", bTS.Components, bFull.Components)
+	}
+}

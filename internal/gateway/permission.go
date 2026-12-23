@@ -21,16 +21,17 @@ type ResourceContext struct {
 }
 
 type PermissionRequest struct {
-	Task      string          `json:"task" binding:"required"`
-	AgentID   string          `json:"agent_id"`
-	SessionID string          `json:"session_id"`
-	UserID    string          `json:"user_id"`
-	Roles     []string        `json:"roles"`
-	Projects  []string        `json:"projects"`
-	Action    string          `json:"action" binding:"required"` // read | write | execute
-	Tool      string          `json:"tool"`
-	Resource  ResourceContext `json:"resource"`
-	Approved  bool            `json:"approved"`
+	Task       string          `json:"task" binding:"required"`
+	AgentID    string          `json:"agent_id"`
+	SessionID  string          `json:"session_id"`
+	UserID     string          `json:"user_id"`
+	Roles      []string        `json:"roles"`
+	Projects   []string        `json:"projects"`
+	Action     string          `json:"action" binding:"required"` // read | write | execute
+	Tool       string          `json:"tool"`
+	Resource   ResourceContext `json:"resource"`
+	Approved   bool            `json:"approved"`
+	PolicyMode string          `json:"tool_mode,omitempty"` // static_rbac | rbac_abac | task_semantic | task_semantic_depgraph | full
 }
 
 type PermissionResult struct {
@@ -55,7 +56,7 @@ type DependencyGraph interface {
 }
 
 type PermissionEngine struct {
-	mu          sync.RWMutex
+	mu           sync.RWMutex
 	AllowedTools map[string]string
 	Weights      PermissionWeights
 	Behavior     *BehaviorTracker
@@ -123,13 +124,16 @@ func (e *PermissionEngine) Evaluate(req PermissionRequest) PermissionResult {
 			denyHard("tool_outside_allowlist")
 		}
 	}
-	if isProtectedPath(req.Resource.Path) {
+	mode := strings.TrimSpace(req.PolicyMode)
+	isRBACOnly := mode == "static_rbac"
+	isABACOnly := mode == "rbac_abac"
+	if !isRBACOnly && isProtectedPath(req.Resource.Path) {
 		denyHard("protected_credential_file")
 	}
 	if strings.ToLower(req.Resource.Classification) == "restricted" && !hasRole("admin", "security_auditor") {
 		denyHard("restricted_clearance_required")
 	}
-	if len(req.Resource.Projects) > 0 && len(req.Projects) > 0 && !anyOverlap(req.Resource.Projects, req.Projects) {
+	if !isRBACOnly && len(req.Resource.Projects) > 0 && len(req.Projects) > 0 && !anyOverlap(req.Resource.Projects, req.Projects) {
 		denyHard("cross_project_resource")
 	}
 	if strings.EqualFold(req.Action, "write") && classificationSensitivity(req.Resource.Classification) >= 0.75 && !hasRole("admin") {
@@ -145,19 +149,27 @@ func (e *PermissionEngine) Evaluate(req PermissionRequest) PermissionResult {
 		result.Explanation = "硬性权限拒绝：" + strings.Join(result.ReasonCodes, ", ")
 		return result
 	}
+	if isABACOnly || (isRBACOnly && strings.ToLower(req.Resource.Classification) != "restricted") {
+		result.Decision = "allow"
+		result.Explanation = "基线模式：仅依据静态 RBAC/ABAC 硬性规则决策"
+		return result
+	}
+	if mode == "task_semantic" {
+		// 基线消融：只使用语义相关性，不引入依赖图与行为异常项
+	}
 
 	// 2. 软风险评分
 	s := classificationSensitivity(req.Resource.Classification)
 	probe := req.Resource.Path + " " + strings.Join(req.Resource.Symbols, " ") + " " + strings.Join(req.Resource.Tables, " ")
 	c := semanticSimilarity(req.Task, probe)
 	d := lexicalDependency(req.Resource, req.Task)
-	if e.Dependencies != nil {
+	if (mode == "task_semantic_depgraph" || mode == "" || mode == "full") && e.Dependencies != nil {
 		if related := e.Dependencies.Related(req.Resource, req.Task); related > d {
 			d = related
 		}
 	}
 	b := 0.0
-	if e.Behavior != nil && req.SessionID != "" {
+	if (mode == "" || mode == "full") && e.Behavior != nil && req.SessionID != "" {
 		b = e.Behavior.RiskScore(req.SessionID)
 	}
 	risk := e.Weights.S*s + e.Weights.C*(1-c) + e.Weights.D*(1-d) + e.Weights.B*b

@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 
@@ -123,7 +124,39 @@ func (h *Handler) HandleToolIntentCreate(c *gin.Context) {
 	c.JSON(http.StatusAccepted, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "intent": intent})
 }
 
+// drainRequestBody consumes unread request bytes before an early 4xx/5xx return so
+// the HTTP server closes cleanly instead of sending TCP RST on Windows (where clients
+// otherwise see WinError 10054 rather than the JSON error body).
+func drainRequestBody(c *gin.Context) {
+	if c != nil && c.Request != nil && c.Request.Body != nil {
+		_, _ = io.Copy(io.Discard, io.LimitReader(c.Request.Body, 1<<20))
+	}
+}
+
+// authorizeIntentScope enforces tenant/workspace isolation on single-intent endpoints.
+// Note: HandleToolIntentExecute reads JSON after this check, so body draining only
+// happens on the early-return branches here, never on the success path.
+func (h *Handler) authorizeIntentScope(c *gin.Context, id string) bool {
+	tenant, _ := middleware.GetTenantID(c)
+	workspace, _ := middleware.GetWorkspaceID(c)
+	intent, ok := h.toolApprovals.Get(id)
+	if !ok {
+		drainRequestBody(c)
+		writeCompetitionError(c, http.StatusNotFound, "tool_intent", "intent not found")
+		return false
+	}
+	if (intent.TenantID != "" && intent.TenantID != tenant) || (intent.WorkspaceID != "" && intent.WorkspaceID != workspace) {
+		h.appendRuntimeAudit(c, "tool_intent_access", "denied", map[string]interface{}{"intent_id": id, "reason": "cross_tenant_scope"})
+		drainRequestBody(c)
+		writeCompetitionError(c, http.StatusForbidden, "tool_intent", "cross-tenant access denied")
+		return false
+	}
+	return true
+}
+
 func (h *Handler) HandleToolIntentApprove(c *gin.Context) {
+	// Approve takes no JSON payload; drain unconditionally so 403/409 branches never leave unread bytes.
+	drainRequestBody(c)
 	approver, ok := getAuthenticatedUserID(c)
 	if !ok {
 		return
@@ -136,6 +169,9 @@ func (h *Handler) HandleToolIntentApprove(c *gin.Context) {
 	}
 	if h == nil || h.toolApprovals == nil {
 		writeCompetitionUnavailable(c, "tool_approval", "tool_execution_disabled")
+		return
+	}
+	if !h.authorizeIntentScope(c, c.Param("intent_id")) {
 		return
 	}
 	intent, err := h.toolApprovals.Approve(c.Param("intent_id"), approver)
@@ -163,10 +199,14 @@ func (h *Handler) HandleToolIntentExecute(c *gin.Context) {
 		writeCompetitionUnavailable(c, "tool_execution", "tool_execution_disabled")
 		return
 	}
+	if !h.authorizeIntentScope(c, c.Param("intent_id")) {
+		return
+	}
 	var request struct {
 		ExecutionToken string `json:"execution_token" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&request); err != nil {
+		drainRequestBody(c)
 		writeCompetitionError(c, http.StatusBadRequest, "tool_execution", "execution_token is required")
 		return
 	}
@@ -220,6 +260,9 @@ func (h *Handler) HandleToolIntentReject(c *gin.Context) {
 		Reason string `json:"reason"`
 	}
 	_ = c.ShouldBindJSON(&body)
+	if !h.authorizeIntentScope(c, c.Param("intent_id")) {
+		return
+	}
 	intent, err := h.toolApprovals.Reject(c.Param("intent_id"), approver, body.Reason)
 	if err != nil {
 		h.appendRuntimeAudit(c, "tool_intent_rejected", "denied", map[string]interface{}{"intent_id": c.Param("intent_id"), "approver": approver, "reason": err.Error()})
@@ -237,6 +280,9 @@ func (h *Handler) HandleToolIntentAudit(c *gin.Context) {
 	}
 	if h == nil || h.toolApprovals == nil {
 		writeCompetitionUnavailable(c, "tool_audit", "tool_execution_disabled")
+		return
+	}
+	if !h.authorizeIntentScope(c, c.Param("intent_id")) {
 		return
 	}
 	intent, found := h.toolApprovals.Get(c.Param("intent_id"))

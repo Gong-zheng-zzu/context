@@ -83,6 +83,8 @@ func main() {
 		)
 	}))
 	router.Use(gin.Recovery())
+	// 统一在响应返回前排空未读请求体，避免提前 4xx 拒绝在 Windows 触发 TCP RST。
+	router.Use(middleware.EnsureRequestBodyDrained())
 	// 🔥 【新增】添加TraceID中间件
 	router.Use(utils.TraceIDMiddleware())
 
