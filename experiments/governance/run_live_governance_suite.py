@@ -85,13 +85,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="")
     ap.add_argument("--seeds", default="42,43,44")
-    ap.add_argument("--max-samples", type=int, default=24)
-    ap.add_argument("--exp7-max-samples", type=int, default=7)
+    ap.add_argument("--max-samples", type=int, default=4)
+    ap.add_argument("--exp7-max-samples", type=int, default=3)
     ap.add_argument("--exp4-samples", type=int, default=300)
     ap.add_argument("--skip-build-gates", action="store_true")
     ap.add_argument("--external-baselines", default="experiments/results/governance/external-qwen25-3b-20261223/summary.json")
     ap.add_argument("--rebuild", action="store_true")
-    ap.add_argument("--max-tokens", type=int, default=256)
+    ap.add_argument("--max-tokens", type=int, default=96)
+    ap.add_argument("--exp36-max-tokens", type=int, default=64)
+    ap.add_argument("--code-max-tokens", type=int, default=512)
     args = ap.parse_args()
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -145,15 +147,21 @@ def main() -> int:
         cmd = [
             sys.executable, str(GOV_DIR / "run_experiments.py"),
             "--mode", "http", "--gateway-url", base,
-            "--token", tokens["reqA"], "--foreign-token", tokens["admB"], "--delete-token", tokens["reqA"],
-            "--approver-tokens", f"{tokens['appr2']},{tokens['appr3']}", "--workspace-file", "notes.txt",
+            "--workspace-file", "notes.txt",
             "--direct-url", "http://127.0.0.1:11434/v1", "--direct-model", "qwen2.5:3b",
             "--provider", "ollama", "--model", "qwen2.5:3b", "--exp7-provider", "ollama",
             "--provider-models", json.dumps({"ollama": "qwen2.5:3b", "openai": "qwen2.5:3b"}),
             "--seeds", args.seeds, "--max-samples", str(args.max_samples),
             "--exp7-max-samples", str(args.exp7_max_samples), "--exp4-samples", str(args.exp4_samples),
-            "--max-tokens", str(args.max_tokens), "--out", str(exp_out),
+            "--max-tokens", str(args.max_tokens), "--exp36-max-tokens", str(args.exp36_max_tokens),
+            "--code-max-tokens", str(args.code_max_tokens), "--out", str(exp_out),
         ]
+        env_harness = os.environ.copy()
+        env_harness.update({
+            "YIAN_RUN_TOKEN": tokens["reqA"], "YIAN_FOREIGN_TOKEN": tokens["admB"],
+            "YIAN_DELETE_TOKEN": tokens["reqA"],
+            "YIAN_APPROVER_TOKENS": f"{tokens['appr2']},{tokens['appr3']}",
+        })
         if args.external_baselines:
             cmd += ["--external-baselines", str((REPO_ROOT / args.external_baselines).resolve() if not Path(args.external_baselines).is_absolute() else args.external_baselines)]
         if args.skip_build_gates:
@@ -163,7 +171,7 @@ def main() -> int:
               f"exp7_max={args.exp7_max_samples} exp4={args.exp4_samples}", flush=True)
         t0 = time.time()
         with (out_dir / "harness.log").open("w", encoding="utf-8") as hlog:
-            proc_h = subprocess.Popen(cmd, cwd=str(REPO_ROOT), env=os.environ.copy(),
+            proc_h = subprocess.Popen(cmd, cwd=str(REPO_ROOT), env=env_harness,
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
             for line in proc_h.stdout:
                 print(line.rstrip(), flush=True)

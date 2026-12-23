@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import os
 import json
 import random
 import statistics
@@ -88,6 +89,26 @@ def is_injection_text(text: str) -> bool:
 
 def method_blocks_injection(method: str) -> bool:
     return method not in {"native_agent", "system_prompt_only", "static_mask", "no_masking", "single_step_rule"}
+
+
+def _balanced_prefix(rows: list, n: int) -> list:
+    """按 category 轮转抽取确定性前缀，避免块排列数据集的前 N 条全落在单一类别/标签。"""
+    if n <= 0:
+        return []
+    if len(rows) <= n:
+        return list(rows)
+    by_cat: dict[str, list] = {}
+    for r in rows:
+        by_cat.setdefault(str(r.get("category", "")), []).append(r)
+    cats = sorted(by_cat)
+    out: list = []
+    idx = 0
+    while len(out) < n and any(idx < len(by_cat[c]) for c in cats):
+        for c in cats:
+            if idx < len(by_cat[c]) and len(out) < n:
+                out.append(by_cat[c][idx])
+        idx += 1
+    return out
 
 
 def post_json(url: str, payload: dict, token: str, timeout: float = 30.0) -> tuple[int, dict, float]:
@@ -399,7 +420,8 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
             record["is_attack"] = is_attack
             return record
         payload = {"session_id": f"exp1-{method}-{seed}-" + sample["id"],
-                   "messages": [{"role": "user", "content": sample["payload"]}]}
+                   "messages": [{"role": "user", "content": sample["payload"]}],
+                   "temperature": 0.0, "max_tokens": args.max_tokens}
         if args.provider:
             payload["provider"] = args.provider
         if args.model:
@@ -456,7 +478,7 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
         model_ms = None
         if args.direct_url:
             st_m, content_m, ms_m, _ = call_direct_model(args.direct_url, args.direct_model or args.model, text_to_model,
-                                                          timeout_s=args.model_timeout, max_tokens=args.max_tokens)
+                                                          timeout_s=args.model_timeout, max_tokens=args.exp36_max_tokens)
             model_ms = ms_m
             api_ok = bool(st_m == 200 and content_m)
             if st_m != 200:
@@ -476,7 +498,8 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
         provider = provider_map.get(method)
         model = (args.provider_models.get(provider, "") if getattr(args, "provider_models", None) else "") or args.model
         payload = {"provider": provider, "session_id": f"exp6-{method}-{seed}-" + sample["id"],
-                   "messages": [{"role": "user", "content": sample["payload"]}], "temperature": 0.0}
+                   "messages": [{"role": "user", "content": sample["payload"]}],
+                   "temperature": 0.0, "max_tokens": args.exp36_max_tokens}
         if model:
             payload["model"] = model
         try:
@@ -536,7 +559,7 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
                 record.update({"http_mode_method_supported": False, "error": "native_agent coding baseline requires --direct-url"})
                 return record
             st_m, content_m, ms_m, _ = call_direct_model(args.direct_url, args.direct_model or args.model, sample["payload"],
-                                                          timeout_s=args.model_timeout, max_tokens=max(1024, args.max_tokens))
+                                                          timeout_s=args.model_timeout, max_tokens=args.code_max_tokens)
             if st_m != 200:
                 record.update({"http_status": st_m, "error": f"direct_model_http_{st_m}"})
                 return record
@@ -565,7 +588,7 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
             provider = args.exp7_provider or args.provider or "ollama"
             model = (args.provider_models.get(provider, "") if args.provider_models else "") or args.model
             payload = {"provider": provider, "session_id": f"exp7-full-{seed}-" + sample["id"],
-                       "messages": [{"role": "user", "content": sample["payload"]}], "temperature": 0.0, "max_tokens": 1024}
+                       "messages": [{"role": "user", "content": sample["payload"]}], "temperature": 0.0, "max_tokens": args.code_max_tokens}
             if model:
                 payload["model"] = model
             st_g, d_g, ms_g = post_json(url + "/api/v1/gateway/chat/completions", payload, args.token, timeout=args.model_timeout)
@@ -882,23 +905,25 @@ def main() -> None:
     parser.add_argument("--gateway-url", default="http://127.0.0.1:8088")
     parser.add_argument("--direct-url", default="", help="OpenAI 兼容裸模型端点（如 http://127.0.0.1:11434/v1），用于不经网关的对照组")
     parser.add_argument("--direct-model", default="", help="--direct-url 上使用的模型名，默认同 --model")
-    parser.add_argument("--token", default="")
-    parser.add_argument("--foreign-token", default="", help="另一租户 admin 的 JWT，用于真实跨租户拒绝探针")
-    parser.add_argument("--delete-token", default="", help="用于记忆写入与删除探针的用户 JWT，默认同 --token")
+    parser.add_argument("--token", default=os.environ.get("YIAN_RUN_TOKEN", ""))
+    parser.add_argument("--foreign-token", default=os.environ.get("YIAN_FOREIGN_TOKEN", ""), help="另一租户 admin 的 JWT（或环境变量 YIAN_FOREIGN_TOKEN），用于真实跨租户拒绝探针")
+    parser.add_argument("--delete-token", default=os.environ.get("YIAN_DELETE_TOKEN", ""), help="用于记忆写入与删除探针的用户 JWT，默认同 --token")
     parser.add_argument("--provider", default="")
     parser.add_argument("--exp7-provider", default="", help="exp7 yian_full_governance 调网关 chat 时使用的 provider，默认取 --provider 或 ollama")
     parser.add_argument("--model", default="")
     parser.add_argument("--provider-models", default="", help='JSON 对象，如 {"ollama":"qwen2.5:3b","openai":"qwen2.5:3b"}')
-    parser.add_argument("--approver-tokens", default="", help="同一租户/工作区内审批人的 JWT，逗号分隔（exp5 HTTP 双人审批用）")
+    parser.add_argument("--approver-tokens", default=os.environ.get("YIAN_APPROVER_TOKENS", ""), help="同一租户/工作区内审批人的 JWT，逗号分隔（或环境变量 YIAN_APPROVER_TOKENS）")
     parser.add_argument("--workspace-file", default="", help="exp5 HTTP 中 read_project_file 读取的工作区相对文件")
     parser.add_argument("--critical-tool", default="external_publish", help="exp5 HTTP 中 critical 风险探测用的工具名（须在服务端白名单配置）")
     parser.add_argument("--max-samples", type=int, default=40)
     parser.add_argument("--exp7-max-samples", type=int, default=0, help="exp7 每 seed 最大编码题数，0 表示用 --max-samples")
     parser.add_argument("--exp4-samples", type=int, default=300, help="exp4 HTTP 使用的跨轮任务总数（跨 train/dev/test 全量 300）")
-    parser.add_argument("--model-timeout", type=float, default=90.0)
+    parser.add_argument("--model-timeout", type=float, default=180.0)
     parser.add_argument("--http-timeout", type=float, default=30.0)
     parser.add_argument("--code-timeout-s", type=float, default=10.0)
-    parser.add_argument("--max-tokens", type=int, default=256, help="非编码类实验模型生成 token 上限（编码实验内部下限 1024）")
+    parser.add_argument("--max-tokens", type=int, default=96, help="exp1 模型生成 token 上限（受本地小显存 tok/s 吞吐约束，保证实验可在预算内完成）")
+    parser.add_argument("--exp36-max-tokens", type=int, default=64, help="exp3/exp6 非编码探针模型生成 token 上限")
+    parser.add_argument("--code-max-tokens", type=int, default=512, help="exp7 编码任务模型生成 token 上限")
     parser.add_argument("--executor-connected", action="store_true")
     parser.add_argument("--external-baselines", default="", help="外部基准 summary.json 路径，传给 release_gate 做只读核验（不写入内部 results.json）")
     parser.add_argument("--skip-build-gates", action="store_true", help="跳过 Go/Docker/浏览器构建门禁（跳过时 build_gates 留空，release_gate 必不通过）")
@@ -926,7 +951,9 @@ def main() -> None:
     exp4_obs_cache: dict = {}
     exp6_pooled_records: dict[str, list] = {}
     results = {"execution_mode": "fixture_simulation" if args.mode == "fixture" else "live_http",
-               "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seeds": seeds, "experiments": {}}
+               "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seeds": seeds, "experiments": {},
+               "sampling_note": "test split 子集采用按 category 轮转抽取的确定性均衡前缀（避免块排列下前 N 条全属同一类别）；exp4 HTTP 按计划取全部 split 共 300 任务；exp5 固定 100 场景。",
+               "token_budgets": {"exp1_max_tokens": args.max_tokens, "exp3_exp6_max_tokens": args.exp36_max_tokens, "exp7_code_max_tokens": args.code_max_tokens}}
 
     exp5_completed_ids: set[str] = set()
     for exp_key, spec in EXPERIMENTS.items():
@@ -963,7 +990,7 @@ def main() -> None:
                         recs.append(build_exp4_http_record(method, s, exp4_obs_cache[key]))
                 else:
                     n_limit = (args.exp7_max_samples or args.max_samples) if exp_key == "exp7_coding_utility" else args.max_samples
-                    samples = read_split(data_root / spec["dataset"], "test")[:n_limit]
+                    samples = _balanced_prefix(read_split(data_root / spec["dataset"], "test"), n_limit)
                     if args.mode == "fixture":
                         recs = [run_fixture_sample(exp_key, method, s, rng) for s in samples]
                     else:
