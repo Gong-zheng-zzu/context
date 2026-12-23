@@ -63,6 +63,12 @@ type PermissionEngine struct {
 	detector     *security.Detector
 }
 
+func (e *PermissionEngine) SetDependencyGraph(graph DependencyGraph) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.Dependencies = graph
+}
+
 func NewPermissionEngine(allowedTools map[string]string, behavior *BehaviorTracker) *PermissionEngine {
 	if allowedTools == nil {
 		allowedTools = map[string]string{}

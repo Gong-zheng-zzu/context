@@ -116,6 +116,63 @@ func (h *Handler) HandleBehaviorEvent(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "risk_score": risk, "patterns": patterns})
 }
 
+func (h *Handler) HandlePolicyReloadGraph(c *gin.Context) {
+	if _, ok := getAuthenticatedUserID(c); !ok {
+		return
+	}
+	role, _ := middleware.GetRole(c)
+	if role != "admin" && role != "security_auditor" {
+		writeCompetitionError(c, http.StatusForbidden, "reload_graph", "admin or security_auditor role required")
+		return
+	}
+	h.ensureGovernanceEngines()
+	var req struct {
+		Root     string `json:"root" binding:"required"`
+		JSONPath string `json:"json_path"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeCompetitionError(c, http.StatusBadRequest, "reload_graph", "root is required")
+		return
+	}
+	var graph *gateway.ASTDependencyGraph
+	var err error
+	if req.JSONPath != "" {
+		graph, err = gateway.LoadGraphJSON(req.JSONPath)
+	} else {
+		graph, err = gateway.BuildASTDependencyGraph(req.Root)
+	}
+	if err != nil {
+		writeCompetitionError(c, http.StatusBadRequest, "reload_graph", err.Error())
+		return
+	}
+	h.permissionEngine.SetDependencyGraph(graph)
+	audit := h.appendRuntimeAudit(c, "dependency_graph_reloaded", "completed", map[string]interface{}{"root": req.Root, "from_json": req.JSONPath != ""})
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "loaded": true})
+}
+
+// HandleGatewayMask exposes session-consistent semantic masking so IDE/terminal
+// hooks and gateways share one mapping. Raw secrets never leave this handler in
+// the masked field.
+func (h *Handler) HandleGatewayMask(c *gin.Context) {
+	if _, ok := getAuthenticatedUserID(c); !ok {
+		return
+	}
+	var req struct {
+		SessionID string `json:"session_id" binding:"required"`
+		Text      string `json:"text" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil || len(req.Text) > 1<<20 {
+		writeCompetitionError(c, http.StatusBadRequest, "gateway_mask", "session_id and text (<=1MB) are required")
+		return
+	}
+	if h.agentGateway == nil || h.agentGateway.Proxy() == nil {
+		writeCompetitionUnavailable(c, "gateway_mask", "gateway_not_initialized")
+		return
+	}
+	masked, types := h.agentGateway.Proxy().MaskSecrets(req.SessionID, req.Text)
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "masked": masked, "sensitive_types": types, "changed": masked != req.Text})
+}
+
 func (h *Handler) HandleBehaviorProfile(c *gin.Context) {
 	if _, ok := getAuthenticatedUserID(c); !ok {
 		return
