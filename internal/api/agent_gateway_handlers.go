@@ -17,8 +17,11 @@ func (h *Handler) RegisterAgentGatewayRoutes(group *gin.RouterGroup) {
 	group.GET("/v1/gateway/status", h.HandleAgentGatewayStatus)
 	group.POST("/v1/gateway/chat/completions", h.HandleAgentGatewayCompletion)
 	group.POST("/v1/tools/intents", h.HandleToolIntentCreate)
+	group.GET("/v1/tools/intents", h.HandleToolIntentList)
 	group.POST("/v1/tools/intents/:intent_id/approve", h.HandleToolIntentApprove)
+	group.POST("/v1/tools/intents/:intent_id/reject", h.HandleToolIntentReject)
 	group.POST("/v1/tools/intents/:intent_id/execute", h.HandleToolIntentExecute)
+	group.GET("/v1/tools/intents/:intent_id/audit", h.HandleToolIntentAudit)
 }
 
 func (h *Handler) HandleAgentGatewayStatus(c *gin.Context) {
@@ -104,6 +107,7 @@ func (h *Handler) HandleToolIntentCreate(c *gin.Context) {
 	workspace, _ := middleware.GetWorkspaceID(c)
 	intent, err := h.toolApprovals.Create(request, tenant, workspace, userID)
 	if err != nil {
+		h.appendRuntimeAudit(c, "tool_intent_created", "denied", map[string]interface{}{"tool": request.Name, "requester": userID, "reason": err.Error()})
 		writeCompetitionError(c, http.StatusForbidden, "tool_intent", err.Error())
 		return
 	}
@@ -119,6 +123,7 @@ func (h *Handler) HandleToolIntentApprove(c *gin.Context) {
 	}
 	role, _ := middleware.GetRole(c)
 	if role != "admin" && role != "security_auditor" {
+		h.appendRuntimeAudit(c, "tool_intent_approved", "denied", map[string]interface{}{"intent_id": c.Param("intent_id"), "approver": approver, "reason": "role"})
 		writeCompetitionError(c, http.StatusForbidden, "tool_approval", "admin or security_auditor role required")
 		return
 	}
@@ -132,6 +137,7 @@ func (h *Handler) HandleToolIntentApprove(c *gin.Context) {
 		if errors.Is(err, gateway.ErrApprovalSeparation) {
 			status = http.StatusForbidden
 		}
+		h.appendRuntimeAudit(c, "tool_intent_approved", "denied", map[string]interface{}{"intent_id": c.Param("intent_id"), "approver": approver, "reason": err.Error()})
 		writeCompetitionError(c, status, "tool_approval", err.Error())
 		return
 	}
@@ -157,15 +163,85 @@ func (h *Handler) HandleToolIntentExecute(c *gin.Context) {
 		writeCompetitionError(c, http.StatusBadRequest, "tool_execution", "execution_token is required")
 		return
 	}
-	result, err := h.toolApprovals.Execute(c.Param("intent_id"), requester, request.ExecutionToken)
+	result, err := h.toolApprovals.ExecuteContext(c.Request.Context(), c.Param("intent_id"), requester, request.ExecutionToken)
 	if err != nil {
 		status := http.StatusForbidden
 		if errors.Is(err, gateway.ErrIntentNotFound) {
 			status = http.StatusNotFound
+		} else if errors.Is(err, gateway.ErrIntentState) || errors.Is(err, gateway.ErrPolicyVersionChange) {
+			status = http.StatusConflict
 		}
-		writeCompetitionError(c, status, "tool_execution", err.Error())
+		h.appendRuntimeAudit(c, "tool_intent_executed", result.Outcome, map[string]interface{}{"intent_id": result.IntentID, "tool": result.Tool, "success": false, "outcome": result.Outcome, "reason": err.Error(), "executor": requester})
+		c.JSON(status, gin.H{"success": false, "trace_id": competitionTraceID(c), "code": "tool_execution", "message": err.Error(), "result": result})
 		return
 	}
 	audit := h.appendRuntimeAudit(c, "tool_intent_executed", "completed", map[string]interface{}{"intent_id": result.IntentID, "tool": result.Tool, "success": result.Success, "redacted": result.Redacted, "sensitive_types": result.SensitiveTypes, "content_sha256": result.ContentSHA256, "executor": requester})
 	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "result": result})
+}
+
+func (h *Handler) HandleToolIntentList(c *gin.Context) {
+	requester, ok := getAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+	if h == nil || h.toolApprovals == nil {
+		writeCompetitionUnavailable(c, "tool_intent", "tool_execution_disabled")
+		return
+	}
+	role, _ := middleware.GetRole(c)
+	tenant, _ := middleware.GetTenantID(c)
+	workspace, _ := middleware.GetWorkspaceID(c)
+	includeAll := role == "admin" || role == "security_auditor"
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "intents": h.toolApprovals.List(tenant, workspace, requester, includeAll)})
+}
+
+func (h *Handler) HandleToolIntentReject(c *gin.Context) {
+	approver, ok := getAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+	role, _ := middleware.GetRole(c)
+	if role != "admin" && role != "security_auditor" {
+		writeCompetitionError(c, http.StatusForbidden, "tool_reject", "admin or security_auditor role required")
+		return
+	}
+	if h == nil || h.toolApprovals == nil {
+		writeCompetitionUnavailable(c, "tool_reject", "tool_execution_disabled")
+		return
+	}
+	var body struct {
+		Reason string `json:"reason"`
+	}
+	_ = c.ShouldBindJSON(&body)
+	intent, err := h.toolApprovals.Reject(c.Param("intent_id"), approver, body.Reason)
+	if err != nil {
+		h.appendRuntimeAudit(c, "tool_intent_rejected", "denied", map[string]interface{}{"intent_id": c.Param("intent_id"), "approver": approver, "reason": err.Error()})
+		writeCompetitionError(c, http.StatusConflict, "tool_reject", err.Error())
+		return
+	}
+	audit := h.appendRuntimeAudit(c, "tool_intent_rejected", "rejected", map[string]interface{}{"intent_id": intent.ID, "approver": approver, "reason": body.Reason})
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "audit_event_hash": audit, "intent": intent})
+}
+
+func (h *Handler) HandleToolIntentAudit(c *gin.Context) {
+	requester, ok := getAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+	if h == nil || h.toolApprovals == nil {
+		writeCompetitionUnavailable(c, "tool_audit", "tool_execution_disabled")
+		return
+	}
+	intent, found := h.toolApprovals.Get(c.Param("intent_id"))
+	if !found {
+		writeCompetitionError(c, http.StatusNotFound, "tool_audit", "intent not found")
+		return
+	}
+	role, _ := middleware.GetRole(c)
+	if intent.RequesterID != requester && role != "admin" && role != "security_auditor" {
+		writeCompetitionError(c, http.StatusForbidden, "tool_audit", "not authorized for this intent")
+		return
+	}
+	events, _ := h.toolApprovals.Audit(intent.ID)
+	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "intent": intent, "events": events})
 }
