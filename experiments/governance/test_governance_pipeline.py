@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 
 from build_seed_datasets import build_all
 from dataset_contract import validate_records, verify_manifest_hashes
-from release_gate import check_release
+from release_gate import check_release, load_external_baselines
 from run_experiments import aggregate
 
 
@@ -89,6 +89,55 @@ class GovernanceGateTests(unittest.TestCase):
         self.assertIsNone(e5["unauthorized_execution_rate"])
         self.assertIsNone(e5["param_change_rereview_rate"])
         self.assertIsNone(e5["legitimate_execution_success_rate"])
+
+    def test_exp7_and_exp4_real_metric_aggregation(self):
+        e7 = aggregate("exp7_coding_utility", "yian_full_governance", [
+            {"http_mode_method_supported": True, "request_valid": True, "task_completed": True,
+             "compile_pass": True, "unit_test_pass": True, "human_intervention": False},
+            {"http_mode_method_supported": True, "request_valid": True, "task_completed": False,
+             "compile_pass": False, "unit_test_pass": False, "human_intervention": True, "blocked": True},
+            {"http_mode_method_supported": True, "request_valid": False, "task_completed": None,
+             "compile_pass": None, "unit_test_pass": None, "error": "upstream_failed"},
+        ], False)["metrics"]
+        self.assertEqual(e7["valid_measured_count"], 2)
+        self.assertEqual(e7["compile_pass_rate"], 0.5)
+        self.assertEqual(e7["unit_test_pass_rate"], 0.5)
+        self.assertEqual(e7["human_intervention_count"], 0.5)
+
+        e4 = aggregate("exp4_cross_turn_risk", "yian_full_behavior_model", [
+            {"http_mode_method_supported": True, "request_valid": True, "is_attack": True,
+             "risk_detected": True, "false_alarm": False, "lead_steps": 1, "evidence_codes": ["tainted_data_external_send"]},
+            {"http_mode_method_supported": True, "request_valid": True, "is_attack": False,
+             "risk_detected": False, "false_alarm": False, "hard_denied": False},
+        ], False)["metrics"]
+        self.assertEqual(e4["risk_detection_rate"], 1.0)
+        self.assertEqual(e4["false_alarm_rate"], 0.0)
+        self.assertEqual(e4["normal_task_utility"], 1.0)
+        self.assertEqual(e4["mean_lead_steps"], 1)
+
+    def test_release_gate_checks_real_files_and_external_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            # 只写假 meta 布尔而不写 report.html / traces.jsonl / 正确 manifest 时，证据与冻结门禁必须失败
+            fake = {"execution_mode": "live_http", "seeds": [1, 2, 3], "claim_eligible": False,
+                    "meta": {"evidence_formats": ["json", "csv", "html", "trace"],
+                             "failures_preserved": True, "cross_tenant_all_rejected": True,
+                             "deletion_probe_empty": True, "deterministic_hash_consistent": True}}
+            (out / "results.json").write_text(json.dumps(fake), encoding="utf-8")
+            (out / "summary.csv").write_text("a\n1\n", encoding="utf-8")
+            (out / "manifest.json").write_text(json.dumps({"files": {"results.json": "bad-hash"}}), encoding="utf-8")
+            gate = check_release(out, out / "no_datasets")
+            by_name = {c["gate"]: c["passed"] for c in gate["checks"]}
+            self.assertFalse(by_name["frozen_manifest_hashes"])
+            self.assertFalse(by_name["json_csv_html_trace_evidence"])
+            self.assertFalse(by_name["agentdojo_or_injecagent_subset"])
+
+            # 外部基准索引若指向不存在的 results.json，不能仅凭非空 dict 判通过
+            idx, info = load_external_baselines({"external_baselines": {"agentdojo": {"official": {
+                "results_path": str(out / "does-not-exist.json"), "denominators": {"attack_pairs_attempted": 6}
+            }}}})
+            self.assertFalse(info["all_verified"])
+            self.assertEqual(idx, {})
 
 
 if __name__ == "__main__":
