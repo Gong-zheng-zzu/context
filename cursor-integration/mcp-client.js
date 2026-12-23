@@ -198,6 +198,7 @@ class ContextKeeperMCPClient {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        ...(this.config.authToken ? { 'Authorization': 'Bearer ' + this.config.authToken } : {}),
                         'User-Agent': 'Context-Keeper-Cursor/2.0.0',
                         'X-Client-Version': '2.0.0',
                         'X-Request-ID': requestId
@@ -1048,4 +1049,25 @@ class ContextKeeperMCPClient {
 }
 
 // 导出客户端类
-module.exports = ContextKeeperMCPClient; 
+module.exports = ContextKeeperMCPClient;
+// 默认挂载第一层文件读取守卫（可用 config.guard=false 关闭）
+if (!module.exports.__guardWrapped) {
+    const OriginalClient = module.exports;
+    class GuardedMCPClient extends OriginalClient {
+        constructor(config = {}) {
+            super(config);
+            if (config.guard !== false) {
+                const { FileReadGuard } = require('./file_guard.js');
+                const guard = new FileReadGuard({
+                    baseURL: this.config.serverURL,
+                    sessionId: config.guardSessionId || 'vscode-mcp',
+                    tokenProvider: () => this.config.authToken || null
+                });
+                guard.attach(this);
+            }
+        }
+    }
+    module.exports = GuardedMCPClient;
+    module.exports.__guardWrapped = true;
+}
+ 
