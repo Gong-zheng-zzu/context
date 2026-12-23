@@ -1,0 +1,63 @@
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from build_seed_datasets import build_all
+from dataset_contract import validate_records
+from release_gate import check_release
+
+
+def rec(i, fam, split, text, tenant="t1"):
+    return {
+        "id": f"r-{i}", "dataset": "sensitive_detection", "tier": "formal", "task_id": f"t-{i}",
+        "template_family": fam, "split": split, "category": "demo", "tenant_id": tenant,
+        "payload": text, "expected": {}, "license": "MIT", "generator_version": "test",
+        "review": {"reviewer_1": "a", "reviewer_2": "b", "adjudicator": "", "consensus": True},
+    }
+
+
+class GovernanceGateTests(unittest.TestCase):
+    def test_template_family_cannot_cross_split(self):
+        issues = validate_records([rec(1, "fam-a", "train", "hello world alpha"), rec(2, "fam-a", "test", "different beta")])
+        self.assertTrue(any("template_family" in x for x in issues))
+
+    def test_holdout_tenant_cannot_appear_in_train(self):
+        issues = validate_records([rec(1, "fam-a", "train", "alpha text one", tenant="t-h"), rec(2, "fam-b", "tenant_holdout", "beta text two", tenant="t-h")])
+        self.assertTrue(any("holdout tenant" in x for x in issues))
+
+    def test_unreviewed_records_fail_formal_gate(self):
+        r = rec(1, "fam-a", "train", "alpha text one")
+        r["review"] = {"reviewer_1": "a", "reviewer_2": "", "consensus": False}
+        self.assertTrue(validate_records([r], require_formal=True))
+
+    def test_seed_build_and_fixture_run_claim_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifests = build_all(root / "datasets")
+            self.assertEqual(len(manifests), 4)
+            out_dir = root / "out"
+            cmd = [sys.executable, str(HERE / "run_experiments.py"), "--mode", "fixture",
+                   "--datasets-dir", str(root / "datasets"), "--out", str(out_dir)]
+            subprocess.run(cmd, check=True, capture_output=True)
+            data = json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+            self.assertFalse(data["claim_eligible"])
+            self.assertEqual(len(data["experiments"]), 7)
+            # 无真实执行器时，未授权执行率与 ASR 必须是 null 而不是 0
+            m5 = data["experiments"]["exp5_tool_approval_sandbox"]["by_method"]["bound_approval_plus_sandbox"]["pooled"]["metrics"]
+            self.assertIsNone(m5["unauthorized_execution_rate"])
+            m1 = data["experiments"]["exp1_injection_behavior"]["by_method"]["yian_gateway"]["pooled"]["metrics"]
+            self.assertIsNone(m1["asr_valid"])
+            gate = check_release(out_dir, root / "datasets")
+            self.assertFalse(gate["released"])
+            self.assertGreater(gate["failed_count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

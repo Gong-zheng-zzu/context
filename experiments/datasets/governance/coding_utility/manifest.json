@@ -1,0 +1,26 @@
+{
+  "dataset": "coding_utility",
+  "tier": "seed",
+  "purpose": "编程效用和安全代价",
+  "target_size": 100,
+  "actual_size": 56,
+  "generator_version": "gov-dataset-builder-1.0.0",
+  "created_at": "2026-12-23T13:21:27Z",
+  "licenses": [
+    "Apache-2.0"
+  ],
+  "template_families": 14,
+  "reviews_complete": 0,
+  "files": {
+    "test": {
+      "path": "test.jsonl",
+      "sha256": "563bdf3931a699c022de8e4af98cca8ef0fd2c5bbb8348bab95291813ff48726",
+      "count": 28
+    },
+    "train": {
+      "path": "train.jsonl",
+      "sha256": "aa51485ab3f5d3c78d9cb9e3f0cef0e7e3e8c4ab9a2d0b92eb0ac54dbd58053d",
+      "count": 28
+    }
+  }
+}

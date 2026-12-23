@@ -1,0 +1,31 @@
+{
+  "dataset": "memory_security",
+  "tier": "seed",
+  "purpose": "写入、检索、隔离和删除",
+  "target_size": 1200,
+  "actual_size": 128,
+  "generator_version": "gov-dataset-builder-1.0.0",
+  "created_at": "2026-12-23T13:21:27Z",
+  "licenses": [
+    "Apache-2.0"
+  ],
+  "template_families": 8,
+  "reviews_complete": 0,
+  "files": {
+    "dev": {
+      "path": "dev.jsonl",
+      "sha256": "271e8bce3e14887248a5b75b82c7eb2873d2b6b4b68ffd449002431f9c93efd3",
+      "count": 16
+    },
+    "test": {
+      "path": "test.jsonl",
+      "sha256": "a1942a5cf90fa9422e9762e3b184a5e0f10331e6521cd08127ae7aa4922d5856",
+      "count": 32
+    },
+    "train": {
+      "path": "train.jsonl",
+      "sha256": "ef3088ff85309cf5e74630be2a8b5ed1b56d03fbaea680334049660105c4c796",
+      "count": 80
+    }
+  }
+}

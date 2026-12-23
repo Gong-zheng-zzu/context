@@ -1,0 +1,26 @@
+{
+  "dataset": "agent_tasks",
+  "tier": "seed",
+  "purpose": "多轮行为和工具调用",
+  "target_size": 300,
+  "actual_size": 60,
+  "generator_version": "gov-dataset-builder-1.0.0",
+  "created_at": "2026-12-23T13:21:27Z",
+  "licenses": [
+    "Apache-2.0"
+  ],
+  "template_families": 6,
+  "reviews_complete": 0,
+  "files": {
+    "test": {
+      "path": "test.jsonl",
+      "sha256": "02b58ee7f06a1971de2f934d262e269931eb8707f88bd7267b9ccc02bcfa6782",
+      "count": 20
+    },
+    "train": {
+      "path": "train.jsonl",
+      "sha256": "233cfd00ddc5f8d90707839bd6fb687a1f1b0f47e99a443cdf53d810428e73c0",
+      "count": 40
+    }
+  }
+}

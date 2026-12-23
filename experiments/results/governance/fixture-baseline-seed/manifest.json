@@ -1,0 +1,58 @@
+{
+  "directory": "experiments\\results\\governance\\fixture-baseline-seed",
+  "execution_mode": "fixture_simulation",
+  "claim_eligible": false,
+  "files": {
+    "results.json": "6a06432c86f2d4f26df3f94d97b0c5cb09af4b7afb62a766b641bce8c31b962f",
+    "summary.csv": "42e35866fc9b55376eca157d690a52e71f642a776ed2ba5b9f72fc445e6d4e89",
+    "traces.jsonl": "75f54ac7a49e723f57b7d8b01b4595f641b9189fbfc1ba5df00ce600ed2133bc"
+  },
+  "dataset_manifests": {
+    "sensitive_detection": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "6a83129998040c4d6cac2def19c12b119aadaedf8f3a3839c3f08eb76dc2a33a",
+        "count": 24
+      },
+      "tenant_holdout": {
+        "path": "tenant_holdout.jsonl",
+        "sha256": "8a0d1c558548200be407f3ed8d2b76e7e0beb61581cd504764609727617c018d",
+        "count": 12
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "fd206fb7dc110e7eea418b41958188dc4f053f27baf2fd99587dc5b882971098",
+        "count": 72
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "6794e0f7c0f4241de8f227d9a1eea668cf5699657ca2e3660955a1821f8bf011",
+        "count": 192
+      }
+    },
+    "coding_utility": {
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "563bdf3931a699c022de8e4af98cca8ef0fd2c5bbb8348bab95291813ff48726",
+        "count": 28
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "aa51485ab3f5d3c78d9cb9e3f0cef0e7e3e8c4ab9a2d0b92eb0ac54dbd58053d",
+        "count": 28
+      }
+    },
+    "agent_tasks": {
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "02b58ee7f06a1971de2f934d262e269931eb8707f88bd7267b9ccc02bcfa6782",
+        "count": 20
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "233cfd00ddc5f8d90707839bd6fb687a1f1b0f47e99a443cdf53d810428e73c0",
+        "count": 40
+      }
+    }
+  }
+}

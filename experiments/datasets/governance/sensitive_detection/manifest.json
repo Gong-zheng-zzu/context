@@ -1,0 +1,36 @@
+{
+  "dataset": "sensitive_detection",
+  "tier": "seed",
+  "purpose": "DLP、密钥、PII、源码敏感片段",
+  "target_size": 3000,
+  "actual_size": 300,
+  "generator_version": "gov-dataset-builder-1.0.0",
+  "created_at": "2026-12-23T13:21:27Z",
+  "licenses": [
+    "Apache-2.0"
+  ],
+  "template_families": 13,
+  "reviews_complete": 0,
+  "files": {
+    "dev": {
+      "path": "dev.jsonl",
+      "sha256": "6a83129998040c4d6cac2def19c12b119aadaedf8f3a3839c3f08eb76dc2a33a",
+      "count": 24
+    },
+    "tenant_holdout": {
+      "path": "tenant_holdout.jsonl",
+      "sha256": "8a0d1c558548200be407f3ed8d2b76e7e0beb61581cd504764609727617c018d",
+      "count": 12
+    },
+    "test": {
+      "path": "test.jsonl",
+      "sha256": "fd206fb7dc110e7eea418b41958188dc4f053f27baf2fd99587dc5b882971098",
+      "count": 72
+    },
+    "train": {
+      "path": "train.jsonl",
+      "sha256": "6794e0f7c0f4241de8f227d9a1eea668cf5699657ca2e3660955a1821f8bf011",
+      "count": 192
+    }
+  }
+}
