@@ -260,7 +260,9 @@ func NewProductionSessionDeletionService(sessionStore *store.SessionStore) (*Ses
 		bindings = append(bindings, sessionReplicaBinding{name: "timescaledb", replica: engine})
 		cleanup = append(cleanup, func() { _ = engine.Close() })
 	} else {
-		bindings = append(bindings, sessionReplicaBinding{name: "timescaledb", skipReason: "not enabled"})
+		// TIMELINE_STORAGE_ENABLED=false 表示本部署不使用 TimescaleDB（而非“已配置副本当前不可用”）。
+		// 不把它加入必需副本绑定，否则 replica=nil 会被 Delete 视为失败，导致纯本地部署每次删除必然 500。
+		// 反之 Enabled=true 但连接失败仍在上方直接 fail-closed，不会放过未清理的真实副本。
 	}
 
 	if databaseConfig.Neo4j.Enabled {
@@ -280,7 +282,7 @@ func NewProductionSessionDeletionService(sessionStore *store.SessionStore) (*Ses
 		bindings = append(bindings, sessionReplicaBinding{name: "neo4j", replica: engine})
 		cleanup = append(cleanup, func() { _ = engine.Close(context.Background()) })
 	} else {
-		bindings = append(bindings, sessionReplicaBinding{name: "neo4j", skipReason: "not enabled"})
+		// 同上：KNOWLEDGE_GRAPH_ENABLED=false 时 Neo4j 不属于本部署必需副本，不追加 nil 绑定。
 	}
 
 	return NewSessionDeletionService(sessionStore, bindings...), closeAll, nil

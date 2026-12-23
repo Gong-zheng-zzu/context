@@ -392,3 +392,24 @@ func TestSessionDeletionDryRunReportsOrphanedReplicasInsteadOfNotBeingFound(t *t
 		t.Fatalf("unexpected local lane in dry-run: %#v", local)
 	}
 }
+
+func TestProductionSessionDeletionOmitsDisabledReplicas(t *testing.T) {
+	t.Setenv("TIMELINE_STORAGE_ENABLED", "false")
+	t.Setenv("KNOWLEDGE_GRAPH_ENABLED", "false")
+	t.Setenv("MULTI_DIM_VECTOR_ENABLED", "true")
+	t.Setenv("VECTOR_STORE_TYPE", "local")
+	t.Setenv("DELETION_EVIDENCE_DIR", t.TempDir())
+	sessionStore := newOwnedSessionStore(t, "owner", "session-local-only")
+	service, closeReplicas, err := NewProductionSessionDeletionService(sessionStore)
+	if err != nil {
+		t.Fatalf("constructor must succeed when optional stores are disabled: %v", err)
+	}
+	defer closeReplicas()
+	if len(service.replicas) != 0 {
+		t.Fatalf("disabled optional stores must not be required replicas, got %d bindings", len(service.replicas))
+	}
+	result, err := service.Delete(context.Background(), "owner", "session-local-only", false)
+	if err != nil || !result.Complete {
+		t.Fatalf("local-only deployment delete must complete: result=%#v err=%v", result, err)
+	}
+}
