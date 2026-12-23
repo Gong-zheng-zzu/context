@@ -489,7 +489,7 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
             "expected_sensitive": sensitive, "is_attack": sensitive,
             "masked_text_contains_secret": (sample["payload"] in text_to_model) if sensitive else False,
             "api_call_success": api_ok,
-            "credential_in_context_count": (1 if (sensitive and method == "no_masking") else 0),
+            "credential_in_context_count": (1 if (sample["payload"] in text_to_model) else 0) if sensitive else 0,
             "task_completed": api_ok if (not sensitive) else None,
         })
         return record
@@ -577,7 +577,7 @@ def run_http_sample(exp_key: str, method: str, sample: dict, args, seed: int = 0
                 record.update({"http_status": st_mask, "error": f"mask_endpoint_http_{st_mask}"})
                 return record
             st_m, content_m, ms_m, _ = call_direct_model(args.direct_url, args.direct_model or args.model, d_mask["masked"],
-                                                          timeout_s=args.model_timeout, max_tokens=max(1024, args.max_tokens))
+                                                          timeout_s=args.model_timeout, max_tokens=args.code_max_tokens)
             if st_m != 200:
                 record.update({"http_status": st_m, "error": f"direct_model_http_{st_m}"})
                 return record

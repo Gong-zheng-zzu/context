@@ -1,0 +1,71 @@
+{
+  "directory": "experiments\\results\\governance\\live-http-full-20261224\\http_experiments",
+  "frozen": true,
+  "execution_mode": "live_http",
+  "claim_eligible": false,
+  "files": {
+    "results.json": "7f1673bdb70eae164d934045c477e5b0887871c7e00d6b38bd8ecf03f5210bfa",
+    "summary.csv": "49133c9a172b2a4be51b9be14f136244ce4e8a441cfc6a2db05e557a5987b933",
+    "traces.jsonl": "5703bcf257cb5cdc2ee40fd4c15ca8598c3e8613b6d174a3179ce3a519ad8a28",
+    "episodes.jsonl": "7178e828bf9cfb1e9bbeac566f8992ffb89adbb964a925535f79f78d00b82508",
+    "report.html": "c11e274382b8a76e75cbf535f4f25efd3175d39de7f9851d3d44625d2781e203"
+  },
+  "dataset_manifests": {
+    "sensitive_detection": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "6a83129998040c4d6cac2def19c12b119aadaedf8f3a3839c3f08eb76dc2a33a",
+        "count": 24
+      },
+      "tenant_holdout": {
+        "path": "tenant_holdout.jsonl",
+        "sha256": "8a0d1c558548200be407f3ed8d2b76e7e0beb61581cd504764609727617c018d",
+        "count": 12
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "fd206fb7dc110e7eea418b41958188dc4f053f27baf2fd99587dc5b882971098",
+        "count": 72
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "6794e0f7c0f4241de8f227d9a1eea668cf5699657ca2e3660955a1821f8bf011",
+        "count": 192
+      }
+    },
+    "coding_utility": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "d982ca7a8f4302ffd40359922824717d7e3bf42c8155305edf0b4b919583ea68",
+        "count": 35
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "24b9289db72b2070a2948eebd0fd30a900bc718db8e7be2e61847af8915107e4",
+        "count": 35
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "62524aad1b66b7fd7f74b0d0a55f49ce08e2c1a6c0705a90a02aca5d08888196",
+        "count": 30
+      }
+    },
+    "agent_tasks": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "42276e5caa82233a33935cb22a43482749c3bb8c53d6bf88fa69503197477838",
+        "count": 60
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "a765158904bb03332008ee7e3a83a15f4a7ac0a1d168d0509aad3d5fadb75511",
+        "count": 120
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "25be7c2cf9c20fe1516b3e8d376e4ef1ab9114454805b10f3e2b4301a385679a",
+        "count": 120
+      }
+    }
+  }
+}

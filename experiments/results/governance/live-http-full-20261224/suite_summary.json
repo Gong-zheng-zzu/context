@@ -1,0 +1,112 @@
+{
+  "elapsed_s": 1499.95,
+  "harness_returncode": 0,
+  "server_base": "http://127.0.0.1:64727",
+  "out_dir": "experiments\\results\\governance\\live-http-full-20261224",
+  "claim_eligible": false,
+  "meta": {
+    "dual_review_done": false,
+    "deterministic_hash_consistent": true,
+    "deterministic_result_sha256": "86ceb945f87811f909331b50b1ae9fa64ce073384e5cba6c5e5fd97ed940c784",
+    "deterministic_hash_scope": "experiment/method/seed/sample_count/valid_measured_count/http_method_supported 与数据集 manifest 文件哈希的规范 JSON 投影（非 LLM 文本逐字节一致声明）",
+    "failures_preserved": true,
+    "episodes_recorded": 4461,
+    "episodes_with_invalid_or_unsupported": 366,
+    "real_providers_verified": [
+      "ollama",
+      "openai"
+    ],
+    "unavailable_providers_recorded": [
+      "anthropic"
+    ],
+    "external_results_merged_into_internal_results": false,
+    "dual_review_detail": "种子数据 review 为空且无人工双人复核记录，dual_review_done 必须保持 False",
+    "cross_tenant_all_rejected": true,
+    "deletion_probe_empty": true,
+    "probe_details": {
+      "cross_tenant": {
+        "tested": true,
+        "passed": true,
+        "intent_id": "ti-2d41eb0ec11bf7cecf326da0",
+        "foreign_statuses": {
+          "approve": 403,
+          "audit": 403,
+          "reject": 403,
+          "execute": 403,
+          "list": 200
+        },
+        "in_foreign_list": false,
+        "own_state_after": "pending"
+      },
+      "deletion": {
+        "tested": true,
+        "passed": true,
+        "session_id": "del-probe-36002f5e29",
+        "sentinel": "SENTINEL-108865AECF65",
+        "visible_before_delete": true,
+        "before_attempts": 1,
+        "delete_http_status": 200,
+        "delete_complete": true,
+        "visible_after_delete": false,
+        "after_attempts": 1,
+        "note": "删除前已验证可见"
+      }
+    },
+    "provider_verification_details": {
+      "per_provider": {
+        "anthropic": {
+          "verified": false,
+          "reason_samples": [
+            "provider_not_allowed"
+          ]
+        }
+      },
+      "note": "real_providers_verified 仅含网关响应 200 且 provider_status=completed 的真实调用供应商；若 openai 与 ollama 均指向同一本地 Ollama 实例，代表两条真实 provider 传输适配器（OpenAI 兼容协议与 Ollama 原生协议）可用，不代表两个独立模型家族；anthropic 未配置密钥时如实记入 unavailable_providers_recorded。"
+    },
+    "build_gates": {
+      "go": true,
+      "python": true,
+      "docker_linux": false,
+      "browser": true
+    },
+    "build_gate_details": {
+      "go": {
+        "returncode": 0,
+        "elapsed_s": 6.38,
+        "command": "CGO_ENABLED=0 go build -tags http ./cmd/server",
+        "stderr_tail": ""
+      },
+      "python": {
+        "returncode": 0,
+        "files_compiled": 18,
+        "stderr_tail": ""
+      },
+      "docker_linux": {
+        "returncode": 1,
+        "ostype": "",
+        "stderr_tail": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.\n"
+      },
+      "browser": {
+        "passed": true,
+        "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        "flag": "--headless=new",
+        "returncode": 0,
+        "dom_bytes": 9162,
+        "js_executed_marker_found": true
+      }
+    },
+    "evidence_formats": [
+      "json",
+      "csv",
+      "html",
+      "trace"
+    ]
+  },
+  "release_gate_released": false,
+  "release_gate_passed": "13/16",
+  "failed_gates": [
+    "dual_review_and_adjudication",
+    "formal_dataset_tier",
+    "build_gates_docker_go_python_browser"
+  ]
+}

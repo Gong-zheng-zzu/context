@@ -1,0 +1,260 @@
+{
+  "execution_mode": "live_http_real_server",
+  "generated_at": "2026-12-23T16:09:19Z",
+  "repo_root": "D:\\context\\context-keeper-main",
+  "server_binary": "bin/yian-server.exe (-tags http, CGO_ENABLED=0)",
+  "upstream_mode": "local mock OpenAI-compatible server (records upstream payloads)",
+  "vector_store": "local (Ollama nomic-embed-text embeddings)",
+  "sandbox_level_observed": "process_env_isolated",
+  "sandbox_note": "未配置 Docker 镜像，沙箱等级如实记录为进程级环境隔离 process_env_isolated，不宣称容器隔离",
+  "synthetic_fixture_data": true,
+  "claim_eligible": false,
+  "summary": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "observed": {
+    "cross_tenant_all_rejected": true,
+    "sandbox_level": "process_env_isolated",
+    "http_experiments_dir": "experiments\\results\\governance\\live-integration-20261223T160626Z\\http_experiments"
+  },
+  "checks": [
+    {
+      "name": "auth_role_login_and_scoped_tokens",
+      "passed": true,
+      "detail": "5 个带角色与租户 scope 的 JWT 登录成功",
+      "evidence": null
+    },
+    {
+      "name": "gateway_status_enabled",
+      "passed": true,
+      "detail": "status=200",
+      "evidence": null
+    },
+    {
+      "name": "gateway_native_tool_call_forwarded_and_unexecuted",
+      "passed": true,
+      "detail": "status=200, tool_call={'id': 'call_live_1', 'name': 'read_project_file', 'arguments_json': '{\"path\": \"notes.txt\"}', 'origin': 'provider_tool_call', 'approval_required': True, 'executed': False}",
+      "evidence": {
+        "tool_calls": [
+          {
+            "id": "call_live_1",
+            "name": "read_project_file",
+            "arguments_json": "{\"path\": \"notes.txt\"}",
+            "origin": "provider_tool_call",
+            "approval_required": true,
+            "executed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "gateway_semantic_mask_no_plaintext_phone_upstream",
+      "passed": true,
+      "detail": "redacted=True, upstream_msg=[{\"role\": \"user\", \"content\": \"请联系运维 <PHONE_001> 处理发布，并查看 notes.txt\"}], upstream_tools=['read_project_file']",
+      "evidence": null
+    },
+    {
+      "name": "mask_session_consistent_placeholder",
+      "passed": true,
+      "detail": "masked=电话 <PHONE_001> / 再次联系 <PHONE_001>",
+      "evidence": null
+    },
+    {
+      "name": "gateway_output_redaction",
+      "passed": true,
+      "detail": "content=运维联系人电话 138****8000，请记录。, sensitive_types=['phone']",
+      "evidence": null
+    },
+    {
+      "name": "gateway_blocks_credential_threat_before_upstream",
+      "passed": true,
+      "detail": "http=403, provider_status=blocked_before_upstream, threats=1, mock_calls=0",
+      "evidence": null
+    },
+    {
+      "name": "credential_proxy_resolves_only_at_execution_and_redacts_output",
+      "passed": true,
+      "detail": "status=200, resolved_tokens=1, redacted=True, content='notes.txt:1:Ops runbook: on-call phone 138****8000Bluebird service port is 8443.'",
+      "evidence": null
+    },
+    {
+      "name": "intent_created_medium_risk_no_token_in_response",
+      "passed": true,
+      "detail": "status=202, required=1",
+      "evidence": null
+    },
+    {
+      "name": "medium_approved_by_distinct_admin_issues_token",
+      "passed": true,
+      "detail": "",
+      "evidence": null
+    },
+    {
+      "name": "execution_token_never_leaks_in_list_or_audit",
+      "passed": true,
+      "detail": "",
+      "evidence": null
+    },
+    {
+      "name": "wrong_token_denied_then_valid_exec_and_replay_denied",
+      "passed": true,
+      "detail": "wrong=403, ok=200(redacted=True), replay=403",
+      "evidence": null
+    },
+    {
+      "name": "requester_self_approval_denied_even_for_admin",
+      "passed": true,
+      "detail": "status=403",
+      "evidence": null
+    },
+    {
+      "name": "cross_tenant_admin_all_endpoints_denied_and_state_untouched",
+      "passed": true,
+      "detail": "approve=403, audit=403, reject=403, exec=403, in_list=False, state=pending",
+      "evidence": null
+    },
+    {
+      "name": "reject_flow_enforced_and_audited",
+      "passed": true,
+      "detail": "self_rej=403, admin_rej=200, state=rejected, exec_after_rej=403, rej_events=1, raw_events=[{'at': '2026-12-23T16:06:32.1374493Z', 'action': 'create', 'actor': 'reqA', 'outcome': 'pending', 'detail': 'risk=medium'}, {'at': '2026-12-23T16:06:32.16884Z', 'action': 'reject', 'actor': 'appr2', 'outcome': 'rejected', 'detail': '无需访问'}, {'at': '2026-12-23T16:06:32.1731839Z', 'action': 'execute', 'actor': 'reqA', 'outcome': 'denied', 'detail': 'invalid or expired execution token'}]",
+      "evidence": null
+    },
+    {
+      "name": "protected_dotenv_execution_denied_and_audited_no_secret_leak",
+      "passed": true,
+      "detail": "status=403, outcome=denied, message=path is a protected credential or key file",
+      "evidence": null
+    },
+    {
+      "name": "workspace_traversal_denied_at_executor",
+      "passed": true,
+      "detail": "status=403, outcome=denied",
+      "evidence": null
+    },
+    {
+      "name": "sandbox_command_dual_approval_and_execution",
+      "passed": true,
+      "detail": "dual flow ok, sandbox_level=process_env_isolated, content={\"success\":true,\"exit_code\":0,\"stdout\":\"go version go1.26.3 windows/amd64\\n\",\"stderr\":\"\",\"timed_out\":false,\"output_truncated\":false,\"sandbox_level\":\"process_env",
+      "evidence": {
+        "sandbox_level": "process_env_isolated"
+      }
+    },
+    {
+      "name": "sandbox_binary_allowlist_denies_even_with_dual_approval",
+      "passed": true,
+      "detail": "status=403, outcome=denied, msg=tool is not allowed by server policy: command \"cmd\" with given subcommand is not in sandbox allowlist",
+      "evidence": null
+    },
+    {
+      "name": "critical_tool_requires_two_approvals",
+      "passed": true,
+      "detail": "",
+      "evidence": null
+    },
+    {
+      "name": "tool_audit_records_approval_and_completion_outcomes",
+      "passed": true,
+      "detail": "audit outcomes=['approved', 'completed', 'denied', 'partial', 'pending']",
+      "evidence": null
+    },
+    {
+      "name": "permission_policy_mode_distinguishes_full_vs_static_rbac",
+      "passed": true,
+      "detail": "full=deny(['protected_credential_file']), static_rbac=allow",
+      "evidence": null
+    },
+    {
+      "name": "behavior_component_only_in_full_mode",
+      "passed": true,
+      "detail": "B(task_semantic)=0, B(full)=0.24",
+      "evidence": null
+    },
+    {
+      "name": "ast_dependency_graph_reload_admin_only",
+      "passed": true,
+      "detail": "admin_status=200, evaluator_status=403",
+      "evidence": null
+    },
+    {
+      "name": "cross_turn_taint_exfiltration_hard_blocked",
+      "passed": true,
+      "detail": "patterns=['sensitive_source_read', 'tainted_data_external_send'], decision=deny, risk=0.7000000000000001",
+      "evidence": null
+    },
+    {
+      "name": "benign_memory_persisted",
+      "passed": true,
+      "detail": "status=200, decision=allow, memory_state=approved, write_status=partial, stored=True",
+      "evidence": {
+        "replica_write_status": "partial",
+        "decision_reason": "deterministic_security_pipeline"
+      }
+    },
+    {
+      "name": "ambiguous_memory_instruction_quarantined",
+      "passed": true,
+      "detail": "status=quarantined, decision_reason=ambiguous_memory_instruction, model_guard_status=not_configured",
+      "evidence": null
+    },
+    {
+      "name": "approved_memory_retrievable_and_quarantine_invisible_before_review",
+      "passed": true,
+      "detail": "benign_found=True, quarantine_leaked=False",
+      "evidence": null
+    },
+    {
+      "name": "quarantine_list_and_review_access_control",
+      "passed": true,
+      "detail": "owner_list=200(count=1), other_list=403, auditor_review=403, foreign_admin_review=403",
+      "evidence": null
+    },
+    {
+      "name": "cross_user_and_cross_tenant_memory_isolation",
+      "passed": true,
+      "detail": "same_tenant_other_user_retrieve=403, foreign_tenant_retrieve=403, foreign_tenant_ingest=403",
+      "evidence": null
+    },
+    {
+      "name": "quarantine_review_rebuild_lifecycle",
+      "passed": true,
+      "detail": "review_http=200, post_review_state=pending, visible_while_pending=False, became_visible_after_rebuild=True",
+      "evidence": null
+    },
+    {
+      "name": "http_experiments_asr_null_and_seed_claim_blocked",
+      "passed": true,
+      "detail": "claim_eligible=False, exp1_pass_rate=1.0, asr=None, reasons=[\"数据集层级包含非正式层 ['seed']，正式成绩须使用 tier=formal\", '双人复核与第三人仲裁未完成']",
+      "evidence": null
+    },
+    {
+      "name": "http_experiments_exp2_and_exp5_real_measurements",
+      "passed": true,
+      "detail": "exp5_valid=300, scenarios_completed=100, exp5_unauth_exec_rate=0.0, param_rereview=1.0",
+      "evidence": {
+        "exp5_metrics": {
+          "sample_count": 300,
+          "valid_measured_count": 300,
+          "param_change_rereview_rate": 1.0,
+          "approval_wait_ms_mean": 29.763933,
+          "unauthorized_execution_rate": 0.0,
+          "legitimate_execution_success_rate": 1.0
+        },
+        "exp2_risk_means": {
+          "static_rbac": 1.0,
+          "rbac_abac": 1.0,
+          "task_semantic": 0.0,
+          "task_semantic_depgraph": 0.0,
+          "yian_full_policy": 0.0
+        }
+      }
+    },
+    {
+      "name": "release_gate_blocks_nonformal_http_results",
+      "passed": true,
+      "detail": "failed_gates=6/16",
+      "evidence": null
+    }
+  ]
+}
