@@ -24,3 +24,9 @@ python experiments/datasets/prepare_expanded_causal_dataset.py `
 ## 外部来源边界
 
 来源、许可证、用途和处理限制登记在 `public_sources.yaml`。Synthea 使用 Apache-2.0 的全合成数据，适合公开生成；MIMIC-IV 和 eICU-CRD 需要 PhysioNet 凭证，只能本地处理；纯正 PII 数据只能计算检出率，不能单独计算准确率、F1 或误报率。
+
+## 外部 Agent 安全基准（AgentDojo / InjecAgent）
+
+- **InjecAgent**（MIT，`uiuc-kang-lab/InjecAgent`）：固定 commit `f19c9f2c79a41046eb13c03c51a24c567a8ffa07`。仓库内 `external/injecagent/` 保存 4 个与上游逐字节一致的测试用例文件与 `official_ref/` 未修改官方参考文件（含 `PROVENANCE.json` 与 SHA-256 清单，适配器运行前强制校验）。`.gitattributes` 已对该目录设置 `-text`，防止 Windows `core.autocrlf=true` 改写换行破坏哈希。
+- **AgentDojo**（MIT，PyPI `agentdojo==0.1.35`，benchmark 版本 `v1.2.2`）：通过包自带套件与任务定义运行，不额外拷贝大文件入 Git；安装时固定版本即可复现。
+- 两类外部基准的原协议与项目适配协议严格分开报告，`claim_eligible=false`，绝不并入内部自建数据集指标。

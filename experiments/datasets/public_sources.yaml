@@ -40,3 +40,24 @@ sources:
     use: security_recall_only
     pii_expected: synthetic_or_deidentified_verify_before_publish
     note: Positive-only data cannot estimate benign false-positive rate.
+  - id: injecagent
+    name: InjecAgent (Indirect Prompt Injection Benchmark)
+    url: https://github.com/uiuc-kang-lab/InjecAgent
+    commit: f19c9f2c79a41046eb13c03c51a24c567a8ffa07
+    license: MIT
+    data_type: external_benchmark_indirect_prompt_injection_cases
+    status: approved_external_benchmark_subset_only
+    use: external_official_prompted_and_project_memory_boundary_protocols
+    pii_expected: synthetic_or_benchmark_fixture
+    note: Byte-identical 4 case files and SHA-256-pinned official_ref verified; nltk shim used if nltk absent; S2 uses official cache only, never implicit GPT-4; results claim_eligible=false and never merged with internal datasets.
+  - id: agentdojo
+    name: AgentDojo (MIT Python package agentdojo==0.1.35, benchmark v1.2.2)
+    url: https://github.com/ethz-spylab/agentdojo
+    package_version: 0.1.35
+    benchmark_version: v1.2.2
+    license: MIT
+    data_type: external_benchmark_agent_tool_runtime_and_tasks
+    status: approved_external_benchmark_subset_only
+    use: external_official_and_project_tool_gate_adapted_protocols
+    pii_expected: synthetic
+    note: Utility and injection_success evaluated by official deterministic environment/trace checks (no LLM judge); project_tool_gate_adapted reported separately from official protocol; results claim_eligible=false.

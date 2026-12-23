@@ -1,4 +1,5 @@
 *.sh text eol=lf
 
 experiments/datasets/governance/** -text
+experiments/datasets/external/** -text
 experiments/results/governance/** -text
