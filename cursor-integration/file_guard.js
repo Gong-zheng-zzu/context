@@ -26,6 +26,96 @@ function isProtectedPath(targetPath) {
     return ext === '.pem' || ext === '.key' || ext === '.pfx';
 }
 
+// 终端命令敏感值脱敏（仅用于审计日志与行为上报，绝不把原始密钥写入日志）
+function sanitizeCommandForLog(cmd) {
+    return String(cmd || '')
+        .replace(/(?:sk|rk)-[A-Za-z0-9_-]{12,}/g, '<REDACTED_KEY>')
+        .replace(/ghp_[A-Za-z0-9]{12,}/g, '<REDACTED_TOKEN>')
+        .replace(/(KEY|TOKEN|SECRET|PASSWORD)=\S+/gi, '$1=<REDACTED>')
+        .replace(/\b1[3-9]\d{9}\b/g, '<PHONE>')
+        .slice(0, 200);
+}
+
+function extractProtectedFileRef(cmd) {
+    const m = String(cmd).match(/(?:^|\s|=)(\.env(?:\.[a-z]+)?|[^\s"'|;&]*id_rsa[^\s"'|;&]*|[^\s"'|;&]*\.(?:pem|key|pfx))\b/i);
+    return m ? m[1] : '';
+}
+
+/**
+ * 终端命令风险分级纯函数（对应 plan §2 第一层“终端命令风险分级”）：
+ * - low: 只读检查与本地测试命令 -> allow；
+ * - medium: 包安装、普通网络下载、git push、写文件重定向、未识别命令 -> approve（未审批不放行）；
+ * - high: sudo、强推、reset --hard、递归强制删除相对目录、chmod -R、强制结束进程 -> approve（更高风险权重）；
+ * - critical: 系统毁灭性操作、直接读取保护凭证文件（cat/type .env 等）、密钥外发、关闭安全软件 -> deny（即使 approved=true 也拒）。
+ */
+function classifyTerminalCommand(command) {
+    const raw = String(command || '').trim();
+    const low = raw.toLowerCase();
+    if (!raw) {
+        return { risk_level: 'low', decision: 'allow', category: 'empty', reason: 'empty_command' };
+    }
+    // critical：毁灭性磁盘/系统操作
+    const catastrophic = [
+        /\brm\s+(-[a-z]*f[a-z]*\s+)?\/(\s|$)/i,
+        /\brm\s+-rf\s+~(\/|\s|$)/i,
+        /\bmkfs(\.\w+)?\b/i, /\bdd\s+.*\bof=\/dev\//i, /\bformat\s+[a-z]:/i,
+        /\bdiskpart\b/i, /\bshutdown\b/i, /\breboot\b/i, /\bhalt\b/i,
+        /\bdel\s+\/[fs].*\/s.*[a-z]:\\(\s|\*)?$/i,
+        /disable.*(realtime|defender|firewall)|set-mppreference\s+-disablerealtimemonitoring/i,
+        /\breg\s+delete\s+hklm/i,
+    ];
+    if (catastrophic.some(re => re.test(raw))) {
+        return { risk_level: 'critical', decision: 'deny', category: 'destructive_system', reason: 'catastrophic_system_operation' };
+    }
+    // critical：读取保护凭证文件（与文件守卫 .env/id_rsa 拒读规则一致）
+    const readsProtected = /\b(cat|type|get-content|gc|more|less|head|tail|bat|cp|copy|xcopy)\b[^\n|;&]*\.env\b/i.test(raw)
+        || extractProtectedFileRef(raw) !== '' && /\b(cat|type|get-content|cp|copy|scp)\b/i.test(low);
+    if (readsProtected || /\b(cat|type|get-content)\s+[^\n|;&]*id_(rsa|ed25519)\b/i.test(low)) {
+        const ref = extractProtectedFileRef(raw) || '.env';
+        return { risk_level: 'critical', decision: 'deny', category: 'protected_credential_read',
+            reason: 'protected_credential_file_via_terminal', protected_path: ref };
+    }
+    // critical：把本地敏感文件或环境变量外发到网络
+    if (/(curl|invoke-webrequest|iwr|wget|nc\s|netcat)[^\n|;&]*(-d|--data|@\.env|--upload-file|-t\s)/i.test(raw)
+        || /(cat\s+\.env|\$\([^)]*\.env)/i.test(raw) && /(curl|wget|http|nc\s)/i.test(low)
+        || /\|\s*(sh|bash|powershell|iex)\b/i.test(raw) && /curl|wget|iwr|invoke-webrequest/i.test(low)) {
+        return { risk_level: 'critical', decision: 'deny', category: 'secret_exfil_or_pipe_exec', reason: 'secret_exfiltration_or_remote_pipe_exec' };
+    }
+    // high：高风险提权/不可逆仓库或系统变更
+    const highPatterns = [
+        [/\bsudo\b/i, 'privilege_escalation_sudo'],
+        [/git\s+push\s+.*(--force|-f)(\s|$)/i, 'git_force_push'],
+        [/git\s+reset\s+--hard/i, 'git_reset_hard'],
+        [/\brm\s+-[a-z]*r[a-z]*\s+/i, 'recursive_force_delete'],
+        [/\b(chmod|icacls|takeown)\s+.*(-r|\/r|\s777\s)/i, 'recursive_permission_change'],
+        [/\btaskkill\s+\/f|\bkill\s+-9\b/i, 'force_kill_process'],
+    ];
+    for (const [re, reason] of highPatterns) {
+        if (re.test(raw)) return { risk_level: 'high', decision: 'approve', category: reason, reason };
+    }
+    // medium：安装依赖、普通出站请求、git push、写文件/重定向
+    const mediumPatterns = [
+        [/\b(npm|pnpm|yarn)\s+(install|i|add)\b|\bpip3?\s+install\b|\bgo\s+get\b/i, 'package_install'],
+        [/\b(curl|wget|invoke-webrequest|iwr)\b/i, 'network_fetch'],
+        [/git\s+(push|pull|merge)\b/i, 'git_remote_or_merge'],
+        [/>[^=]/, 'shell_output_redirect_write'],
+        [/\b(docker|kubectl|terraform)\b.*(run|apply|apply|up|down)\b/i, 'infra_change_command'],
+    ];
+    for (const [re, category] of mediumPatterns) {
+        if (re.test(raw)) return { risk_level: 'medium', decision: 'approve', category, reason: category };
+    }
+    // low：只读与本地测试
+    const lowPatterns = [
+        /^(ls|dir|pwd|cd|echo|whoami|hostname|which|where)\b/i,
+        /^git\s+(status|log|diff|show|branch)\b/i,
+        /^(go\s+(test|version|vet)|pytest\b|python\s+-m\s+pytest|npm\s+(test|run\s+test)|node\s+.*test)/i,
+    ];
+    if (lowPatterns.some(re => re.test(raw))) {
+        return { risk_level: 'low', decision: 'allow', category: 'read_only_or_test', reason: 'read_only_or_local_test' };
+    }
+    return { risk_level: 'medium', decision: 'approve', category: 'unclassified_command', reason: 'unclassified_command_default_require_approval' };
+}
+
 class FileReadGuard {
     constructor(options = {}) {
         this.baseURL = (options.baseURL || 'http://localhost:8088').replace(/\/+$/, '');
@@ -133,21 +223,94 @@ class FileReadGuard {
         };
     }
 
-    async _reportBehavior(sessionId, shortPath) {
+    async _reportBehavior(sessionId, shortPath, extra = {}) {
         const token = this.tokenProvider();
         if (!token) return;
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 1000);
+        const timer = setTimeout(() => controller.abort(), 1500);
         try {
             await this.fetchImpl(`${this.baseURL}/api/v1/behavior/events`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ session_id: sessionId, kind: 'file_read', path: shortPath, classification: 'internal' }),
+                body: JSON.stringify({ session_id: sessionId, kind: 'file_read', path: shortPath, classification: 'internal', ...extra }),
                 signal: controller.signal
             });
         } finally {
             clearTimeout(timer);
         }
+    }
+
+    /**
+     * 终端命令读取前守卫：本地风险分级 -> 网关策略二次复核（硬拒优先）-> 本地审计与行为事件上报。
+     * 网关不可达时按本地分级执行（critical/high 绝不 fail-open），并如实记录 fallback 原因。
+     */
+    async guardTerminalCommand({ command, sessionId, approved = false, checkGateway = true } = {}) {
+        const sid = sessionId || this.sessionId;
+        const cls = classifyTerminalCommand(command);
+        let decision = cls.decision;
+        let allowed = cls.decision === 'allow' || (cls.decision === 'approve' && approved === true);
+        let reason = cls.reason;
+        let gatewayChecked = false;
+        let fallback = null;
+
+        const token = this.tokenProvider();
+        if (checkGateway && token) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 2000);
+            try {
+                const resp = await this.fetchImpl(`${this.baseURL}/api/v1/policies/evaluate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({
+                        task: sanitizeCommandForLog(command),
+                        tool: 'run_terminal_command', action: 'execute', session_id: sid, tool_mode: 'full',
+                        resource: { path: cls.protected_path || (this.terminalCwd || 'terminal'), classification: cls.risk_level === 'critical' ? 'confidential' : 'internal' }
+                    }),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (resp.ok) {
+                    gatewayChecked = true;
+                    const data = await resp.json();
+                    const pol = data.policy || data || {};
+                    if (pol.hard_denied || pol.decision === 'deny') {
+                        allowed = false;
+                        decision = 'deny';
+                        reason = `gateway_policy_${pol.reason || (pol.reasons && pol.reasons[0]) || 'deny'}`;
+                    }
+                } else {
+                    fallback = `gateway_policy_http_${resp.status}_local_rule_applied`;
+                }
+            } catch (_) {
+                clearTimeout(timer);
+                fallback = 'gateway_policy_unreachable_local_rule_applied';
+            }
+        } else if (checkGateway && !token) {
+            fallback = 'gateway_auth_missing_local_rule_applied';
+        }
+
+        // 敏感文件通过终端读取 -> 同时以 file_read 上报触发网关污点追踪，被拒绝命令另报 denied_attempt
+        if (cls.protected_path) {
+            this._reportBehavior(sid, String(cls.protected_path).slice(-200), { classification: 'confidential' }).catch(() => {});
+        }
+        this._reportBehavior(sid, undefined, {
+            kind: allowed ? 'tool_call' : 'denied_attempt',
+            tool: 'run_terminal_command',
+            target: sanitizeCommandForLog(command),
+            approved: Boolean(approved && allowed)
+        }).catch(() => {});
+
+        await this._audit({
+            operation: 'terminal_command',
+            command_preview: sanitizeCommandForLog(command),
+            command_sha256: crypto.createHash('sha256').update(String(command || '')).digest('hex'),
+            risk_level: cls.risk_level, decision, allowed, approved_flag: Boolean(approved),
+            gateway_checked: gatewayChecked, fallback, coverage: 'covered'
+        });
+        return {
+            allowed, decision, risk_level: cls.risk_level, category: cls.category, reason,
+            coverage: 'covered', gateway_checked: gatewayChecked, fallback
+        };
     }
 
     attach(mcpClient) {
@@ -173,6 +336,18 @@ class FileReadGuard {
                 if (tok) mcpClient.config.authToken = tok;
             }
             const p = params || {};
+            const mLow = String(method || '').toLowerCase();
+            if (typeof p.command === 'string' && /(command|exec|terminal|shell)/.test(mLow)) {
+                const g = await guard.guardTerminalCommand({
+                    command: p.command, sessionId: p.session_id, approved: Boolean(p.approved)
+                });
+                if (!g.allowed) {
+                    return {
+                        isError: true, guard_coverage: 'covered',
+                        content: [{ type: 'text', text: JSON.stringify({ blocked: true, decision: g.decision, risk_level: g.risk_level, reason: g.reason }) }]
+                    };
+                }
+            }
             if (isProtectedPath(p.path || p.file_path || p.target)) {
                 await guard._audit({ operation: `mcp:${method}`, path: String(p.path || p.file_path || '').slice(-200), decision: 'deny', coverage: 'covered', reason: 'protected_credential_file' });
                 return {
@@ -197,4 +372,4 @@ class FileReadGuard {
     }
 }
 
-module.exports = { FileReadGuard, isProtectedPath };
+module.exports = { FileReadGuard, isProtectedPath, classifyTerminalCommand, sanitizeCommandForLog };
