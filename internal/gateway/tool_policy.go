@@ -80,6 +80,7 @@ type ToolExecutionResult struct {
 	SensitiveTypes []string  `json:"sensitive_types,omitempty"`
 	Content        string    `json:"content,omitempty"`
 	ContentSHA256  string    `json:"content_sha256,omitempty"`
+	SandboxLevel   string    `json:"sandbox_level,omitempty"`
 	ResolvedTokens int       `json:"resolved_tokens,omitempty"`
 	Outcome        string    `json:"outcome"` // completed | failed | timeout | denied
 	ExecutedAt     time.Time `json:"executed_at"`
@@ -106,6 +107,7 @@ type ToolApprovalService struct {
 	policyVersionFunc func() string
 	allowProtected    bool
 	proxy             *CredentialProxy
+	sandbox           *SandboxRunner
 }
 
 func NewToolApprovalService(root string, ttl time.Duration, allowed map[string]string) (*ToolApprovalService, error) {
@@ -124,7 +126,7 @@ func NewToolApprovalService(root string, ttl time.Duration, allowed map[string]s
 	}
 	return &ToolApprovalService{
 		intents: map[string]*ToolIntent{}, args: map[string]json.RawMessage{}, events: map[string][]ToolAuditEvent{},
-		root: root, ttl: ttl, execTimeout: 5 * time.Second, allowed: allowed, detector: security.NewDetector(),
+		root: root, ttl: ttl, execTimeout: 5 * time.Second, 		allowed: allowed, detector: security.NewDetector(), sandbox: NewSandboxRunner(root),
 		policyVersionFunc: func() string { return ToolPolicyVersion },
 	}, nil
 }
@@ -157,6 +159,20 @@ func (s *ToolApprovalService) SetCredentialProxy(proxy *CredentialProxy) {
 	s.proxy = proxy
 }
 
+func (s *ToolApprovalService) SetSandbox(sandbox *SandboxRunner) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if sandbox != nil {
+		s.sandbox = sandbox
+	}
+}
+
+func (s *ToolApprovalService) Sandbox() *SandboxRunner {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.sandbox
+}
+
 func NewToolApprovalServiceFromEnv() *ToolApprovalService {
 	if strings.TrimSpace(os.Getenv("AGENT_TOOL_EXECUTION_ENABLED")) != "true" {
 		return nil
@@ -173,6 +189,8 @@ func NewToolApprovalServiceFromEnv() *ToolApprovalService {
 	}
 	allowed["list_project_files"] = "low"
 	allowed["search_project_text"] = "low"
+	// run_sandboxed_command 默认 high → 必须双人审批。
+	allowed["run_sandboxed_command"] = "high"
 	service, err := NewToolApprovalService(os.Getenv("AGENT_WORKSPACE_ROOT"), 10*time.Minute, allowed)
 	if err != nil {
 		return nil
@@ -438,9 +456,30 @@ func (s *ToolApprovalService) executeTool(ctx context.Context, name string, args
 		return s.executeListFiles(ctx, name, args)
 	case "search_project_text":
 		return s.executeSearchText(ctx, name, args, allowProtected)
+	case "run_sandboxed_command":
+		return s.executeSandboxCommand(ctx, name, args)
 	default:
 		return ToolExecutionResult{}, ErrToolNotAllowed
 	}
+}
+
+func (s *ToolApprovalService) executeSandboxCommand(ctx context.Context, name string, args json.RawMessage) (ToolExecutionResult, error) {
+	var req SandboxRequest
+	if err := json.Unmarshal(args, &req); err != nil || len(req.Argv) == 0 {
+		return ToolExecutionResult{}, ErrToolArgumentInvalid
+	}
+	sandbox := s.Sandbox()
+	if sandbox == nil {
+		return ToolExecutionResult{}, errors.New("sandbox is not initialized")
+	}
+	res, err := sandbox.Run(ctx, req)
+	if err != nil {
+		return ToolExecutionResult{Success: false, Content: err.Error()}, err
+	}
+	return ToolExecutionResult{
+		Success: res.Success, Content: sandboxOutputString(res),
+		ContentSHA256: sha256Hex(sandboxOutputString(res)), SandboxLevel: res.SandboxLevel,
+	}, nil
 }
 
 func (s *ToolApprovalService) resolveWorkspacePath(rel, rootArg string, allowProtected bool) (string, error) {

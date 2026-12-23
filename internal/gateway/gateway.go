@@ -97,7 +97,7 @@ func NewFromEnv() (*Gateway, error) {
 		MaxMessageBytes: getIntEnv("AGENT_GATEWAY_MAX_MESSAGE_BYTES", 256<<10),
 		Timeout:         getDurationEnv("AGENT_GATEWAY_TIMEOUT", 60*time.Second),
 		Providers:       map[string]ProviderConfig{},
-		AllowedTools:    parseCSVSet(os.Getenv("AGENT_GATEWAY_ALLOWED_TOOLS")),
+		AllowedTools:    parseToolNames(os.Getenv("AGENT_GATEWAY_ALLOWED_TOOLS")),
 		SemanticMasking: getBoolEnv("AGENT_GATEWAY_SEMANTIC_MASKING", true),
 	}
 	addProvider(&config, "openai", "openai_compatible", os.Getenv("OPENAI_BASE_URL"), os.Getenv("OPENAI_API_KEY"), os.Getenv("AGENT_GATEWAY_OPENAI_MODELS"))
@@ -382,6 +382,19 @@ func getDurationEnv(key string, fallback time.Duration) time.Duration {
 	}
 	return parsed
 }
+// parseToolNames accepts both "read_project_file" and "read_project_file:medium"
+// so one env var can configure both gateway allowlist and approval risk levels.
+func parseToolNames(value string) map[string]struct{} {
+	result := map[string]struct{}{}
+	for _, item := range strings.Split(value, ",") {
+		name := strings.TrimSpace(strings.SplitN(item, ":", 2)[0])
+		if name != "" {
+			result[name] = struct{}{}
+		}
+	}
+	return result
+}
+
 func parseCSVSet(value string) map[string]struct{} {
 	result := map[string]struct{}{}
 	for _, item := range strings.Split(value, ",") {
