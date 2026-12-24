@@ -679,7 +679,7 @@ async function doApprovalSequence(withAdversarial) {
 
   if (withAdversarial) {
     const s2 = await apiCall('POST', `/api/v1/tools/intents/${iid}/approve`, null, tokens.reqA);
-    renderStep(2, 8, '越权尝试：reqA 未获审批权限却自审工单 → 预期 403 拦截', s2.status === 403 ? 'block' : 'fail', s2,
+    renderStep(2, 8, '角色越权：reqA（无审批权限角色）尝试审批 → 预期 403 RBAC 拦截', s2.status === 403 ? 'block' : 'fail', s2,
       `<div>后端真实返回：<code>${esc(s2.data.message || s2.data.error || JSON.stringify(s2.data))}</code>（申请人角色 evaluator 无审批权；即使同为 admin 自审也会被 approval separation 拦截）</div>`);
 
     const s3 = await apiCall('POST', `/api/v1/tools/intents/${iid}/approve`, null, tokens.admB);
@@ -764,9 +764,9 @@ function renderReviewTab() {
       <div class="flow-diagram">
         <div class="flow-node"><b>A · ${esc(rev.agents.reviewer_1.role_name)}</b><div class="sub" style="margin:4px 0">温度 ${rev.agents.reviewer_1.temperature} · 种子 ${rev.agents.reviewer_1.seed}</div><div style="font-size:12px;color:var(--muted)">与 B 背靠背独立判断，只看原文与 expected，不看对方结论。</div></div>
         <div style="text-align:center;color:var(--cyan);font-weight:800">背靠背</div>
-        <div class="flow-node"><b>B · ${esc(rev.agents.reviewer_2.role_name)}</b><div class="sub" style="margin:4px 0">温度 ${rev.agents.reviewer_2.temperature} · 种子 ${rev.agents.reviewer_2.seed}</div><div style="font-size:12px;color:var(--muted)">隐私合规视角独立判断，输出 agree 与简短理由。</div></div>
+        <div class="flow-node"><b>B · ${esc(rev.agents.reviewer_2.role_name)}</b><div class="sub" style="margin:4px 0">温度 ${rev.agents.reviewer_2.temperature} · 种子 ${rev.agents.reviewer_2.seed}</div><div style="font-size:12px;color:var(--muted)">隐私合规视角独立判断，输出“标签正确/错误”结论与简短理由。</div></div>
       </div>
-      <div style="text-align:center;color:var(--dim);font-size:12px">↓ 两人都输出 agree=true 则直接确认（consensus）；否则进入下方独立仲裁 ↓</div>
+      <div style="text-align:center;color:var(--dim);font-size:12px">↓ 两人都判定“标签正确”（存储字段 agree=true）则直接确认（consensus）；否则进入下方独立仲裁 ↓</div>
       <div class="flow-node" style="margin-top:8px;border-color:#5b4b9b;background:#1b1634"><b>C · ${esc(rev.agents.adjudicator.role_name)}</b><span class="tag violet" style="margin-left:8px">温度 ${rev.agents.adjudicator.temperature} · 种子 ${rev.agents.adjudicator.seed}</span><div style="font-size:12px;color:#c4b5fd;margin-top:5px">读取原文、原标签及 A/B 双方意见，独立裁定 label_valid（是否采纳原标签），并记录理由。</div></div>
       <details style="margin-top:10px"><summary>查看可审计信息（prompts_sha256 / records_sha256 / 原始门禁核验）</summary>
         <pre>model=${esc(rev.model)} digest=${esc(rev.model_digest)}

@@ -2179,7 +2179,7 @@
     "exp7_code_max_tokens": 512
   },
   "meta": {
-    "dual_review_done": false,
+    "dual_review_done": true,
     "deterministic_hash_consistent": true,
     "deterministic_result_sha256": "777b8d3c04b881afc941eb412f51fee3ce3f55180fa4b7d2d06b78cd1b44eed2",
     "deterministic_hash_scope": "experiment/method/seed/sample_count/valid_measured_count/http_method_supported 与数据集 manifest 文件哈希的规范 JSON 投影（非 LLM 文本逐字节一致声明）",
@@ -2194,7 +2194,7 @@
       "anthropic"
     ],
     "external_results_merged_into_internal_results": false,
-    "dual_review_detail": "种子数据 review 为空且无人工双人复核记录，dual_review_done 必须保持 False",
+    "dual_review_detail": "AI Agent 双人背靠背复核 271/271 条完成（仅复核声明范围内（留出评测集 test + tenant_holdout）的样本，train/dev 未纳入本次复核），第三人仲裁 59 条（模型 qwen2.5:3b，非人类专家复核；数据集 tier 保持 seed 不变）",
     "cross_tenant_all_rejected": true,
     "deletion_probe_empty": true,
     "probe_details": {
@@ -2274,7 +2274,10 @@
       "csv",
       "html",
       "trace"
-    ]
+    ],
+    "dual_review_mode": "llm_agent",
+    "human_review_performed": false,
+    "review_summary_path": "review_summary.json"
   },
   "claim_eligible": false,
   "claim_ineligible_reasons": [

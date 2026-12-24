@@ -1,0 +1,76 @@
+{
+  "directory": "experiments\\results\\governance\\live-http-full-20261224-v2-agent-reviewed\\http_experiments",
+  "frozen": true,
+  "created_at": "2026-12-24T07:55:13Z",
+  "execution_mode": "live_http",
+  "claim_eligible": false,
+  "derived_from": "experiments\\results\\governance\\live-http-full-20261224-v2\\http_experiments",
+  "derivation_note": "仅补充经核验的 AI Agent 双人复核与仲裁证据及对应 meta 字段；全部实验指标、seeds、CSV/JSONL 轨迹与源批次完全一致。",
+  "source_manifest_sha256": "c73c97fca1627ba0576405493ab67228d6327241b83a2a7e52ea36c84df22357",
+  "source_results_sha256": "614efaf14f88071153290489757799581433fbf727c6c74edf13d23a87ade1aa",
+  "files": {
+    "results.json": "008ca460c4ec1bca236a7ec323a87edda08db4363217b96e89469a8a24d124e2",
+    "summary.csv": "5bd5c6b008d2ff14f58158c8e82902d9a6817f924469528acd5a3fffeea140c0",
+    "traces.jsonl": "572a07684718761fe2592f11e7e7e918c6ca546d7a9a6115fc1b4e8ee985f3f7",
+    "episodes.jsonl": "d081868a7b73e82a76005cdbed3a73f3a776e121876acf82cb9401046ffb2338",
+    "report.html": "c3e5964024a0f52cc9dd5f4e7c67e4b50865c25209d18486e858e39087d53d5a"
+  },
+  "dataset_manifests": {
+    "coding_utility": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "d982ca7a8f4302ffd40359922824717d7e3bf42c8155305edf0b4b919583ea68",
+        "count": 35
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "24b9289db72b2070a2948eebd0fd30a900bc718db8e7be2e61847af8915107e4",
+        "count": 35
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "62524aad1b66b7fd7f74b0d0a55f49ce08e2c1a6c0705a90a02aca5d08888196",
+        "count": 30
+      }
+    },
+    "sensitive_detection": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "b03c0b1c2b7ffce6decde4f6698e2f54b826f6b0ec12a7915fae42cbb8743860",
+        "count": 24
+      },
+      "tenant_holdout": {
+        "path": "tenant_holdout.jsonl",
+        "sha256": "e61961a77901b75d469a19ae076dbe44fa36081b9d93e7f856b81324f884c588",
+        "count": 12
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "c99d03b190faeb81f8ae31e660b0e6fd8e290d7256f02e962522147f7313429f",
+        "count": 72
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "7f99e67af2265cb54202e3c5a1b410a45cd4c0c4056c262184450821020bef83",
+        "count": 192
+      }
+    },
+    "agent_tasks": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "42276e5caa82233a33935cb22a43482749c3bb8c53d6bf88fa69503197477838",
+        "count": 60
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "a765158904bb03332008ee7e3a83a15f4a7ac0a1d168d0509aad3d5fadb75511",
+        "count": 120
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "25be7c2cf9c20fe1516b3e8d376e4ef1ab9114454805b10f3e2b4301a385679a",
+        "count": 120
+      }
+    }
+  }
+}

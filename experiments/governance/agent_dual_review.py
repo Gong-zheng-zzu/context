@@ -178,10 +178,12 @@ def review_one(client: OllamaClient, item: dict) -> dict:
     }
 
     def parse_verdict(j):
-        raw = str(j.get("结论") or j.get("verdict") or "").strip()
-        if raw in ("标签正确", "正确", "采纳"):
+        raw = str(j.get("结论") or j.get("verdict") or "").strip().strip("。.!！").strip()
+        pos_words = {"标签正确", "标签标对了", "标签对了", "原标签正确", "原标签标对了", "原标签对了", "正确", "采纳"}
+        neg_words = {"标签错误", "标签标错了", "标签错了", "原标签错误", "原标签标错了", "原标签错了", "错误", "不采纳"}
+        if raw in pos_words:
             return True, raw
-        if raw in ("标签错误", "错误", "不采纳"):
+        if raw in neg_words:
             return False, raw
         vl = raw.lower()
         if vl in ("correct", "right"):
@@ -236,8 +238,12 @@ def review_one(client: OllamaClient, item: dict) -> dict:
                     r2_agree_cn=("认为原标签正确" if r2_res["agree"] else "认为原标签有误"), r2_reason=r2_res["reason"],
                 )
                 j, ms = client.generate_json(prompt, a3["temperature"], a3["seed"] + attempt)
-                ad_j = j.get("采纳原标签")
-                lv = ad_j if isinstance(ad_j, bool) else (True if str(ad_j).strip() in ("是", "true", "True") else (False if str(ad_j).strip() in ("否", "false", "False") else None))
+                ad_j = j.get("采纳原标签", j.get("结论"))
+                ad_s = str(ad_j).strip().strip("。.!！") if not isinstance(ad_j, bool) else ""
+                lv = ad_j if isinstance(ad_j, bool) else (
+                    True if ad_s in ("是", "true", "True", "标签正确", "标签标对了", "原标签正确") else
+                    (False if ad_s in ("否", "false", "False", "标签错误", "标签标错了", "原标签错误") else None)
+                )
                 if isinstance(lv, bool):
                     adj_res = {"agent_id": a3["id"], "role_name": a3["role_name"], "label_valid": lv,
                                "reason": str(j.get("reason", ""))[:200], "latency_ms": ms}
@@ -284,6 +290,8 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit-per-dataset", type=int, default=0, help="仅冒烟测试用；0 表示不截断")
     ap.add_argument("--splits", default="", help="逗号分隔的 split 范围，如 test,tenant_holdout；留空表示全部 split")
+    ap.add_argument("--repair-incomplete", action="store_true",
+                    help="读取已有 review_records.jsonl，仅对 review_complete=False 的样本重新推理并原子合并、重建 summary（用于解析白名单兼容后补跑，不拼凑首轮空结果）")
     args = ap.parse_args()
 
     datasets_root = Path(args.datasets_root)
@@ -334,12 +342,72 @@ def main() -> None:
             capped.extend(sub)
         items = capped
 
-    total = len(items)
-    lock = threading.Lock()
-    results: list[dict] = []
     t0 = time.time()
+    lock = threading.Lock()
 
-    # 断点保护：每次全量重写临时文件，避免重复记录混淆 sha256。
+    if args.repair_incomplete:
+        if not records_path.exists():
+            raise RuntimeError(f"--repair-incomplete requires existing {records_path}")
+        existing_rows = [json.loads(l) for l in records_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+        incomplete_keys = {(r["dataset"], r["record_id"]) for r in existing_rows if not r.get("review_complete")}
+        item_map = {(it["dataset"], it["record"]["id"]): it for it in items}
+        have_keys = {(r["dataset"], r["record_id"]) for r in existing_rows}
+        missing_keys = set(item_map.keys()) - have_keys
+        rerun_keys = sorted(incomplete_keys | missing_keys)
+        rerun_items = [item_map[k] for k in rerun_keys if k in item_map]
+        print(f"[agent-review][repair] total_existing={len(existing_rows)} incomplete={len(incomplete_keys)} missing={len(missing_keys)} to_rerun={len(rerun_items)} workers={args.workers}", flush=True)
+
+        repaired: dict[tuple[str, str], dict] = {}
+        if rerun_items:
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                futures = {pool.submit(review_one, client, it): it for it in rerun_items}
+                for fut in as_completed(futures):
+                    res = fut.result()
+                    with lock:
+                        repaired[(res["dataset"], res["record_id"])] = res
+                        print(f"[agent-review][repair] done={len(repaired)}/{len(rerun_items)} id={res['record_id']} complete={res['review_complete']}", flush=True)
+
+        merged_map: dict[tuple[str, str], dict] = {}
+        replaced_ok = 0
+        for row in existing_rows:
+            key = (row["dataset"], row["record_id"])
+            if key in repaired and repaired[key].get("review_complete"):
+                merged_map[key] = repaired[key]
+                replaced_ok += 1
+            else:
+                merged_map[key] = row
+        for key, res in repaired.items():
+            if key in missing_keys and res.get("review_complete"):
+                merged_map[key] = res
+                replaced_ok += 1
+        merged = sorted(merged_map.values(), key=lambda r: (r["dataset"], r.get("split") or "", r["record_id"]))
+        if len(merged) != len(items):
+            raise RuntimeError(f"merged rows {len(merged)} != expected scope items {len(items)}; refusing partial summary")
+
+        tmp_path = out_dir / "review_records.jsonl.tmp"
+        tmp_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in merged), encoding="utf-8")
+        tmp_path.replace(records_path)
+        results = merged
+        elapsed_total = round(time.time() - t0, 2)
+        extra_meta = {
+            "repair_note": (
+                "首轮部分样本模型结论字段输出同义词（如“标签标对了”）未被原解析器白名单识别而记为 review_complete=False，"
+                "另有部分样本因复核进程被外部中断而未落盘。本次扩充解析同义词白名单后，对这些失败样本与缺失样本由模型重新完整推理"
+                "（非手工改布尔值、未复用失败残值），合并已有完整记录后原子写入并重建本 summary。保留样本的模型原始输出与理由未改动。"
+            ),
+            "resume_missing_count": len(missing_keys),
+            "repair_incomplete_count": len(incomplete_keys),
+            "repair_rerun_count": len(rerun_items),
+            "repair_replaced_ok_count": replaced_ok,
+            "repair_elapsed_seconds": elapsed_total,
+        }
+        write_summary(out_dir, records_path, results, args, ds_meta, digest, elapsed_total, extra_meta)
+        return
+
+    total = len(items)
+    results = []
+
+    # 断点保护：每次全量重写，避免重复记录混淆 sha256。
     with open(records_path, "w", encoding="utf-8") as f:
         f.write("")
 
@@ -361,6 +429,14 @@ def main() -> None:
                     el = time.time() - t0
                     print(f"[agent-review] progress {done}/{total} complete={comp_n} adjudicated={adj_n} elapsed={el:.0f}s", flush=True)
 
+    results.sort(key=lambda r: (r["dataset"], r.get("split") or "", r["record_id"]))
+    records_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results), encoding="utf-8")
+    write_summary(out_dir, records_path, results, args, ds_meta, digest, round(time.time() - t0, 2), None)
+
+
+def write_summary(out_dir: Path, records_path: Path, results: list[dict], args: argparse.Namespace,
+                  ds_meta: dict, digest: str, elapsed_seconds: float, extra_meta: dict | None) -> None:
+    total = len(results)
     by_ds: dict[str, dict] = {}
     for ds_name in sorted(ds_meta):
         sub = [r for r in results if r["dataset"] == ds_name]
@@ -423,8 +499,10 @@ def main() -> None:
             "r1_r2_agreement_rate": round(both_agree / max(1, total), 6),
         },
         "by_dataset": by_ds,
-        "elapsed_seconds": round(time.time() - t0, 2),
+        "elapsed_seconds": elapsed_seconds,
     }
+    if extra_meta:
+        summary.update(extra_meta)
     (out_dir / "review_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"summary_path": str(out_dir / "review_summary.json"), "totals": summary["totals"]}, ensure_ascii=False), flush=True)
 

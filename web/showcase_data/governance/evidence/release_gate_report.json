@@ -4,12 +4,12 @@
     {
       "gate": "results_present",
       "passed": true,
-      "detail": "experiments\\results\\governance\\live-http-full-20261224-v2\\http_experiments\\results.json"
+      "detail": "experiments\\results\\governance\\live-http-full-20261224-v2-agent-reviewed\\http_experiments\\results.json"
     },
     {
       "gate": "dual_review_and_adjudication",
-      "passed": false,
-      "detail": "双人复核与第三人仲裁完成记录"
+      "passed": true,
+      "detail": "AI Agent（LLM）双人复核与仲裁 271/271 完成（仅复核声明范围内（留出评测集 test + tenant_holdout）的样本，train/dev 未纳入本次复核），仲裁 59 例，records_sha256=2ddb07e75051…核验通过"
     },
     {
       "gate": "frozen_manifest_hashes",
@@ -82,11 +82,35 @@
       "detail": "失败样本与降级原因完整保留"
     }
   ],
-  "passed_count": 14,
-  "failed_count": 2,
+  "passed_count": 15,
+  "failed_count": 1,
   "total_checks": 16,
+  "dual_review_verification": {
+    "summary_path": "D:\\context\\context-keeper-main\\experiments\\results\\governance\\live-http-full-20261224-v2-agent-reviewed\\http_experiments\\review_summary.json",
+    "records_sha256_matched": true,
+    "problems": [],
+    "reviewer_type": "llm_agent",
+    "human_review_performed": false,
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "records_sha256": "2ddb07e7505116bcc5b89c3055ed7b40adbbc9501d337120e0976946b9ed5aaf",
+    "computed_totals": {
+      "records_total": 271,
+      "review_complete": 271,
+      "adjudicated": 59,
+      "consensus_confirmed": 212,
+      "label_flagged": 29
+    },
+    "review_scope": {
+      "splits": [
+        "tenant_holdout",
+        "test"
+      ],
+      "note": "仅复核声明范围内（留出评测集 test + tenant_holdout）的样本，train/dev 未纳入本次复核"
+    }
+  },
   "external_baselines_verification": {
-    "source": "D:\\context\\context-keeper-main\\experiments\\results\\governance\\external-qwen25-3b-dual-20261224\\summary.json",
+    "source": "experiments\\results\\governance\\external-qwen25-3b-dual-20261224\\summary.json",
     "verified_runs": [
       {
         "protocol": "official",

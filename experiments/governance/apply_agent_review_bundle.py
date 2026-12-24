@@ -13,8 +13,11 @@ import argparse
 import hashlib
 import json
 import shutil
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from http_probes import render_report_html
 from release_gate import check_release, load_external_baselines, verify_dual_review_evidence

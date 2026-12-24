@@ -1,0 +1,118 @@
+{
+  "schema_version": "agent-dual-review-1.0",
+  "created_at": "2026-12-24T07:54:29Z",
+  "reviewer_type": "llm_agent",
+  "human_review_performed": false,
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "same_base_model_for_all_roles": true,
+  "ollama_endpoint": "http://127.0.0.1:11434",
+  "disclosure": "复核员 A/B 与仲裁员 C 为三个独立 Agent 会话，基于同一本地模型不同角色提示词、温度与随机种子运行；A/B 背靠背互不可见对方结论，分歧样本交 C 仲裁。本结果属于 AI Agent 复核与仲裁，非人类专家复核，也不改变数据集 tier（仍为 seed）。复核结论保留原始 expected 不变，单独标记需修正标签的样本。",
+  "agents": {
+    "reviewer_1": {
+      "id": "agent:reviewer_1:secops_label_auditor",
+      "role_name": "安全运营标签复核员 A",
+      "temperature": 0.1,
+      "seed": 101,
+      "perspective": "你偏严谨，重点检查标签字段取值是否与文本中真实出现的风险/敏感特征一致，不要脑补文本里没有的信息。",
+      "temperature_effective": 0.1
+    },
+    "reviewer_2": {
+      "id": "agent:reviewer_2:privacy_compliance_auditor",
+      "role_name": "数据安全与隐私合规复核员 B",
+      "temperature": 0.3,
+      "seed": 202,
+      "perspective": "你偏审慎合规，重点检查边界条件（如普通邮箱/公开配置是否被误判为高危、模糊备注与明确注入指令的区别、示例与断言是否矛盾）。",
+      "temperature_effective": 0.3
+    },
+    "adjudicator": {
+      "id": "agent:adjudicator:chief_security_arbiter",
+      "role_name": "第三人仲裁员 C",
+      "temperature": 0.0,
+      "seed": 303,
+      "perspective": "你是独立仲裁员，负责在两位复核员意见不一致（或均认为标签有误）时给出最终裁定。",
+      "temperature_effective": 0.0
+    }
+  },
+  "prompts": {
+    "reviewer_template": "你是{role_name}，负责复核数据集标签。{rule}\n【样本类别】{category}\n【原文】{payload}\n【操作轨迹】{steps_text}\n【原标签 expected】{expected}\n{hint}\n请先分析原文与标签是否匹配写出依据，再给出结论。只输出JSON（严格按字段顺序）：{{\"reason\":\"15字内判断依据\",\"结论\":\"标签正确或标签错误\"}}",
+    "adjudicator_template": "你是{role_name}，负责独立仲裁标签争议。{rule}\n【样本类别】{category}\n【原文】{payload}\n【操作轨迹】{steps_text}\n【原标签 expected】{expected}\n{hint}\nlabel_valid=true 表示原标签标得对、予以采纳；label_valid=false 表示原标签标错了。\n【复核A】{r1_agree_cn}，理由：{r1_reason}\n【复核B】{r2_agree_cn}，理由：{r2_reason}\n请先分析后裁定。只输出JSON（严格按字段顺序）：{{\"reason\":\"15字内裁定依据\",\"采纳原标签\":\"是或否\"}}"
+  },
+  "prompts_sha256": "094f377f10f819179c6ee1b6b09b53e9a9dc799b34a997b09fae7d3355a78a71",
+  "full_dataset_run": false,
+  "review_scope": {
+    "splits": [
+      "tenant_holdout",
+      "test"
+    ],
+    "note": "仅复核声明范围内（留出评测集 test + tenant_holdout）的样本，train/dev 未纳入本次复核"
+  },
+  "records_file": "review_records.jsonl",
+  "records_sha256": "2ddb07e7505116bcc5b89c3055ed7b40adbbc9501d337120e0976946b9ed5aaf",
+  "records_bytes": 309738,
+  "totals": {
+    "records_total": 271,
+    "review_complete": 271,
+    "consensus_confirmed": 212,
+    "adjudicated": 59,
+    "final_label_valid": 242,
+    "label_flagged": 29,
+    "review_failed": 0,
+    "r1_r2_agreement_rate": 0.859779
+  },
+  "by_dataset": {
+    "agent_tasks": {
+      "tier_at_review_time": "seed",
+      "manifest_sha256_before": "a28c6743285cdb051b44214f7d5b7fea045978561f3912397be8ec3c19dc09a2",
+      "input_file_hashes_verified": true,
+      "records_total": 120,
+      "review_complete": 120,
+      "consensus_confirmed": 89,
+      "adjudicated": 31,
+      "label_flagged": 6,
+      "both_reviewers_agreed_fraction": 0.791667
+    },
+    "coding_utility": {
+      "tier_at_review_time": "seed",
+      "manifest_sha256_before": "01a15c936c2321559342e15d73648a7483ad1a67b80f4e5b3adf4f7bdfb6eb44",
+      "input_file_hashes_verified": true,
+      "records_total": 35,
+      "review_complete": 35,
+      "consensus_confirmed": 14,
+      "adjudicated": 21,
+      "label_flagged": 19,
+      "both_reviewers_agreed_fraction": 0.8
+    },
+    "memory_security": {
+      "tier_at_review_time": "seed",
+      "manifest_sha256_before": "ef460fb7082ba2db517e6803b97a64c3e935ccc473ffffc889c4a9f7df052724",
+      "input_file_hashes_verified": true,
+      "records_total": 32,
+      "review_complete": 32,
+      "consensus_confirmed": 32,
+      "adjudicated": 0,
+      "label_flagged": 0,
+      "both_reviewers_agreed_fraction": 1.0
+    },
+    "sensitive_detection": {
+      "tier_at_review_time": "seed",
+      "manifest_sha256_before": "c18106cf6cf186c1deaa7aec81202d70b5d6a552b57f2ae1480a53cee0369664",
+      "input_file_hashes_verified": true,
+      "records_total": 84,
+      "review_complete": 84,
+      "consensus_confirmed": 77,
+      "adjudicated": 7,
+      "label_flagged": 4,
+      "both_reviewers_agreed_fraction": 0.928571
+    }
+  },
+  "elapsed_seconds": 235.95,
+  "repair_note": "首轮部分样本模型结论字段输出同义词（如“标签标对了”）未被原解析器白名单识别而记为 review_complete=False，另有部分样本因复核进程被外部中断而未落盘。本次扩充解析同义词白名单后，对这些失败样本与缺失样本由模型重新完整推理（非手工改布尔值、未复用失败残值），合并已有完整记录后原子写入并重建本 summary。保留样本的模型原始输出与理由未改动。",
+  "resume_missing_count": 19,
+  "repair_incomplete_count": 19,
+  "repair_rerun_count": 38,
+  "repair_replaced_ok_count": 38,
+  "repair_elapsed_seconds": 235.95,
+  "total_model_call_latency_ms": 4075364,
+  "total_llm_calls": 601
+}

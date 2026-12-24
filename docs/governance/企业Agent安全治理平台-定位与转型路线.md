@@ -426,3 +426,13 @@ Token 预算（因本机 RTX 2050 4GB 上 Ollama `qwen2.5:3b` 实测吞吐约 **
 | W14 演示视频实拍与材料人工定稿 | PPT/策划书/分镜脚本已自动生成；视频未实拍 | **2–3 人日**录制、剪辑与审校（AI 不得代填实拍事实） | 否（实拍与人工审校） |
 
 **结论**：在具备上述外部资源（云端商业模型预算、第二台机器、2 名复核人 + 1 名仲裁人）的前提下，达到 plan 的正式完成标准（`release_gate.released=true` 且 W12–14 交付物齐备）估算还需约 **3–5 周（多人并行推进）至 5–7 周（串行）**，其中最大瓶颈已从代码工程转为**真人复核仲裁工时与正式数据规模**。如果继续坚持无人工复核、只用本机单模型 3B 且不在第二台物理机执行，`tier=formal`、双人复核、多独立模型、跨机复现等硬门槛在物理上无法满足，`released` 将一直保持 `false`，`claim_eligible` 也一直为 `false`。
+
+
+---
+
+### 2026-12-24 补充更新：AI Agent 双人复核落地、发布门禁证据级核验与 Web 展示驾驶舱
+
+1. **AI Agent 双人复核与第三人仲裁（真实 LLM 执行，不冒充人类）**：新增 `experiments/governance/agent_dual_review.py`，对 4 类 seed 数据集的留出评测 split（`test` + `tenant_holdout`，共 271 条）用本地 Ollama `qwen2.5:3b` 起 3 个独立会话：复核员 A（安全运营视角，温度 0.1、种子 101）与复核员 B（隐私合规视角，温度 0.3、种子 202）背靠背推理，分歧交仲裁员 C（温度 0.0、种子 303）裁决。结果：`review_complete=271`、A/B 一致确认 `212`、仲裁 `59`、标记原标签有误 `29`（累计 601 次模型推理调用耗时约 67.9 分钟，中途进程中断后通过逐条落盘记录断点续跑补齐，模型 digest 与 `records_sha256` 均落盘）。原始数据集的 `expected` 与 `tier` 保持不变；汇总显式标注 `reviewer_type="llm_agent"`、`human_review_performed=false`、`same_base_model_for_all_roles=true`。
+2. **发布门禁从“信 meta 布尔”升级为“核文件哈希与身份独立性”**：`release_gate.py` 的 `dual_review_and_adjudication` 现在强制要求 `review_summary.json` 与 `review_records.jsonl` 真实存在、sha256/字节数匹配、每条 `reviewer_1.agent_id != reviewer_2.agent_id`、未共识样本必有独立第三人 `adjudicator`、summary 计数与明细重算一致。新增 `apply_agent_review_bundle.py` 生成派生批次 `live-http-full-20261224-v2-agent-reviewed/http_experiments`：不改写原始 v2 归档，派生前后 `experiments`/`seeds`/`execution_mode` 完全一致并重新冻结 manifest。派生批次实测 `release_gate` 为 **15/16（`released=false`，退出码 1）**，唯一未过项为 `formal_dataset_tier`（`dataset tiers=['seed']`）。补单测 `test_agent_review_gate.py`（覆盖篡改哈希、同人复核、仲裁缺失/不独立、源数据未改等）。
+3. **主展示载体落地为 Web 治理驾驶舱（明确不做小程序为主展示）**：新增 `web/governance_showcase.html`（Go 服务同源托管 `/web/governance_showcase.html`）与一键启动脚本 `scripts/start_governance_showcase.py`、快照导出脚本 `scripts/export_governance_showcase.py`。页面含 5 个标签页：总览与现场 Web Crypto SHA-256/实验子树一致性核验、实时 `/gateway/mask` 脱敏、8 步真实审批与沙箱状态机（实测 202 → 自审 403 → 跨租户 403 → 1/2 pending → 2/2 approved → 假票据 403 → 真票据 `container_network_isolated` 容器内 `go version` 200 → 重放 403）、Agent 复核/仲裁明细卡片筛选、6 组内部实验与外部基准分协议图表，并内置带计时器的逐幕讲解提词器。JWT 与 `execution_token` 明文不写入 DOM（令牌仅存内存、只显示 SHA-256 指纹），Playwright 浏览器实测令牌正则扫描 0 命中。选型理由：CTO/CISO 受众在 PC 端看治理控制台，Web 与 Go 网关同源免跨域/免 HTTPS 域名白名单，适合高密度证据展示；小程序留作未来复用 `/tools/intents` 的移动端审批窄场景补充。
+4. **正式放行仍受外部条件约束（诚实声明）**：虽然 AI 复核门禁项已通过，`formal_dataset_tier`（`tier=formal` 目标规模 3000/1200 等冻结）、人类专家复核（若客户合规流程要求）、≥2 个独立模型家族与云端商业模型正式评测、第二台独立物理机跨机复现（`is_distinct_host_verified=true`）仍未完成，`claim_eligible` 保持 `false`。详见 `docs/governance/功能展示方案-目标受众与场景.md`。
