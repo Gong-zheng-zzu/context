@@ -9,6 +9,7 @@ import (
 
 	"github.com/contextkeeper/service/internal/engines/bm25"
 	"github.com/contextkeeper/service/internal/memoryledger"
+	"github.com/contextkeeper/service/internal/memoryproject"
 	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/models"
 	"github.com/contextkeeper/service/internal/services"
@@ -40,6 +41,7 @@ type productionSessionDeletionExecutor struct {
 	auditChain          *services.AuditChain
 	capabilities        *services.CompetitionCapabilityService
 	memoryLedger        *memoryledger.Ledger
+	projectMemory       *memoryproject.Store
 }
 
 func (e *productionSessionDeletionExecutor) Delete(ctx context.Context, userID, sessionID string, dryRun bool) (*services.SessionDeletionResult, error) {
@@ -68,6 +70,13 @@ func (e *productionSessionDeletionExecutor) Delete(ctx context.Context, userID, 
 		defer e.memoryLedger.Unlock()
 		// Tombstone before opening replicas; failure must not resurrect data.
 		if err := e.memoryLedger.BeginDelete(ctx, userID, sessionID); err != nil {
+			return nil, err
+		}
+	}
+	if !dryRun && e.projectMemory != nil {
+		// Once source deletion starts (or even if replica cleanup later fails),
+		// derived shared summaries are synchronously withdrawn from all searches.
+		if _, err := e.projectMemory.WithdrawBySession(ctx, userID, sessionID, userID, "source_session_deletion_started"); err != nil {
 			return nil, err
 		}
 	}
@@ -184,9 +193,10 @@ func (h *Handler) RegisterSessionDeletionRoutes(router *gin.Engine) {
 			}
 			return nil
 		}(),
-		auditChain:   h.auditChain,
-		capabilities: h.competitionCapabilities,
-		memoryLedger: h.memoryLedger,
+		auditChain:    h.auditChain,
+		capabilities:  h.competitionCapabilities,
+		memoryLedger:  h.memoryLedger,
+		projectMemory: h.projectMemory,
 	}
 	group := router.Group("/api")
 	group.Use(middleware.JWTAuth())

@@ -453,6 +453,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 		// process. No standalone demo listener is part of the runtime path.
 		handler.RegisterCompetitionCapabilityRoutes(protected)
 		handler.RegisterMemorySecurityRoutes(protected)
+		handler.RegisterProjectMemoryRoutes(protected)
 		handler.RegisterAgentGatewayRoutes(protected)
 		handler.RegisterCompetitionMultimodalRoutes(protected)
 		handler.RegisterAuditTraceRoutes(protected)

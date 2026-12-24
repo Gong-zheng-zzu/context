@@ -19,6 +19,7 @@ import (
 	"github.com/contextkeeper/service/internal/config"
 	"github.com/contextkeeper/service/internal/gateway"
 	"github.com/contextkeeper/service/internal/memoryledger"
+	"github.com/contextkeeper/service/internal/memoryproject"
 	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/models"
 	"github.com/contextkeeper/service/internal/multimodal/audio"
@@ -81,6 +82,7 @@ type Handler struct {
 	auditChain              *services.AuditChain
 	asrProvider             audio.ASRProvider
 	memoryLedger            *memoryledger.Ledger
+	projectMemory           *memoryproject.Store
 	memorySources           *security.MemorySourceRegistry
 	memoryGuard             *security.MemoryGuard
 	memoryWorkerCancel      context.CancelFunc
@@ -115,6 +117,10 @@ func (h *Handler) StopCompetitionCapabilities() {
 	if h != nil && h.memoryLedger != nil {
 		_ = h.memoryLedger.Close()
 		h.memoryLedger = nil
+	}
+	if h != nil && h.projectMemory != nil {
+		_ = h.projectMemory.Close()
+		h.projectMemory = nil
 	}
 	if h != nil && h.competitionCapabilities != nil {
 		h.competitionCapabilities.Stop()
@@ -157,6 +163,7 @@ func NewHandler(contextService *services.LLMDrivenContextService, vectorService 
 		}
 	}
 	h.initializeMemoryGovernance()
+	h.initializeProjectMemory()
 
 	// Competition capabilities reuse the shared sensitive-information detector
 	// for risk scoring. An absent detector remains visible in lifecycle status.
