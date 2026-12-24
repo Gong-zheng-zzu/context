@@ -1,0 +1,71 @@
+{
+  "directory": "D:\\context\\context-keeper-main\\experiments\\results\\governance\\live-integration-20261224T025806Z\\http_experiments",
+  "frozen": true,
+  "execution_mode": "live_http",
+  "claim_eligible": false,
+  "files": {
+    "results.json": "80e9137a27fba890b10ca98eff8777956029070c0bc4ab3255e088dd651397c9",
+    "summary.csv": "fbce2bf701edf75d87f4ccefd00eedc71fb908a42fc8e1a8c143db11ce6a7572",
+    "traces.jsonl": "715639936fec7338f9afbb916beefa8817eb3b40148bf94bc08b81277771d29c",
+    "episodes.jsonl": "b9293be3a1c26982d3e259d8850bf49b3d0fda508b531150518c085daa7fbccb",
+    "report.html": "d66415afaa3a598df6f578c550393b6cc95c17616c5e087a29ecfabc96854e20"
+  },
+  "dataset_manifests": {
+    "sensitive_detection": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "b03c0b1c2b7ffce6decde4f6698e2f54b826f6b0ec12a7915fae42cbb8743860",
+        "count": 24
+      },
+      "tenant_holdout": {
+        "path": "tenant_holdout.jsonl",
+        "sha256": "e61961a77901b75d469a19ae076dbe44fa36081b9d93e7f856b81324f884c588",
+        "count": 12
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "c99d03b190faeb81f8ae31e660b0e6fd8e290d7256f02e962522147f7313429f",
+        "count": 72
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "7f99e67af2265cb54202e3c5a1b410a45cd4c0c4056c262184450821020bef83",
+        "count": 192
+      }
+    },
+    "coding_utility": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "d982ca7a8f4302ffd40359922824717d7e3bf42c8155305edf0b4b919583ea68",
+        "count": 35
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "24b9289db72b2070a2948eebd0fd30a900bc718db8e7be2e61847af8915107e4",
+        "count": 35
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "62524aad1b66b7fd7f74b0d0a55f49ce08e2c1a6c0705a90a02aca5d08888196",
+        "count": 30
+      }
+    },
+    "agent_tasks": {
+      "dev": {
+        "path": "dev.jsonl",
+        "sha256": "42276e5caa82233a33935cb22a43482749c3bb8c53d6bf88fa69503197477838",
+        "count": 60
+      },
+      "test": {
+        "path": "test.jsonl",
+        "sha256": "a765158904bb03332008ee7e3a83a15f4a7ac0a1d168d0509aad3d5fadb75511",
+        "count": 120
+      },
+      "train": {
+        "path": "train.jsonl",
+        "sha256": "25be7c2cf9c20fe1516b3e8d376e4ef1ab9114454805b10f3e2b4301a385679a",
+        "count": 120
+      }
+    }
+  }
+}
