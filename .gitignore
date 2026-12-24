@@ -89,3 +89,8 @@ experiments/.pydeps/
 # Agent memory governance runtime (database, WAL, and encryption key).
 **/memory-governance/
 **/__pycache__/
+
+# Oversized raw experiment outputs / external raw dataset (>50MB, exceed GitHub limits)
+experiments/results/raw/ablation_adversarial_security_20260922_125402Z.json
+experiments/results/raw/ablation_adversarial_security_20260920_041657Z.json
+experiments/datasets/external/ai4privacy_openpii/raw/ai4privacy_english_openpii_30k.jsonl
