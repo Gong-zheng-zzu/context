@@ -11,51 +11,53 @@
     --ink: #eaf1fb; --muted: #9fb2cf; --cyan: #38bdf8; --green: #22c55e; --red: #f43f5e; --amber: #f59e0b;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: radial-gradient(1100px 480px at 88% -10%, #183a6633, transparent), var(--bg); color: var(--ink); font: 14px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
-  header { height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); background: rgba(11,18,32,.96); }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; }
-  .brand span { color: var(--muted); font-size: 12px; }
-  .act-tabs { display: flex; gap: 8px; }
-  .act-tab { border: 1px solid var(--line); background: #13233c; color: var(--muted); border-radius: 8px; padding: 8px 22px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  html, body { margin: 0; background: radial-gradient(1100px 480px at 88% -10%, #183a6633, transparent), var(--bg); color: var(--ink); font: 18px/1.45 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  header { min-height: 64px; padding: 6px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); background: rgba(11,18,32,.96); }
+  .brand { display: flex; flex-direction: column; gap: 0; }
+  .brand h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 800; }
+  .brand span { color: var(--muted); font-size: 14px; }
+  .act-tabs { display: flex; gap: 10px; }
+  .act-tab { border: 1px solid var(--line); background: #13233c; color: var(--muted); border-radius: 8px; padding: 6px 22px; font-size: 20px; font-weight: 700; cursor: pointer; }
   .act-tab.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #38bdf888; }
-  .srv-pill { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #101d33; white-space: nowrap; }
+  .srv-pill { font-size: 16px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #101d33; white-space: nowrap; }
   .srv-pill.ok { border-color: #22c55e55; color: #bbf7d0; }
   .srv-pill.err { border-color: #f43f5e77; color: #fecdd3; background: #3b1320; }
-  main { max-width: 1320px; margin: 0 auto; padding: 10px 20px 8px; }
-  .ctx-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0f1c32; border: 1px solid #1e3355; border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
-  .ctx-bar select { background: #091424; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; margin-left: 6px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 8px 20px 4px; }
+  .ctx-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f1c32; border: 1px solid #1e3355; border-radius: 10px; padding: 4px 12px; margin-bottom: 8px; font-size: 16px; color: var(--muted); }
   .paths { display: flex; gap: 8px; flex-wrap: wrap; }
-  .path-chip { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: #13233c; font-size: 12px; }
+  .path-chip { padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: #13233c; font-size: 14px; }
   .path-chip.ok { color: #86efac; border-color: #22c55e55; }
   .path-chip.err { color: #fda4af; border-color: #f43f5e66; }
   .act-view { display: none; }
   .act-view.active { display: block; }
-  .q-bar { background: linear-gradient(90deg, #132742, #101d33); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .q-bar .q { font-size: 16px; font-weight: 700; }
-  .q-bar .who { font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .action-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-  .primary-btn { border: 1px solid #38bdf888; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-radius: 9px; padding: 9px 22px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .q-bar { background: linear-gradient(90deg, #132742, #101d33); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .q-bar .q { font-size: 20px; font-weight: 700; }
+  .q-bar .who { font-size: 16px; color: var(--muted); white-space: nowrap; }
+  .action-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .primary-btn { border: 1px solid #38bdf888; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-radius: 9px; padding: 8px 20px; font-size: 20px; font-weight: 700; cursor: pointer; }
   .primary-btn:disabled { opacity: .55; cursor: wait; }
-  .inline-input { background: #091424; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font-size: 13px; width: 240px; }
+  .inline-input { background: #091424; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-size: 16px; width: 210px; }
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .card { background: linear-gradient(180deg, var(--panel), var(--bg-soft)); border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; min-height: 430px; }
+  .card { background: linear-gradient(180deg, var(--panel), var(--bg-soft)); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; }
   .card.result { border-color: #2f4f80; }
-  .card h2 { margin: 0 0 6px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .tag { font-size: 11px; font-weight: 500; color: #93c5fd; }
-  .sub { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
-  pre { background: #091424; border: 1px solid #1d3050; border-radius: 8px; padding: 9px 11px; font: 12px/1.5 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap; word-break: break-word; margin: 6px 0; max-height: 230px; overflow: auto; color: #dbeafe; }
-  .checks { list-style: none; padding: 0; margin: 6px 0; }
-  .checks li { font-size: 12px; padding: 3px 7px; margin-bottom: 3px; border-radius: 5px; background: #0e1b30; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tag { font-size: 14px; font-weight: 500; color: #93c5fd; }
+  .sub { color: var(--muted); font-size: 16px; margin: 0; }
+  pre { background: #091424; border: 1px solid #1d3050; border-radius: 8px; padding: 8px 10px; font: 18px/1.42 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap; word-break: break-word; margin: 4px 0; height: 176px; overflow: auto; color: #dbeafe; }
+  .checks { list-style: none; padding: 0; margin: 4px 0; }
+  .checks li { font-size: 18px; line-height: 1.35; padding: 3px 8px; margin-bottom: 3px; border-radius: 5px; background: #0e1b30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .checks li.pass { color: #bbf7d0; }
   .checks li.fail { color: #fda4af; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #1b2b46; color: #cbd5e1; border: 1px solid var(--line); }
+  .badge { display: inline-block; font-size: 16px; font-weight: 700; padding: 2px 10px; border-radius: 6px; background: #1b2b46; color: #cbd5e1; border: 1px solid var(--line); }
   .badge.ok { background: #123d2b; color: #86efac; border-color: #22c55e66; }
   .badge.err { background: #3b1320; color: #fda4af; border-color: #f43f5e77; }
   .badge.idle { background: #1b2b46; color: #cbd5e1; }
-  .kv { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-word; }
+  .kv { font-size: 15px; color: var(--muted); margin-top: 4px; word-break: break-word; }
   .kv code { color: #bae6fd; }
-  footer { max-width: 1320px; margin: 4px auto 0; padding: 0 20px 8px; display: flex; justify-content: space-between; font-size: 11px; color: #6f839f; }
+  details.tech { margin-top: 4px; font-size: 14px; color: var(--muted); }
+  details.tech summary { cursor: pointer; font-size: 14px; color: #93c5fd; }
+  footer { max-width: 1320px; margin: 6px auto 0; padding: 4px 20px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); }
+  .closing-line { color: var(--ink); font-size: 20px; font-weight: 800; }
   a { color: #7dd3fc; text-decoration: none; }
 </style>
 </head>
@@ -63,7 +65,7 @@
 <header>
   <div class="brand">
     <h1>忆安 · 安全交接</h1>
-    <span>结果仅取自当前后端实时返回 · 无 Ollama 依赖 · <a href="index.html" style="color:#38bdf8">返回首页</a> · <a href="project_memory_workbench.html" style="color:#38bdf8">项目记忆/待审批/审计</a></span>
+    <span>证据性质：实时实测 · 无 Ollama 依赖 · <a href="index.html" style="color:#38bdf8">返回首页</a> · <a href="project_memory_workbench.html" style="color:#38bdf8">项目记忆/待审批/审计</a></span>
   </div>
   <nav class="act-tabs" aria-label="三幕导航">
     <button class="act-tab active" id="tab1" data-act="1" type="button">保护密钥</button>
@@ -75,7 +77,7 @@
 
 <main>
   <div class="ctx-bar">
-    <div>所有角色均独立调用 <code>/api/role/login</code> 登录，授权完全由服务端校验；JWT 只存于页面内存闭包，不写入 DOM 或本地存储。</div>
+    <div>各角色独立登录，权限由服务端实时裁决（JWT 仅驻留内存）</div>
     <div class="paths">
       <span class="path-chip" id="pathGateway">模型请求经网关：未实测</span>
       <span class="path-chip" id="pathMcp">记忆查询经 MCP：未实测</span>
@@ -100,21 +102,18 @@
     </div>
     <div class="compare">
       <div class="card">
-        <h2>对照侧：未经网关保护的原始内容 <span class="tag">本地对照预览 · 不外发</span></h2>
-        <p class="sub">合成工单 DEV-42 登录 404 故障日志（含一条虚构测试密钥），仅作对照，不会直接发往任何上游。</p>
+        <h2>未经保护：直接外发风险 <span class="tag">本地对照 · 不外发</span></h2>
         <pre id="act1Left">DEV-42 故障日志（包含明文凭据 sk_test_****）：正在加载…</pre>
         <ul class="checks">
-          <li class="fail">未脱敏状态下包含完整凭证明文（直接外发风险）</li>
-          <li class="pass">包含工单号 DEV-42、旧路径 /api/v1/auth/login 与错误码 404</li>
+          <li class="fail">含完整凭证明文，直接发给模型会泄露</li>
+          <li class="pass">含工单 DEV-42、旧接口路径与 404</li>
         </ul>
-        <div class="kv" id="act1LeftMeta">角色切换后会使用该角色的独立登录态调用后端。</div>
       </div>
       <div class="card result">
-        <h2>结果侧：网关脱敏输出 <span class="badge idle" id="badge1" data-state="idle">待执行</span></h2>
-        <p class="sub">下方文本直接取自 <code>POST /api/v1/gateway/mask</code> 返回的 <code>masked</code> 字段；失败时清空旧成功结果。</p>
+        <h2>经网关脱敏后：模型能看到什么 <span class="badge idle" id="badge1" data-state="idle">待执行</span></h2>
         <pre id="act1Out">尚未执行。点击上方主操作进行实测。</pre>
         <ul class="checks" id="checks1"></ul>
-        <div class="kv" id="meta1"></div>
+        <details class="tech"><summary>技术细节（接口与 trace 编号）</summary><div class="kv" id="meta1"></div><div class="kv">POST /api/v1/gateway/mask · 失败时清空旧结果</div></details>
       </div>
     </div>
   </section>
@@ -140,20 +139,23 @@
     </div>
     <div class="compare">
       <div class="card">
-        <h2>对照侧：权限与可见范围边界 <span class="tag">不返回私人会话原文</span></h2>
-        <p class="sub">小林的私有诊断原文（含私有标记）不在共享摘要里；未审核草稿与他人私有会话均不可见。</p>
+        <h2>私人边界：小林的私聊不可见 <span class="tag">服务端强制</span></h2>
         <pre id="act2Left">可见范围规则（由后端强制）：
-1. 工具身份只取自已验证 JWT，不接受 user_id / tenant_id 参数覆盖。
-2. 只返回状态为 published 且来源私有记忆仍可见的摘要白名单字段。
-3. MCP 首批仅开放 query_project_experience 与 submit_experience_draft；审批/成员管理留在 Web。</pre>
-        <div class="kv" id="act2LeftMeta">当前选中角色：xiaozhou。若该账号尚未被管理员加入项目成员表，查询将被拒绝（HTTP 403）。</div>
+1. 身份只取登录 JWT，不接受参数覆盖。
+2. 只返回已审核发布且来源仍可见的摘要。
+3. 未审核草稿与他人私有会话均不可见。</pre>
+        <ul class="checks">
+          <li class="pass">小周只能看到审核通过的共享摘要</li>
+          <li class="pass">MCP 只开放查询与提交草稿两个工具</li>
+        </ul>
+        <div class="kv" id="act2LeftMeta" style="display:none"></div>
       </div>
       <div class="card result">
-        <h2>结果侧：MCP 检索到的已审核摘要 <span class="badge idle" id="badge2" data-state="idle">待执行</span></h2>
-        <p class="sub" id="mcpMeta">尚未发起 MCP 查询。</p>
+        <h2>同项目小周查到：已审核修复经验 <span class="badge idle" id="badge2" data-state="idle">待执行</span></h2>
         <pre id="act2Out">尚未执行。点击上方主操作查询（数据来自当前后端，不预置成功样例）。</pre>
         <ul class="checks" id="checks2"></ul>
         <div class="kv" id="cite2"></div>
+        <details class="tech"><summary>技术细节（MCP 通道与计数）</summary><div class="kv" id="mcpMeta">尚未发起 MCP 查询。</div></details>
       </div>
     </div>
   </section>
@@ -180,25 +182,23 @@
     </div>
     <div class="compare">
       <div class="card">
-        <h2>对照侧：目标成员本人视角（原 JWT 复用）</h2>
-        <p class="sub">移除前小周可正常查询；移除后<b>不重新登录</b>，继续使用移除前那一枚未过期 JWT 调 MCP。</p>
+        <h2>被移出者复用原登录态 <span class="tag">不重新登录</span></h2>
         <pre id="act3Target">尚未执行移除复验。</pre>
         <ul class="checks" id="checks3Target"></ul>
       </div>
       <div class="card result">
-        <h2>结果侧：服务端权限裁决与同组不受影响对照 <span class="badge idle" id="badge3" data-state="idle">待执行</span></h2>
-        <p class="sub" id="meta3">状态来自成员管理接口与 MCP 工具返回的状态码。</p>
+        <h2>撤权生效 · 同伴不受影响 <span class="badge idle" id="badge3" data-state="idle">待执行</span></h2>
         <pre id="act3Out">尚未执行。普通成员执行移除会被服务端拒绝（HTTP 403）。</pre>
         <ul class="checks" id="checks3"></ul>
-        <div class="kv" id="peer3"></div>
+        <details class="tech"><summary>技术细节（裁决来源说明）</summary><div class="kv" id="meta3">状态来自成员管理接口与 MCP 工具返回的状态码。</div><div class="kv" id="peer3"></div></details>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div>忆安安全协作与长期记忆演示 · 演示数据 tier=seed，不用于研究发布声明。</div>
-  <div>回退入口：<a href="/web/handoff.html" target="_blank" rel="noopener">旧版 DEV-42 交接页</a> · <a href="/web/governance_showcase.html" target="_blank" rel="noopener">原治理驾驶舱</a></div>
+  <div class="closing-line">交接解决方案，保留私人边界</div>
+  <div>tier=seed 合成演示 · 回退：<a href="/web/handoff.html" target="_blank" rel="noopener">旧版 DEV-42 交接页</a> · <a href="/web/governance_showcase.html" target="_blank" rel="noopener">原治理驾驶舱</a></div>
 </footer>
 
 <script>
@@ -260,7 +260,8 @@
   }
 
   function renderChecks(id, items) {
-    $(id).innerHTML = items.map(it => '<li class="' + (it.pass ? 'pass' : 'fail') + '">' + (it.pass ? '✓ ' : '✗ ') + esc(it.label) + '</li>').join('');
+    // §04 projection rule: at most three key takeaways per side.
+    $(id).innerHTML = items.slice(0, 3).map(it => '<li class="' + (it.pass ? 'pass' : 'fail') + '">' + (it.pass ? '✓ ' : '✗ ') + esc(it.label) + '</li>').join('');
   }
 
   function setPathChip(id, ok, label) {
@@ -356,7 +357,7 @@
   }
 
   // ---- Act 1: protect secrets ----
-  $('act1Left').textContent = 'DEV-42 故障日志对照（本地展示不直接外发）：\n' + RAW_LOG.replace(SYNTHETIC_SECRET, 'sk_test_****（完整明文仅存在于内存对照变量）') + '\n\n风险判定：包含凭证明文，直接外发给模型提供方将泄露凭证。';
+  $('act1Left').textContent = '[DEV-42] 故障日志（本地对照，不外发）\nPOST /api/v1/auth/login → 404 Not Found\nAuthorization: Bearer sk_test_****\n风险：含凭证明文，直接外发会泄露密钥。';
 
   $('btnAct1').addEventListener('click', async () => {
     const user = $('roleSel1').value;
@@ -376,10 +377,9 @@
       }
       const masked = r.data.masked;
       const items = [
-        { label: '服务端确认发生脱敏替换 changed=true', pass: r.data.changed === true },
-        { label: '凭证明文未出现在网关返回的 masked 文本中', pass: !masked.includes(SYNTHETIC_SECRET) && !masked.includes('sk_test_DEV42') },
-        { label: '替换为会话占位符（<SECRET_...>）', pass: /<SECRET_\d+>/.test(masked) },
-        { label: '排障上下文保留：DEV-42、旧路径与 404', pass: masked.includes('DEV-42') && masked.includes('/api/v1/auth/login') && masked.includes('404') },
+        { label: '凭证明文已被移除（服务端确认脱敏）', pass: r.data.changed === true && !masked.includes(SYNTHETIC_SECRET) && !masked.includes('sk_test_DEV42') },
+        { label: '凭据替换为会话占位符 <SECRET_n>', pass: /<SECRET_\d+>/.test(masked) },
+        { label: '保留 DEV-42、旧接口路径与 404', pass: masked.includes('DEV-42') && masked.includes('/api/v1/auth/login') && masked.includes('404') },
       ];
       const allPass = items.every(x => x.pass);
       $('act1Out').textContent = masked;
@@ -432,9 +432,9 @@
       $('act2Out').textContent = lines;
       $('mcpMeta').textContent = '角色 ' + user + ' · JSON-RPC tools/call HTTP 200 · 返回 count=' + (sc.count || 0) + ' · MCP 成功计数增量=' + res.statsDelta;
       const checks = [
-        { label: '结果来自专用 MCP 端点（retrieval_path=mcp 且 transport=mcp_streamable_http）', pass: metaOk },
-        { label: 'MCP 工具成功计数恰增加 1（证明本次确实经过 MCP 调用）', pass: res.statsDelta === 1 },
-        { label: '返回条目为已发布摘要白名单字段，无 source_session_id 字段', pass: items.every(x => !('source_session_id' in x) && 'version' in x && 'source_doc_id' in x) },
+        { label: '来自专用 MCP 端点（非本地缓存）', pass: metaOk },
+        { label: 'MCP 成功调用计数恰增加 1', pass: res.statsDelta === 1 },
+        { label: '仅返回已发布摘要白名单字段', pass: items.every(x => !('source_session_id' in x) && 'version' in x && 'source_doc_id' in x) },
       ];
       if (items.length === 0) checks.push({ label: '当前查询无已发布命中（如实展示空结果，不伪造通过）', pass: true });
       renderChecks('checks2', checks);
@@ -478,10 +478,10 @@
       const targetCode = afterTarget.failed ? (afterTarget.statusCode || (afterTarget.r && afterTarget.r.status) || 0) : 200;
 
       $('act3Target').textContent = [
-        '目标成员：' + target + '（全程复用移除前同一 JWT，未重新登录）',
+        '目标成员：' + target + '（复用原 JWT，未重新登录）',
         '移除前 MCP 查询：' + (targetBeforeOk ? '通过（count=' + beforeTarget.sc.count + '）' : '未通过'),
-        '移除请求后：HTTP ' + rm.status,
-        '移除后同一 JWT 经 MCP 查询：' + (afterTarget.failed ? ('被拒绝，工具状态码 ' + targetCode + ' — ' + String((afterTarget.sc && afterTarget.sc.error) || '').slice(0, 90)) : ('仍可查询 count=' + afterTarget.sc.count + '（权限未收回！）')),
+        '移除操作结果：HTTP ' + rm.status,
+        '移除后原 JWT 查询：' + (afterTarget.failed ? ('被拒绝（状态码 ' + targetCode + '）') : ('仍可查 count=' + afterTarget.sc.count + '（未撤权！）')),
       ].join('\n');
       renderChecks('checks3Target', [
         { label: '移除前目标成员可正常查询', pass: targetBeforeOk },

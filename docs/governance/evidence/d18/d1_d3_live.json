@@ -1,0 +1,69 @@
+{
+  "scope": "DEV-42 D1-D3 local synthetic handoff baseline",
+  "tier": "seed",
+  "claim_eligible": false,
+  "model_used": false,
+  "receiver_kind": "local_test_receiver (not LLM)",
+  "git_commit": "40d215284a13c2bd3b476819ee5aaae95d2e87e7",
+  "sandbox_mode_note": "local sandbox workspace (Docker engine unavailable -> process_env_isolated)",
+  "passed": 11,
+  "total": 11,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "page_served",
+      "passed": true,
+      "detail": "GET /web/handoff.html HTTP 200"
+    },
+    {
+      "name": "independent_logins",
+      "passed": true,
+      "detail": "独立登录成功账号数=3/3"
+    },
+    {
+      "name": "D2_mask_context_and_secret",
+      "passed": true,
+      "detail": "HTTP 200 changed=True types=['bearer_token', 'credential']"
+    },
+    {
+      "name": "D2_controlled_receiver_verified",
+      "passed": true,
+      "detail": "网关 HTTP 200 provider_status=completed 接收端本次序号匹配及核验=True"
+    },
+    {
+      "name": "D2_negative_fail_closed",
+      "passed": true,
+      "detail": "noJWT=401 missingText=400 badModel=403 threat=403 接收端计数=1→1 错误无密钥=True"
+    },
+    {
+      "name": "D3_create_pending",
+      "passed": true,
+      "detail": "HTTP 202 state=pending required=1"
+    },
+    {
+      "name": "D3_pre_approval_blocked",
+      "passed": true,
+      "detail": "审批前执行 HTTP 403 审计 completed=0"
+    },
+    {
+      "name": "D3_unauthorized_approvals_blocked",
+      "passed": true,
+      "detail": "异租户 approve=403 申请人角色 approve=403"
+    },
+    {
+      "name": "D3_approve_issues_token",
+      "passed": true,
+      "detail": "HTTP 200 state=approved token_sha256_prefix=1a1fdea6089c95d4（不记录明文）"
+    },
+    {
+      "name": "D3_execute_once_and_token_hidden",
+      "passed": true,
+      "detail": "execute HTTP 200 outcome=completed completed=1 列表/审计不含票据=True"
+    },
+    {
+      "name": "D3_replay_blocked_no_side_effect",
+      "passed": true,
+      "detail": "重放 HTTP 403 completed=1（保持1） 响应不含票据=True"
+    }
+  ]
+}

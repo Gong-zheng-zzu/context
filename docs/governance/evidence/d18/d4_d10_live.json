@@ -1,0 +1,104 @@
+{
+  "scope": "D4-D10 project shared memory cross-account, restart and revocation live acceptance",
+  "tier": "seed",
+  "claim_eligible": false,
+  "model_used": false,
+  "ollama_required": false,
+  "git_commit_at_run_start": "40d215284a13c2bd3b476819ee5aaae95d2e87e7",
+  "binary_sha256": "4f843ef4564a64b16c62a40b58bf7c40dea98959ecf97cdd907d032f6f163d9d",
+  "restart": {
+    "process_1_pid": 24380,
+    "process_2_pid": 14748,
+    "same_jwt_secret": true,
+    "same_storage_path": true
+  },
+  "passed": 14,
+  "total": 14,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "independent_logins",
+      "passed": true,
+      "detail": "独立登录账号数=6/6"
+    },
+    {
+      "name": "member_roster_explicit_and_nonmember_denied",
+      "passed": true,
+      "detail": "成员列表HTTP 200，激活成员数=4，未入表reqA查询成员HTTP 403"
+    },
+    {
+      "name": "private_source_ingested_approved",
+      "passed": true,
+      "detail": "ingest HTTP 200 decision=allow state=approved"
+    },
+    {
+      "name": "T03_private_cross_user_denied",
+      "passed": true,
+      "detail": "跨用户私有检索HTTP 403，越界来源提案HTTP 403"
+    },
+    {
+      "name": "T04_pending_proposal_invisible",
+      "passed": true,
+      "detail": "提交前count=0，提案HTTP 201 state=pending_review，批准后前count=0"
+    },
+    {
+      "name": "T05_self_stale_rejected_and_review_idempotent",
+      "passed": true,
+      "detail": "自批HTTP 403，旧版本HTTP 409，首审HTTP 200，重复首审duplicate=True"
+    },
+    {
+      "name": "T04_approved_cross_session_visible_whitelist",
+      "passed": true,
+      "detail": "重新登录HTTP 200（新JWT=True），新会话检索HTTP 200 count=1 version=1 白名单字段数=8",
+      "evidence": {
+        "approved_summary": "DEV-42 login 404: replace legacy /api/v1/auth/login with /api/v1/auth/token and rerun route regression."
+      }
+    },
+    {
+      "name": "T06_cross_tenant_and_nonmember_no_data",
+      "passed": true,
+      "detail": "异租户越权scope HTTP 403，异租户本域count=0，非成员HTTP 403"
+    },
+    {
+      "name": "T07_quarantine_and_block_sources_refused",
+      "passed": true,
+      "detail": "隔离来源ingest=quarantine/提案HTTP 422；阻断来源ingest=block/提案HTTP 404"
+    },
+    {
+      "name": "T08_process_restart_persistence_and_old_jwt_valid",
+      "passed": true,
+      "detail": "进程PID 24380→14748；重启前旧JWT查询HTTP 200/count=1（证明签名仍有效）"
+    },
+    {
+      "name": "D9_withdraw_one_summary_for_all_only",
+      "passed": true,
+      "detail": "撤回前DEV-99 count=1，撤回HTTP 200，撤回后两名成员查DEV-99 count=[0, 0]，DEV-42仍count=1"
+    },
+    {
+      "name": "T09_removed_member_old_unexpired_jwt_denied_peers_ok",
+      "passed": true,
+      "detail": "移除HTTP 200，原JWT剩余有效期=86395s，复用查询HTTP 403/403，其他成员count={'xiaolin': 1, 'reviewer': 1}",
+      "evidence": {
+        "jwt_exp_remaining_seconds": 86395,
+        "after_revoke_http_codes": [
+          403,
+          403
+        ],
+        "peer_result_counts": {
+          "xiaolin": 1,
+          "reviewer": 1
+        }
+      }
+    },
+    {
+      "name": "T10_source_delete_cascades_withdrawal_and_audited",
+      "passed": true,
+      "detail": "来源入库状态=approved，删除前count=1，删除会话HTTP 200，删除后count=0，来源删除审计事件=True"
+    },
+    {
+      "name": "audit_events_traceable_and_token_free",
+      "passed": true,
+      "detail": "审计事件数=13，关键动作齐全=True，无JWT=True，无私有标记=True"
+    }
+  ]
+}

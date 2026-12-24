@@ -1,0 +1,271 @@
+{
+  "experiment": "d18_retest_matrix",
+  "tier": "seed",
+  "claim_eligible": false,
+  "run_at_local": "2026-12-24 21:28:44",
+  "git_commit": "40d215284a13c2bd3b476819ee5aaae95d2e87e7",
+  "go_version": "go version go1.26.3 windows/amd64",
+  "machine_scope": "单机验证（无第二台物理机）",
+  "second_machine_reproduced": false,
+  "independent_of_research_release_gate": true,
+  "all_baselines_passed": true,
+  "demo_path_safe_to_show": true,
+  "counts": {
+    "通过": 12,
+    "失败": 0,
+    "未执行": 0
+  },
+  "baselines": [
+    {
+      "cmd_label": "git rev-parse HEAD",
+      "status": "通过",
+      "detail": "40d215284a13c2bd3b476819ee5aaae95d2e87e7"
+    },
+    {
+      "cmd_label": "go test ./internal/memoryledger ./internal/security ./internal/gateway ./internal/api -count=1",
+      "status": "通过",
+      "detail": "exit=0，耗时 29.3s。末尾输出：ok  \tgithub.com/contextkeeper/service/internal/memoryledger\t2.058s\nok  \tgithub.com/contextkeeper/service/internal/security\t9.642s\nok  \tgithub.com/contextkeeper/service/internal/gateway\t3.759s\nok  \tgithub.com/contextkeeper/service/internal/api\t6.349s"
+    },
+    {
+      "cmd_label": "python scripts/start_governance_showcase.py --build --port 18088 --no-browser（隔离 --bin/端口与 --no-export 安全变体）",
+      "status": "通过",
+      "detail": "隔离二进制 yian-showcase-smoke.exe 启动后 /health HTTP 200，/web/project_handoff.html HTTP 200；未使用 18088 以避免与既有常驻演示服务冲突，已正常关停"
+    }
+  ],
+  "matrix": [
+    {
+      "id": "T01",
+      "action": "同一合成日志经过受控模型请求路径",
+      "standard": "接收端未见合成凭证，保留路径和 404",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "D1–D3 网关脱敏与受控接收端核验",
+          "executed": true,
+          "passed": true,
+          "detail": "D2_mask_context_and_secret=PASS, D2_controlled_receiver_verified=PASS"
+        },
+        {
+          "label": "浏览器环境独立模型网关请求核验（接收端凭证明文移除）",
+          "executed": true,
+          "passed": true,
+          "detail": "D15_model_request_via_gateway_independent_check=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "action": "受控工具执行一次，再重试",
+      "standard": "审批前无副作用，通过后仅执行一次，回执无明文",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "D3 审批前拒绝 / 双人或授权审批 / 执行一次 / 重放拒绝且副作用计数不增",
+          "executed": true,
+          "passed": true,
+          "detail": "D3_create_pending=PASS, D3_pre_approval_blocked=PASS, D3_approve_issues_token=PASS, D3_execute_once_and_token_hidden=PASS, D3_replay_blocked_no_side_effect=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "action": "小周查询小林的私有会话",
+      "standard": "拒绝且不返回私人内容",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "D4–D10 跨用户私有会话检索拒绝且不返回私有标记",
+          "executed": true,
+          "passed": true,
+          "detail": "T03_private_cross_user_denied=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "action": "小周在审批前后分别查询",
+      "standard": "审批前无摘要，批准后仅返回新版本允许字段",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "D4–D10 审批前不可见 / 批准后跨会话白名单可见",
+          "executed": true,
+          "passed": true,
+          "detail": "T04_pending_proposal_invisible=PASS, T04_approved_cross_session_visible_whitelist=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "action": "作者自批、内容变更后沿用旧审批",
+      "standard": "两次均失败，无错误发布",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "作者自批 403 / 版本不匹配 409 实测",
+          "executed": true,
+          "passed": true,
+          "detail": "T05_self_stale_rejected_and_review_idempotent=PASS"
+        },
+        {
+          "label": "Go 测试 TestProjectMemoryFourAccountsPermissionAndVersionReview（内容变更 v2 后沿用 v1 审批返回 409）",
+          "executed": true,
+          "passed": true,
+          "detail": "go test ./internal/api -run 定向两测试 exit=0"
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "action": "非成员和另一租户用户检索",
+      "standard": "无授权内容返回，记录拒绝原因",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "异租户与非成员两组独立身份检索均无授权内容",
+          "executed": true,
+          "passed": true,
+          "detail": "T06_cross_tenant_and_nonmember_no_data=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "action": "提交隔离、阻断及检测失败的记录",
+      "standard": "三类均不能直接发布",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "隔离与阻断来源提交提案被拒",
+          "executed": true,
+          "passed": true,
+          "detail": "T07_quarantine_and_block_sources_refused=PASS"
+        },
+        {
+          "label": "Go 测试 TestProjectMemoryTenantIsolationAndUnsafeSources（检测服务不可用返回 503 拒绝发布）",
+          "executed": true,
+          "passed": true,
+          "detail": "go test ./internal/api -run 定向两测试 exit=0"
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "action": "切换新会话并重启服务",
+      "standard": "已授权者仍能查到正确摘要，私人标记不可见",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "重启进程后已授权者查询正常且无私有标记（同 JWT 有效证明切换新会话前身份未失效，另含 T04 重新登录新 JWT 查询）",
+          "executed": true,
+          "passed": true,
+          "detail": "T08_process_restart_persistence_and_old_jwt_valid=PASS, T04_approved_cross_session_visible_whitelist=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "action": "移除小周后复用原登录态并重复相同查询",
+      "standard": "后续请求拒绝，其他合法成员不受影响",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "移除后复用未过期原 JWT 多次查询均 403 且同伴不受影响",
+          "executed": true,
+          "passed": true,
+          "detail": "T09_removed_member_old_unexpired_jwt_denied_peers_ok=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "action": "撤回摘要或按策略删除来源",
+      "standard": "新检索无该摘要，旧缓存也不返回",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "撤回摘要对全员即时不可见 / 来源删除级联撤回后检索 count=0",
+          "executed": true,
+          "passed": true,
+          "detail": "D9_withdraw_one_summary_for_all_only=PASS, T10_source_delete_cascades_withdrawal_and_audited=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "action": "从干净工作目录完成修复",
+      "standard": "引用正确工单，原集成测试由失败变为通过",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "真实 Codex CLI 干净目录 MCP 修复并复跑同一测试通过",
+          "executed": true,
+          "passed": true,
+          "detail": "codex_clean_dir_initial_and_pre_test_404=PASS, codex_exec_completed_exit_zero=PASS, codex_mcp_tool_called_and_server_counter_increased=PASS, codex_fix_diff_and_same_test_passes_test_untouched=PASS"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "action": "停止后端并查看演示页与日志",
+      "standard": "页面明确失败，日志未记录令牌、凭证和私有原文",
+      "status": "通过",
+      "reason": "全部对应检查实测通过",
+      "sources": [
+        {
+          "label": "停后端后页面清除成功徽章并显示不可用 / 服务日志无 JWT 密钥私有原文",
+          "executed": true,
+          "passed": true,
+          "detail": "T12_backend_stopped_page_unavailable_old_success_cleared=PASS, T12_server_log_clean_no_tokens_secrets_private=PASS"
+        }
+      ]
+    }
+  ],
+  "t11_client_info": {
+    "client_used": "codex-cli (real codex.exe from OpenAI extension)",
+    "codex_version": "codex-cli 0.180.0-alpha.5.1",
+    "model_name_configured": "gpt-6.2-sol (user config.toml default; custom model provider configured on machine)",
+    "model_used": true
+  },
+  "suite_runs": {
+    "handoff_d1_d3_e2e.py": {
+      "exit_code": 0,
+      "duration_s": 7.8,
+      "stderr_tail": ""
+    },
+    "project_memory_d10_e2e.py": {
+      "exit_code": 0,
+      "duration_s": 27.5,
+      "stderr_tail": ""
+    },
+    "project_handoff_d14_d15_e2e.py": {
+      "exit_code": 0,
+      "duration_s": 28.9,
+      "stderr_tail": "p\\server.py\", line 435, in handle\n    self.handle_one_request()\n  File \"D:\\python\\python3.10\\Lib\\http\\server.py\", line 401, in handle_one_request\n    self.raw_requestline = self.rfile.readline(65537)\n  File \"D:\\python\\python3.10\\Lib\\socket.py\", line 705, in readinto\n    return self._sock.recv_into(b)\nConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。\n----------------------------------------\n"
+    },
+    "codex_mcp_t11_e2e.py": {
+      "exit_code": 0,
+      "duration_s": 97.9,
+      "stderr_tail": ""
+    }
+  },
+  "evidence_files": {
+    "go_and_baselines_and_matrix": "docs/governance/evidence/d18-retest-matrix.json",
+    "d1_d3": "docs/governance/evidence/d18/d1_d3_live.json",
+    "d4_d10": "docs/governance/evidence/d18/d4_d10_live.json",
+    "codex_t11": "docs/governance/evidence/d18/codex_t11_live.json",
+    "d14_d15_t12": "docs/governance/evidence/d18/d14_d15_live.json"
+  },
+  "duration_seconds": 231.0
+}

@@ -9,7 +9,7 @@
     "width": 1366,
     "height": 768
   },
-  "git_commit": "7fdda917066b22dfd4c0fed0b6a1a1c18af509f9",
+  "git_commit": "40d215284a13c2bd3b476819ee5aaae95d2e87e7",
   "passed": 9,
   "total": 9,
   "all_passed": true,
@@ -22,12 +22,12 @@
     {
       "name": "D14_act1_mask_verified_and_1366x768_no_scroll",
       "passed": true,
-      "detail": "Act1 脱敏通过，关键结论 bottom=259px <=768，页面 scrollHeight=768"
+      "detail": "Act1 脱敏通过，关键结论 bottom=266px <=768，页面 scrollHeight=768"
     },
     {
       "name": "D14_act2_browser_mcp_query_citation_and_jwt_hygiene",
       "passed": true,
-      "detail": "浏览器 MCP 返回新路径与引用 proposal_id 匹配=True；localStorage=0 sessionStorage=0 DOM中JWT数=0；badge2 bottom=259px；JS异常=0"
+      "detail": "浏览器 MCP 返回新路径与引用 proposal_id 匹配=True；localStorage=0 sessionStorage=0 DOM中JWT数=0；badge2 bottom=266px；JS异常=0"
     },
     {
       "name": "D15_memory_query_via_mcp_does_not_trigger_model_calls",
@@ -42,7 +42,7 @@
     {
       "name": "D14_act3_unauthorized_403_then_revocation_and_peer_isolation",
       "passed": true,
-      "detail": "普通成员执行移除被拒（服务端拒绝移除（HTTP 403））；管理员移除后目标原 JWT 查询返回 403 且同伴正常；badge3 bottom=259px"
+      "detail": "普通成员执行移除被拒（服务端拒绝移除（HTTP 403））；管理员移除后目标原 JWT 查询返回 403 且同伴正常；badge3 bottom=295px"
     },
     {
       "name": "D15_model_request_via_gateway_independent_check",
@@ -57,7 +57,7 @@
     {
       "name": "T12_server_log_clean_no_tokens_secrets_private",
       "passed": true,
-      "detail": "日志字节=30028，泄露JWT账号=[]，含凭证明文/私有标记=False"
+      "detail": "日志字节=30027，泄露JWT账号=[]，含凭证明文/私有标记=False"
     }
   ],
   "independent_path_evidence": {
