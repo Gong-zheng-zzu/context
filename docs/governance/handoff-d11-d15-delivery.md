@@ -6,7 +6,7 @@
 - **T11 已有两条互补证据，按报告字段区分口径**：
   1. **无模型可复跑基线**（`dev42_mcp_fix_e2e.py`）：路径替换由确定性规则执行，报告标 `model_used=false`。适合任何无模型环境重跑。
   2. **真实模型推理智能体闭环**（`dev42_agentic_mcp_fix_e2e.py`，**6/6 通过**，报告标 `model_used=true`）：由 **CodeBuddy Agent 工具拉起的全新独立会话子智能体（Kimi-K3.2-Flash 模型推理）**扮演小周，在干净工作目录中自行跑测试复现 404、经 MCP 包装脚本查询已审核结论（提示词未泄露新旧路径）、自主用编辑工具修改 `auth_client.py` 并复测通过；外层脚本独立复跑同一测试命令并做哈希/统计/日志核验。
-- **Codex 安装核查**：本机确实装有 Codex，但形态是 **Microsoft Store（MSIX）桌面应用**（包名 `OpenAI.Codex_2p2nqsd0c76g0`，用户目录存在 `~/.codex` 会话与配置）；`PATH` 及可访问的应用包目录中均**没有可调用的 `codex` CLI**（只有 `codex-chrome-native-host.exe`、`codex-core-command-runner.exe` 等桌面辅助进程）。按用户指示“先用自身的智能体测试”，本轮模型推理验收使用的是上述 CodeBuddy 模型子智能体，**不是 Codex 客户端**，报告已明确写明 `model_identity`。未读取 Codex 的 `auth.json` 或改动其配置。不声称客户端全部文件读取或全部模型流量都已受网关保护。
+- **Codex 安装核查（后续轮次已更新，见文末更新说明）**：D11–D15 当轮仅检索 `PATH` 与 MSIX 包目录，未找到可独立调用的 `codex` CLI（当时仅见 Microsoft Store 桌面应用 `OpenAI.Codex_2p2nqsd0c76g0` 的辅助进程），故当轮模型推理验收使用的是 CodeBuddy 模型子智能体而非 Codex 客户端。后续轮次在 VS Code 扩展目录中定位到真实可执行的 Codex CLI（`openai.chatgpt-26.51218.51550-win32-x64/bin/windows-x86_64/codex.exe`，`0.180.0-alpha.5.1`），已完成真实 Codex CLI T11 验收（见 `docs/governance/d18-retest-matrix.md` 与 `codex_mcp_t11_e2e.py`）。全程未读取 Codex 的 `auth.json` 或改动全局 `~/.codex/config.toml`（仅用会话级 `-c` 覆盖）。不声称客户端全部文件读取或全部模型流量都已受网关保护。
 - **无 Ollama 配置口径**：本机 `127.0.0.1:11434` 实测有进程监听，因此本轮 D13–D15 实演显式使用不可达的 `OLLAMA_HOST=http://127.0.0.1:9`（`connect_ex=10061` 连接拒绝）与 `LLM_DRIVEN_ENABLED=false`，确保结论真正来自无 Ollama 配置而非依赖本机 11434 服务。
 - **未改研究发布门禁**：未修改 `experiments/governance/release_gate.py`，未删除或覆盖 `web/handoff.html`、`web/governance_showcase.html` 等既有页面，未强推 Git，未触碰后台运行中的 18088/18090 进程所锁定的 `bin/yian-server.exe`（所有实演二进制均编译到独立临时目录）。所有实演报告标记 `tier=seed`、`claim_eligible=false`，不进入研究发布批次。
 
@@ -154,7 +154,11 @@ python experiments/scripts/release_guard.py                       # Release guar
 
 ## 7. 覆盖边界与后续可选工作（第 4 周及以后）
 
-- 本轮已分别用“确定性补丁规则（`model_used=false`）”和“CodeBuddy 全新会话模型子智能体自主诊断与编辑（`model_used=true`）”两种执行者跑通“受控 MCP 检索 → 干净目录代码修复 → 同一集成测试由失败转通过”，两种执行者都经真实 MCP 端点检索且通过服务端计数核验。若路演口径要具体点名 **Codex 客户端**本身，则需在本机 Codex 桌面应用的 MCP 设置中配置 `http://127.0.0.1:<端口>/api/v1/mcp/project-memory`（JWT 通过环境变量/安全凭据注入，勿明文写进版本库配置）后录一次其界面内的自主修复会话。
+- 本轮已分别用“确定性补丁规则（`model_used=false`）”和“CodeBuddy 全新会话模型子智能体自主诊断与编辑（`model_used=true`）”两种执行者跑通“受控 MCP 检索 → 干净目录代码修复 → 同一集成测试由失败转通过”，两种执行者都经真实 MCP 端点检索且通过服务端计数核验。**后续更新**：第 4 周续作已在 VS Code 扩展安装目录找到真实 `codex.exe` CLI，用 `codex_mcp_t11_e2e.py`（会话级 `-c` 配置项目记忆 MCP 与 `default_tools_approval_mode="auto"`）跑通 Codex CLI 干净目录 MCP 查询与自主代码修复（commit `5956c8d`，D18 复测亦通过，证据见 `docs/governance/evidence/d18/codex_t11_live.json`）。该结论仅针对 Codex CLI 非交互模式与本机配置模型 `gpt-6.2-sol`；Codex 桌面应用 GUI 内 MCP 界面会话尚未单独录制。
+
+## 后续轮次更新说明（D16–D20 已完成，2026-12-24）
+- Codex CLI 实机验收已完成（见上条），“PATH 无 codex CLI”仅为 D11–D15 当轮检索范围结论。
+- 90 秒比赛演示视频、完整故障/备用回放视频与三种投屏分辨率复验已完成，见 `docs/governance/d20-one-page-tech-note.md`（`demo-90s-1366x768.webm` 容器实测 91.64s，`fallback-full-three-acts-1366x768.webm` 容器实测 145.4s）。D19 真人可理解性测试仍需 3 名未参与开发的真人执行，当前如实标记为未执行。
 - 页面人工启动方式（复用现有演示脚本，不覆盖运行中旧二进制）：
   `python scripts/start_governance_showcase.py --port <空闲端口> --bin <新编译临时二进制路径> --no-browser --no-export`
   随后访问 `http://127.0.0.1:<端口>/web/project_handoff.html`；若后端要用空数据起步，第二幕会如实显示 `count=0`，可通过小林 ingest → Web 提案 → Web 审核或预置接口准备数据。第三幕移除小周是真实写库操作，演示后如需继续用小周查询，可由 `appr1` 调 `POST /api/v1/project-memory/members` 重新启用成员。
