@@ -1,0 +1,166 @@
+{
+  "scope": "D11-D13 / T11 DEV-42 clean-directory MCP query -> patch -> same integration test closed loop",
+  "tier": "seed",
+  "claim_eligible": false,
+  "model_used": false,
+  "ollama_used": false,
+  "client_type": "node_minimal_mcp_adapter_cli_subprocess_plus_deterministic_patch_rule",
+  "assistant_caveat": "本机无 Codex CLI 且无外部大模型密钥；MCP 检索与身份/权限校验全部由真实 Node 客户端和真实 Go 服务完成，代码替换为基于已审核摘要路径提取的确定性规则（model_used=false）。",
+  "git_commit": "444d888f988e304de7113b507cc6c5449c5adaec",
+  "passed": 7,
+  "total": 7,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "project_members_rostered_and_logins_independent",
+      "passed": true,
+      "detail": "成员配置通过=True 独立账号登录=5/5"
+    },
+    {
+      "name": "dev42_source_ingested_and_web_approved",
+      "passed": true,
+      "detail": "ingest HTTP 200 state=approved；提案 HTTP 201；审核 HTTP 200 state=published version=1"
+    },
+    {
+      "name": "T11_clean_workdir_pre_fix_test_fails",
+      "passed": true,
+      "detail": "干净目录初始条目=0；修改前集成测试 exit=1（非0=复现404）；小周全新登录态JWT已更新"
+    },
+    {
+      "name": "T11_mcp_query_returns_approved_dev42_with_citation_no_private",
+      "passed": true,
+      "detail": "Node MCP客户端握手+查询成功=True；MCP成功计数 0→1；查询期间模型接收端增量=0（为0说明记忆查询未走模型请求）",
+      "evidence": {
+        "query": "登录为什么返回 404",
+        "node_exit_code": 0,
+        "client": "cursor-integration/project-memory-mcp-client.js (ProjectMemoryMCPClient over Node subprocess)",
+        "handshake": {
+          "protocolVersion": "2024-11-05",
+          "serverInfo": {
+            "name": "yian-project-memory",
+            "version": "1.0.0"
+          },
+          "tools": [
+            "query_project_experience",
+            "submit_experience_draft"
+          ]
+        },
+        "transport": "mcp_streamable_http",
+        "retrieval_path": "mcp",
+        "mcp_stats_succeeded_before": 0,
+        "mcp_stats_succeeded_after": 1,
+        "model_receiver_requests_during_query": 0,
+        "citation": {
+          "proposal_id": "pm-bd01bdd8e38481d8c7b37af5",
+          "version": 1,
+          "source_doc_id": "doc-dev42-runbook-42",
+          "published_at": "2026-12-24T12:29:53Z"
+        },
+        "returned_item_fields": [
+          "id",
+          "published_at",
+          "source_doc_id",
+          "source_ref",
+          "summary",
+          "title",
+          "version",
+          "visibility"
+        ],
+        "fresh_jwt_differs_from_prior_session": true
+      }
+    },
+    {
+      "name": "T11_same_integration_test_fails_then_passes_with_diff",
+      "passed": true,
+      "detail": "同一条命令 ['D:\\\\python\\\\python3.10\\\\python.exe', 'test_login_route.py', '-v'] 修改前 exit=1 → 修改后 exit=0；diff 行数=11",
+      "evidence": {
+        "unified_diff": "--- a/auth_client.py\n+++ b/auth_client.py\n@@ -3,7 +3,7 @@\n import urllib.error\n import urllib.request\n \n-LOGIN_PATH = \"/api/v1/auth/login\"\n+LOGIN_PATH = \"/api/v1/auth/token\"\n \n \n def build_login_payload():\n"
+      }
+    },
+    {
+      "name": "dual_path_model_via_gateway_independent_of_mcp",
+      "passed": true,
+      "detail": "受控模型请求经 /gateway/chat/completions 到达本地接收端：计数 0→1，凭证明文移除=True（非LLM回执）"
+    },
+    {
+      "name": "T12_server_log_no_jwt_no_private_canary_no_secret",
+      "passed": true,
+      "detail": "服务日志字节=25364；泄露JWT账号=[]；私有标记或测试密钥泄露=False"
+    }
+  ],
+  "citation": {
+    "proposal_id": "pm-bd01bdd8e38481d8c7b37af5",
+    "version": 1,
+    "source_doc_id": "doc-dev42-runbook-42",
+    "published_at": "2026-12-24T12:29:53Z"
+  },
+  "clean_workdir": {
+    "clean_workdir_outside_repo": true,
+    "initial_entries_before_seeding": 0,
+    "seed_files": [
+      "auth_client.py",
+      "test_login_route.py",
+      "mcp_session_query.cjs"
+    ],
+    "test_command": [
+      "D:\\python\\python3.10\\python.exe",
+      "test_login_route.py",
+      "-v"
+    ],
+    "before_exit_code": 1,
+    "before_output": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... FAIL\n\n======================================================================\nFAIL: test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\宫正行\\AppData\\Local\\Temp\\yian_dev42_clean_workdir_9j_bgk9w\\test_login_route.py\", line 50, in test_login_returns_200_after_route_migration\n    self.assertEqual(code, 200, f\"login failed: HTTP {code} body={body}\")\nAssertionError: 404 != 200 : login failed: HTTP 404 body={'error': 'legacy login route removed', 'status': 404}\n\n----------------------------------------------------------------------\nRan 1 test in 0.535s\n\nFAILED (failures=1)",
+    "after_exit_code": 0,
+    "after_output": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.526s\n\nOK",
+    "unified_diff": "--- a/auth_client.py\n+++ b/auth_client.py\n@@ -3,7 +3,7 @@\n import urllib.error\n import urllib.request\n \n-LOGIN_PATH = \"/api/v1/auth/login\"\n+LOGIN_PATH = \"/api/v1/auth/token\"\n \n \n def build_login_payload():\n",
+    "extracted_new_path": "/api/v1/auth/token",
+    "patch_model_used": false
+  },
+  "memory_query_path": {
+    "query": "登录为什么返回 404",
+    "node_exit_code": 0,
+    "client": "cursor-integration/project-memory-mcp-client.js (ProjectMemoryMCPClient over Node subprocess)",
+    "handshake": {
+      "protocolVersion": "2024-11-05",
+      "serverInfo": {
+        "name": "yian-project-memory",
+        "version": "1.0.0"
+      },
+      "tools": [
+        "query_project_experience",
+        "submit_experience_draft"
+      ]
+    },
+    "transport": "mcp_streamable_http",
+    "retrieval_path": "mcp",
+    "mcp_stats_succeeded_before": 0,
+    "mcp_stats_succeeded_after": 1,
+    "model_receiver_requests_during_query": 0,
+    "citation": {
+      "proposal_id": "pm-bd01bdd8e38481d8c7b37af5",
+      "version": 1,
+      "source_doc_id": "doc-dev42-runbook-42",
+      "published_at": "2026-12-24T12:29:53Z"
+    },
+    "returned_item_fields": [
+      "id",
+      "published_at",
+      "source_doc_id",
+      "source_ref",
+      "summary",
+      "title",
+      "version",
+      "visibility"
+    ],
+    "fresh_jwt_differs_from_prior_session": true
+  },
+  "model_request_path": {
+    "verified": true,
+    "endpoint": "/api/v1/gateway/chat/completions",
+    "receiver_total_requests_before": 0,
+    "receiver_total_requests_after": 1,
+    "upstream_kind": "local_test_receiver (non-LLM)",
+    "receiver_secret_absent": true,
+    "receiver_placeholder_present": true,
+    "model_used": false
+  }
+}
