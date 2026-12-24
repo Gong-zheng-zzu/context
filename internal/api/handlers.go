@@ -83,6 +83,9 @@ type Handler struct {
 	asrProvider             audio.ASRProvider
 	memoryLedger            *memoryledger.Ledger
 	projectMemory           *memoryproject.Store
+	projectMCPMu            sync.Mutex
+	projectMCPCalls         map[string]int
+	projectMCPDenied        map[string]int
 	memorySources           *security.MemorySourceRegistry
 	memoryGuard             *security.MemoryGuard
 	memoryWorkerCancel      context.CancelFunc

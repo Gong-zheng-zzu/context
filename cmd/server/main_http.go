@@ -454,6 +454,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 		handler.RegisterCompetitionCapabilityRoutes(protected)
 		handler.RegisterMemorySecurityRoutes(protected)
 		handler.RegisterProjectMemoryRoutes(protected)
+		handler.RegisterProjectMemoryMCPRoutes(protected)
 		handler.RegisterAgentGatewayRoutes(protected)
 		handler.RegisterCompetitionMultimodalRoutes(protected)
 		handler.RegisterAuditTraceRoutes(protected)

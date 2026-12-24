@@ -78,6 +78,7 @@ func newPMTestEnv(t *testing.T, root string, seed bool) *pmTestEnv {
 	group.Use(middleware.JWTAuth())
 	h.RegisterMemorySecurityRoutes(group)
 	h.RegisterProjectMemoryRoutes(group)
+	h.RegisterProjectMemoryMCPRoutes(group)
 	h.RegisterSessionDeletionRoutes(r)
 
 	env := &pmTestEnv{t: t, root: root, h: h, store: st, router: r, accounts: map[string]pmTestAccount{}}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -51,8 +52,8 @@ type MCPError struct {
 
 // HandleStreamableHTTP 处理Streamable HTTP MCP请求
 func (sh *StreamableHTTPHandler) HandleStreamableHTTP(c *gin.Context) {
-	log.Printf("[Streamable HTTP] 收到请求: %s %s", c.Request.Method, c.Request.URL.Path)
-	log.Printf("[Streamable HTTP] 请求头: %+v", c.Request.Header)
+	// Never log Authorization, Cookie or other header values (JWT leak risk).
+	log.Printf("[Streamable HTTP] 收到请求: %s %s content_type=%s", c.Request.Method, c.Request.URL.Path, c.Request.Header.Get("Content-Type"))
 
 	// 设置响应头
 	c.Header("Content-Type", "application/json; charset=utf-8")
@@ -141,14 +142,14 @@ func (sh *StreamableHTTPHandler) HandleStreamableHTTP(c *gin.Context) {
 		return
 	}
 
-	// 返回成功响应
+	// 返回成功响应（不打印响应全文，避免把记忆内容写入服务日志）
 	response := MCPResponse{
 		JSONRPC: "2.0",
 		ID:      req.ID,
 		Result:  result,
 	}
 
-	log.Printf("[Streamable HTTP] 响应结果: %+v", response)
+	log.Printf("[Streamable HTTP] 处理完成: method=%s id=%v", req.Method, req.ID)
 	c.JSON(http.StatusOK, response)
 }
 
@@ -223,7 +224,7 @@ func (sh *StreamableHTTPHandler) handleToolsCall(ctx context.Context, params map
 		arguments = make(map[string]interface{})
 	}
 
-	log.Printf("[Streamable HTTP] 调用工具: %s, 参数: %+v", toolName, arguments)
+	log.Printf("[Streamable HTTP] 调用工具: %s", toolName)
 
 	// 🔥 统一拦截器：既修改 arguments 又注入 context
 	var enrichedCtx context.Context = ctx
@@ -507,47 +508,19 @@ func (sh *StreamableHTTPHandler) getToolsDefinition() []map[string]interface{} {
 	}
 }
 
-// logToolCall 记录工具调用的详细日志
+// logToolCall records only non-sensitive metadata (tool name, argument key names,
+// duration and outcome), never raw arguments or memory responses.
 func (sh *StreamableHTTPHandler) logToolCall(name string, request map[string]interface{}, response interface{}, err error, duration time.Duration) {
-	// 将请求参数转为漂亮的JSON格式
-	requestJSON, jsonErr := json.MarshalIndent(request, "", "  ")
-	if jsonErr != nil {
-		requestJSON = []byte(fmt.Sprintf("无法序列化请求: %v", jsonErr))
+	keys := make([]string, 0, len(request))
+	for k := range request {
+		keys = append(keys, k)
 	}
-
-	// 将响应内容转为漂亮的JSON格式
-	var responseJSON []byte
-	if err != nil {
-		responseJSON = []byte(fmt.Sprintf("错误: %v", err))
-	} else {
-		var jsonErr error
-		switch v := response.(type) {
-		case string:
-			// 尝试解析字符串为JSON对象以美化输出
-			var jsonObj interface{}
-			if unmarshalErr := json.Unmarshal([]byte(v), &jsonObj); unmarshalErr == nil {
-				responseJSON, jsonErr = json.MarshalIndent(jsonObj, "", "  ")
-			} else {
-				responseJSON = []byte(v)
-			}
-		default:
-			responseJSON, jsonErr = json.MarshalIndent(v, "", "  ")
-			if jsonErr != nil {
-				responseJSON = []byte(fmt.Sprintf("无法序列化响应: %v", jsonErr))
-			}
-		}
+	sort.Strings(keys)
+	respLen := 0
+	if b, e := json.Marshal(response); e == nil {
+		respLen = len(b)
 	}
-
-	// 记录详细日志
-	divider := "====================================================="
-	log.Printf("\n%s\n[Streamable HTTP 工具调用: %s]\n%s", divider, name, divider)
-	log.Printf("耗时: %v", duration)
-	log.Printf("请求参数:\n%s", string(requestJSON))
-	log.Printf("响应结果:\n%s", string(responseJSON))
-	if err != nil {
-		log.Printf("错误: %v", err)
-	}
-	log.Printf("%s\n[工具调用结束: %s]\n%s\n", divider, name, divider)
+	log.Printf("[Streamable HTTP 工具调用] tool=%s arg_keys=%v duration_ms=%d response_bytes=%d ok=%t", name, keys, duration.Milliseconds(), respLen, err == nil)
 }
 
 // RegisterStreamableHTTPRoutes 注册Streamable HTTP路由

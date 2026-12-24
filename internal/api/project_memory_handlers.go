@@ -15,7 +15,6 @@ import (
 	"github.com/contextkeeper/service/internal/memoryproject"
 	"github.com/contextkeeper/service/internal/middleware"
 	"github.com/contextkeeper/service/internal/security"
-	"github.com/contextkeeper/service/internal/store"
 	"github.com/gin-gonic/gin"
 )
 
@@ -182,19 +181,24 @@ func projectScopeOverride(tenant, workspace, user, jwtTenant, jwtWorkspace, uid 
 	return (tenant != "" && tenant != jwtTenant) || (workspace != "" && workspace != jwtWorkspace) || (user != "" && user != uid)
 }
 
-func writeProjectStoreError(c *gin.Context, err error) {
+func projectStoreErrorCode(err error) (int, string) {
 	switch {
 	case errors.Is(err, memoryproject.ErrInvalid):
-		writeCompetitionError(c, http.StatusBadRequest, projectMemoryStage, "invalid project memory input")
+		return http.StatusBadRequest, "invalid project memory input"
 	case errors.Is(err, memoryproject.ErrForbidden):
-		writeCompetitionError(c, http.StatusForbidden, projectMemoryStage, "project role or ownership does not permit this action")
+		return http.StatusForbidden, "project role or ownership does not permit this action"
 	case errors.Is(err, memoryproject.ErrNotFound):
-		writeCompetitionError(c, http.StatusNotFound, projectMemoryStage, "project memory proposal not found in authenticated scope")
+		return http.StatusNotFound, "project memory proposal not found in authenticated scope"
 	case errors.Is(err, memoryproject.ErrConflict):
-		writeCompetitionError(c, http.StatusConflict, projectMemoryStage, "project memory version or review state conflict")
+		return http.StatusConflict, "project memory version or review state conflict"
 	default:
-		writeCompetitionError(c, http.StatusInternalServerError, projectMemoryStage, "project memory store operation failed")
+		return http.StatusInternalServerError, "project memory store operation failed"
 	}
+}
+
+func writeProjectStoreError(c *gin.Context, err error) {
+	status, msg := projectStoreErrorCode(err)
+	writeCompetitionError(c, status, projectMemoryStage, msg)
 }
 
 // sanitizeProjectSummary runs the production memory decision chain plus the
@@ -298,77 +302,18 @@ func (h *Handler) HandleProjectProposalCreate(c *gin.Context) {
 		writeCompetitionError(c, http.StatusBadRequest, projectMemoryStage, "invalid proposal request body")
 		return
 	}
-	_, uid, tenant, workspace, _, ok := h.requireProjectMember(c)
-	if !ok {
+	caller := callerFromGin(c)
+	if caller.UID == "" {
+		writeCompetitionError(c, http.StatusUnauthorized, projectMemoryStage, "missing authenticated user identity")
 		return
 	}
-	if projectScopeOverride(req.TenantID, req.WorkspaceID, req.UserID, tenant, workspace, uid) {
-		writeCompetitionError(c, http.StatusForbidden, projectMemoryStage, "tenant, workspace or user scope cannot be overridden")
-		return
-	}
-	req.SourceSessionID = strings.TrimSpace(req.SourceSessionID)
-	req.SourceDocID = strings.TrimSpace(req.SourceDocID)
-	if req.SourceSessionID == "" || req.SourceDocID == "" {
-		writeCompetitionError(c, http.StatusBadRequest, projectMemoryStage, "source_session_id and source_doc_id are required")
-		return
-	}
-	if h.memoryLedger == nil {
-		writeCompetitionUnavailable(c, projectMemoryStage, "encrypted private memory ledger unavailable")
-		return
-	}
-	if h.securityService == nil {
-		writeCompetitionUnavailable(c, projectMemoryStage, "security decision service unavailable; publication refused")
-		return
-	}
-	if h.contextService != nil && h.contextService.SessionStore() != nil {
-		if err := verifyExistingSessionOwner(h.contextService.SessionStore(), req.SourceSessionID, uid); err != nil {
-			if errors.Is(err, store.ErrSessionOwnerConflict) {
-				writeCompetitionError(c, http.StatusForbidden, projectMemoryStage, "session is not owned by authenticated user")
-				return
-			}
-			writeCompetitionError(c, http.StatusInternalServerError, projectMemoryStage, "session ownership could not be verified")
-			return
-		}
-	}
-
-	scope := memoryledger.Scope{TenantID: tenant, WorkspaceID: workspace, UserID: uid, SessionID: req.SourceSessionID}
-	h.memoryLedger.Lock()
-	rec, getErr := h.memoryLedger.Get(c.Request.Context(), scope, req.SourceDocID)
-	visible := getErr == nil && h.memoryLedger.Visible(c.Request.Context(), scope, req.SourceDocID, rec.ContentHash)
-	h.memoryLedger.Unlock()
-	if getErr != nil {
-		writeCompetitionError(c, http.StatusNotFound, projectMemoryStage, "private source memory not found in authenticated user scope")
-		return
-	}
-	if rec.Decision != "allow" && rec.Decision != "redact" {
-		writeCompetitionError(c, http.StatusUnprocessableEntity, projectMemoryStage, "source memory decision does not permit publication")
-		return
-	}
-	if rec.State != "approved" || !visible {
-		writeCompetitionError(c, http.StatusUnprocessableEntity, projectMemoryStage, "source memory must be approved, non-quarantined and not deleted")
-		return
-	}
-	if req.SourceContentHash != "" && req.SourceContentHash != rec.ContentHash {
-		writeCompetitionError(c, http.StatusConflict, projectMemoryStage, "source content hash does not match the current private record")
-		return
-	}
-
-	cleanTitle, cleanSummary, redacted, rejectStatus, rejectReason := h.sanitizeProjectSummary(c.Request.Context(), req.Title, req.Summary, rec.SourceType, rec.SourceID)
-	if rejectStatus != 0 {
-		writeCompetitionError(c, rejectStatus, projectMemoryStage, rejectReason)
-		return
-	}
-	d, err := h.projectMemory.CreateProposal(c.Request.Context(), memoryproject.Proposal{
-		TenantID: tenant, WorkspaceID: workspace, AuthorID: uid,
-		SourceDocID: req.SourceDocID, SourceSessionID: req.SourceSessionID,
-		SourceContentHash: rec.ContentHash, SourceVersion: 1, Visibility: "workspace",
-	}, cleanTitle, cleanSummary, redacted)
-	if err != nil {
-		writeProjectStoreError(c, err)
+	d, status, errMsg := h.createProjectProposalCore(c.Request.Context(), caller, req)
+	if status != 0 {
+		writeCompetitionError(c, status, projectMemoryStage, errMsg)
 		return
 	}
 	audit := h.appendRuntimeAudit(c, "project_memory_proposal_created", "pending_review", map[string]interface{}{
-		"proposal_id": d.Proposal.ProposalID, "doc_id": d.Proposal.SourceDocID, "version": 1, "redacted": redacted,
+		"proposal_id": d.Proposal.ProposalID, "doc_id": d.Proposal.SourceDocID, "version": 1, "redacted": d.Version.Redacted,
 	})
 	c.JSON(http.StatusCreated, gin.H{"success": true, "trace_id": competitionTraceID(c), "proposal": newProjectProposalView(d), "audit_event_hash": audit})
 }
@@ -549,44 +494,15 @@ func (h *Handler) HandleProjectMemorySearch(c *gin.Context) {
 		writeCompetitionError(c, http.StatusBadRequest, projectMemoryStage, "invalid search request body")
 		return
 	}
-	_, _, tenant, workspace, _, ok := h.requireProjectMember(c)
-	if !ok {
+	caller := callerFromGin(c)
+	if caller.UID == "" {
+		writeCompetitionError(c, http.StatusUnauthorized, projectMemoryStage, "missing authenticated user identity")
 		return
 	}
-	if projectScopeOverride(req.TenantID, req.WorkspaceID, "", tenant, workspace, "") {
-		writeCompetitionError(c, http.StatusForbidden, projectMemoryStage, "tenant or workspace scope cannot be overridden")
+	items, status, errMsg := h.searchProjectMemoryCore(c.Request.Context(), caller, req)
+	if status != 0 {
+		writeCompetitionError(c, status, projectMemoryStage, errMsg)
 		return
-	}
-	req.Query = strings.TrimSpace(req.Query)
-	if req.Query == "" || utf8.RuneCountInString(req.Query) > 512 {
-		writeCompetitionError(c, http.StatusBadRequest, projectMemoryStage, "non-empty query up to 512 characters is required")
-		return
-	}
-	if h.memoryLedger == nil {
-		writeCompetitionUnavailable(c, projectMemoryStage, "private source authority unavailable; shared search refused")
-		return
-	}
-	limit := req.Limit
-	if limit <= 0 || limit > 50 {
-		limit = 10
-	}
-	details, err := h.projectMemory.SearchPublished(c.Request.Context(), tenant, workspace, req.Query, 50)
-	if err != nil {
-		writeProjectStoreError(c, err)
-		return
-	}
-	items := make([]projectSearchItem, 0, limit)
-	for _, d := range details {
-		// Re-check the private source authority on every request so a deleted
-		// session cannot survive via project index or cache state.
-		if _, visible := h.sourceRecordVisible(c.Request.Context(), d.Proposal); !visible {
-			_, _, _ = h.projectMemory.WithdrawProposal(c.Request.Context(), tenant, workspace, d.Proposal.ProposalID, "system", "source_private_memory_revoked_or_deleted")
-			continue
-		}
-		items = append(items, newProjectSearchItem(d))
-		if len(items) >= limit {
-			break
-		}
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "trace_id": competitionTraceID(c), "count": len(items), "results": items})
 }
