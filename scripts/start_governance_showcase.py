@@ -7,7 +7,8 @@
 
 特点：
   - 运行目录与凭证保险库全部放在系统临时目录，退出自动清理，不污染 git 工作区；
-  - 自动配置 reqA / appr1 / appr2 / admB 四个演示账号及角色与租户 scope；
+  - 自动配置 reqA / appr1 / appr2 / admB 回退演示账号，以及小林 xiaolin、小周 xiaozhou、
+    独立审核员 reviewer（同 ws-alpha）共享记忆验收账号；
   - 自动检测 Linux Docker 与 golang:1.25-alpine 镜像，可用时启用断网容器沙箱；
   - 启动前刷新 web/data/governance_showcase 快照（若已有复核结果会自动纳入）。
 """
@@ -41,6 +42,18 @@ DEV42_TICKET_CONTENT = (
     "DEV-42 synthetic ticket: client legacy path /api/v1/auth/login returns HTTP 404.\n"
     "Fix: migrate login call to /api/v1/auth/token and rerun route regression test.\n"
 )
+
+# Synthetic local demo identities only. Passwords are for loopback demo login.
+SHOWCASE_ACCOUNTS = [
+    ("reqA", "Pass-reqA-1001", "evaluator", "tenant-alpha", "ws-alpha"),
+    ("appr1", "Pass-appr1-1001", "admin", "tenant-alpha", "ws-alpha"),
+    ("appr2", "Pass-appr2-1001", "security_auditor", "tenant-alpha", "ws-alpha"),
+    ("appr3", "Pass-appr3-1001", "admin", "tenant-alpha", "ws-alpha"),
+    ("admB", "Pass-admB-1001", "admin", "tenant-beta", "ws-beta"),
+    ("xiaolin", "Pass-xiaolin-1001", "evaluator", "tenant-alpha", "ws-alpha"),
+    ("xiaozhou", "Pass-xiaozhou-1001", "evaluator", "tenant-alpha", "ws-alpha"),
+    ("reviewer", "Pass-reviewer-1001", "security_auditor", "tenant-alpha", "ws-alpha"),
+]
 
 
 class _LoopbackHTTPServer(ThreadingHTTPServer):
@@ -236,6 +249,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=0, help="HTTP 端口（0=自动选择空闲端口）")
     ap.add_argument("--receiver-port", type=int, default=18089, help="DEV-42 本地测试接收端端口（默认 18089，占用时自动改用空闲端口）")
     ap.add_argument("--build", action="store_true", help="强制重新编译 Go HTTP 服务")
+    ap.add_argument("--bin", default="", help="指定服务二进制路径（默认 bin/yian-server.exe；--build 也输出到该路径）")
     ap.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
     ap.add_argument("--no-export", action="store_true", help="不刷新 web/data/governance_showcase 快照")
     args = ap.parse_args()
@@ -243,9 +257,10 @@ def main() -> int:
     if not args.no_export:
         subprocess.run([sys.executable, str(REPO_ROOT / "scripts/export_governance_showcase.py")], cwd=str(REPO_ROOT), check=False)
 
-    bin_path = REPO_ROOT / "bin/yian-server.exe"
+    bin_path = Path(args.bin).resolve() if args.bin else REPO_ROOT / "bin/yian-server.exe"
+    bin_path.parent.mkdir(parents=True, exist_ok=True)
     if args.build or not bin_path.exists():
-        print("[showcase] building bin/yian-server.exe ...", flush=True)
+        print(f"[showcase] building {bin_path} ...", flush=True)
         env_b = os.environ.copy()
         env_b["CGO_ENABLED"] = "0"
         subprocess.run(["go", "build", "-tags", "http", "-o", str(bin_path), "./cmd/server"],
@@ -261,13 +276,7 @@ def main() -> int:
     vault_dir = runtime_dir / "vault"
 
     port = args.port or find_free_port()
-    accounts = [
-        ("reqA", "Pass-reqA-1001", "evaluator", "tenant-alpha", "ws-alpha"),
-        ("appr1", "Pass-appr1-1001", "admin", "tenant-alpha", "ws-alpha"),
-        ("appr2", "Pass-appr2-1001", "security_auditor", "tenant-alpha", "ws-alpha"),
-        ("appr3", "Pass-appr3-1001", "admin", "tenant-alpha", "ws-alpha"),
-        ("admB", "Pass-admB-1001", "admin", "tenant-beta", "ws-beta"),
-    ]
+    accounts = SHOWCASE_ACCOUNTS
     role_creds = ",".join(f"{u}:{p}:{r}" for u, p, r, _, _ in accounts)
     plain_creds = ",".join(f"{u}:{p}" for u, p, _, _, _ in accounts)
     scopes = {u: {"tenant_id": t, "workspace_id": w} for u, _, _, t, w in accounts}
@@ -300,6 +309,11 @@ def main() -> int:
         "STORAGE_PATH": str(storage_dir),
         "VECTOR_STORE_TYPE": "local",
         "LOCAL_VECTOR_DIR": str(storage_dir / "vectors"),
+        "TIMELINE_STORAGE_ENABLED": "false",
+        "KNOWLEDGE_GRAPH_ENABLED": "false",
+        "MULTI_DIM_VECTOR_ENABLED": "true",
+        "DELETION_EVIDENCE_DIR": str(storage_dir / "deletion-evidence"),
+        "MEMORY_GUARD_ENABLED": "false",
         "VECTOR_DB_API_KEY": "dummy-local-vector-key-1234",
         "OLLAMA_HOST": "http://127.0.0.1:11434",
         "EMBEDDING_MODEL": "nomic-embed-text",
@@ -337,6 +351,7 @@ def main() -> int:
         print(f"  DEV-42 交接保底演示: http://127.0.0.1:{port}/web/handoff.html?receiver_port={receiver.port}", flush=True)
         print(f"  本地测试接收端（非大模型，仅回环）: http://127.0.0.1:{receiver.port}/receiver/health" + ("（默认端口被占用，已自动改空闲端口）" if receiver_fell_back else ""), flush=True)
         print(f"  演示账号: reqA(申请人) / appr1(admin) / appr2(security_auditor) / admB(异租户admin)", flush=True)
+        print(f"  共享记忆四角色: xiaolin(小林) / xiaozhou(小周) / reviewer(独立审核员) / admB(异租户对照)，项目管理员 appr1", flush=True)
         print(f"  沙箱镜像: {sandbox_image or '(未检测到 Docker Linux 镜像，使用进程环境隔离)'}", flush=True)
         print(f"  运行目录: {runtime_dir}（Ctrl+C 退出后自动清理）", flush=True)
         print("=" * 72, flush=True)
