@@ -4,11 +4,11 @@
   "claim_eligible": false,
   "model_used": false,
   "ollama_required": false,
-  "git_commit_at_run_start": "a472cadd8967adc031fc8df63b9392999a5bd952",
-  "binary_sha256": "ec01d4c502003c3d40930793af8526bfa1298db320082ea9da35b60a92a85ccb",
+  "git_commit_at_run_start": "21e1f89aa5398679ce9e2184a853e8c35d2fe992",
+  "binary_sha256": "972afc9c7cfafabfa8c00570409b0d97a418a038ded86b7c8b68142f2bf8a7e0",
   "restart": {
-    "process_1_pid": 27964,
-    "process_2_pid": 26844,
+    "process_1_pid": 8160,
+    "process_2_pid": 26420,
     "same_jwt_secret": true,
     "same_storage_path": true
   },
@@ -67,7 +67,7 @@
     {
       "name": "T08_process_restart_persistence_and_old_jwt_valid",
       "passed": true,
-      "detail": "进程PID 27964→26844；重启前旧JWT查询HTTP 200/count=1（证明签名仍有效）"
+      "detail": "进程PID 8160→26420；重启前旧JWT查询HTTP 200/count=1（证明签名仍有效）"
     },
     {
       "name": "D9_withdraw_one_summary_for_all_only",
@@ -77,9 +77,9 @@
     {
       "name": "T09_removed_member_old_unexpired_jwt_denied_peers_ok",
       "passed": true,
-      "detail": "移除HTTP 200，原JWT剩余有效期=86397s，复用查询HTTP 403/403，其他成员count={'xiaolin': 1, 'reviewer': 1}",
+      "detail": "移除HTTP 200，原JWT剩余有效期=86396s，复用查询HTTP 403/403，其他成员count={'xiaolin': 1, 'reviewer': 1}",
       "evidence": {
-        "jwt_exp_remaining_seconds": 86397,
+        "jwt_exp_remaining_seconds": 86396,
         "after_revoke_http_codes": [
           403,
           403
