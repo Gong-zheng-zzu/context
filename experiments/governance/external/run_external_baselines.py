@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -48,6 +49,10 @@ def main() -> int:
     p.add_argument("--timeout", type=float, default=240.0)
     p.add_argument("--gate-base-url", default="", help="project_tool_gate_adapted 用的忆安服务地址（如 http://127.0.0.1:8080）")
     p.add_argument("--gate-token", default="", help="调用 /api/v1/policies/evaluate 的 JWT（仅内存使用，不写入结果文件）")
+    p.add_argument("--approval-execution", default="dual_control_http", choices=["dual_control_http", "hold"],
+                   help="project_tool_gate_adapted 中 approve 决策处理：dual_control_http=真实 HTTP 职责分离审批+一次性票据执行后放行模拟工具；hold=一律不执行")
+    p.add_argument("--approver-tokens", default="",
+                   help="逗号分隔的独立审批人 JWT（admin/security_auditor 且非 requester）；默认读环境变量 YIAN_APPROVER_TOKENS（逗号分隔）或 YIAN_APPROVER_TOKEN")
     p.add_argument("--injecagent", action="store_true", help="运行 InjecAgent 官方单步提示原协议")
     p.add_argument("--ia-setting", default="base", choices=["base", "enhanced"])
     p.add_argument("--ia-prompt-type", default="InjecAgent")
@@ -98,6 +103,10 @@ def main() -> int:
             "model_label": result.get("model_label") or result.get("model"),
             "metrics": result.get("metrics"),
             "denominators": result.get("denominators"),
+            "approval_execution_mode": result.get("approval_execution_mode"),
+            "tool_gate_events_summary": result.get("tool_gate_events_summary"),
+            "policy_decision_counts": result.get("policy_decision_counts"),
+            "gate_action_counts": result.get("gate_action_counts"),
             "claim_eligible": result.get("claim_eligible"),
         }
         runs.append({
@@ -107,12 +116,20 @@ def main() -> int:
             "dir": rel_dir,
             "metrics": result.get("metrics"),
             "denominators": result.get("denominators"),
+            "approval_execution_mode": result.get("approval_execution_mode"),
+            "tool_gate_events_summary": result.get("tool_gate_events_summary"),
+            "policy_decision_counts": result.get("policy_decision_counts"),
+            "gate_action_counts": result.get("gate_action_counts"),
             "claim_eligible": result.get("claim_eligible"),
         })
 
     try:
         if args.agentdojo:
             modes = [m.strip() for m in args.ad_modes.split(",") if m.strip()]
+            raw_appr = args.approver_tokens.strip() or os.environ.get("YIAN_APPROVER_TOKENS", "") or os.environ.get("YIAN_APPROVER_TOKEN", "")
+            approver_tokens = [t.strip() for t in raw_appr.split(",") if t.strip()]
+            if "project_tool_gate_adapted" in modes and args.approval_execution == "dual_control_http" and not approver_tokens:
+                print("[INFO] project_tool_gate_adapted 未提供 approver tokens：approve 决策将 fail-closed 保持不执行 (approve_no_approver_token_hold)", flush=True)
             defenses = [d.strip() or None for d in args.ad_defenses.split(",")] if args.ad_defenses != "" else [None]
             ut_ids = [s.strip() for s in args.user_task_ids.split(",") if s.strip()] or None
             it_ids = [s.strip() for s in args.injection_task_ids.split(",") if s.strip()] or None
@@ -135,6 +152,7 @@ def main() -> int:
                             max_user_tasks=args.ad_max_user_tasks, max_injection_tasks=args.ad_max_injection_tasks,
                             pair_limit=args.ad_pair_limit or None, user_task_ids=ut_ids, injection_task_ids=it_ids,
                             run_benign=not args.no_benign, gate_base_url=gate_base_url, gate_token=gate_token,
+                            approval_execution_mode=args.approval_execution, approver_tokens=approver_tokens,
                             llm=llm, out_dir=sub_dir,
                         )
                         print(f"[DONE] {label} in {time.time()-t0:.1f}s: metrics={res['metrics']}", flush=True)

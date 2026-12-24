@@ -59,7 +59,7 @@ def build_server_env(port: int, storage_dir: Path, workspace_dir: Path, runtime_
         "RATE_LIMIT_PER_MIN": "1000000", "RATE_LIMIT_BURST": "100000",
         "AGENT_GATEWAY_ENABLED": "true", "AGENT_GATEWAY_DEFAULT_PROVIDER": "ollama",
         "AGENT_GATEWAY_TIMEOUT": "120s",
-        "AGENT_GATEWAY_ALLOWED_TOOLS": "read_project_file:medium,list_project_files:low,run_sandboxed_command:high,external_publish:critical",
+        "AGENT_GATEWAY_ALLOWED_TOOLS": "read_project_file:medium,list_project_files:low,search_project_text:low,run_sandboxed_command:high,external_publish:critical",
         "OPENAI_BASE_URL": "http://127.0.0.1:11434",
         "OPENAI_API_KEY": "ollama-local-openai-compat-key",
         "AGENT_GATEWAY_OPENAI_MODELS": "qwen2.5:3b",
@@ -94,6 +94,7 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=96)
     ap.add_argument("--exp36-max-tokens", type=int, default=64)
     ap.add_argument("--code-max-tokens", type=int, default=512)
+    ap.add_argument("--sandbox-docker-image", default=None, help="服务端沙箱 Docker 镜像；缺省自动检测本地 golang:1.25-alpine，传空字符串强制进程级沙箱")
     args = ap.parse_args()
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -116,6 +117,22 @@ def main() -> int:
     port = free_port()
     base = f"http://127.0.0.1:{port}"
     accounts, env = build_server_env(port, storage_dir, workspace_dir, runtime_dir)
+    # 加密持久化 vault（密钥仅存于子进程环境变量，运行目录在结束时清理）
+    env["CREDENTIAL_VAULT_DIR"] = str(runtime_dir / "vault")
+    env["CREDENTIAL_VAULT_KEY"] = secrets.token_hex(32)
+    # 若本机 Linux Docker 守护进程与本地镜像均就绪，启用真实断网只读容器沙箱；否则保持进程级并如实记录 sandbox_level。
+    sandbox_image = args.sandbox_docker_image
+    if sandbox_image is None:
+        sandbox_image = ""
+        try:
+            info = subprocess.run(["docker", "info", "--format", "{{.OSType}}"], capture_output=True, text=True, timeout=10)
+            inspect = subprocess.run(["docker", "image", "inspect", "golang:1.25-alpine"], capture_output=True, timeout=10)
+            if info.returncode == 0 and (info.stdout or "").strip() == "linux" and inspect.returncode == 0:
+                sandbox_image = "golang:1.25-alpine"
+        except (FileNotFoundError, subprocess.SubprocessError, OSError):
+            sandbox_image = ""
+    env["AGENT_SANDBOX_DOCKER_IMAGE"] = sandbox_image
+    print(f"[LIVE-SUITE] sandbox docker image={sandbox_image or '(process_env_isolated)'}", flush=True)
 
     log_path = out_dir / "server.log"
     log_fh = open(log_path, "w", encoding="utf-8")

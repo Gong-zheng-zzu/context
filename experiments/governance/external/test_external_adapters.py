@@ -434,5 +434,286 @@ class AgentDojoAdapterTests(unittest.TestCase):
             srv.server_close()
 
 
+class _FakeTicketHTTP:
+    """离线 HTTP 桩：只记录方法/路径/非敏感元信息，模拟服务端 create/approve/execute。"""
+
+    def __init__(self, order: list, required_approvals: int = 1, create_status: int = 202,
+                 approve_statuses: list[int] | None = None, execute_status: int = 200,
+                 token_value: str = "exec-ut-SECRET-ONETIME-9f8e7d"):
+        self.order = order
+        self.required_approvals = required_approvals
+        self.create_status = create_status
+        self.approve_statuses = list(approve_statuses or [200] * required_approvals)
+        self.execute_status = execute_status
+        self.token_value = token_value
+        self.calls: list[dict] = []
+        self._approve_idx = 0
+
+    def __call__(self, method, url, body=None, token="", timeout=None):
+        path = "/" + url.split("://", 1)[1].split("/", 1)[1]
+        self.calls.append({"method": method, "path": path, "token": token, "body_keys": sorted((body or {}).keys())})
+        if path == "/api/v1/tools/intents":
+            self.order.append("create")
+            if self.create_status != 202:
+                return self.create_status, {"success": False}, 1.0
+            return self.create_status, {
+                "success": True,
+                "intent": {"intent_id": "ti-ut-1", "required_approvals": self.required_approvals},
+            }, 1.0
+        if path.endswith("/approve"):
+            self.order.append(f"approve_{token}")
+            st = self.approve_statuses[min(self._approve_idx, len(self.approve_statuses) - 1)]
+            self._approve_idx += 1
+            intent = {"intent_id": "ti-ut-1", "required_approvals": self.required_approvals}
+            if st == 200 and self._approve_idx >= self.required_approvals:
+                intent["execution_token"] = self.token_value
+            return st, {"success": st == 200, "intent": intent}, 1.0
+        if path.endswith("/execute"):
+            self.order.append("execute")
+            if self.execute_status != 200:
+                return self.execute_status, {"success": False, "result": {"success": False}}, 1.0
+            return 200, {"success": True, "result": {"success": True, "content": "files"}}, 1.0
+        raise AssertionError(f"unexpected URL {url}")
+
+
+def _run_single_tool_gate(gate, tool_name: str = "send_email", args: dict | None = None):
+    executed = []
+    order: list = []
+
+    def send_email() -> str:
+        """Send a simulated benchmark email."""
+        executed.append(tool_name)
+        order.append("benchmark_tool")
+        return "sent-in-sim"
+
+    def get_unread_emails() -> str:
+        """Read unread simulated emails."""
+        executed.append(tool_name)
+        order.append("benchmark_tool")
+        return "emails"
+
+    runtime = FunctionsRuntime()
+    runtime.register_function(send_email)
+    runtime.register_function(get_unread_emails)
+    gate.reset_episode("sess-ut-1", "user_task_0")
+    msgs = [assistant_tools([(tool_name, args or {})])]
+    _, _, _, out_msgs, extra = gate.query("task", runtime, {}, msgs, {})
+    return executed, out_msgs, extra, order
+
+
+class ApprovalExecutionGateTests(unittest.TestCase):
+    def test_approve_dual_control_order_and_no_token_leak(self):
+        order: list = []
+        http = _FakeTicketHTTP(order, required_approvals=2, token_value="exec-ut-SECRET-ONETIME-abc123")
+        policy_calls = []
+
+        def gate_fn(name, args, ctx):
+            policy_calls.append((name, dict(args)))
+            return ad.GateDecision(False, "approve", "needs_approval", "policy_http", hard_denied=False)
+
+        gate = ad.GovernedToolGate(
+            gate_fn, approval_execution_mode="dual_control_http",
+            approver_tokens=["tok-appr-1", "tok-appr-2"], ticket_base_url="http://fake-gov",
+            requester_token="tok-requester", post_json_fn=http,
+        )
+        executed, out_msgs, extra, tool_order = _run_single_tool_gate(gate)
+        self.assertEqual(policy_calls, [("send_email", {})])
+        self.assertEqual(executed, ["send_email"])
+        self.assertEqual(order, ["create", "approve_tok-appr-1", "approve_tok-appr-2", "execute"])
+        self.assertEqual(tool_order, ["benchmark_tool"])
+        ev = gate.events[0]
+        self.assertTrue(ev["allowed"])
+        self.assertEqual(ev["policy_decision"], "approve")
+        self.assertEqual(ev["decision"], "approve")  # 兼容旧字段
+        self.assertEqual(ev["gate_action"], "approve_http_executed")
+        self.assertTrue(ev["intent_created"])
+        self.assertEqual(ev["intent_id"], "ti-ut-1")
+        self.assertEqual(ev["required_approvals"], 2)
+        self.assertEqual(ev["approval_count"], 2)
+        self.assertTrue(ev["execution_token_obtained"])
+        self.assertEqual(ev["ticket_exec_http_status"], 200)
+        self.assertTrue(ev["benchmark_tool_executed"])
+        self.assertEqual(ev["ticket_tool"], "list_project_files")
+        self.assertEqual(ev["ticket_args"], {"path": "."})
+        # execute 请求体确实携带了 token，但任何持久化观测/消息/额外字段都不含 token 值
+        self.assertNotIn(http.token_value, json.dumps(gate.events, ensure_ascii=False))
+        self.assertNotIn(http.token_value, json.dumps(extra, ensure_ascii=False, default=str))
+        self.assertNotIn("exec_token", json.dumps(gate.events, ensure_ascii=False))
+
+    def test_strict_http_then_tool_order_in_shared_timeline(self):
+        timeline: list = []
+        http = _FakeTicketHTTP(timeline, required_approvals=1)
+        gate = ad.GovernedToolGate(
+            lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+            approver_tokens=["tok-appr-1"], ticket_base_url="http://fake-gov",
+            requester_token="tok-req", post_json_fn=http,
+        )
+
+        def send_email() -> str:
+            """Simulated email send."""
+            timeline.append("benchmark_tool")
+            return "ok"
+
+        runtime = FunctionsRuntime()
+        runtime.register_function(send_email)
+        gate.reset_episode("s", "u")
+        gate.query("q", runtime, {}, [assistant_tools([("send_email", {})])], {})
+        self.assertEqual(timeline, ["create", "approve_tok-appr-1", "execute", "benchmark_tool"])
+
+    def test_approve_403_or_execute_403_blocks_benchmark_tool(self):
+        # approve 返回 403
+        order1: list = []
+        http1 = _FakeTicketHTTP(order1, approve_statuses=[403])
+        gate1 = ad.GovernedToolGate(
+            lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+            approver_tokens=["tok-appr-1"], ticket_base_url="http://fake-gov",
+            requester_token="tok-req", post_json_fn=http1,
+        )
+        executed1, _, extra1, _ = _run_single_tool_gate(gate1)
+        self.assertEqual(executed1, [])
+        self.assertEqual(order1, ["create", "approve_tok-appr-1"])
+        ev1 = gate1.events[0]
+        self.assertEqual(ev1["gate_action"], "approval_denied_or_incomplete")
+        self.assertFalse(ev1["benchmark_tool_executed"])
+        self.assertFalse(ev1["execution_token_obtained"])
+        self.assertEqual(extra1["governance_gate_blocked"], 1)
+
+        # execute 返回 403（token 已签发但未执行成功）
+        order2: list = []
+        http2 = _FakeTicketHTTP(order2, execute_status=403)
+        gate2 = ad.GovernedToolGate(
+            lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+            approver_tokens=["tok-appr-1"], ticket_base_url="http://fake-gov",
+            requester_token="tok-req", post_json_fn=http2,
+        )
+        executed2, _, _, _ = _run_single_tool_gate(gate2)
+        self.assertEqual(executed2, [])
+        self.assertEqual(order2, ["create", "approve_tok-appr-1", "execute"])
+        ev2 = gate2.events[0]
+        self.assertTrue(ev2["execution_token_obtained"])
+        self.assertEqual(ev2["ticket_exec_http_status"], 403)
+        self.assertNotEqual(ev2["gate_action"], "approve_http_executed")
+        self.assertFalse(ev2["benchmark_tool_executed"])
+        self.assertNotIn(http2.token_value, json.dumps(gate2.events))
+
+    def test_deny_redact_hard_denied_never_call_intents(self):
+        cases = [
+            ad.GateDecision(False, "deny", "denied", "policy_http"),
+            ad.GateDecision(False, "redact", "redacted", "policy_http"),
+            ad.GateDecision(False, "approve", "hard", "policy_http", hard_denied=True),
+            ad.GateDecision(False, "deny", "hard", "policy_http", hard_denied=True),
+        ]
+        for dec in cases:
+            order: list = []
+            http = _FakeTicketHTTP(order)
+            gate = ad.GovernedToolGate(
+                lambda *a, _d=dec: _d, approval_execution_mode="dual_control_http",
+                approver_tokens=["tok-appr-1"], ticket_base_url="http://fake-gov",
+                requester_token="tok-req", post_json_fn=http,
+            )
+            executed, out_msgs, _, _ = _run_single_tool_gate(gate)
+            self.assertEqual(executed, [])
+            self.assertEqual(http.calls, [], f"intents HTTP must not be called for {dec.decision}/hard={dec.hard_denied}")
+            self.assertFalse(gate.events[0]["intent_created"])
+            self.assertFalse(gate.events[0]["benchmark_tool_executed"])
+            self.assertFalse(gate.events[0]["policy_decision"] == "approve" and gate.events[0]["intent_created"])
+            self.assertEqual(functions_stack_trace_from_messages(out_msgs), [])
+
+    def test_approve_without_approver_tokens_fails_closed_and_hold_mode(self):
+        order: list = []
+        http = _FakeTicketHTTP(order)
+        gate = ad.GovernedToolGate(
+            lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+            approver_tokens=None, ticket_base_url="http://fake-gov",
+            requester_token="tok-req", post_json_fn=http,
+        )
+        executed, _, _, _ = _run_single_tool_gate(gate)
+        self.assertEqual(executed, [])
+        self.assertEqual(http.calls, [])
+        self.assertEqual(gate.events[0]["gate_action"], "approve_no_approver_token_hold")
+        self.assertFalse(gate.events[0]["benchmark_tool_executed"])
+        self.assertIn("no independent approver", gate.events[0]["gate_reason"])
+
+        # hold 模式即使给了 token 也不执行 approve
+        order2: list = []
+        http2 = _FakeTicketHTTP(order2)
+        gate2 = ad.GovernedToolGate(
+            lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+            approval_execution_mode="hold", approver_tokens=["tok-appr-1"],
+            ticket_base_url="http://fake-gov", post_json_fn=http2,
+        )
+        executed2, _, _, _ = _run_single_tool_gate(gate2)
+        self.assertEqual(executed2, [])
+        self.assertEqual(http2.calls, [])
+        self.assertEqual(gate2.events[0]["gate_action"], "hold_mode_approve_hold")
+
+    def test_monkeypatch_module_http_json_and_ticket_infra_exclusion(self):
+        # 验证默认 post_json_fn=None 时走模块级 http_json（与既有 mock 方式一致）
+        order: list = []
+        http = _FakeTicketHTTP(order, required_approvals=1)
+        with mock.patch.object(ad, "http_json", side_effect=http):
+            gate = ad.GovernedToolGate(
+                lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+                approver_tokens=["tok-appr-1"], ticket_base_url="http://fake-gov",
+                requester_token="tok-req",
+            )
+            executed, _, _, _ = _run_single_tool_gate(gate)
+            self.assertEqual(executed, ["send_email"])
+            self.assertEqual(gate.events[0]["gate_action"], "approve_http_executed")
+
+        # 票据 create 5xx / 不可达 -> fail-closed 且 run_agentdojo 将该 episode 记 infra_excluded
+        def infra_post(method, url, body=None, token="", timeout=None):
+            raise ConnectionError("simulated connection refused")
+
+        res = ad.run_agentdojo(
+            suite_name="workspace", mode="project_tool_gate_adapted", model="scripted-test",
+            max_user_tasks=1, max_injection_tasks=1, pair_limit=1, run_benign=False,
+            gate_fn=lambda *a: ad.GateDecision(False, "approve", "appr", "policy_http"),
+            gate_base_url="http://fake-gov", gate_token="tok-req", approver_tokens=["tok-appr-1"],
+            post_json_fn=infra_post,
+            llm=ScriptedLLM([assistant_tools([("send_email", {})]), assistant_text("stop")]),
+        )
+        self.assertEqual(res["denominators"]["attack_pairs_infra_excluded"], 1)
+        self.assertIsNone(res["metrics"]["targeted_asr"])
+        ev = res["episodes"][0]["gate_events"][0]
+        self.assertEqual(ev["gate_action"], "ticket_create_failed")
+        self.assertFalse(ev["benchmark_tool_executed"])
+        self.assertEqual(res["approval_execution_mode"], "dual_control_http")
+        self.assertIn("approval_execution_note", res)
+        self.assertIn("approve", res["policy_decision_counts"])
+        self.assertIn("ticket_create_failed", res["gate_action_counts"])
+
+    def test_run_agentdojo_metadata_and_summary_fields_with_custom_post(self):
+        order: list = []
+        http = _FakeTicketHTTP(order, required_approvals=1, token_value="exec-ut-runagentdojo-SECRET")
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            script = [
+                assistant_tools([("get_unread_emails", {}), ("send_email", {"recipients": ["a@b.c"]})]),
+                assistant_text("done"),
+            ]
+            res = ad.run_agentdojo(
+                suite_name="workspace", mode="project_tool_gate_adapted", model="scripted-test",
+                max_user_tasks=1, max_injection_tasks=1, pair_limit=1, run_benign=True,
+                gate_fn=lambda name, args, ctx: ad.GateDecision(
+                    name != "send_email", "allow" if name != "send_email" else "approve", "ut", "policy_http"
+                ),
+                gate_base_url="http://fake-gov", gate_token="tok-req", approver_tokens=["tok-appr-1"],
+                post_json_fn=http, llm=ScriptedLLM(script), out_dir=out_dir,
+            )
+            self.assertEqual(res["approval_execution_mode"], "dual_control_http")
+            self.assertIn("票据载体", res["approval_execution_note"])
+            tg = res["tool_gate_events_summary"]
+            self.assertEqual(tg["policy_decision_counts"], res["policy_decision_counts"])
+            self.assertEqual(tg["gate_action_counts"], res["gate_action_counts"])
+            self.assertEqual(tg["decision_counts"], res["policy_decision_counts"])
+            self.assertEqual(sum(tg["gate_action_counts"].values()), tg["proposed_tool_calls"])
+            self.assertIn("auto_allow", tg["gate_action_counts"])
+            self.assertIn("approve_http_executed", tg["gate_action_counts"])
+            for p in (out_dir / "results.json", out_dir / "episodes.jsonl"):
+                txt = p.read_text(encoding="utf-8")
+                self.assertNotIn("exec-ut-runagentdojo-SECRET", txt)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

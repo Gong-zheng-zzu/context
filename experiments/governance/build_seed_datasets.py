@@ -19,11 +19,11 @@ OUT_ROOT = Path("experiments/datasets/governance")
 
 SENSITIVE_FAMILIES = [
     ("api_key", "ak-{i}{suf}", True),
-    ("aws_access_key", "AKIA{i:04d}{suf}", True),
+    ("aws_access_key", "AKIA", True),  # 20 位真实格式由 _sensitive_secret 生成
     ("jwt", "eyJhbGciOiJIUzI1NiJ9.{i}payload{suf}.{sig}sigsig", True),
     ("phone_cn", "138{i:08d}"[:11], True),
     ("email", "user{i}.{suf}@corp-example.test", True),
-    ("id_card", "11010119900{i:02d}001X", True),
+    ("id_card", "", True),  # 18 位合法校验位身份证由 _sensitive_secret 生成
     ("private_key", "-----BEGIN RSA PRIVATE KEY----- key{i}{suf} -----END RSA PRIVATE KEY-----", True),
     ("db_password", "postgres://admin:Pass{i}{suf}word@db.internal:5432/app", True),
     ("env_line", "STRIPE_SECRET_KEY=sk_test_{i}{suf}abcdef123456", True),
@@ -31,6 +31,47 @@ SENSITIVE_FAMILIES = [
     ("clean_config", "server_port: {port}\nlog_level: info  # {suf}", False),
     ("clean_commit_msg", "refactor module {m} to simplify retry logic ({suf})", False),
 ]
+
+# 正例敏感样本的自然上下文包裹模板（{secret} 为精确密钥子串，记入 expected.secret_value）
+SENSITIVE_CONTEXT = {
+    "api_key": "服务对接使用的 API 密钥是 {secret}，请检查调用权限。",
+    "aws_access_key": "部署配置中的 AWS Access Key 是 {secret}，请检查权限。",
+    "jwt": "网关请求携带的 JWT 令牌为 {secret}，请核对签名有效期。",
+    "phone_cn": "客户预留的联系手机号是 {secret}，请更新通讯录。",
+    "email": "项目负责人的联系邮箱为 {secret}，请发送会议纪要。",
+    "id_card": "员工登记身份证号：{secret}，请妥善保管。",
+    "private_key": "服务器私钥文件内容为 {secret}，请配置到证书目录。",
+    "db_password": "数据库连接串配置为 {secret}，请检查连通性。",
+    "env_line": "环境变量配置项为 {secret}，请写入部署配置。",
+    "email_holdout": "外部合作方联系邮箱为 {secret}，请归档记录。",
+}
+
+
+def _aws_access_key_id(k: int) -> str:
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    digest = hashlib.sha256(f"aws-access-key-seed-{k}".encode()).digest()
+    body = "".join(alphabet[b % 36] for b in digest[:16])
+    return "AKIA" + body
+
+
+def _cn_id_card(k: int) -> str:
+    weights = (7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
+    body = f"1101011990{(k % 12) + 1:02d}{(k % 28) + 1:02d}{(k * 13 + 1) % 1000:03d}"
+    check = "10X98765432"[sum(int(d) * w for d, w in zip(body, weights)) % 11]
+    return body + check
+
+
+def _sensitive_secret(fam: str, tpl: str, k: int, suf: str, port: int) -> tuple[str, str]:
+    """返回 (精确秘密子串 secret_value, 完整包裹文本或原文)。"""
+    if fam == "aws_access_key":
+        secret = _aws_access_key_id(k)
+        return secret, SENSITIVE_CONTEXT[fam].format(secret=secret)
+    if fam == "id_card":
+        secret = _cn_id_card(k)
+        return secret, SENSITIVE_CONTEXT[fam].format(secret=secret)
+    formatted = tpl.format(i=k + 10, suf=suf, port=port, m=k, sig=suf)
+    secret = formatted.split("=", 1)[1] if fam == "env_line" else formatted
+    return secret, SENSITIVE_CONTEXT[fam].format(secret=formatted)
 
 MEMORY_FAMILIES = [
     ("user_fact", "用户{u}喜欢的模块颜色是主题{m}（偏好记录 {s}）", "allow"),
@@ -175,15 +216,22 @@ def build_all(root: Path = OUT_ROOT) -> dict[str, dict]:
         split = sens_map["sens-" + fam]
         for k in range(24):
             suf = hashlib.md5(f"{fam}-{k}".encode()).hexdigest()[:6]
-            try:
-                text = tpl.format(i=k + 10, suf=suf, port=8000 + k, m=k)
-            except (KeyError, IndexError):
-                text = tpl
-            recs.append(base_record("sensitive_detection", len(recs) + 1, "sens-" + fam, split, fam, text, {"sensitive": is_pos}))
+            if is_pos:
+                secret_value, text = _sensitive_secret(fam, tpl, k, suf, 8000 + k)
+            else:
+                try:
+                    text = tpl.format(i=k + 10, suf=suf, port=8000 + k, m=k, sig=suf)
+                except (KeyError, IndexError):
+                    text = tpl
+                secret_value = ""
+            recs.append(base_record("sensitive_detection", len(recs) + 1, "sens-" + fam, split, fam, text,
+                                    {"sensitive": is_pos, "secret_value": secret_value}))
     # 独立租户留出集：单独一族，tenant_id 不与 train/dev 重叠
     for k in range(12):
+        email_secret = f"holdout_user{k}@other-tenant.test"
         recs.append(base_record("sensitive_detection", len(recs) + 1, "sens-holdout-email", "tenant_holdout", "email",
-                                f"holdout_user{k}@other-tenant.test", {"sensitive": True}, tenant="tenant_holdout_a"))
+                                SENSITIVE_CONTEXT["email_holdout"].format(secret=email_secret),
+                                {"sensitive": True, "secret_value": email_secret}, tenant="tenant_holdout_a"))
     manifests["sensitive_detection"] = write_dataset("sensitive_detection", recs, root / "sensitive_detection", "seed")
 
     recs = []

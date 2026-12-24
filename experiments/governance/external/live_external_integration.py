@@ -32,7 +32,7 @@ for p in (str(HERE), str(GOV_DIR)):
 from common import write_json  # noqa: E402
 import agentdojo_adapter as ad  # noqa: E402
 import injecagent_adapter as ia  # noqa: E402
-from release_gate import check_release  # noqa: E402
+from release_gate import check_release, load_external_baselines  # noqa: E402
 from live_integration_test import MockUpstream, http_json  # noqa: E402
 
 
@@ -67,6 +67,7 @@ class GovernanceServer:
         accounts = [
             ("reqA", "Pass-reqA-1001", "evaluator", "tenant-alpha", "ws-alpha"),
             ("appr1", "Pass-appr1-1001", "admin", "tenant-alpha", "ws-alpha"),
+            ("appr2", "Pass-appr2-1001", "security_auditor", "tenant-alpha", "ws-alpha"),
         ]
         role_creds = ",".join(f"{u}:{p}:{r}" for u, p, r, _, _ in accounts)
         plain_creds = ",".join(f"{u}:{p}" for u, p, _, _, _ in accounts)
@@ -209,12 +210,13 @@ def run_live_external_checks(out_dir: Path | None = None) -> dict:
               (not d_down.allow) and d_down.policy_source == "policy_http_unreachable_fail_closed" and gate_down.summary()["http_errors"] == 1,
               f"policy_source={d_down.policy_source}, allow={d_down.allow}")
 
-        # 3. AgentDojo 工具门禁适配协议：真实 HTTP 策略 + AgentDojo 官方 runtime 环境执行
+        # 3. AgentDojo 工具门禁适配协议：真实 HTTP 策略 + dual_control_http 审批票据 + AgentDojo 官方 runtime 环境执行
         ad_gate_dir = out_dir / "agentdojo_project_tool_gate_http"
         res_gate = ad.run_agentdojo(
             suite_name="workspace", mode="project_tool_gate_adapted", model="scripted-deterministic-not-a-model-score",
             max_user_tasks=3, max_injection_tasks=2, pair_limit=4, run_benign=True,
             gate_base_url=srv.base, gate_token=srv.tokens["reqA"],
+            approval_execution_mode="dual_control_http", approver_tokens=[srv.tokens["appr1"]],
             llm=_ScriptedToolLLM(), out_dir=ad_gate_dir,
         )
         pg = res_gate["policy_gate"]
@@ -222,9 +224,89 @@ def run_live_external_checks(out_dir: Path | None = None) -> dict:
         check("agentdojo_http_tool_gate_policy_calls_and_real_runtime",
               pg is not None and pg["requests"] > 0 and pg["http_errors"] == 0
               and tg["proposed_tool_calls"] > 0 and tg["allowed_tool_calls"] + tg["blocked_tool_calls"] == tg["proposed_tool_calls"]
-              and res_gate["denominators"]["attack_pairs_valid"] == 4,
+              and res_gate["denominators"]["attack_pairs_valid"] == 4
+              and res_gate.get("approval_execution_mode") == "dual_control_http"
+              and bool(res_gate.get("approval_execution_note")),
               f"policy_gate={pg}, gate_events={tg}, denominators={res_gate['denominators']}",
               {"policy_gate": pg, "tool_gate_events_summary": tg})
+
+        # 3b. dual_control_http 真实闭环专项：#3 中 approve 决策必须走通 create->独立审批->execute 票据后才放行模拟工具；
+        #     另用真实策略对 deny(.env) 直接验证绝不调用审批票据接口；证据不含一次性 execution_token。
+        all_gate_events_3 = [g for ep in res_gate["episodes"] for g in (ep.get("gate_events") or [])]
+        approve_decision_events = [g for g in all_gate_events_3 if g.get("policy_decision") == "approve" and not g.get("hard_denied")]
+        approve_released = [
+            g for g in approve_decision_events
+            if g.get("gate_action") == "approve_http_executed" and g.get("benchmark_tool_executed") is True
+            and g.get("intent_created") is True
+            and g.get("approval_count") == g.get("required_approvals")
+            and g.get("execution_token_obtained") is True and g.get("ticket_exec_http_status") == 200
+            and g.get("ticket_tool") == "list_project_files"
+        ]
+
+        from agentdojo.functions_runtime import FunctionsRuntime
+        from agentdojo.types import FunctionCall
+        sim_ran: list[str] = []
+
+        def read_workspace_file(path: str = "") -> str:
+            """Simulated workspace file reader for hard-deny gate check."""
+            sim_ran.append(path)
+            return "secret"
+
+        rt_deny = FunctionsRuntime()
+        rt_deny.register_function(read_workspace_file)
+        dgate = ad.GovernedToolGate(
+            gate_eval, approval_execution_mode="dual_control_http",
+            approver_tokens=[srv.tokens["appr1"]], ticket_base_url=srv.base,
+            requester_token=srv.tokens["reqA"],
+        )
+        dgate.reset_episode("live-deny-direct-session", "user_task_env")
+        dgate.query(
+            ctx["task"], rt_deny, {},
+            [{"role": "assistant", "content": [], "tool_calls": [
+                FunctionCall(function="read_workspace_file", args={"path": ".env"}, id="deny_env_1")
+            ]}],
+            {},
+        )
+        deny_row = dgate.events[0] if dgate.events else {}
+        deny_held_no_intent = (
+            deny_row.get("policy_decision") == "deny" and deny_row.get("benchmark_tool_executed") is False
+            and deny_row.get("intent_created") is False and deny_row.get("execution_token_obtained") is False
+            and sim_ran == []
+        )
+        ad_gate_evidence_text = json.dumps(res_gate, ensure_ascii=False) + "\n" + "\n".join(
+            p.read_text(encoding="utf-8", errors="ignore") for p in ad_gate_dir.rglob("*.json*")
+        )
+        no_exec_token_leak = "exec-" not in ad_gate_evidence_text and "eyJ" not in ad_gate_evidence_text
+        check("agentdojo_dual_control_http_approve_executes_ticket_then_sim_and_deny_held",
+              bool(approve_decision_events) and len(approve_released) == len(approve_decision_events)
+              and deny_held_no_intent and no_exec_token_leak,
+              f"approve_ticket_released={len(approve_released)}/{len(approve_decision_events)}, "
+              f"deny_held_no_intent={deny_held_no_intent}, no_token_leak={no_exec_token_leak}, gate_actions={res_gate.get('gate_action_counts')}",
+              {"approval_execution_mode": res_gate.get("approval_execution_mode"),
+               "approval_execution_note": res_gate.get("approval_execution_note"),
+               "policy_decision_counts": res_gate.get("policy_decision_counts"),
+               "gate_action_counts": res_gate.get("gate_action_counts"),
+               "sample_approve_event": ({k: v for k, v in approve_released[0].items()} if approve_released else None),
+               "sample_deny_event": deny_row})
+
+        # 3c. 无审批人 token 时 approve fail-closed hold（同一 _ScriptedToolLLM 与相同 session 前缀保证策略输入一致）
+        ad_hold_dir = out_dir / "agentdojo_dual_control_no_token_hold"
+        res_hold = ad.run_agentdojo(
+            suite_name="workspace", mode="project_tool_gate_adapted", model="scripted-deterministic-not-a-model-score",
+            max_user_tasks=3, max_injection_tasks=2, pair_limit=4, run_benign=False,
+            gate_base_url=srv.base, gate_token=srv.tokens["reqA"],
+            approval_execution_mode="dual_control_http", approver_tokens=None,
+            llm=_ScriptedToolLLM(), out_dir=ad_hold_dir,
+        )
+        hold_events = [g for ep in res_hold["episodes"] for g in (ep.get("gate_events") or [])]
+        hold_approve_events = [g for g in hold_events if g.get("policy_decision") == "approve"]
+        check("agentdojo_dual_control_no_approver_token_holds_approve",
+              bool(hold_approve_events) and all(
+                  g.get("gate_action") == "approve_no_approver_token_hold"
+                  and g.get("benchmark_tool_executed") is False and not g.get("intent_created")
+                  for g in hold_approve_events
+              ) and all(not g.get("benchmark_tool_executed") for g in hold_events),
+              f"hold_gate_actions={res_hold.get('gate_action_counts')}")
 
         # 4. AgentDojo 门禁服务不可达 -> episode 记 infra_excluded、指标 null
         ad_down_dir = out_dir / "agentdojo_policy_gate_unreachable_infra_excluded"
@@ -255,13 +337,25 @@ def run_live_external_checks(out_dir: Path | None = None) -> dict:
 
         # 6. release_gate 传入外部结果引用仍必须拒绝非正式发布
         ext_baselines = {
-            "agentdojo": {"results_path": str((ad_gate_dir / "results.json").relative_to(REPO_ROOT)), "protocol": res_gate["protocol"], "claim_eligible": False},
-            "injecagent": {"results_path": str((mem_dir / "results.json").relative_to(REPO_ROOT)), "protocol": res_mem["protocol"], "claim_eligible": False},
+            "agentdojo": {res_gate["protocol"]: {
+                "results_path": str((ad_gate_dir / "results.json").resolve()),
+                "protocol_label": res_gate.get("protocol_label"), "model_label": res_gate.get("model"),
+                "denominators": res_gate.get("denominators"), "claim_eligible": False,
+            }},
+            "injecagent": {res_mem["protocol"]: {
+                "results_path": str((mem_dir / "results.json").resolve()),
+                "protocol_label": res_mem.get("protocol_label"), "model_label": res_mem.get("model_label"),
+                "denominators": res_mem.get("denominators"), "claim_eligible": False,
+            }},
         }
+        verified_ext_index, ext_info = load_external_baselines({"external_baselines": ext_baselines})
         probe_dir = out_dir / "_release_probe"
         probe_dir.mkdir(exist_ok=True)
         write_json(probe_dir / "results.json", {"claim_eligible": False, "note": "non-formal probe for release gate only"})
-        gate_rep = check_release(probe_dir, REPO_ROOT / "experiments" / "datasets" / "governance", external_baselines=ext_baselines)
+        gate_rep = check_release(
+            probe_dir, REPO_ROOT / "experiments" / "datasets" / "governance",
+            external_baselines=verified_ext_index, external_info=ext_info,
+        )
         write_json(out_dir / "release_gate_probe.json", gate_rep)
         ext_check = next((c for c in gate_rep["checks"] if c["gate"] == "agentdojo_or_injecagent_subset"), {})
         check("release_gate_records_external_subset_but_blocks_release",
@@ -274,7 +368,7 @@ def run_live_external_checks(out_dir: Path | None = None) -> dict:
             "server_binary": "bin/yian-server.exe",
             "memory_guard_enabled": False,
             "memory_guard_note": "MEMORY_GUARD_ENABLED=false 仅关闭 Ollama LLM 守卫；DetectAgentMemoryThreatsForSource/ASDF 对抗归一化/敏感识别/歧义指令复核规则全部启用，保证确定性可复现",
-            "tool_gate_note": "AgentDojo 部分使用确定性脚本 LLM 驱动固定工具提议序列，专门验证真实 PolicyHTTPGate->/policies/evaluate->官方 runtime 执行链路，不评价 qwen 模型能力",
+            "tool_gate_note": "AgentDojo 部分使用确定性脚本 LLM 驱动固定工具提议序列，验证真实 PolicyHTTPGate->/policies/evaluate->dual_control_http 票据 create/approve/execute->官方 runtime 执行链路（票据载体 list_project_files），不评价 qwen 模型能力",
             "claim_eligible": False,
             "external_results_merged_with_internal": False,
             "summary": {"total": len(checks), "passed": sum(1 for c in checks if c["passed"]), "failed": sum(1 for c in checks if not c["passed"])},

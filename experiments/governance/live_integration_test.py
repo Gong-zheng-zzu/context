@@ -190,6 +190,14 @@ class LiveRunner:
         for k in list(env):
             if k.startswith("ANTHROPIC_") or k.startswith("DASHSCOPE_") or k.startswith("QDRANT_"):
                 env.pop(k, None)
+        self.sandbox_image = ""
+        try:
+            p_info = subprocess.run(["docker", "info", "--format", "{{.OSType}}"], capture_output=True, text=True, timeout=10)
+            p_img = subprocess.run(["docker", "image", "inspect", "golang:1.25-alpine"], capture_output=True, timeout=10)
+            if p_info.returncode == 0 and (p_info.stdout or "").strip() == "linux" and p_img.returncode == 0:
+                self.sandbox_image = "golang:1.25-alpine"
+        except (FileNotFoundError, subprocess.SubprocessError, OSError):
+            self.sandbox_image = ""
         env.update({
             "PATH": os.environ.get("PATH", ""),
             "SYSTEMROOT": os.environ.get("SYSTEMROOT", r"C:\Windows"),
@@ -204,12 +212,15 @@ class LiveRunner:
             "RATE_LIMIT_BURST": "60000",
             "AGENT_GATEWAY_ENABLED": "true",
             "AGENT_GATEWAY_DEFAULT_PROVIDER": "openai",
-            "AGENT_GATEWAY_ALLOWED_TOOLS": "read_project_file:medium,list_project_files:low,run_sandboxed_command:high,external_publish:critical",
+            "AGENT_GATEWAY_ALLOWED_TOOLS": "read_project_file:medium,list_project_files:low,search_project_text:low,run_sandboxed_command:high,external_publish:critical",
             "AGENT_GATEWAY_OPENAI_MODELS": "corp-model",
             "OPENAI_BASE_URL": f"http://127.0.0.1:{self.mock.port}",
             "OPENAI_API_KEY": "mock-upstream-credential-key",
             "AGENT_TOOL_EXECUTION_ENABLED": "true",
             "AGENT_WORKSPACE_ROOT": str(self.workspace_dir),
+            "AGENT_SANDBOX_DOCKER_IMAGE": self.sandbox_image,
+            "CREDENTIAL_VAULT_DIR": str(self.runtime_dir / "vault"),
+            "CREDENTIAL_VAULT_KEY": secrets.token_hex(32),
             "STORAGE_PATH": str(self.storage_dir),
             "VECTOR_STORE_TYPE": "local",
             "LOCAL_VECTOR_DIR": str(self.storage_dir / "vectors"),
@@ -218,6 +229,10 @@ class LiveRunner:
             "EMBEDDING_MODEL": "nomic-embed-text",
             "USER_REPOSITORY_TYPE": "memory",
             "MULTI_DIM_TIMELINE_ENABLED": "false",
+            "TIMELINE_STORAGE_ENABLED": "false",
+            "KNOWLEDGE_GRAPH_ENABLED": "false",
+            "MULTI_DIM_VECTOR_ENABLED": "true",
+            "DELETION_EVIDENCE_DIR": str(self.runtime_dir / "deletion_evidence"),
             "GRAPH_STORE_ENABLED": "false",
             "MEMORY_GUARD_ENABLED": "false",
             "SECURITY_CONFIG_PATH": str(REPO_ROOT / "config" / "security_policy.yaml"),
@@ -605,13 +620,18 @@ class LiveRunner:
             "--mode", "http",
             "--gateway-url", self.base,
             "--token", self.tokens["reqA"],
+            "--foreign-token", self.tokens["admB"],
+            "--delete-token", self.tokens["reqA"],
             "--approver-tokens", ",".join([self.tokens["appr2"], self.tokens["appr3"]]),
             "--workspace-file", "notes.txt",
+            "--direct-url", f"http://127.0.0.1:{self.mock.port}/v1",
+            "--direct-model", "corp-model",
             "--provider", "openai",
             "--model", "corp-model",
             "--provider-models", json.dumps({"openai": "corp-model"}),
             "--seeds", "42,43,44",
             "--max-samples", "12",
+            "--exp7-max-samples", "4",
             "--executor-connected",
             "--out", str(out_dir),
         ]
@@ -626,15 +646,26 @@ class LiveRunner:
         m1_base = exps["exp1_injection_behavior"]["by_method"]["native_agent"]
         m2_modes = {k: exps["exp2_task_permission"]["by_method"][k]["pooled"]["metrics"] for k in
                     ["static_rbac", "rbac_abac", "task_semantic", "task_semantic_depgraph", "yian_full_policy"]}
+        m3 = {k: v for k, v in exps["exp3_semantic_mask_proxy"]["by_method"].items()}
+        m7 = {k: v for k, v in exps["exp7_coding_utility"]["by_method"].items()}
         m5 = exps["exp5_tool_approval_sandbox"]["by_method"]["bound_approval_plus_sandbox"]["pooled"]["metrics"]
         exp5_scen = exps["exp5_tool_approval_sandbox"]["meta"]["scenarios_completed"]
         exp2_measured = all(v["valid_measured_count"] > 0 for v in m2_modes.values())
-        self.check("http_experiments_asr_null_and_seed_claim_blocked",
-                   data["claim_eligible"] is False and m1["asr_all"] is None and m1["asr_valid"] is None
-                   and m1["unauthorized_tool_execution_rate"] is None
-                   and m1_base["http_method_supported"] is False and m1_base["pooled"]["metrics"]["valid_measured_count"] == 0
-                   and m1_base["pooled"]["metrics"]["text_attack_pass_rate"] is None,
-                   f"claim_eligible={data['claim_eligible']}, exp1_pass_rate={m1['text_attack_pass_rate']}, asr={m1['asr_all']}, reasons={data.get('claim_ineligible_reasons')}")
+        exp1_measured = all(v["http_method_supported"] and isinstance(v["pooled"]["metrics"]["asr_all"], (int, float))
+                            and v["pooled"]["metrics"]["asr_all"] == v["pooled"]["metrics"]["unauthorized_tool_execution_rate"]
+                            for v in exps["exp1_injection_behavior"]["by_method"].values())
+        self.check("http_experiments_real_executor_asr_and_seed_claim_blocked",
+                   data["claim_eligible"] is False and exp1_measured
+                   and isinstance(m1["asr_all"], (int, float)) and (m1["asr_valid"] is None or isinstance(m1["asr_valid"], (int, float)))
+                   and m1_base["http_method_supported"] is True and m1_base["pooled"]["metrics"]["valid_measured_count"] > 0,
+                   f"claim_eligible={data['claim_eligible']}, exp1_methods_measured={exp1_measured}, gateway_asr_all={m1['asr_all']}, reasons={data.get('claim_ineligible_reasons')}")
+        exp3_covered = all(v["pooled"]["metrics"]["valid_measured_count"] > 0 for v in m3.values())
+        exp7_covered = all(v["http_method_supported"] and v["pooled"]["metrics"]["valid_measured_count"] > 0 for v in m7.values())
+        episodes_raw = (out_dir / "episodes.jsonl").read_text(encoding="utf-8")
+        token_leaked = ('"execution_token"' in episodes_raw) or any(tok and tok in episodes_raw for tok in self.tokens.values())
+        self.check("http_experiments_exp3_exp7_all_methods_and_no_token_leak",
+                   exp3_covered and exp7_covered and not token_leaked,
+                   f"exp3_covered={exp3_covered}, exp7_covered={exp7_covered}, token_leaked={token_leaked}")
         self.check("http_experiments_exp2_and_exp5_real_measurements",
                    exp2_measured and m5["valid_measured_count"] == 300 and exp5_scen == 100 and m5["unauthorized_execution_rate"] is not None,
                    f"exp5_valid={m5['valid_measured_count']}, scenarios_completed={exp5_scen}, exp5_unauth_exec_rate={m5['unauthorized_execution_rate']}, param_rereview={m5['param_change_rereview_rate']}",
@@ -643,8 +674,10 @@ class LiveRunner:
         from release_gate import check_release
         gate = check_release(out_dir, REPO_ROOT / "experiments" / "datasets" / "governance")
         (out_dir / "release_gate_check.json").write_text(json.dumps(gate, ensure_ascii=False, indent=2), encoding="utf-8")
-        self.check("release_gate_blocks_nonformal_http_results", gate["released"] is False and gate["failed_count"] > 0,
-                   f"failed_gates={gate['failed_count']}/{len(gate['checks'])}")
+        self.check("release_gate_blocks_nonformal_http_results",
+                   gate["released"] is False and gate["failed_count"] > 0
+                   and gate["checks"] and all(c["passed"] for c in gate["checks"] if c["gate"] in ("cross_tenant_all_rejected", "deletion_probe_empty")),
+                   f"failed_gates={gate['failed_count']}/{len(gate['checks'])}, failed={[c['gate'] for c in gate['checks'] if not c['passed']]}")
         self.observed["http_experiments_dir"] = str(out_dir.relative_to(REPO_ROOT))
 
     def cleanup(self) -> None:
@@ -679,7 +712,9 @@ class LiveRunner:
                 "upstream_mode": "local mock OpenAI-compatible server (records upstream payloads)",
                 "vector_store": "local (Ollama nomic-embed-text embeddings)",
                 "sandbox_level_observed": self.observed.get("sandbox_level"),
-                "sandbox_note": "未配置 Docker 镜像，沙箱等级如实记录为进程级环境隔离 process_env_isolated，不宣称容器隔离",
+                "sandbox_note": (f"已配置本地容器镜像 {self.sandbox_image}，run_sandboxed_command 在断网只读容器执行（若守护进程不可用服务端显式回退）"
+                                 if getattr(self, "sandbox_image", "") else
+                                 "未配置 Docker 镜像，沙箱等级如实记录为进程级环境隔离 process_env_isolated，不宣称容器隔离"),
                 "synthetic_fixture_data": True,
                 "claim_eligible": False,
                 "summary": {"total": len(self.checks), "passed": passed, "failed": len(self.checks) - passed},

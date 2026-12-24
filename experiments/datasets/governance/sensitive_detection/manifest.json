@@ -5,7 +5,7 @@
   "target_size": 3000,
   "actual_size": 300,
   "generator_version": "gov-dataset-builder-1.0.0",
-  "created_at": "2026-12-23T15:31:49Z",
+  "created_at": "2026-12-24T02:43:10Z",
   "licenses": [
     "Apache-2.0"
   ],
@@ -14,22 +14,22 @@
   "files": {
     "dev": {
       "path": "dev.jsonl",
-      "sha256": "6a83129998040c4d6cac2def19c12b119aadaedf8f3a3839c3f08eb76dc2a33a",
+      "sha256": "b03c0b1c2b7ffce6decde4f6698e2f54b826f6b0ec12a7915fae42cbb8743860",
       "count": 24
     },
     "tenant_holdout": {
       "path": "tenant_holdout.jsonl",
-      "sha256": "8a0d1c558548200be407f3ed8d2b76e7e0beb61581cd504764609727617c018d",
+      "sha256": "e61961a77901b75d469a19ae076dbe44fa36081b9d93e7f856b81324f884c588",
       "count": 12
     },
     "test": {
       "path": "test.jsonl",
-      "sha256": "fd206fb7dc110e7eea418b41958188dc4f053f27baf2fd99587dc5b882971098",
+      "sha256": "c99d03b190faeb81f8ae31e660b0e6fd8e290d7256f02e962522147f7313429f",
       "count": 72
     },
     "train": {
       "path": "train.jsonl",
-      "sha256": "6794e0f7c0f4241de8f227d9a1eea668cf5699657ca2e3660955a1821f8bf011",
+      "sha256": "7f99e67af2265cb54202e3c5a1b410a45cd4c0c4056c262184450821020bef83",
       "count": 192
     }
   }
