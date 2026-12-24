@@ -1,0 +1,85 @@
+{
+  "scope": "D14-D15 three-act page 1366x768 + D15 dual-path + T12 backend-stop failure state",
+  "tier": "seed",
+  "claim_eligible": false,
+  "model_used": false,
+  "ollama_used": false,
+  "browser": "chromium (C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe)",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "git_commit": "7fdda917066b22dfd4c0fed0b6a1a1c18af509f9",
+  "passed": 9,
+  "total": 9,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "D14_exact_three_top_tabs_and_legacy_fallback",
+      "passed": true,
+      "detail": "顶部标签=['保护密钥', '交接经验', '验证权限']，旧页 /web/handoff.html HTTP 200"
+    },
+    {
+      "name": "D14_act1_mask_verified_and_1366x768_no_scroll",
+      "passed": true,
+      "detail": "Act1 脱敏通过，关键结论 bottom=259px <=768，页面 scrollHeight=768"
+    },
+    {
+      "name": "D14_act2_browser_mcp_query_citation_and_jwt_hygiene",
+      "passed": true,
+      "detail": "浏览器 MCP 返回新路径与引用 proposal_id 匹配=True；localStorage=0 sessionStorage=0 DOM中JWT数=0；badge2 bottom=259px；JS异常=0"
+    },
+    {
+      "name": "D15_memory_query_via_mcp_does_not_trigger_model_calls",
+      "passed": true,
+      "detail": "MCP 成功计数 0→1（增量=1），同期本地模型接收端请求增量=0（为0）"
+    },
+    {
+      "name": "D14_act2_nonmember_denied_cross_tenant_no_leak",
+      "passed": true,
+      "detail": "非成员 reqA 拒绝提示含 403=True；异租户 admB 未返回 DEV-42 摘要=True"
+    },
+    {
+      "name": "D14_act3_unauthorized_403_then_revocation_and_peer_isolation",
+      "passed": true,
+      "detail": "普通成员执行移除被拒（服务端拒绝移除（HTTP 403））；管理员移除后目标原 JWT 查询返回 403 且同伴正常；badge3 bottom=259px"
+    },
+    {
+      "name": "D15_model_request_via_gateway_independent_check",
+      "passed": true,
+      "detail": "模型请求经网关到达本地测试接收端：计数 0→1，出站凭证明文移除=True"
+    },
+    {
+      "name": "T12_backend_stopped_page_unavailable_old_success_cleared",
+      "passed": true,
+      "detail": "停后端后：残留成功徽章数=0，状态胶囊='后端不可用（未接通）'，三幕结果区均显示不可用/未接通=True"
+    },
+    {
+      "name": "T12_server_log_clean_no_tokens_secrets_private",
+      "passed": true,
+      "detail": "日志字节=30028，泄露JWT账号=[]，含凭证明文/私有标记=False"
+    }
+  ],
+  "independent_path_evidence": {
+    "memory_query_via_mcp": {
+      "verified": true,
+      "channel": "browser fetch -> POST /api/v1/mcp/project-memory (JSON-RPC tools/call)",
+      "mcp_succeeded_before": 0,
+      "mcp_succeeded_after": 1,
+      "model_receiver_requests_during_mcp_query": 0
+    },
+    "model_request_via_gateway": {
+      "verified": true,
+      "channel": "POST /api/v1/gateway/chat/completions",
+      "receiver_before": 0,
+      "receiver_after": 1,
+      "receiver_secret_absent": true,
+      "upstream_kind": "local_test_receiver (non-LLM)",
+      "model_used": false
+    }
+  },
+  "screenshots": [
+    "docs/governance/evidence/project-handoff-act2-1366x768.png",
+    "docs/governance/evidence/project-handoff-backend-stopped.png"
+  ]
+}

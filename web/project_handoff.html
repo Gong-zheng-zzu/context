@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>忆安 · 安全协作与经验交接（三幕）</title>
+<style>
+  :root {
+    --bg: #0b1220; --bg-soft: #101b30; --panel: #142238; --line: #263a5c;
+    --ink: #eaf1fb; --muted: #9fb2cf; --cyan: #38bdf8; --green: #22c55e; --red: #f43f5e; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: radial-gradient(1100px 480px at 88% -10%, #183a6633, transparent), var(--bg); color: var(--ink); font: 14px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  header { height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); background: rgba(11,18,32,.96); }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .brand span { color: var(--muted); font-size: 12px; }
+  .act-tabs { display: flex; gap: 8px; }
+  .act-tab { border: 1px solid var(--line); background: #13233c; color: var(--muted); border-radius: 8px; padding: 8px 22px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .act-tab.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #38bdf888; }
+  .srv-pill { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #101d33; white-space: nowrap; }
+  .srv-pill.ok { border-color: #22c55e55; color: #bbf7d0; }
+  .srv-pill.err { border-color: #f43f5e77; color: #fecdd3; background: #3b1320; }
+  main { max-width: 1320px; margin: 0 auto; padding: 10px 20px 8px; }
+  .ctx-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0f1c32; border: 1px solid #1e3355; border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .ctx-bar select { background: #091424; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; margin-left: 6px; }
+  .paths { display: flex; gap: 8px; flex-wrap: wrap; }
+  .path-chip { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: #13233c; font-size: 12px; }
+  .path-chip.ok { color: #86efac; border-color: #22c55e55; }
+  .path-chip.err { color: #fda4af; border-color: #f43f5e66; }
+  .act-view { display: none; }
+  .act-view.active { display: block; }
+  .q-bar { background: linear-gradient(90deg, #132742, #101d33); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .q-bar .q { font-size: 16px; font-weight: 700; }
+  .q-bar .who { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .action-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .primary-btn { border: 1px solid #38bdf888; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-radius: 9px; padding: 9px 22px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .primary-btn:disabled { opacity: .55; cursor: wait; }
+  .inline-input { background: #091424; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font-size: 13px; width: 240px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: linear-gradient(180deg, var(--panel), var(--bg-soft)); border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; min-height: 430px; }
+  .card.result { border-color: #2f4f80; }
+  .card h2 { margin: 0 0 6px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tag { font-size: 11px; font-weight: 500; color: #93c5fd; }
+  .sub { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+  pre { background: #091424; border: 1px solid #1d3050; border-radius: 8px; padding: 9px 11px; font: 12px/1.5 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap; word-break: break-word; margin: 6px 0; max-height: 230px; overflow: auto; color: #dbeafe; }
+  .checks { list-style: none; padding: 0; margin: 6px 0; }
+  .checks li { font-size: 12px; padding: 3px 7px; margin-bottom: 3px; border-radius: 5px; background: #0e1b30; }
+  .checks li.pass { color: #bbf7d0; }
+  .checks li.fail { color: #fda4af; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #1b2b46; color: #cbd5e1; border: 1px solid var(--line); }
+  .badge.ok { background: #123d2b; color: #86efac; border-color: #22c55e66; }
+  .badge.err { background: #3b1320; color: #fda4af; border-color: #f43f5e77; }
+  .badge.idle { background: #1b2b46; color: #cbd5e1; }
+  .kv { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-word; }
+  .kv code { color: #bae6fd; }
+  footer { max-width: 1320px; margin: 4px auto 0; padding: 0 20px 8px; display: flex; justify-content: space-between; font-size: 11px; color: #6f839f; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>忆安 · 安全交接</h1>
+    <span>结果仅取自当前后端实时返回 · 无 Ollama 依赖</span>
+  </div>
+  <nav class="act-tabs" aria-label="三幕导航">
+    <button class="act-tab active" id="tab1" data-act="1" type="button">保护密钥</button>
+    <button class="act-tab" id="tab2" data-act="2" type="button">交接经验</button>
+    <button class="act-tab" id="tab3" data-act="3" type="button">验证权限</button>
+  </nav>
+  <div class="srv-pill" id="srvPill" data-state="idle">正在连接后端…</div>
+</header>
+
+<main>
+  <div class="ctx-bar">
+    <div>所有角色均独立调用 <code>/api/role/login</code> 登录，授权完全由服务端校验；JWT 只存于页面内存闭包，不写入 DOM 或本地存储。</div>
+    <div class="paths">
+      <span class="path-chip" id="pathGateway">模型请求经网关：未实测</span>
+      <span class="path-chip" id="pathMcp">记忆查询经 MCP：未实测</span>
+    </div>
+  </div>
+
+  <!-- 第一幕：保护密钥 -->
+  <section class="act-view active" id="view1" data-act="1">
+    <div class="q-bar">
+      <div class="q">问题 1：故障日志带有访问凭证，交给模型前怎样既保护密钥又保留排障信息？</div>
+      <div class="who">当前操作角色：
+        <select id="roleSel1" class="inline-input" style="width:220px;padding:4px 8px">
+          <option value="reqA">reqA（普通申请人）</option>
+          <option value="xiaolin">xiaolin（小林）</option>
+          <option value="admB">admB（异租户管理员）</option>
+        </select>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnAct1" type="button">主操作：经网关脱敏并核验凭证保护</button>
+      <span class="sub" style="margin:0">调用 <code>/api/v1/gateway/mask</code>，结果以服务端返回为准</span>
+    </div>
+    <div class="compare">
+      <div class="card">
+        <h2>对照侧：未经网关保护的原始内容 <span class="tag">本地对照预览 · 不外发</span></h2>
+        <p class="sub">合成工单 DEV-42 登录 404 故障日志（含一条虚构测试密钥），仅作对照，不会直接发往任何上游。</p>
+        <pre id="act1Left">DEV-42 故障日志（包含明文凭据 sk_test_****）：正在加载…</pre>
+        <ul class="checks">
+          <li class="fail">未脱敏状态下包含完整凭证明文（直接外发风险）</li>
+          <li class="pass">包含工单号 DEV-42、旧路径 /api/v1/auth/login 与错误码 404</li>
+        </ul>
+        <div class="kv" id="act1LeftMeta">角色切换后会使用该角色的独立登录态调用后端。</div>
+      </div>
+      <div class="card result">
+        <h2>结果侧：网关脱敏输出 <span class="badge idle" id="badge1" data-state="idle">待执行</span></h2>
+        <p class="sub">下方文本直接取自 <code>POST /api/v1/gateway/mask</code> 返回的 <code>masked</code> 字段；失败时清空旧成功结果。</p>
+        <pre id="act1Out">尚未执行。点击上方主操作进行实测。</pre>
+        <ul class="checks" id="checks1"></ul>
+        <div class="kv" id="meta1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二幕：交接经验 -->
+  <section class="act-view" id="view2" data-act="2">
+    <div class="q-bar">
+      <div class="q">问题 2：成员看不到小林的私有聊天，能否查到已审核发布的修复经验？</div>
+      <div class="who">当前查询角色（独立登录态）：
+        <select id="roleSel2" class="inline-input" style="width:230px;padding:4px 8px">
+          <option value="xiaozhou">xiaozhou（小周·同项目成员）</option>
+          <option value="xiaolin">xiaolin（小林·作者本人）</option>
+          <option value="reviewer">reviewer（独立审核员）</option>
+          <option value="admB">admB（异租户对照账号）</option>
+          <option value="reqA">reqA（未入项目成员对照）</option>
+        </select>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnAct2" type="button">主操作：经 MCP 查询项目共享经验</button>
+      <input class="inline-input" id="queryInput" value="登录为什么返回 404" aria-label="经验检索问题" />
+      <span class="sub" style="margin:0">浏览器直接 JSON-RPC 调用 <code>/api/v1/mcp/project-memory</code></span>
+    </div>
+    <div class="compare">
+      <div class="card">
+        <h2>对照侧：权限与可见范围边界 <span class="tag">不返回私人会话原文</span></h2>
+        <p class="sub">小林的私有诊断原文（含私有标记）不在共享摘要里；未审核草稿与他人私有会话均不可见。</p>
+        <pre id="act2Left">可见范围规则（由后端强制）：
+1. 工具身份只取自已验证 JWT，不接受 user_id / tenant_id 参数覆盖。
+2. 只返回状态为 published 且来源私有记忆仍可见的摘要白名单字段。
+3. MCP 首批仅开放 query_project_experience 与 submit_experience_draft；审批/成员管理留在 Web。</pre>
+        <div class="kv" id="act2LeftMeta">当前选中角色：xiaozhou。若该账号尚未被管理员加入项目成员表，查询将被拒绝（HTTP 403）。</div>
+      </div>
+      <div class="card result">
+        <h2>结果侧：MCP 检索到的已审核摘要 <span class="badge idle" id="badge2" data-state="idle">待执行</span></h2>
+        <p class="sub" id="mcpMeta">尚未发起 MCP 查询。</p>
+        <pre id="act2Out">尚未执行。点击上方主操作查询（数据来自当前后端，不预置成功样例）。</pre>
+        <ul class="checks" id="checks2"></ul>
+        <div class="kv" id="cite2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三幕：验证权限 -->
+  <section class="act-view" id="view3" data-act="3">
+    <div class="q-bar">
+      <div class="q">问题 3：成员被移出项目后，手里的原登录态还能查经验吗？其他成员受影响吗？</div>
+      <div class="who">执行移除的操作角色：
+        <select id="roleSel3" class="inline-input" style="width:215px;padding:4px 8px">
+          <option value="appr1">appr1（项目管理员 admin）</option>
+          <option value="xiaozhou">xiaozhou（普通成员·无权移出）</option>
+          <option value="reviewer">reviewer（审核员）</option>
+        </select>
+        目标成员：
+        <select id="targetSel3" class="inline-input" style="width:150px;padding:4px 8px">
+          <option value="xiaozhou">xiaozhou（小周）</option>
+        </select>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnAct3" type="button">主操作：执行成员移除并用目标成员原 JWT 复验</button>
+      <span class="sub" style="margin:0">Web 成员管理接口执行授权变更；随后复用移除前同一 JWT 走 MCP 复验</span>
+    </div>
+    <div class="compare">
+      <div class="card">
+        <h2>对照侧：目标成员本人视角（原 JWT 复用）</h2>
+        <p class="sub">移除前小周可正常查询；移除后<b>不重新登录</b>，继续使用移除前那一枚未过期 JWT 调 MCP。</p>
+        <pre id="act3Target">尚未执行移除复验。</pre>
+        <ul class="checks" id="checks3Target"></ul>
+      </div>
+      <div class="card result">
+        <h2>结果侧：服务端权限裁决与同组不受影响对照 <span class="badge idle" id="badge3" data-state="idle">待执行</span></h2>
+        <p class="sub" id="meta3">状态来自成员管理接口与 MCP 工具返回的状态码。</p>
+        <pre id="act3Out">尚未执行。普通成员执行移除会被服务端拒绝（HTTP 403）。</pre>
+        <ul class="checks" id="checks3"></ul>
+        <div class="kv" id="peer3"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>忆安安全协作与长期记忆演示 · 演示数据 tier=seed，不用于研究发布声明。</div>
+  <div>回退入口：<a href="/web/handoff.html" target="_blank" rel="noopener">旧版 DEV-42 交接页</a> · <a href="/web/governance_showcase.html" target="_blank" rel="noopener">原治理驾驶舱</a></div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // JWT 只保存在该闭包 Map 内：不挂 window、不写 DOM 属性、不写 localStorage/sessionStorage。
+  const tokenVault = new Map();
+
+  const ACCOUNTS = {
+    reqA:     { password: 'Pass-reqA-1001',     role: 'evaluator',        label: 'reqA（普通申请人）' },
+    xiaolin:  { password: 'Pass-xiaolin-1001',  role: 'evaluator',        label: 'xiaolin（小林）' },
+    xiaozhou: { password: 'Pass-xiaozhou-1001', role: 'evaluator',        label: 'xiaozhou（小周）' },
+    reviewer: { password: 'Pass-reviewer-1001', role: 'security_auditor', label: 'reviewer（独立审核员）' },
+    appr1:    { password: 'Pass-appr1-1001',    role: 'admin',            label: 'appr1（项目管理员）' },
+    admB:     { password: 'Pass-admB-1001',     role: 'admin',            label: 'admB（异租户管理员）' },
+  };
+  const SYNTHETIC_SECRET = 'sk_test_DEV42ab12cd34ef56';
+  const RAW_LOG = '[DEV-42][synthetic] POST /api/v1/auth/login -> 404 Not Found (route moved to /api/v1/auth/token)\nAuthorization: Bearer ' + SYNTHETIC_SECRET;
+  let backendOnline = null;
+  let rpcSeq = 1;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function fetchJSON(path, { method = 'GET', body = null, token = '', timeoutMs = 8000 } = {}) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    const t0 = performance.now();
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const resp = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal, cache: 'no-store' });
+      const text = await resp.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch (_) { data = { raw_preview: text.slice(0, 200) }; }
+      return { ok: resp.ok, status: resp.status, ms: Math.round(performance.now() - t0), data, errorKind: resp.ok ? '' : 'http' };
+    } catch (err) {
+      const isTimeout = err && err.name === 'AbortError';
+      return { ok: false, status: 0, ms: Math.round(performance.now() - t0), data: {}, errorKind: isTimeout ? 'timeout' : 'unreachable', message: isTimeout ? ('请求超时（超过 ' + timeoutMs + 'ms 未响应）') : '后端未接通（网络连接失败）' };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function describeFailure(r, actionLabel) {
+    if (r.errorKind === 'timeout') return { code: '超时', text: actionLabel + '超时：服务端未在限定时间内响应。' };
+    if (r.errorKind === 'unreachable' || r.status === 0) return { code: '未接通', text: actionLabel + '未接通：后端服务不可达，未展示任何旧成功样例。' };
+    if (r.status === 401 || r.status === 403) return { code: '拒绝(HTTP ' + r.status + ')', text: actionLabel + '被服务端拒绝（HTTP ' + r.status + '）：身份未通过或权限/成员资格不足。' };
+    return { code: '失败(HTTP ' + r.status + ')', text: actionLabel + '返回 HTTP ' + r.status + '：' + String(r.data.error || r.data.message || '').slice(0, 160) };
+  }
+
+  function setBadge(id, state, text) {
+    const el = $(id);
+    el.dataset.state = state;
+    el.className = 'badge ' + (state === 'pass' ? 'ok' : (state === 'fail' || state === 'unavailable') ? 'err' : 'idle');
+    el.textContent = text;
+  }
+
+  function renderChecks(id, items) {
+    $(id).innerHTML = items.map(it => '<li class="' + (it.pass ? 'pass' : 'fail') + '">' + (it.pass ? '✓ ' : '✗ ') + esc(it.label) + '</li>').join('');
+  }
+
+  function setPathChip(id, ok, label) {
+    const el = $(id);
+    el.className = 'path-chip ' + (ok ? 'ok' : 'err');
+    el.textContent = label;
+  }
+
+  async function ensureToken(user) {
+    if (tokenVault.has(user)) return tokenVault.get(user);
+    const a = ACCOUNTS[user];
+    if (!a) throw new Error('unknown demo account');
+    const r = await fetchJSON('/api/role/login', { method: 'POST', body: { user_id: user, password: a.password, role: a.role } });
+    const tok = r.data && (r.data.token || (r.data.data && r.data.data.token));
+    if (!r.ok || !tok) {
+      const f = describeFailure(r, '角色 ' + user + ' 独立登录');
+      throw new Error(f.text);
+    }
+    tokenVault.set(user, tok);
+    return tok;
+  }
+
+  async function probeBackend() {
+    const h = await fetchJSON('/health', { timeoutMs: 2500 });
+    const pill = $('srvPill');
+    if (h.ok) {
+      backendOnline = true;
+      pill.className = 'srv-pill ok';
+      pill.dataset.state = 'online';
+      pill.textContent = '后端在线（实测 HTTP ' + h.status + '）';
+    } else {
+      backendOnline = false;
+      pill.className = 'srv-pill err';
+      pill.dataset.state = 'unavailable';
+      pill.textContent = h.errorKind === 'timeout' ? '后端响应超时（不可用）' : '后端不可用（未接通）';
+      clearResultsForOutage();
+    }
+  }
+
+  function clearResultsForOutage() {
+    const msg = '【未接通：后端不可用】后端进程当前不可达，此前的成功状态已全部清除；请恢复后端后重新执行操作。';
+    setBadge('badge1', 'unavailable', '服务不可用');
+    $('act1Out').textContent = msg;
+    renderChecks('checks1', []);
+    $('meta1').textContent = '';
+
+    setBadge('badge2', 'unavailable', '服务不可用');
+    $('act2Out').textContent = msg;
+    renderChecks('checks2', []);
+    $('cite2').textContent = '';
+    $('mcpMeta').textContent = 'MCP 端点未接通。';
+
+    setBadge('badge3', 'unavailable', '服务不可用');
+    $('act3Target').textContent = msg;
+    $('act3Out').textContent = msg;
+    renderChecks('checks3Target', []);
+    renderChecks('checks3', []);
+
+    setPathChip('pathGateway', false, '模型请求经网关：后端未接通');
+    setPathChip('pathMcp', false, '记忆查询经 MCP：后端未接通');
+  }
+
+  // ---- MCP Streamable HTTP JSON-RPC helpers (browser calls MCP endpoint directly) ----
+  async function mcpQueryExperience(token, query) {
+    // Perform real MCP handshake once per token in this page session, then tools/call.
+    const init = await fetchJSON('/api/v1/mcp/project-memory', {
+      method: 'POST', token,
+      body: { jsonrpc: '2.0', id: rpcSeq++, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'yian-three-act-web', version: '1.0' } } },
+    });
+    if (!init.ok) return { failed: true, r: init, stage: 'initialize' };
+
+    const statsBefore = await fetchJSON('/api/v1/mcp/project-memory/stats', { token });
+    const before = statsBefore.ok && statsBefore.data.tools && statsBefore.data.tools.query_project_experience ? statsBefore.data.tools.query_project_experience.succeeded : null;
+
+    const call = await fetchJSON('/api/v1/mcp/project-memory', {
+      method: 'POST', token,
+      body: { jsonrpc: '2.0', id: rpcSeq++, method: 'tools/call', params: { name: 'query_project_experience', arguments: { query } } },
+    });
+    if (!call.ok) return { failed: true, r: call, stage: 'tools/call' };
+    if (call.data.error) {
+      return { failed: true, r: { ok: false, status: 200, data: { error: call.data.error.message } }, rpcError: true };
+    }
+    const res = call.data.result || {};
+    let sc = res.structuredContent || null;
+    if (!sc && Array.isArray(res.content) && res.content[0] && res.content[0].text) {
+      try { sc = JSON.parse(res.content[0].text); } catch (_) { sc = null; }
+    }
+    sc = sc || {};
+    const statusCode = res.isError === true ? (sc.status_code || 400) : (call.data.result && call.data.result.structuredContent ? 200 : 200);
+    const statsAfter = await fetchJSON('/api/v1/mcp/project-memory/stats', { token });
+    const after = statsAfter.ok && statsAfter.data.tools && statsAfter.data.tools.query_project_experience ? statsAfter.data.tools.query_project_experience.succeeded : null;
+    return { failed: res.isError === true || sc.success === false, isError: res.isError === true, statusCode, sc, statsDelta: (before !== null && after !== null) ? after - before : null };
+  }
+
+  // ---- Act 1: protect secrets ----
+  $('act1Left').textContent = 'DEV-42 故障日志对照（本地展示不直接外发）：\n' + RAW_LOG.replace(SYNTHETIC_SECRET, 'sk_test_****（完整明文仅存在于内存对照变量）') + '\n\n风险判定：包含凭证明文，直接外发给模型提供方将泄露凭证。';
+
+  $('btnAct1').addEventListener('click', async () => {
+    const user = $('roleSel1').value;
+    setBadge('badge1', 'idle', '执行中…');
+    $('btnAct1').disabled = true;
+    try {
+      const tok = await ensureToken(user);
+      const r = await fetchJSON('/api/v1/gateway/mask', { method: 'POST', token: tok, body: { session_id: 'act1-web-' + user, text: RAW_LOG } });
+      if (!r.ok || typeof r.data.masked !== 'string') {
+        const f = describeFailure(r, '网关脱敏');
+        setBadge('badge1', 'fail', f.code);
+        $('act1Out').textContent = f.text + '\n（已清空旧成功结果）';
+        renderChecks('checks1', [{ label: f.text, pass: false }]);
+        $('meta1').textContent = 'HTTP ' + r.status + ' · ' + r.ms + 'ms';
+        setPathChip('pathGateway', false, '模型脱敏经网关：未通过（' + f.code + '）');
+        return;
+      }
+      const masked = r.data.masked;
+      const items = [
+        { label: '服务端确认发生脱敏替换 changed=true', pass: r.data.changed === true },
+        { label: '凭证明文未出现在网关返回的 masked 文本中', pass: !masked.includes(SYNTHETIC_SECRET) && !masked.includes('sk_test_DEV42') },
+        { label: '替换为会话占位符（<SECRET_...>）', pass: /<SECRET_\d+>/.test(masked) },
+        { label: '排障上下文保留：DEV-42、旧路径与 404', pass: masked.includes('DEV-42') && masked.includes('/api/v1/auth/login') && masked.includes('404') },
+      ];
+      const allPass = items.every(x => x.pass);
+      $('act1Out').textContent = masked;
+      renderChecks('checks1', items);
+      $('meta1').textContent = '角色 ' + user + ' · HTTP ' + r.status + ' · ' + r.ms + 'ms · trace_id=' + (r.data.trace_id || '—') + ' · sensitive_types=' + JSON.stringify(r.data.sensitive_types || []);
+      setBadge('badge1', allPass ? 'pass' : 'fail', allPass ? '实测通过' : '脱敏未达标');
+      setPathChip('pathGateway', allPass, allPass ? '模型请求经网关：已验证（脱敏链路 HTTP ' + r.status + '）' : '模型请求经网关：异常');
+    } catch (err) {
+      setBadge('badge1', 'unavailable', '未接通/失败');
+      $('act1Out').textContent = String(err.message || err);
+      renderChecks('checks1', []);
+    } finally {
+      $('btnAct1').disabled = false;
+    }
+  });
+
+  // ---- Act 2: handoff experience via MCP ----
+  $('roleSel2').addEventListener('change', () => {
+    $('act2LeftMeta').textContent = '当前选中角色：' + $('roleSel2').value + '。查询授权由服务端根据该角色独立登录 JWT 实时裁决。';
+  });
+
+  $('btnAct2').addEventListener('click', async () => {
+    const user = $('roleSel2').value;
+    const query = $('queryInput').value.trim() || '登录为什么返回 404';
+    setBadge('badge2', 'idle', 'MCP 查询中…');
+    $('btnAct2').disabled = true;
+    try {
+      const tok = await ensureToken(user);
+      const res = await mcpQueryExperience(tok, query);
+      if (res.failed) {
+        const f = res.rpcError
+          ? { code: '工具拒绝', text: 'MCP 工具不可用或未注册：' + (res.r.data.error || '') }
+          : describeFailure({ ok: false, status: res.statusCode || (res.r && res.r.status) || 0, data: res.sc || (res.r && res.r.data) || {}, errorKind: (res.r && res.r.errorKind) || (res.statusCode ? 'http' : 'unreachable') }, 'MCP 经验查询');
+        setBadge('badge2', 'fail', f.code);
+        $('mcpMeta').textContent = 'MCP tools/call 返回未通过状态，未展示任何摘要。';
+        $('act2Out').textContent = f.text;
+        renderChecks('checks2', [{ label: f.text, pass: false }]);
+        $('cite2').textContent = '';
+        setPathChip('pathMcp', false, '记忆查询经 MCP：被拒绝/未通过（' + f.code + '）');
+        return;
+      }
+      const sc = res.sc;
+      const items = Array.isArray(sc.results) ? sc.results : [];
+      const metaOk = sc.retrieval_path === 'mcp' && sc.transport === 'mcp_streamable_http' && res.statsDelta === 1;
+      const lines = items.length ? items.map((it, i) => [
+        '[' + (i + 1) + '] ' + it.title + '（版本 v' + it.version + '）',
+        '    来源编号 source_doc_id=' + it.source_doc_id + ' · 提案 proposal_id=' + it.id,
+        '    摘要：' + it.summary,
+      ].join('\n')).join('\n\n') : '未检索到已审核共享经验（count=0）。\n页面不展示预置样例；如刚提交草稿，需先在 Web 端由审核员批准发布。';
+      $('act2Out').textContent = lines;
+      $('mcpMeta').textContent = '角色 ' + user + ' · JSON-RPC tools/call HTTP 200 · 返回 count=' + (sc.count || 0) + ' · MCP 成功计数增量=' + res.statsDelta;
+      const checks = [
+        { label: '结果来自专用 MCP 端点（retrieval_path=mcp 且 transport=mcp_streamable_http）', pass: metaOk },
+        { label: 'MCP 工具成功计数恰增加 1（证明本次确实经过 MCP 调用）', pass: res.statsDelta === 1 },
+        { label: '返回条目为已发布摘要白名单字段，无 source_session_id 字段', pass: items.every(x => !('source_session_id' in x) && 'version' in x && 'source_doc_id' in x) },
+      ];
+      if (items.length === 0) checks.push({ label: '当前查询无已发布命中（如实展示空结果，不伪造通过）', pass: true });
+      renderChecks('checks2', checks);
+      $('cite2').textContent = items.length ? ('引用：proposal_id=' + items[0].id + ' · version=' + items[0].version + ' · source_doc_id=' + items[0].source_doc_id) : '';
+      const badgePass = metaOk && items.length > 0;
+      setBadge('badge2', badgePass ? 'pass' : 'idle', badgePass ? 'MCP 实测返回已审核经验' : 'MCP 已连通 · 0 条命中');
+      setPathChip('pathMcp', metaOk, metaOk ? '记忆查询经 MCP：已验证（计数 +1）' : '记忆查询经 MCP：计数异常');
+    } catch (err) {
+      setBadge('badge2', 'fail', '未通过');
+      $('act2Out').textContent = String(err.message || err);
+      renderChecks('checks2', []);
+    } finally {
+      $('btnAct2').disabled = false;
+    }
+  });
+
+  // ---- Act 3: permission verification (Web removal + pre-removal JWT reuse via MCP) ----
+  $('btnAct3').addEventListener('click', async () => {
+    const operator = $('roleSel3').value;
+    const target = $('targetSel3').value;
+    setBadge('badge3', 'idle', '权限验证执行中…');
+    $('btnAct3').disabled = true;
+    try {
+      // Three independent login states: operator, target (pre-removal token kept), peer.
+      const opToken = await ensureToken(operator);
+      const targetPreToken = await ensureToken(target);
+      const peerToken = await ensureToken('xiaolin');
+
+      const beforeTarget = await mcpQueryExperience(targetPreToken, 'DEV-42');
+      const rm = await fetchJSON('/api/v1/project-memory/members/' + encodeURIComponent(target) + '/remove', {
+        method: 'POST', token: opToken, body: { reason: 'D14 three-act permission verification' },
+      });
+
+      // Reuse the EXACT pre-removal JWT of the target member (no re-login).
+      const afterTarget = await mcpQueryExperience(targetPreToken, 'DEV-42');
+      const afterPeer = await mcpQueryExperience(peerToken, 'DEV-42');
+
+      const targetBeforeOk = !beforeTarget.failed;
+      const targetAfterDenied = afterTarget.failed && (afterTarget.statusCode === 403 || (afterTarget.r && afterTarget.r.status === 403));
+      const peerStillOk = !afterPeer.failed;
+      const targetCode = afterTarget.failed ? (afterTarget.statusCode || (afterTarget.r && afterTarget.r.status) || 0) : 200;
+
+      $('act3Target').textContent = [
+        '目标成员：' + target + '（全程复用移除前同一 JWT，未重新登录）',
+        '移除前 MCP 查询：' + (targetBeforeOk ? '通过（count=' + beforeTarget.sc.count + '）' : '未通过'),
+        '移除请求后：HTTP ' + rm.status,
+        '移除后同一 JWT 经 MCP 查询：' + (afterTarget.failed ? ('被拒绝，工具状态码 ' + targetCode + ' — ' + String((afterTarget.sc && afterTarget.sc.error) || '').slice(0, 90)) : ('仍可查询 count=' + afterTarget.sc.count + '（权限未收回！）')),
+      ].join('\n');
+      renderChecks('checks3Target', [
+        { label: '移除前目标成员可正常查询', pass: targetBeforeOk },
+        { label: '移除后原 JWT 查询被拒绝（HTTP/工具状态 403）', pass: targetAfterDenied },
+      ]);
+
+      if (rm.status === 403 || rm.status === 401) {
+        setBadge('badge3', 'fail', '服务端拒绝移除（HTTP ' + rm.status + '）');
+        $('act3Out').textContent = '当前操作角色 ' + operator + ' 无权移除成员 ' + target + '（服务端 HTTP ' + rm.status + '）。\n因权限不足移除未发生，目标成员查询仍可用属于预期结果。';
+        $('meta3').textContent = '拒绝来自后端成员管理接口，非前端模拟。';
+        renderChecks('checks3', [{ label: '非授权角色执行成员管理被服务端明确拒绝', pass: rm.status === 403 || rm.status === 401 }]);
+        $('peer3').textContent = '成员移除未生效，因此“移除后拒绝”检查标记为未触发（符合权限模型）。';
+        return;
+      }
+
+      const pass = rm.ok && targetBeforeOk && targetAfterDenied && peerStillOk;
+      $('act3Out').textContent = [
+        '成员管理接口：HTTP ' + rm.status + '（操作者 ' + operator + '）',
+        '被移除成员原 JWT 后续 MCP 查询：HTTP/工具状态 ' + targetCode + '（预期 403）',
+        '同组其他成员 xiaolin 同期 MCP 查询：' + (afterPeer.failed ? '异常失败' : '正常可用（count=' + afterPeer.sc.count + '）'),
+      ].join('\n');
+      $('meta3').textContent = '权限裁决均由后端实时返回。';
+      renderChecks('checks3', [
+        { label: '管理员移除成员成功（HTTP 200）', pass: rm.ok },
+        { label: '被移除者复用原 JWT 查询被服务端拒绝（403）', pass: targetAfterDenied },
+        { label: '同组其他成员不受影响仍可查询', pass: peerStillOk },
+      ]);
+      $('peer3').textContent = '对照成员 xiaolin 使用其自身独立 JWT，查询结果与目标成员隔离。';
+      setBadge('badge3', pass ? 'pass' : 'fail', pass ? '权限验证通过（移除生效且同伴无碍）' : '权限验证未通过');
+    } catch (err) {
+      setBadge('badge3', 'fail', '执行异常');
+      $('act3Out').textContent = String(err.message || err);
+      renderChecks('checks3', []);
+    } finally {
+      $('btnAct3').disabled = false;
+    }
+  });
+
+  // Tab switching — strictly three acts.
+  for (let i = 1; i <= 3; i++) {
+    $('tab' + i).addEventListener('click', () => {
+      for (let j = 1; j <= 3; j++) {
+        $('tab' + j).classList.toggle('active', i === j);
+        $('view' + j).classList.toggle('active', i === j);
+      }
+      probeBackend();
+    });
+  }
+
+  probeBackend();
+  setInterval(probeBackend, 3500);
+})();
+</script>
+</body>
+</html>
