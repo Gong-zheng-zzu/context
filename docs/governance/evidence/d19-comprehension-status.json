@@ -1,0 +1,18 @@
+{
+  "deliverable": "D19 comprehensibility test kit",
+  "status": "未执行",
+  "executed": false,
+  "tier": "seed",
+  "claim_eligible": false,
+  "reason": "计划要求 3 名未参与开发的同学真人观看 90 秒并独立回答三问；本环境无法召集真人被试，严禁由 AI 代填或编造原话。",
+  "participants_planned": 3,
+  "participants_completed": 0,
+  "independent_all_three_correct": null,
+  "target_pass_count": 2,
+  "kit_file": "docs/governance/d19-comprehension-test-kit.md",
+  "questions": [
+    "AI 看到了什么（模型最后能看到什么、看不到什么）",
+    "同事继承了什么（小周查到/继承到什么，是否看到小林私人聊天原文）",
+    "撤权改变了什么（被移出后原登录凭证能否再用，其他成员是否受影响）"
+  ]
+}
