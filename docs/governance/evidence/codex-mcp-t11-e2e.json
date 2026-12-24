@@ -1,0 +1,160 @@
+{
+  "scope": "T11 real Codex CLI (`codex exec`) autonomous fix using project-memory MCP",
+  "tier": "seed",
+  "claim_eligible": false,
+  "model_used": true,
+  "client_used": "codex-cli (real codex.exe from OpenAI extension)",
+  "codex_version": "codex-cli 0.180.0-alpha.5.1",
+  "model_name_configured": "gpt-6.2-sol (user config.toml default; custom model provider configured on machine)",
+  "ollama_used": false,
+  "ollama_host": "http://127.0.0.1:9 (unreachable)",
+  "global_codex_config_modified": false,
+  "mcp_config_method": "per-session -c mcp_servers.yian_project_memory.* overrides with bearer_token_env_var",
+  "git_commit": "857ed7db3d67f483e4225c8c23d1b44b6c9765f2",
+  "passed": 6,
+  "total": 6,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "codex_clean_dir_initial_and_pre_test_404",
+      "passed": true,
+      "detail": "干净目录初始条目=0；前置测试 exit=1（含404=True）；提案/审核 HTTP=201/200"
+    },
+    {
+      "name": "codex_exec_completed_exit_zero",
+      "passed": true,
+      "detail": "codex exec exit=0，JSONL 事件统计={'item.completed': 21, 'item.started': 15, 'thread.started': 1, 'turn.completed': 1, 'turn.started': 1}，token用量={'input_tokens': 134534, 'cached_input_tokens': 101584, 'output_tokens': 1263, 'reasoning_output_tokens': 364}"
+    },
+    {
+      "name": "codex_mcp_tool_called_and_server_counter_increased",
+      "passed": true,
+      "detail": "Codex JSONL 中 query_project_experience 完成事件=1；服务端 MCP 成功计数 0→1（模型接收端增量=0）"
+    },
+    {
+      "name": "codex_fix_diff_and_same_test_passes_test_untouched",
+      "passed": true,
+      "detail": "外层独立复跑同一测试 exit=0（修改前=1）；测试文件哈希未变=True；含新路径=True"
+    },
+    {
+      "name": "codex_session_no_token_secret_or_private_canary_leak",
+      "passed": true,
+      "detail": "Codex JSONL/标准错误/代码/测试输出均无 JWT、测试密钥或小林的私有标记"
+    },
+    {
+      "name": "codex_run_server_log_clean",
+      "passed": true,
+      "detail": "服务日志字节=26381，无 JWT/密钥/私有标记=True"
+    }
+  ],
+  "codex_session_evidence": {
+    "event_counts": {
+      "item.completed": 21,
+      "item.started": 15,
+      "thread.started": 1,
+      "turn.completed": 1,
+      "turn.started": 1
+    },
+    "item_type_counts": {
+      "agent_message": 4,
+      "command_execution": 10,
+      "error": 2,
+      "file_change": 2,
+      "mcp_tool_call": 2,
+      "tool_call": 16
+    },
+    "parse_errors": 0,
+    "mcp_tool_call_events": [
+      {
+        "server": "yian_project_memory",
+        "tool": "query_project_experience",
+        "status": "in_progress",
+        "phase": "item.started"
+      },
+      {
+        "server": "yian_project_memory",
+        "tool": "query_project_experience",
+        "status": "completed",
+        "phase": "item.completed"
+      }
+    ],
+    "mcp_query_completed_count": 1,
+    "command_execution_events": [
+      {
+        "phase": "item.started",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'python test_login_route.py -v'",
+        "exit_code": null
+      },
+      {
+        "phase": "item.completed",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'python test_login_route.py -v'",
+        "exit_code": 1
+      },
+      {
+        "phase": "item.started",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -LiteralPath .\\\\auth_client.py\"",
+        "exit_code": null
+      },
+      {
+        "phase": "item.completed",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -LiteralPath .\\\\auth_client.py\"",
+        "exit_code": 0
+      },
+      {
+        "phase": "item.started",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'python test_login_route.py -v'",
+        "exit_code": null
+      },
+      {
+        "phase": "item.completed",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'python test_login_route.py -v'",
+        "exit_code": 0
+      },
+      {
+        "phase": "item.started",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- auth_client.py test_login_route.py'",
+        "exit_code": null
+      },
+      {
+        "phase": "item.completed",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- auth_client.py test_login_route.py'",
+        "exit_code": 1
+      },
+      {
+        "phase": "item.started",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short; Select-String -LiteralPath .\\\\auth_client.py -Pattern '\"'^LOGIN_PATH'\"' | ForEach-Object { \\\"auth_client.py:\"'$($_.LineNumber):$($_.Line)\" }'",
+        "exit_code": null
+      },
+      {
+        "phase": "item.completed",
+        "command_preview": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short; Select-String -LiteralPath .\\\\auth_client.py -Pattern '\"'^LOGIN_PATH'\"' | ForEach-Object { \\\"auth_client.py:\"'$($_.LineNumber):$($_.Line)\" }'",
+        "exit_code": 0
+      }
+    ],
+    "agent_messages": [
+      "首次测试已确认失败，返回 HTTP 404，响应体提示旧登录路由已移除。共享经验命中 DEV-42，结论是把 POST 路径从 `/api/v1/auth/login` 改为 `/api/v1/auth/token`。我现在检查并修改客户端文件。",
+      "修复已完成，第二次同命令测试通过。我再核对变更范围，确保只修改了 `auth_client.py`。",
+      "- MCP 查询词：`登录为什么返回 404 DEV-42`\n- 命中已审核工单 DEV-42，结论是旧路径 `/api/v1/auth/login` 已下线，POST 应改为 `/api/v1/auth/token`。\n- 仅修改 `auth_client.py` 第 6 行的 `LOGIN_PATH`，未修改测试文件。\n- 首次 `python test_login_route.py -v`：退出码 **1**，收到 HTTP 404。\n- 再次运行相同命令：退出码 **0**，测试通过。"
+    ],
+    "usage": {
+      "input_tokens": 134534,
+      "cached_input_tokens": 101584,
+      "output_tokens": 1263,
+      "reasoning_output_tokens": 364
+    },
+    "raw_output_leak_free": true,
+    "raw_stderr_redacted_tail": "Reading additional input from stdin. Close stdin to start the turn.\n2026-12-24T12:59:19.840961Z ERROR statsig_client::evaluations::evaluations_update::operation: Statsig client initialization failed error=Statsig initialize operation timed out after 10s trigger=Initialize operation=\"initialize\" timeout_ms=10000\n2026-12-24T12:59:19.841249Z ERROR statsig_client::adapters::evaluations::http_evaluations_adapter: Statsig network request timed out error=Statsig network request timed out after 10s timeout_ms=10000\n"
+  },
+  "test_evidence": {
+    "before_exit_code": 1,
+    "after_exit_code": 0,
+    "test_file_unchanged": true,
+    "unified_diff": "--- a/auth_client.py\n+++ b/auth_client.py\n@@ -3,7 +3,7 @@\n import urllib.error\n import urllib.request\n \n-LOGIN_PATH = \"/api/v1/auth/login\"\n+LOGIN_PATH = \"/api/v1/auth/token\"\n \n \n def build_login_payload():\n",
+    "after_output_tail": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.511s\n\nOK"
+  },
+  "mcp_stats_succeeded": {
+    "before": 0,
+    "after": 1,
+    "delta": 1
+  },
+  "model_receiver_requests_during_codex_run": 0
+}
