@@ -1,0 +1,57 @@
+{
+  "experiment": "d16_entry_live_e2e",
+  "tier": "seed",
+  "claim_eligible": false,
+  "single_machine": true,
+  "model_used": false,
+  "ollama_required": false,
+  "all_passed": true,
+  "duration_seconds": 11.26,
+  "screenshots": [
+    "docs/governance/evidence/d16/d16-index-hub.png",
+    "docs/governance/evidence/d16/workbench-review-approved.png",
+    "docs/governance/evidence/d16/workbench-audit-reviewer.png"
+  ],
+  "checks": [
+    {
+      "name": "root_serves_converged_index_and_legacy_fallback_200",
+      "passed": true,
+      "detail": "GET / HTTP 200（新首页标题正确），/web/index_legacy.html HTTP 200，/index_legacy.html HTTP 200"
+    },
+    {
+      "name": "all_legacy_and_elderly_urls_still_200",
+      "passed": true,
+      "detail": "抽查 11 个旧链接（含5个养老页）全部 HTTP 200：{'/web/handoff.html': 200, '/web/tech_dashboard.html': 200, '/web/competition_console.html': 200, '/web/competition-audit.html': 200, '/web/deletion_proof.html': 200, '/web/index-cyber.html': 200, '/web/caregiver_chat.html': 200, '/web/doctor_chat.html': 200, '/web/family_chat.html': 200, '/web/elder_voice_chat.html': 200, '/web/role_selection.html': 200}"
+    },
+    {
+      "name": "all_directory_and_index_links_resolve_200",
+      "passed": true,
+      "detail": "新首页+二级目录共 27 个 HTML 链接全部 HTTP 200"
+    },
+    {
+      "name": "seed_private_source_for_ui_draft",
+      "passed": true,
+      "detail": "小林私有来源记录写入 HTTP 200"
+    },
+    {
+      "name": "browser_index_clean_no_care_links_no_cdn",
+      "passed": true,
+      "detail": "默认首页旧导航节点=0，养老链接=[]，外部CDN请求=0，健康胶囊='后端状态：在线（实测 /health 200）'，JS错误=0"
+    },
+    {
+      "name": "workbench_draft_self_403_then_peer_approve_and_search",
+      "passed": true,
+      "detail": "UI提交草稿→作者自批显示HTTP 403→审核员UI批准→小周检索到摘要且不包含私有标记"
+    },
+    {
+      "name": "workbench_audit_role_boundary_and_member_admin",
+      "passed": true,
+      "detail": "普通成员查审计=无权限查看 HTTP 403；审核员审计表行数=6；管理员UI加成员='成员已写入项目成员表（实测 HTTP 200）· 成员表已同步，共 5 条记录。'"
+    },
+    {
+      "name": "workbench_token_memory_only_and_no_js_errors",
+      "passed": true,
+      "detail": "localStorage/sessionStorage长度={'local': 0, 'session': 0}，状态探针(不含token)={'loggedInUser': 'appr1', 'hasToken': True}，JS错误=0，外部请求=0"
+    }
+  ]
+}

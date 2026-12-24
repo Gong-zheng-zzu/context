@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目记忆工作台 · 项目记忆 / 待审批 / 审计记录</title>
+  <style>
+    :root {
+      --bg: #0b1324; --panel: #111e35; --panel-2: #152644;
+      --line: rgba(56, 189, 248, 0.22); --text: #e8f1ff; --muted: #9fb3d1;
+      --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 17px; line-height: 1.55; }
+    header { border-bottom: 1px solid var(--line); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #0e1930; }
+    header h1 { font-size: 32px; margin: 0; }
+    .nav-links a { color: var(--accent); text-decoration: none; margin-left: 18px; font-size: 16px; }
+    .nav-links a:hover { text-decoration: underline; }
+    main { max-width: 1180px; margin: 0 auto; padding: 18px 24px 40px; }
+    .login-bar { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-bar select, .login-bar input, .field input, .field textarea, .toolbar select, .toolbar input {
+      background: #0b1528; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 16px;
+    }
+    button { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 8px; padding: 8px 16px; font-size: 16px; font-weight: 600; }
+    button.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf888; color: #fff; }
+    button.danger { border-color: rgba(251, 113, 133, 0.5); color: var(--err); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+    .tab-btn { font-size: 18px; padding: 10px 24px; border-radius: 10px; }
+    .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #38bdf888; }
+    .panel { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 24px; margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 15px; }
+    .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 1px solid var(--line); color: var(--muted); }
+    .status.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.5); }
+    .status.err { color: var(--err); border-color: rgba(251, 113, 133, 0.5); }
+    .status.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.5); }
+    .banner { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: rgba(21, 38, 68, 0.7); border: 1px solid var(--line); font-size: 17px; white-space: pre-wrap; }
+    .item { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 12px; background: rgba(11, 21, 40, 0.6); }
+    .item h3 { margin: 0 0 6px; font-size: 19px; }
+    .item p { margin: 6px 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 14px; }
+    details { margin-top: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; }
+    summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+    .field { display: grid; gap: 6px; margin: 10px 0; }
+    .field textarea { min-height: 74px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
+    pre { background: #091120; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 13px; color: #cbd5e1; max-height: 320px; }
+    code { color: #93c5fd; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>项目记忆工作台</h1>
+    <div class="nav-links">
+      <a href="index.html">返回首页</a>
+      <a href="project_handoff.html">三幕比赛演示</a>
+      <a href="entry_directory.html">二级目录</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="login-bar" aria-label="身份登录">
+      <strong>当前身份：</strong>
+      <select id="accountSelect">
+        <option value="reviewer">reviewer（独立审核员）</option>
+        <option value="xiaolin">xiaolin（开发者小林）</option>
+        <option value="xiaozhou">xiaozhou（开发者小周）</option>
+        <option value="appr1">appr1（项目管理员）</option>
+        <option value="admB">admB（异租户对照账号）</option>
+      </select>
+      <input type="password" id="passwordInput" autocomplete="current-password" placeholder="密码（已填演示默认值）" style="min-width:200px">
+      <button class="primary" id="loginBtn" type="button">登录并加载</button>
+      <span class="status" id="authStatus">未登录（实测由服务端裁决）</span>
+    </section>
+
+    <nav class="tabs" aria-label="工作入口">
+      <button class="tab-btn active" data-tab="memory" type="button">项目记忆</button>
+      <button class="tab-btn" data-tab="review" type="button">待审批</button>
+      <button class="tab-btn" data-tab="audit" type="button">审计记录</button>
+    </nav>
+
+    <section class="panel active" id="panel-memory">
+      <h2>项目记忆</h2>
+      <div class="muted">只返回同项目已审核发布、且来源仍可见的摘要字段（标题/摘要/版本/来源编号），不返回私人会话原文。实测时间以服务端返回为准。</div>
+      <div class="toolbar">
+        <input id="searchQuery" value="DEV-42" placeholder="检索关键词，如 DEV-42" style="min-width:260px">
+        <button class="primary" id="searchBtn" type="button">检索已审核经验</button>
+        <span class="status" id="memoryStatus">尚未查询</span>
+      </div>
+      <div class="banner" id="memoryBanner">请选择身份并登录后查询（非成员会被服务端拒绝 HTTP 403）。</div>
+      <div id="memoryResults"></div>
+
+      <details>
+        <summary>提交新共享草稿（提交后处于 pending_review，批准前同伴不可见）</summary>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label>来源私有会话 ID</label><input id="draftSession" value=""></div>
+          <div class="field"><label>来源私有记忆记录编号</label><input id="draftDoc" value=""></div>
+        </div>
+        <div class="field"><label>共享摘要标题</label><input id="draftTitle" value=""></div>
+        <div class="field"><label>手工摘要（服务端重新检测与脱敏）</label><textarea id="draftSummary" placeholder="例如：DEV-42 接口迁移后须调用 /api/v1/auth/token"></textarea></div>
+        <button class="primary" id="submitDraftBtn" type="button">提交草稿</button>
+        <span class="status" id="draftStatus" style="margin-left:10px">未提交</span>
+      </details>
+
+      <details>
+        <summary>项目成员管理（仅项目管理员 appr1 可增删成员）</summary>
+        <div class="toolbar" style="margin-top:10px">
+          <button id="loadMembersBtn" type="button">刷新成员表</button>
+          <input id="newMemberId" placeholder="要加入的账号，如 xiaozhou" style="min-width:200px">
+          <select id="newMemberRole"><option value="member">member（成员）</option><option value="reviewer">reviewer（审核员）</option></select>
+          <button class="primary" id="addMemberBtn" type="button">加入项目</button>
+        </div>
+        <div class="banner" id="memberBanner">尚未加载成员表。</div>
+        <div id="memberList"></div>
+      </details>
+    </section>
+
+    <section class="panel" id="panel-review">
+      <h2>待审批</h2>
+      <div class="muted">作者自批、非审核员审批返回 403；版本与当前版本不一致返回 409；审批请求不修改摘要正文（修改须新建版本）。普通成员列表由服务端过滤为“本人提案 + 已发布摘要”。</div>
+      <div class="toolbar">
+        <select id="reviewFilter">
+          <option value="pending_review">仅看待审批（pending_review）</option>
+          <option value="all">查看全部可见提案</option>
+        </select>
+        <button class="primary" id="refreshReviewBtn" type="button">刷新提案列表</button>
+        <span class="status" id="reviewStatus">尚未加载</span>
+      </div>
+      <div class="banner" id="reviewBanner">登录后点击“刷新提案列表”。审核员 reviewer 或管理员 appr1 可执行审批。</div>
+      <div id="reviewList"></div>
+    </section>
+
+    <section class="panel" id="panel-audit">
+      <h2>审计记录</h2>
+      <div class="muted">项目记忆事件流由服务端权限控制：仅项目审核员/管理员可见。普通成员或异租户账号查看时如实显示 HTTP 403。</div>
+      <div class="toolbar">
+        <button class="primary" id="refreshAuditBtn" type="button">刷新审计事件</button>
+        <span class="status" id="auditStatus">尚未加载</span>
+      </div>
+      <div class="banner" id="auditBanner">登录后点击“刷新审计事件”。</div>
+      <div id="auditTableWrap"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      const DEMO_ACCOUNTS = {
+        reviewer: { password: 'Pass-reviewer-1001', role: 'security_auditor' },
+        xiaolin:  { password: 'Pass-xiaolin-1001',  role: 'evaluator' },
+        xiaozhou: { password: 'Pass-xiaozhou-1001', role: 'evaluator' },
+        appr1:    { password: 'Pass-appr1-1001',    role: 'admin' },
+        admB:     { password: 'Pass-admB-1001',     role: 'admin' }
+      };
+      // JWT kept only in this closure; never written to DOM, URL or browser storage.
+      let currentToken = '';
+      let currentUser = '';
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"'`]/g, function (ch) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[ch];
+        });
+      }
+
+      async function api(path, opts) {
+        opts = opts || {};
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+        if (opts.token !== undefined ? opts.token : currentToken) {
+          headers['Authorization'] = 'Bearer ' + (opts.token !== undefined ? opts.token : currentToken);
+        }
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
+        try {
+          const resp = await fetch(path, {
+            method: opts.method || 'GET',
+            headers,
+            body: opts.body ? JSON.stringify(opts.body) : undefined,
+            signal: ctrl.signal
+          });
+          const raw = await resp.text();
+          let data = {};
+          try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = { raw_text: raw.slice(0, 300) }; }
+          return { status: resp.status, ok: resp.ok, data };
+        } catch (err) {
+          return { status: 0, ok: false, data: { message: '服务未接通或请求超时（未展示任何缓存结果）' } };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function setStatus(id, text, kind) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+        if (history.replaceState) history.replaceState(null, '', '?tab=' + encodeURIComponent(name));
+        if (currentToken) {
+          if (name === 'review') loadReview();
+          if (name === 'audit') loadAudit();
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      const initialTab = new URLSearchParams(location.search).get('tab');
+      if (['memory', 'review', 'audit'].includes(initialTab)) switchTab(initialTab);
+
+      const accountSelect = document.getElementById('accountSelect');
+      const passwordInput = document.getElementById('passwordInput');
+      passwordInput.value = DEMO_ACCOUNTS[accountSelect.value].password;
+      accountSelect.addEventListener('change', () => {
+        passwordInput.value = DEMO_ACCOUNTS[accountSelect.value].password;
+        currentToken = '';
+        currentUser = '';
+        setStatus('authStatus', '未登录（账号已切换，需重新登录）', 'warn');
+      });
+
+      async function login() {
+        const user = accountSelect.value;
+        const pass = passwordInput.value;
+        const spec = DEMO_ACCOUNTS[user] || { role: 'evaluator' };
+        setStatus('authStatus', '正在登录…');
+        const r = await api('/api/role/login', { method: 'POST', token: '', body: { user_id: user, password: pass, role: spec.role } });
+        const tok = (r.data && r.data.token) || (r.data && r.data.data && r.data.data.token) || '';
+        if (r.status === 200 && tok) {
+          currentToken = tok;
+          currentUser = user;
+          setStatus('authStatus', '已登录：' + user + '（JWT 仅存内存）', 'ok');
+          searchMemory();
+          if (document.querySelector('.tab-btn[data-tab="review"]').classList.contains('active')) loadReview();
+          if (document.querySelector('.tab-btn[data-tab="audit"]').classList.contains('active')) loadAudit();
+        } else {
+          currentToken = '';
+          currentUser = '';
+          setStatus('authStatus', '登录失败（HTTP ' + r.status + '）', 'err');
+        }
+      }
+      document.getElementById('loginBtn').addEventListener('click', login);
+
+      async function searchMemory() {
+        setStatus('memoryStatus', '查询中…');
+        const q = document.getElementById('searchQuery').value.trim();
+        const r = await api('/api/v1/project-memory/search', { method: 'POST', body: { query: q } });
+        const results = (r.data && Array.isArray(r.data.results)) ? r.data.results : [];
+        if (r.status === 200 && r.data.success !== false) {
+          setStatus('memoryStatus', '实测成功 count=' + results.length, results.length ? 'ok' : 'warn');
+          document.getElementById('memoryBanner').textContent = '检索“' + q + '”：返回 ' + results.length + ' 条已审核摘要（不含私人会话原文）。';
+          document.getElementById('memoryResults').innerHTML = results.length ? results.map(it =>
+            '<div class="item"><h3>' + esc(it.title) + '</h3>' +
+            '<p>' + esc(it.summary) + '</p>' +
+            '<div class="muted">版本 v' + esc(it.version) + '　|　来源编号 ' + esc(it.source_doc_id) + '　|　发布于 ' + esc(it.published_at || '-') + '</div></div>'
+          ).join('') : '';
+        } else {
+          setStatus('memoryStatus', '查询未通过 HTTP ' + r.status, 'err');
+          document.getElementById('memoryBanner').textContent = '服务端拒绝/失败（HTTP ' + r.status + '）：' + (r.data.error || r.data.message || '无权限或服务异常') + '\n未展示任何缓存或预置结果。';
+          document.getElementById('memoryResults').innerHTML = '';
+        }
+      }
+      document.getElementById('searchBtn').addEventListener('click', searchMemory);
+
+      document.getElementById('submitDraftBtn').addEventListener('click', async () => {
+        const body = {
+          source_session_id: document.getElementById('draftSession').value.trim(),
+          source_doc_id: document.getElementById('draftDoc').value.trim(),
+          title: document.getElementById('draftTitle').value.trim(),
+          summary: document.getElementById('draftSummary').value
+        };
+        setStatus('draftStatus', '提交中…');
+        const r = await api('/api/v1/project-memory/proposals', { method: 'POST', body });
+        const p = (r.data && r.data.proposal) || {};
+        if (r.status === 201 && p.state === 'pending_review') {
+          setStatus('draftStatus', '已提交待审（' + (p.id || p.proposal_id) + '）', 'ok');
+          searchMemory();
+        } else {
+          setStatus('draftStatus', '提交失败 HTTP ' + r.status + '：' + (r.data.error || r.data.message || ''), 'err');
+        }
+      });
+
+      async function refreshMembers(prefix) {
+        const r = await api('/api/v1/project-memory/members');
+        if (r.status === 200 && Array.isArray(r.data.members)) {
+          document.getElementById('memberBanner').textContent = (prefix || '') + '成员表已同步，共 ' + r.data.members.length + ' 条记录。';
+          document.getElementById('memberList').innerHTML = r.data.members.map(m =>
+            '<div class="item">' + esc(m.user_id) + ' · ' + esc(m.project_role) + ' · ' + esc(m.status) + '</div>'
+          ).join('');
+        } else {
+          document.getElementById('memberBanner').textContent = (prefix || '') + '成员表查询未通过（HTTP ' + r.status + '）：' + (r.data.error || '非项目成员无权查看');
+          document.getElementById('memberList').innerHTML = '';
+        }
+      }
+      document.getElementById('loadMembersBtn').addEventListener('click', () => refreshMembers(''));
+
+      document.getElementById('addMemberBtn').addEventListener('click', async () => {
+        const body = { user_id: document.getElementById('newMemberId').value.trim(), project_role: document.getElementById('newMemberRole').value };
+        const r = await api('/api/v1/project-memory/members', { method: 'POST', body });
+        if (r.status === 200) {
+          await refreshMembers('成员已写入项目成员表（实测 HTTP 200）· ');
+        } else {
+          document.getElementById('memberBanner').textContent = '加入成员未通过（HTTP ' + r.status + '）：' + (r.data.error || '仅项目管理员可操作');
+        }
+      });
+
+      async function reviewProposal(id, version, action) {
+        const r = await api('/api/v1/project-memory/proposals/' + encodeURIComponent(id) + '/review', {
+          method: 'POST',
+          body: { action, version, comment: action === 'approve' ? 'approved in workbench' : 'rejected in workbench' }
+        });
+        const note = r.status === 200
+          ? '提案 ' + id + ' ' + (action === 'approve' ? '已批准发布' : '已驳回') + '（HTTP 200）'
+          : '操作未通过（HTTP ' + r.status + '）：' + (r.data.error || r.data.message || '') + '。请核对自批限制、审核员资格或刷新版本。';
+        document.getElementById('reviewBanner').textContent = note;
+        await loadReview();
+      }
+
+      async function loadReview() {
+        setStatus('reviewStatus', '加载中…');
+        const r = await api('/api/v1/project-memory/proposals');
+        const all = (r.data && Array.isArray(r.data.proposals)) ? r.data.proposals : [];
+        const filter = document.getElementById('reviewFilter').value;
+        const items = filter === 'all' ? all : all.filter(p => p.state === 'pending_review');
+        if (r.status !== 200) {
+          setStatus('reviewStatus', '加载失败 HTTP ' + r.status, 'err');
+          document.getElementById('reviewBanner').textContent = '提案列表获取失败（HTTP ' + r.status + '）：' + (r.data.error || '');
+          document.getElementById('reviewList').innerHTML = '';
+          return;
+        }
+        setStatus('reviewStatus', '服务端可见提案 ' + all.length + ' 条 / 当前筛选 ' + items.length + ' 条', 'ok');
+        document.getElementById('reviewList').innerHTML = items.length ? items.map(p => {
+          const id = p.id || p.proposal_id;
+          const actions = p.state === 'pending_review'
+            ? '<div class="toolbar"><button class="primary" data-review-id="' + esc(id) + '" data-ver="' + esc(p.version) + '" data-act="approve" type="button">批准发布</button>' +
+              '<button class="danger" data-review-id="' + esc(id) + '" data-ver="' + esc(p.version) + '" data-act="reject" type="button">驳回</button></div>'
+            : '';
+          return '<div class="item"><h3>' + esc(p.title) + ' <span class="status ' + (p.state === 'published' ? 'ok' : 'warn') + '">' + esc(p.state) + '</span></h3>' +
+            '<p>' + esc(p.summary) + '</p>' +
+            '<div class="muted">提案 ' + esc(id) + '　|　作者 ' + esc(p.author_id) + '　|　版本 v' + esc(p.version) + (p.redacted ? '　|　摘要已脱敏' : '') + '</div>' + actions + '</div>';
+        }).join('') : '<div class="banner">当前筛选条件下没有提案。</div>';
+      }
+      document.getElementById('refreshReviewBtn').addEventListener('click', loadReview);
+      document.getElementById('reviewFilter').addEventListener('change', loadReview);
+      document.getElementById('reviewList').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-review-id]');
+        if (btn) reviewProposal(btn.dataset.reviewId, Number(btn.dataset.ver), btn.dataset.act);
+      });
+
+      async function loadAudit() {
+        setStatus('auditStatus', '加载中…');
+        const r = await api('/api/v1/project-memory/events');
+        if (r.status === 403 || r.status === 401) {
+          setStatus('auditStatus', '无权限查看 HTTP ' + r.status, 'warn');
+          document.getElementById('auditBanner').textContent = '服务端拒绝访问（HTTP ' + r.status + '）：项目审计事件仅审核员或项目管理员可见。';
+          document.getElementById('auditTableWrap').innerHTML = '';
+          return;
+        }
+        if (r.status !== 200) {
+          setStatus('auditStatus', '加载失败 HTTP ' + r.status, 'err');
+          document.getElementById('auditBanner').textContent = '审计事件加载失败（HTTP ' + r.status + '），未展示旧数据。';
+          document.getElementById('auditTableWrap').innerHTML = '';
+          return;
+        }
+        const events = Array.isArray(r.data.events) ? r.data.events : [];
+        setStatus('auditStatus', '实测返回 ' + events.length + ' 条事件', 'ok');
+        document.getElementById('auditBanner').textContent = '项目审计事件共 ' + events.length + ' 条（按服务端顺序返回，最多 100 条）。';
+        document.getElementById('auditTableWrap').innerHTML = events.length
+          ? '<table><thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>目标</th><th>版本</th><th>详情</th></tr></thead><tbody>' +
+            events.map(e => '<tr><td>' + esc(e.created_at) + '</td><td>' + esc(e.actor_id) + '</td><td>' + esc(e.action) + '</td><td>' + esc(e.target_id) + '</td><td>' + esc(e.version || '') + '</td><td>' + esc(typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail || '')) + '</td></tr>').join('') +
+            '</tbody></table>'
+          : '';
+      }
+      document.getElementById('refreshAuditBtn').addEventListener('click', loadAudit);
+
+      // Expose a tiny read-only state probe for automated E2E assertions (never returns JWT).
+      window.__workbenchState = () => ({ loggedInUser: currentUser, hasToken: Boolean(currentToken) });
+    })();
+  </script>
+</body>
+</html>

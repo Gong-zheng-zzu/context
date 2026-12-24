@@ -575,7 +575,7 @@ func setupRoutesAndStartServer(router *gin.Engine, handler *api.Handler, cfg *co
 // public download surface.
 func registerPublicStaticRoutes(router *gin.Engine) {
 	router.Static("/web", "./web")
-	router.StaticFile("/", "./web/index.html") // 🔥 新首页：技术模块导航
+	router.StaticFile("/", "./web/index.html") // D16 默认首页：项目记忆三入口与三幕演示主入口（旧首页保留于 index_legacy.html）
 	// 兼容 /tech_dashboard.html 这类根路径入口（README 与启动脚本中的地址）：
 	// 只有 web/ 下确实存在的静态文件才会被返回，其余仍未注册路径继续 404。
 	router.NoRoute(serveWebStaticFallback)

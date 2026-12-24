@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二级目录 · 实验、技术原理、门禁与回退入口</title>
+  <style>
+    :root { --bg: #0b1324; --panel: #111e35; --line: rgba(56, 189, 248, 0.22); --text: #e8f1ff; --muted: #9fb3d1; --accent: #38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+    header { border-bottom: 1px solid var(--line); padding: 18px 28px; background: #0e1930; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { font-size: 32px; margin: 0; }
+    header a { color: var(--accent); text-decoration: none; margin-left: 20px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 22px 28px 40px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { font-size: 22px; margin: 0 0 6px; }
+    .desc { color: var(--muted); font-size: 16px; margin: 0 0 14px; }
+    .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .links a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); text-decoration: none; background: rgba(21, 38, 68, 0.6); }
+    .links a:hover { border-color: var(--accent); }
+    .links a small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+    details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 24px; }
+    summary { cursor: pointer; font-size: 20px; font-weight: 700; color: #cbd5e1; }
+    @media (max-width: 900px) { .links { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>二级目录：实验、原理、门禁与历史入口</h1>
+    <div>
+      <a href="index.html">返回默认首页</a>
+      <a href="project_handoff.html">三幕比赛演示</a>
+      <a href="project_memory_workbench.html">日常工作三入口</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>实验详情与算法模块</h2>
+      <p class="desc">按需展开的实验与技术展示页，不属于默认演示叙事主线。实验结果以各页实时接口或标注的证据层级为准。</p>
+      <div class="links">
+        <a href="tech_dashboard.html">技术监控台<small>PCCM / 威胁防线 / 子图</small></a>
+        <a href="multimodal_demo.html">多模态脱敏演示<small>CASIA 语音 / 图像脱敏</small></a>
+        <a href="causal_reasoning_viz.html">因果推理可视化<small>中介推断纠偏</small></a>
+        <a href="memory_graph.html">记忆图谱<small>图谱关系展示</small></a>
+        <a href="三维协同记忆图.html">三维协同记忆图<small>记忆维度关系</small></a>
+        <a href="pccm.html">PCCM 专题页<small>长期记忆算法实验</small></a>
+        <a href="feature-playground.html">功能试验场<small>旧算法交互验证</small></a>
+      </div>
+    </section>
+
+    <section>
+      <h2>门禁、治理与构建/验证结果</h2>
+      <p class="desc">发布门禁、治理证据、删除证明与构建产物说明。注意：发布门禁未通过即如实拒绝，演示验收不等同商用或论文标准。</p>
+      <div class="links">
+        <a href="governance_showcase.html">治理展示驾驶舱<small>网关脱敏 / 审批 / 沙箱联调</small></a>
+        <a href="governance_verification.html">治理验证页<small>证据与门禁核验</small></a>
+        <a href="competition-audit.html">审计追踪<small>运行时审计事件</small></a>
+        <a href="deletion_proof.html">删除证明<small>跨存储删除验证</small></a>
+        <a href="test_results.html">测试结果页<small>实验/测试汇总</small></a>
+        <a href="agent_gateway.html">Agent 网关页<small>网关策略与工具调用</small></a>
+        <a href="memory_governance.html">记忆治理页<small>记忆生命周期治理</small></a>
+        <a href="competition_console.html">比赛主链控制台<small>旧比赛主链（保留兼容）</small></a>
+        <a href="/health">服务健康检查接口<small>GET /health 实时 JSON</small></a>
+      </div>
+    </section>
+
+    <section>
+      <h2>回退版本与旧链接兼容</h2>
+      <p class="desc">D16 之前的页面全部保留原 URL 可访问；不删除旧 HTML，不中断历史书签。</p>
+      <div class="links">
+        <a href="index_legacy.html">旧版指挥中心首页<small>web/index_legacy.html（D16 前 index.html 原样副本）</small></a>
+        <a href="index-cyber.html">早期赛博风格首页<small>web/index-cyber.html</small></a>
+        <a href="handoff.html">D1–D3 保底演示页<small>web/handoff.html</small></a>
+      </div>
+    </section>
+
+    <details id="legacy-care-archive">
+      <summary>历史养老角色演示（仅保留旧 URL 兼容，已退出默认导航）</summary>
+      <p class="desc" style="margin-top:10px">以下页面属于转型前养老场景演示，不再作为本项目比赛与日常使用入口；旧书签直接访问 URL 仍有效，核对依赖与回归后再评估归档。</p>
+      <div class="links">
+        <a href="role_selection.html">角色选择页<small>web/role_selection.html</small></a>
+        <a href="caregiver_chat.html">护理员对话页<small>web/caregiver_chat.html</small></a>
+        <a href="doctor_chat.html">医生对话页<small>web/doctor_chat.html</small></a>
+        <a href="family_chat.html">家属对话页<small>web/family_chat.html</small></a>
+        <a href="elder_voice_chat.html">老人语音对话页<small>web/elder_voice_chat.html</small></a>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
