@@ -94,8 +94,133 @@ def load_external_baselines(source: str | Path | dict) -> tuple[dict, dict]:
     return idx, info
 
 
+def verify_dual_review_evidence(results_dir: Path, meta: dict,
+                                review_summary: str | Path | None = None) -> tuple[bool, str, dict]:
+    """核验双人复核与第三人仲裁的真实落盘证据，而非只信 meta.dual_review_done 自报布尔值。
+
+    核验规则：
+      1. meta.dual_review_done 必须为 True；
+      2. review_summary.json 必须存在（来自参数、meta.review_summary_path 或 results_dir/review_summary.json）；
+      3. 其引用的 review_records.jsonl 真实存在，字节数与 sha256 必须与 summary 完全一致；
+      4. 明细条数等于 records_total，且 review_complete 数等于 records_total（零未完成）；
+      5. 每条明细 reviewer_1.agent_id 与 reviewer_2.agent_id 非空且互不相同；两复核员均 agree=True 才算 consensus；
+         凡未 consensus 的样本必须存在 adjudicator.agent_id 且与两位复核员均不同，且 label_valid 为布尔值；
+      6. summary.totals 中的 adjudicated / consensus_confirmed 计数必须与明细重算结果一致（防自报篡改）。
+    返回 (passed, detail, info_dict)。
+    """
+    info: dict = {"summary_path": "", "records_sha256_matched": False, "problems": []}
+    if not meta.get("dual_review_done"):
+        return False, "meta.dual_review_done=False，双人复核未完成", info
+
+    candidates: list[Path] = []
+    if review_summary:
+        candidates.append(Path(review_summary))
+    meta_rel = str(meta.get("review_summary_path") or "").strip()
+    if meta_rel:
+        mp = Path(meta_rel)
+        candidates.extend([mp, results_dir / mp, REPO_ROOT / mp])
+    candidates.append(results_dir / "review_summary.json")
+
+    summary_path = next((p.resolve() for p in candidates if p.exists() and p.is_file()), None)
+    if summary_path is None:
+        return False, "review_summary.json 不存在（仅有 meta 布尔值不足以证明双人复核）", info
+    info["summary_path"] = str(summary_path)
+
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return False, f"review_summary.json 读取失败: {type(exc).__name__}", info
+
+    reviewer_type = str(summary.get("reviewer_type") or "human")
+    info["reviewer_type"] = reviewer_type
+    info["human_review_performed"] = bool(summary.get("human_review_performed"))
+    info["model"] = summary.get("model")
+    info["model_digest"] = summary.get("model_digest", "")
+
+    records_rel = str(summary.get("records_file") or "review_records.jsonl")
+    records_path = (summary_path.parent / records_rel).resolve()
+    problems = info["problems"]
+    if not records_path.exists() or records_path.stat().st_size == 0:
+        problems.append("review_records.jsonl missing or empty")
+        return False, "复核明细文件缺失或为空", info
+
+    raw = records_path.read_bytes()
+    actual_sha = hashlib.sha256(raw).hexdigest()
+    info["records_sha256"] = actual_sha
+    info["records_sha256_matched"] = (
+        actual_sha == summary.get("records_sha256")
+        and len(raw) == int(summary.get("records_bytes") or len(raw))
+    )
+    if not info["records_sha256_matched"]:
+        problems.append("records_sha256/size mismatch")
+
+    rows = []
+    for line in raw.decode("utf-8").splitlines():
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except Exception:
+                problems.append("malformed jsonl line")
+
+    totals = summary.get("totals", {}) or {}
+    total_n = int(totals.get("records_total") or 0)
+    if total_n <= 0 or len(rows) != total_n:
+        problems.append(f"records count {len(rows)} != records_total {total_n}")
+
+    comp_n = adj_n = cons_n = 0
+    seen_ids: set[tuple[str, str]] = set()
+    for r in rows:
+        rid = (str(r.get("dataset", "")), str(r.get("record_id", "")))
+        seen_ids.add(rid)
+        r1, r2, adj = r.get("reviewer_1") or {}, r.get("reviewer_2") or {}, r.get("adjudicator") or {}
+        id1, id2 = str(r1.get("agent_id") or "").strip(), str(r2.get("agent_id") or "").strip()
+        if not id1 or not id2 or id1 == id2:
+            problems.append(f"{rid}: reviewer identities missing or identical")
+            continue
+        if not isinstance(r1.get("agree"), bool) or not isinstance(r2.get("agree"), bool):
+            problems.append(f"{rid}: reviewer verdict missing")
+            continue
+        is_cons = bool(r.get("consensus"))
+        if is_cons:
+            cons_n += 1
+            if not (r1["agree"] and r2["agree"]):
+                problems.append(f"{rid}: consensus=True but reviewer disagreed")
+        else:
+            aid = str(adj.get("agent_id") or "").strip()
+            adj_n += 1
+            if not aid or aid in (id1, id2) or not isinstance(adj.get("label_valid"), bool):
+                problems.append(f"{rid}: adjudicator missing/not independent/verdict missing")
+        if not r.get("review_complete"):
+            problems.append(f"{rid}: review_complete=False")
+
+    if len(seen_ids) != len(rows):
+        problems.append("duplicate record_id in review_records.jsonl")
+    if int(totals.get("review_complete") or -1) != comp_complete(rows) or comp_complete(rows) != total_n:
+        problems.append(f"review_complete count mismatch ({comp_complete(rows)}/{total_n})")
+    if int(totals.get("adjudicated") or -1) != adj_n or int(totals.get("consensus_confirmed") or -1) != cons_n:
+        problems.append(f"summary totals mismatch (adj={adj_n}, cons={cons_n})")
+
+    info["computed_totals"] = {
+        "records_total": total_n, "review_complete": comp_complete(rows),
+        "adjudicated": adj_n, "consensus_confirmed": cons_n,
+        "label_flagged": sum(1 for r in rows if r.get("final_label_valid") is False),
+    }
+    ok = not problems
+    label = "AI Agent（LLM）双人复核与仲裁" if reviewer_type == "llm_agent" else "双人复核与仲裁"
+    scope_note = (summary.get("review_scope") or {}).get("note") if isinstance(summary.get("review_scope"), dict) else ""
+    info["review_scope"] = summary.get("review_scope")
+    detail = (f"{label} {comp_complete(rows)}/{total_n} 完成（{scope_note or '声明范围内'}），仲裁 {adj_n} 例，"
+              f"records_sha256={actual_sha[:12]}…核验{'通过' if info['records_sha256_matched'] else '失败'}"
+              + (f"；问题: {'; '.join(problems[:3])}" if problems else ""))
+    return ok, detail, info
+
+
+def comp_complete(rows: list[dict]) -> int:
+    return sum(1 for r in rows if r.get("review_complete"))
+
+
 def check_release(results_dir: Path, datasets_root: Path, external_baselines: dict | None = None,
-                  external_info: dict | None = None) -> dict:
+                  external_info: dict | None = None, review_summary: str | Path | None = None) -> dict:
     checks: list[dict] = []
 
     def add(name: str, passed: bool, detail: str):
@@ -106,8 +231,8 @@ def check_release(results_dir: Path, datasets_root: Path, external_baselines: di
     add("results_present", results_path.exists(), str(results_path))
 
     meta = results.get("meta", {}) or {}
-    review_done = bool(meta.get("dual_review_done"))
-    add("dual_review_and_adjudication", review_done, "双人复核与第三人仲裁完成记录")
+    review_done, review_detail, review_info = verify_dual_review_evidence(results_dir, meta, review_summary)
+    add("dual_review_and_adjudication", review_done, review_detail)
 
     # 冻结 manifest：manifest.json 中记录的结果文件 sha256 必须与当前磁盘文件一致
     manifest_path = results_dir / "manifest.json"
@@ -184,7 +309,8 @@ def check_release(results_dir: Path, datasets_root: Path, external_baselines: di
 
     passed = all(c["passed"] for c in checks)
     return {"released": passed, "checks": checks, "passed_count": sum(1 for c in checks if c["passed"]),
-            "failed_count": sum(1 for c in checks if not c["passed"]), "total_checks": len(checks)}
+            "failed_count": sum(1 for c in checks if not c["passed"]), "total_checks": len(checks),
+            "dual_review_verification": review_info}
 
 
 def main() -> None:
@@ -192,12 +318,14 @@ def main() -> None:
     p.add_argument("--results-dir", required=True)
     p.add_argument("--datasets-root", default="experiments/datasets/governance")
     p.add_argument("--external-baselines", default="", help="外部基准 summary.json 路径（或所在目录）；只读核验，不合并进内部结果")
+    p.add_argument("--review-summary", default="", help="复核汇总 review_summary.json 路径（可选；默认从 meta 或 results_dir 查找）")
     p.add_argument("--out", default="")
     args = p.parse_args()
     ext_index, ext_info = (load_external_baselines(args.external_baselines) if args.external_baselines else ({}, {}))
     report = check_release(Path(args.results_dir), Path(args.datasets_root),
                            external_baselines=ext_index if args.external_baselines else None,
-                           external_info=ext_info if args.external_baselines else None)
+                           external_info=ext_info if args.external_baselines else None,
+                           review_summary=args.review_summary or None)
     if ext_info:
         report["external_baselines_verification"] = ext_info
     text = json.dumps(report, ensure_ascii=False, indent=2)

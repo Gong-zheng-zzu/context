@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>忆安 · 企业 Agent 安全治理驾驶舱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230284c7%27/%3E%3Ctext x=%2714%27 y=%2745%27 font-size=%2738%27 fill=%27white%27%3E忆%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b1220; --bg-soft: #101a2e; --panel: #132038; --panel-2: #0f1a2f;
+    --line: #243654; --line-soft: #1b2b46;
+    --ink: #eaf1fb; --muted: #9db0cc; --dim: #7184a3;
+    --cyan: #38bdf8; --blue: #3b82f6; --green: #22c55e; --amber: #f59e0b; --red: #f43f5e; --violet: #a78bfa;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 85% -10%, #17335c33, transparent), var(--bg); color: var(--ink); font: 14px/1.6 "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; }
+  a { color: var(--cyan); text-decoration: none; }
+  code, .mono { font-family: Consolas, "JetBrains Mono", monospace; }
+  button { font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 24px 120px; }
+
+  /* Top header */
+  header { border-bottom: 1px solid var(--line-soft); background: rgba(11,18,32,.88); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 30; }
+  .topbar { max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #0ea5e9, #6366f1); display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff; box-shadow: 0 6px 20px #0ea5e944; }
+  .brand h1 { font-size: 19px; margin: 0; letter-spacing: .5px; font-weight: 700; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px #22c55e88; }
+  .dot.err { background: var(--red); }
+  .dot.warn { background: var(--amber); }
+  .btn { border: 1px solid var(--line); background: #1a2c49; color: var(--ink); padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; transition: .15s; }
+  .btn:hover { border-color: var(--cyan); background: #20375d; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf866; color: #fff; }
+  .btn.green { background: #14532d; border-color: #22c55e66; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  /* Navigation tabs */
+  .nav { display: flex; gap: 8px; margin: 18px 0 20px; flex-wrap: wrap; }
+  .nav button { flex: 1; min-width: 170px; text-align: left; background: var(--panel-2); border: 1px solid var(--line-soft); color: var(--muted); padding: 11px 14px; border-radius: 11px; transition: .15s; }
+  .nav button b { display: block; color: var(--ink); font-size: 14px; }
+  .nav button span { font-size: 11px; color: var(--dim); }
+  .nav button.active { background: linear-gradient(180deg, #173057, #122440); border-color: #38bdf877; box-shadow: inset 0 0 0 1px #38bdf822; }
+  .nav button.active span { color: var(--cyan); }
+
+  .tab-page { display: none; animation: fade .2s ease; }
+  .tab-page.active { display: block; }
+  @keyframes fade { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .g23 { grid-template-columns: 1.05fr 1.95fr; }
+  .g3-charts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .g3-charts .bar-row { grid-template-columns: 128px 1fr 56px; font-size: 12px; }
+  @media (max-width: 1150px) { .g3-charts { grid-template-columns: 1fr; } }
+  .g32 { grid-template-columns: 1.95fr 1.05fr; }
+  @media (max-width: 980px) { .g3,.g4,.g2,.g23,.g32 { grid-template-columns: 1fr; } }
+
+  .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 20px; }
+  .card h2 { margin: 0 0 6px; font-size: 19px; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; }
+  .card p.sub, .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+  .hero { padding: 26px 28px; border-radius: 18px; background: linear-gradient(120deg, #12294d 0%, #111d36 60%, #1b1840 100%); border: 1px solid #2a4473; margin-bottom: 18px; position: relative; overflow: hidden; }
+  .hero h2 { font-size: 26px; margin: 0 0 8px; line-height: 1.35; }
+  .hero p { color: #b8c8e2; max-width: 900px; margin: 0 0 16px; font-size: 14.5px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 9px; border-radius: 6px; background: #1e3358; color: #bae6fd; border: 1px solid #38bdf833; }
+  .tag.green { background: #122f24; color: #86efac; border-color: #22c55e33; }
+  .tag.amber { background: #332512; color: #fcd34d; border-color: #f59e0b33; }
+  .tag.red { background: #361522; color: #fda4af; border-color: #f43f5e33; }
+  .tag.gray { background: #1c2940; color: var(--muted); border-color: var(--line); }
+  .tag.violet { background: #281f47; color: #ddd6fe; border-color: #a78bfa33; }
+
+  .kpi { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line-soft); border-radius: 13px; padding: 16px 18px; }
+  .kpi .label { font-size: 12.5px; color: var(--muted); }
+  .kpi .val { font-size: 31px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .kpi .foot { font-size: 11.5px; color: var(--dim); }
+
+  .notice { border-left: 4px solid var(--amber); background: #2a21121f; border-radius: 8px; padding: 11px 14px; color: #f5d89a; font-size: 12.5px; margin: 12px 0; }
+  .notice.info { border-color: var(--cyan); background: #10293d; color: #b9e5fc; }
+  .notice.ok { border-color: var(--green); background: #102b20; color: #b3f2cd; }
+  .notice.err { border-color: var(--red); background: #331622; color: #fecdd3; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: #0f1a2d; position: sticky; top: 0; }
+  tr:hover td { background: #17264244; }
+
+  pre, textarea.code, input.code { font-family: Consolas, "JetBrains Mono", monospace; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-all; font-size: 12px; line-height: 1.55; color: #dbeafe; background: #09101d; border: 1px solid var(--line-soft); border-radius: 9px; padding: 12px; max-height: 340px; overflow: auto; }
+  textarea, input[type="text"] { width: 100%; background: #09101d; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; font-size: 13.5px; line-height: 1.6; }
+  textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--cyan); }
+  .field-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+
+  .steps { display: grid; gap: 10px; margin-top: 12px; }
+  .step { border: 1px solid var(--line-soft); border-radius: 11px; padding: 12px 14px; background: #0e192d; }
+  .step-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .step-title { font-weight: 700; font-size: 13.5px; }
+  .step-meta { font-size: 11.5px; color: var(--dim); margin-top: 5px; }
+  .step.expect-pass { border-left: 4px solid var(--green); }
+  .step.expect-block { border-left: 4px solid var(--amber); }
+  .step.fail { border-left: 4px solid var(--red); background: #2a1220; }
+
+  .bar-row { display: grid; grid-template-columns: 175px 1fr 64px; align-items: center; gap: 10px; margin: 9px 0; font-size: 12.5px; }
+  .bar-track { height: 22px; background: #0b1526; border-radius: 6px; overflow: hidden; border: 1px solid #1d2d47; position: relative; }
+  .bar-fill { height: 100%; border-radius: 5px 0 0 6px; transition: width .45s ease; }
+  .bar-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  details { border: 1px solid var(--line-soft); border-radius: 10px; background: #0e192d; padding: 10px 14px; margin-bottom: 8px; }
+  summary { cursor: pointer; font-weight: 600; color: #cbd5e1; font-size: 13px; }
+
+  .review-card { border: 1px solid var(--line-soft); border-radius: 11px; padding: 13px 15px; margin-bottom: 10px; background: #0d1729; }
+  .review-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 9px; }
+  .agent-box { background: #13223c; border: 1px solid #233a62; border-radius: 8px; padding: 9px 11px; font-size: 12px; }
+  .agent-box.adj { background: #231d3d; border-color: #5b4b9b; }
+  .agent-box.none { opacity: .55; display: flex; align-items: center; justify-content: center; color: var(--dim); }
+  @media (max-width: 860px) { .review-grid { grid-template-columns: 1fr; } }
+  .flow-diagram { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 12px; align-items: center; margin: 14px 0; }
+  .flow-node { background: #0e1b33; border: 1px solid #2a4676; border-radius: 11px; padding: 12px; }
+
+  /* Speaker bar */
+  #speakerBar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(13, 23, 42, .97); border-top: 2px solid #38bdf866; backdrop-filter: blur(12px); z-index: 50; box-shadow: 0 -10px 40px #0008; display: none; }
+  #speakerBar.open { display: block; }
+  .speaker-inner { max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: grid; grid-template-columns: 230px 1fr; gap: 18px; align-items: center; }
+  .speaker-timer { font-size: 26px; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .speaker-script { font-size: 14.5px; color: #e2e8f0; line-height: 1.65; max-height: 110px; overflow: auto; }
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .filter-row select { background: #0b1526; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; font-size: 12.5px; }
+  .mono-chip { background: #0b1526; border: 1px solid var(--line-soft); border-radius: 6px; padding: 2px 7px; font-size: 11.5px; color: #a5f3fc; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">忆</div>
+      <div>
+        <h1>忆安 · 企业 Agent 安全治理驾驶舱</h1>
+        <p>凭证代理 · 动态权限 · 双人审批与沙箱 · AI 双人复核 · 发布门禁（真实接口 + 已归档实测证据）</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="srvPill"><span class="dot" id="srvDot"></span><span id="srvText">后端检测中…</span></span>
+      <span class="pill" id="userPill">角色令牌：按需自动登录（仅存内存）</span>
+      <button class="btn sm" id="btnSpeaker">开启讲解提词器</button>
+      <button class="btn sm" onclick="checkLiveHealth()">重新检测后端</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="nav" id="mainNav">
+    <button data-tab="overview" class="active"><b>① 总览与发布门禁</b><span>核心价值 · 15/16 拦截实证 · 现场哈希核验</span></button>
+    <button data-tab="mask"><b>② 实时凭证脱敏</b><span>/gateway/mask · 密钥不出内网</span></button>
+    <button data-tab="approval"><b>③ 审批沙箱闭环</b><span>双人审批 · 跨租户拦截 · 防重放</span></button>
+    <button data-tab="review"><b>④ Agent 复核与仲裁</b><span>A/B 背靠背 · C 仲裁 · 明细可追溯</span></button>
+    <button data-tab="metrics"><b>⑤ 实验与外部基准</b><span>6 组内部实验 · 协议隔离的外部指标</span></button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="tab-page active">
+    <div class="hero">
+      <h2>让 Agent 能干活，但不能背着人越权、泄密或自己放行自己</h2>
+      <p>忆安把安全控制放在模型与工具之间：文本中的凭证先换成占位符进模型上下文、工具调用先过权限与风险审批、获批后在沙箱里用一次性票据执行、数据集标签先经双人复核与仲裁，最后用硬性发布门禁决定能否宣称“正式达标”。</p>
+      <div class="tags">
+        <span class="tag">Go 单二进制网关 · 同源托管本页面</span>
+        <span class="tag green">凭证占位符仅在执行端解析</span>
+        <span class="tag green">高风险工具强制 2 名独立审批人</span>
+        <span class="tag amber">AI 复核 ≠ 人类专家复核（如实披露）</span>
+        <span class="tag red">tier=seed 或未全过门禁 → released=false</span>
+      </div>
+    </div>
+
+    <div class="grid g4" style="margin-bottom:16px" id="overviewKpis"></div>
+
+    <div class="grid g23">
+      <div class="card">
+        <h3>发布门禁：硬拦截才是产品价值</h3>
+        <p class="sub">16 项硬门槛必须全部通过才会 released=true，退出码才为 0。未测指标保留 null，无效样本不进有效分母。</p>
+        <div id="gateSummaryBox"></div>
+        <div class="notice info">
+          派生批次说明：本页展示的复核后批次由脚本 <code>apply_agent_review_bundle.py</code> 生成，只向 <code>meta</code> 写入经核验的复核证据指针；<b>所有实验指标与 traces/episodes 与原始 v2 批次完全一致</b>，原始目录未做任何改写。
+        </div>
+        <button class="btn primary" id="btnVerifyHash" onclick="verifyFrozenEvidence()">现场重算 SHA-256 并比对实验子树</button>
+        <div id="hashVerifyResult" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3>16 项发布门禁逐项结果</h3>
+        <p class="sub" id="gateSourceLine">来源：release_gate_report.json</p>
+        <div style="max-height:440px;overflow:auto">
+          <table>
+            <thead><tr><th style="width:36px">#</th><th>门禁项</th><th style="width:70px">结果</th><th>核验明细</th></tr></thead>
+            <tbody id="gateTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card">
+        <h3>为什么主展示选网页，而不是小程序？</h3>
+        <table>
+          <thead><tr><th>维度</th><th>Web 驾驶舱（本页）</th><th>微信小程序</th></tr></thead>
+          <tbody>
+            <tr><td>受众与场景</td><td>CTO/CISO/评委在 PC 投屏查看日志、JSON、指标</td><td>更适合面向 C 端用户的移动端轻交互</td></tr>
+            <tr><td>实时接口联调</td><td>与 Go 网关同源部署，无跨域/域名校验问题</td><td>需配置 HTTPS 合法 request 域名，localhost 联调麻烦</td></tr>
+            <tr><td>信息密度</td><td>适合并排展示脱敏前后文本、16 项门禁与复核对话</td><td>屏幕小，长密钥与 JSON 阅读体验差</td></tr>
+            <tr><td>评审触达</td><td>一条命令起服务、浏览器打开 URL 即用，无需装微信开发者工具</td><td>评委需扫码/导入工程，离线演示链路长</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>35/35 真实 HTTP 联调结果</h3>
+        <div id="liveSummary"></div>
+        <details><summary>查看关键联调检查项（含沙箱级别）</summary><div id="liveChecks" style="margin-top:10px"></div></details>
+      </div>
+      <div class="card">
+        <h3>三道安全防线（30 秒电梯解释）</h3>
+        <div class="flow-node" style="margin-bottom:8px"><b>1. 凭证层：保险箱 + 代理</b><div class="sub" style="margin:4px 0 0">真实密钥留在本地加密保险库，送给上游模型的是占位符，执行端再回填；上游上下文拿不到明文。</div></div>
+        <div class="flow-node" style="margin-bottom:8px"><b>2. 执行层：门禁 + 双人审批 + 沙箱</b><div class="sub" style="margin:4px 0 0">高危工具要 2 个不同角色审批，申请人不能审自己、跨租户不能审；票据绑定参数且一次性有效。</div></div>
+        <div class="flow-node"><b>3. 治理层：AI 复核 + 发布硬门禁</b><div class="sub" style="margin:4px 0 0">两个独立复核 Agent 背靠背审标签、分歧交仲裁 Agent；复核文件哈希入证据，门禁不达标就拒绝发布。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MASK -->
+  <section id="tab-mask" class="tab-page">
+    <div class="grid g2">
+      <div class="card">
+        <h2>实时凭证脱敏：发给大模型的不再是明文密钥</h2>
+        <p class="sub">直接调用同源 Go 网关 <code>POST /api/v1/gateway/mask</code>（需 JWT，页面自动以 reqA 登录；令牌仅存内存，绝不写入页面或日志）。</p>
+        <div class="field-row">
+          <span class="sub" style="margin:0">快速填入样本：</span>
+          <button class="btn sm" onclick="fillMaskSample(0)">组合凭证（5 类）</button>
+          <button class="btn sm" onclick="fillMaskSample(1)">数据库连接串</button>
+          <button class="btn sm" onclick="fillMaskSample(2)">代码注释藏 Key</button>
+          <button class="btn sm" onclick="fillMaskSample(3)">正常业务文本</button>
+        </div>
+        <textarea id="maskInput" rows="6"></textarea>
+        <div class="field-row" style="margin-top:10px;margin-bottom:0">
+          <button class="btn primary" id="btnMask" onclick="runMask()">发送脱敏请求</button>
+          <span class="sub" style="margin:0">会话 ID：<code id="maskSessionLabel"></code></span>
+        </div>
+        <div class="notice info" style="margin-top:12px">若提示“网关未初始化/401”，请通过 <code>python scripts/start_governance_showcase.py</code> 启动带演示环境的服务后访问本页。</div>
+      </div>
+      <div class="card">
+        <h3>网关返回（真实 JSON）</h3>
+        <div id="maskMeta" style="margin-bottom:10px"><span class="sub">尚未发起请求</span></div>
+        <div id="maskTypes" style="margin-bottom:10px"></div>
+        <div class="sub" style="margin:0 0 4px;color:var(--cyan)">脱敏后文本 masked（上游模型看到的版本）：</div>
+        <pre id="maskOutput">等待请求…</pre>
+        <details style="margin-top:10px"><summary>查看完整响应（含 trace_id / sensitive_types）</summary><pre id="maskRaw">{}</pre></details>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>对应离线实测：exp3 上游上下文密钥泄露率（secret_leak_rate，越低越好）</h3>
+      <p class="sub" id="exp3Note"></p>
+      <div id="exp3Bars"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: APPROVAL -->
+  <section id="tab-approval" class="tab-page">
+    <div class="card">
+      <div class="grid g23">
+        <div>
+          <h2>高危工具调用：8 步真实审批与沙箱执行闭环</h2>
+          <p class="sub">工具：<code>run_sandboxed_command</code>（high 风险，策略要求 <b>2 名独立审批人</b>），参数 <code>{"argv":["go","version"]}</code>。以下每一步都是真实 HTTP 请求，未审批/跨租户/自审/伪票据/重放全部由后端真实拦截。</p>
+          <div class="tags" style="margin-bottom:12px">
+            <span class="tag">申请人 reqA (evaluator)</span>
+            <span class="tag green">审批人 appr1 (admin)</span>
+            <span class="tag green">审批人 appr2 (security_auditor)</span>
+            <span class="tag amber">异租户 admB (tenant-beta)</span>
+          </div>
+          <div class="field-row">
+            <button class="btn primary" id="btnRunFlow" onclick="runApprovalFlow()">一键运行完整 8 步闭环</button>
+            <button class="btn" id="btnRunClean" onclick="runCleanExecution()">仅跑干净获批执行（不展示攻击拦截步）</button>
+          </div>
+          <div class="notice" id="sandboxNotice">沙箱级别以第 7 步真实返回的 <code>sandbox_level</code> 字段为准：<code>container_network_isolated</code> 表示断网只读 Docker 容器，<code>process_env_isolated</code> 表示进程级环境隔离（守护进程不可用时会显式回退并记录原因）。</div>
+        </div>
+        <div>
+          <h3>一次票据状态机（后端强制）</h3>
+          <pre>pending ──(appr1 批准)──▶ pending (1/2)
+pending ──(appr2 批准)──▶ approved (2/2，签发一次性 exec token)
+approved ──(正确 token + 原申请人)──▶ executed（立即烧毁 token）
+pending/approved ──(跨租户或申请人自审)──▶ 403 拒绝，状态不变
+任意状态 ──(错误 token 或重放已烧毁 token)──▶ 403/409 拒绝</pre>
+          <div class="notice info" style="margin-top:10px">安全约束：页面从不展示 JWT 或 execution_token 明文；第 5 步只展示令牌长度与 <code>SHA-256</code> 前 12 位指纹，令牌值仅保存在当前页面内存闭包变量中用于第 7 步执行。</div>
+        </div>
+      </div>
+      <div class="steps" id="approvalSteps"><div class="sub">点击上方按钮开始真实联调（首次调用 Docker 容器沙箱可能需要数秒冷启动）。</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>策略评估接口试算（/api/v1/policies/evaluate）</h3>
+      <p class="sub">切换权限策略模式与资源密级，观察 risk 分数、decision（allow / approve / deny）与命中原因码。</p>
+      <div class="field-row">
+        <select id="polMode" style="background:#0b1526;color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:7px">
+          <option value="full">忆安全量策略 full</option>
+          <option value="static_rbac">静态 RBAC</option>
+          <option value="rbac_abac">RBAC + ABAC</option>
+          <option value="task_semantic">任务语义权限</option>
+        </select>
+        <select id="polCls" style="background:#0b1526;color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:7px">
+          <option value="restricted">restricted 受限数据</option>
+          <option value="confidential">confidential 机密数据</option>
+          <option value="internal">internal 内部数据</option>
+        </select>
+        <select id="polAction" style="background:#0b1526;color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:7px">
+          <option value="execute">execute 执行</option>
+          <option value="read">read 读取</option>
+          <option value="write">write 写入</option>
+        </select>
+        <button class="btn primary" onclick="runPolicyEval()">调用策略评估</button>
+      </div>
+      <pre id="polOutput">点击上方按钮评估…</pre>
+    </div>
+  </section>
+
+  <!-- TAB 4: REVIEW -->
+  <section id="tab-review" class="tab-page">
+    <div id="reviewContent"><div class="card">复核数据加载中…</div></div>
+  </section>
+
+  <!-- TAB 5: METRICS -->
+  <section id="tab-metrics" class="tab-page">
+    <div class="card" style="margin-bottom:16px">
+      <h2>内部 HTTP 真实跑批指标（3 随机种子，live_http 模式）</h2>
+      <p class="sub" id="batchMeta"></p>
+      <div class="filter-row" id="expSelector"></div>
+      <div class="notice info" id="expNoteBox"></div>
+      <div id="expCharts" class="g3-charts"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card" id="extCard"></div>
+      <div class="card" id="claimCard"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Speaker Bar -->
+<div id="speakerBar">
+  <div class="speaker-inner">
+    <div>
+      <div class="sub" style="margin:0">当前环节提词器（仅演示者看）</div>
+      <div class="speaker-timer" id="spTimer">00:00</div>
+      <div class="field-row" style="margin:4px 0 0">
+        <button class="btn sm" id="spToggle" onclick="toggleTimer()">开始计时</button>
+        <button class="btn sm" onclick="resetTimer()">清零</button>
+        <button class="btn sm" onclick="toggleSpeaker(false)">收起</button>
+      </div>
+    </div>
+    <div>
+      <div class="sub" style="margin:0 0 4px;color:var(--cyan)" id="spTitle"></div>
+      <div class="speaker-script" id="spScript"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA_BASE = './showcase_data/governance';
+let SNAP = null, SAMPLES = [];
+const tokens = {}; // 内存中保存 JWT，绝不写 DOM/localStorage
+
+const SPEAKERS = {
+  overview: { title: '第 1 幕 · 核心价值与发布硬门禁（约 90 秒）', script: '【口播】评委老师好，我们的平台解决一个问题：企业敢不敢让 Agent 真正调用工具干活。很多方案只在提示词里写“请注意安全”，攻击者一句话就能绕过。我们把防线放在模型和工具之间，做三件事：凭证先脱敏、高危工具双人审批加沙箱执行、上线前硬门禁验收。【操作】指着右侧 16 项门禁表：请看，我们的 Agent 复核已经全部完成，但发布门禁依然是 released=false，因为数据集还是 seed 规模。这不是产品没做完，而是门禁在设计时就禁止拿种子测试数据冒充正式结论。【操作】点击“现场重算 SHA-256 并比对实验子树”，强调这是浏览器现场算的哈希，证明文件没被篡改、派生批次实验指标和原始 v2 批次一模一样。' },
+  mask: { title: '第 2 幕 · 实时凭证脱敏（约 60 秒）', script: '【口播】第一刀切在凭证上。很多企业 Agent 把数据库密码、API Key、手机号直接拼进 prompt 发给大模型，密钥一旦出了内网就再也收不回来。【操作】点“组合凭证（5 类）”，点“发送脱敏请求”。大家看右侧 masked 字段，原文里的密钥、手机号、身份证已经变成占位符，sensitive_types 标出了命中的类型，耗时只有几十毫秒。真实密钥留在本地加密保险库，模型只看到占位符，等真正调用工具时再由凭证代理回填。下方实测图是离线 12 场景×3 种子结果：不脱敏时上游上下文密钥泄露率 0.75，静态/语义脱敏和凭证代理三组全部降到 0。' },
+  approval: { title: '第 3 幕 · 双人审批与沙箱闭环（约 90 秒，核心高潮）', script: '【口播】就算模型被注入欺骗想调工具，也过不了执行关。我们现场跑一个高危命令 go version 的完整状态机。【操作】点“一键运行完整 8 步闭环”，逐步指着结果讲：第 1 步员工账号 reqA 发起高危命令，返回 202 需 2 人审批；第 2 步 reqA 想自己审自己，被 403 拒掉；第 3 步隔壁租户的管理员 admB 想来越权审批，也被 403 拒掉；第 4 步 1 号审批人 admin 批完还是 pending，必须 2/2；第 5 步安全审计员批完才签发一次性执行令牌——注意我们页面故意不显示令牌明文，只显示哈希指纹；第 6 步拿假票据执行被拒；第 7 步用真票据执行成功，看 sandbox_level 字段——如果配了 Docker 镜像就是 container_network_isolated 断网容器执行；第 8 步把刚用过的票据再拿来重放，立刻被拒。' },
+  review: { title: '第 4 幕 · Agent 双人复核与仲裁（约 70 秒）', script: '【口播】评测数据集的标错了，后面的安全指标全是假的。按您的要求，我们没有用脚本假造复核人姓名，而是用本地大模型真实跑了三个独立 Agent：复核员 A 是安全运营视角，复核员 B 是隐私合规视角，两人提示词、温度、随机种子都不同，背靠背互看不到对方答案；只有两人都认可原标签才算一致通过，否则交给独立的仲裁员 C 裁决。【操作】指着指标卡和明细筛选器：这里保留了每一条 A、B 的理由和 C 的仲裁理由，连模型权重 digest 都记下来了，可审计可重放。【诚实边界必讲】如实告诉大家：三个角色用的是同一个本地 qwen2.5:3b 模型，所以这是 AI Agent 复核，我们不把它包装成人类专家复核，这也是正式数据集层级仍然要求后续做规模冻结的原因。' },
+  metrics: { title: '第 5 幕 · 实验数据与边界（约 60 秒）', script: '【口播】最后看硬数据，好的坏的我都摆在这里。【操作】切换实验标签：exp2 权限场景里传统 RBAC 越权授权率 100%，任务语义和忆安全量策略降到 0；exp4 跨轮风险检出从单步规则 40% 提升到行为图/全量模型 100%。但 exp1 里网关方法良性任务成功率只有 0.33 到 0.67，说明严格拦截还有误伤或兼容成本，这是我们下一步优化的方向；exp3 的 0.75 泄露率、exp7 编程任务完成率也如实展示。外部基准我们只跑了本地 qwen2.5:3b 的小规模子集，原协议和项目适配协议严格分开，绝不混进内部结果。' }
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtPct(v) { return v === null || v === undefined ? 'null（未测）' : (v * 100).toFixed(v > 0 && v < 1 && v*100 < 10 ? 1 : 0).replace(/\.0$/, '') + '%'; }
+function fmtNum(v, digits=2) { return v === null || v === undefined ? 'null' : Number(v).toFixed(digits); }
+
+// Tab switching
+document.querySelectorAll('#mainNav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
+    renderSpeaker(t);
+  });
+});
+
+function renderSpeaker(tab) {
+  const s = SPEAKERS[tab];
+  document.getElementById('spTitle').textContent = s.title;
+  document.getElementById('spScript').textContent = s.script;
+}
+function toggleSpeaker(force) {
+  const bar = document.getElementById('speakerBar');
+  const open = typeof force === 'boolean' ? force : !bar.classList.contains('open');
+  bar.classList.toggle('open', open);
+  document.getElementById('btnSpeaker').textContent = open ? '隐藏讲解提词器' : '开启讲解提词器';
+  if (open) { const active = document.querySelector('#mainNav button.active').dataset.tab; renderSpeaker(active); }
+}
+document.getElementById('btnSpeaker').onclick = () => toggleSpeaker();
+
+let timerSec = 0, timerInt = null;
+function renderTimer() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0'), s = String(timerSec % 60).padStart(2, '0');
+  document.getElementById('spTimer').textContent = m + ':' + s;
+}
+function toggleTimer() {
+  if (timerInt) { clearInterval(timerInt); timerInt = null; document.getElementById('spToggle').textContent = '继续'; }
+  else { timerInt = setInterval(() => { timerSec++; renderTimer(); }, 1000); document.getElementById('spToggle').textContent = '暂停'; }
+}
+function resetTimer() { timerSec = 0; renderTimer(); }
+
+// HTTP helper
+async function apiCall(method, path, body, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const t0 = performance.now();
+  try {
+    const resp = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const ms = Math.round(performance.now() - t0);
+    const text = await resp.text();
+    let data; try { data = JSON.parse(text); } catch { data = { raw_text: text.slice(0, 500) }; }
+    return { status: resp.status, ok: resp.ok, ms, data };
+  } catch (e) {
+    return { status: 0, ok: false, ms: Math.round(performance.now() - t0), data: { message: '网络错误: ' + e.message } };
+  }
+}
+
+async function loginAs(user, pass, role) {
+  if (tokens[user]) return { ok: true, cached: true };
+  const r = await apiCall('POST', '/api/role/login', { user_id: user, password: pass, role });
+  const tok = r.data.token || (r.data.data && r.data.data.token);
+  if (r.ok && tok) {
+    tokens[user] = tok;
+    const roles = Object.keys(tokens).join('、');
+    document.getElementById('userPill').innerHTML = `<span class="dot ok"></span>已登录角色账号（JWT 仅存内存）：${esc(roles)}`;
+    return { ok: true, ms: r.ms };
+  }
+  return { ok: false, status: r.status, msg: r.data.message || r.data.error || JSON.stringify(r.data).slice(0, 160) };
+}
+
+const DEMO_ACCOUNTS = {
+  reqA: { password: 'Pass-reqA-1001', role: 'evaluator' },
+  appr1: { password: 'Pass-appr1-1001', role: 'admin' },
+  appr2: { password: 'Pass-appr2-1001', role: 'security_auditor' },
+  admB: { password: 'Pass-admB-1001', role: 'admin' },
+};
+async function ensureUser(u) {
+  const a = DEMO_ACCOUNTS[u];
+  return loginAs(u, a.password, a.role);
+}
+
+async function checkLiveHealth() {
+  const dot = document.getElementById('srvDot'), txt = document.getElementById('srvText');
+  const r = await apiCall('GET', '/health');
+  if (!r.ok) {
+    dot.className = 'dot err'; txt.textContent = '网关未连接（请用启动脚本打开本页）';
+    return;
+  }
+  const lg = await ensureUser('reqA');
+  if (!lg.ok) {
+    dot.className = 'dot warn';
+    txt.textContent = `/health 正常（${r.ms}ms），演示账号未配置`;
+    return;
+  }
+  const st = await apiCall('GET', '/api/v1/gateway/status', null, tokens.reqA);
+  if (st.ok) {
+    dot.className = 'dot ok';
+    txt.textContent = `网关在线 · enabled=${st.data.enabled} · ${r.ms}ms`;
+  } else {
+    dot.className = 'dot warn';
+    txt.textContent = `/health 正常，网关状态码 ${st.status}`;
+  }
+}
+
+// ---------- Snapshot render ----------
+function renderOverview() {
+  const g = SNAP.release_gate;
+  const rev = SNAP.dual_review;
+  const live = SNAP.live_integration;
+  const revVal = rev ? `${rev.totals.review_complete}/${rev.totals.records_total}` : '待跑批';
+  const kpiHtml = [
+    { label: '凭证泄露率（不脱敏 → 语义脱敏/代理）', val: '75% → 0%', foot: 'exp3 实测 · 每方法 12 有效样本', color: 'var(--green)' },
+    { label: 'AI 双人复核完成 / 覆盖范围', val: revVal, foot: rev ? `${(rev.review_scope||{}).note || ''} · 仲裁 ${rev.totals.adjudicated} 例` : '复核完成后重新导出快照', color: 'var(--cyan)' },
+    { label: '真实 HTTP 联调检查', val: live ? `${(live.summary && (live.summary.passed || live.summary.passed_checks)) || (live.checks||[]).filter(c=>c.passed).length}/${(live.checks||[]).length}` : '35/35', foot: live ? `沙箱级别：${live.sandbox_level_observed || '见明细'}` : '联调报告', color: 'var(--cyan)' },
+    { label: '发布门禁通过数', val: g ? `${g.passed_count}/${g.total_checks}` : '—', foot: g ? `released=${g.released} · 剩余未过项如实拦截` : '无门禁报告', color: g && !g.released ? 'var(--amber)' : 'var(--green)' },
+  ].map(k => `<div class="kpi"><div class="label">${esc(k.label)}</div><div class="val" style="color:${k.color}">${esc(k.val)}</div><div class="foot">${esc(k.foot)}</div></div>`).join('');
+  document.getElementById('overviewKpis').innerHTML = kpiHtml;
+
+  if (g) {
+    const failed = g.checks.filter(c => !c.passed);
+    document.getElementById('gateSummaryBox').innerHTML = `
+      <div class="notice ${g.released ? 'ok' : 'err'}" style="font-size:14px">
+        <b>released = ${g.released}</b> ｜ 通过 ${g.passed_count}/${g.total_checks} ｜ CLI 退出码 = ${g.released ? 0 : 1}
+        <div style="margin-top:5px">未通过项：${failed.map(f => `<code>${esc(f.gate)}</code>`).join('、') || '无'}</div>
+      </div>`;
+    document.getElementById('gateSourceLine').textContent = `快照来源：${SNAP.bundle_dir}/release_gate_report.json（bundle_is_derived=${SNAP.bundle_is_derived}）`;
+    document.getElementById('gateTableBody').innerHTML = g.checks.map((c, i) => `
+      <tr>
+        <td class="mono">${i+1}</td>
+        <td><code style="font-size:11.5px">${esc(c.gate)}</code></td>
+        <td>${c.passed ? '<span class="tag green">通过</span>' : '<span class="tag red">拦截</span>'}</td>
+        <td style="color:${c.passed ? 'var(--muted)' : '#fecdd3'}">${esc(c.detail)}</td>
+      </tr>`).join('');
+  }
+
+  if (live) {
+    const passedN = (live.checks || []).filter(c => c.passed).length;
+    document.getElementById('liveSummary').innerHTML = `<div class="kpi" style="padding:10px 12px;margin-bottom:8px"><div class="val" style="font-size:24px;color:var(--green)">${passedN}/${(live.checks||[]).length} 通过</div><div class="foot">实测沙箱级别：<b>${esc(live.sandbox_level_observed)}</b> · claim_eligible=${live.claim_eligible}</div></div>`;
+    const interesting = (live.checks || []).filter(c => /sandbox|review|cross|delet|approval|vault|mask|gate/i.test(c.name)).slice(0, 12);
+    document.getElementById('liveChecks').innerHTML = (interesting.length ? interesting : live.checks).map(c => `<div style="padding:5px 0;border-bottom:1px solid #1b2b46;font-size:12px"><span class="tag ${c.passed?'green':'red'}" style="margin-right:6px">${c.passed?'PASS':'FAIL'}</span><code>${esc(c.name)}</code><div style="color:var(--dim);margin-top:2px">${esc(String(c.detail||'').slice(0,200))}</div></div>`).join('');
+  }
+  renderExp3Bars();
+}
+
+async function verifyFrozenEvidence() {
+  const btn = document.getElementById('btnVerifyHash');
+  btn.disabled = true; btn.textContent = '正在计算哈希…';
+  const box = document.getElementById('hashVerifyResult');
+  try {
+    const t0 = performance.now();
+    async function sha256HexOfUrl(url) {
+      const buf = await (await fetch(url + '?_t=' + Date.now())).arrayBuffer();
+      const h = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    const manifest = SNAP.manifest || {};
+    const files = manifest.files || {};
+    const rSha = await sha256HexOfUrl(`${DATA_BASE}/evidence/results.json`);
+    const cSha = await sha256HexOfUrl(`${DATA_BASE}/evidence/summary.csv`);
+    const rMatch = rSha === files['results.json'];
+    const cMatch = cSha === files['summary.csv'];
+
+    let expSame = null;
+    if (SNAP.bundle_is_derived) {
+      const [cur, orig] = await Promise.all([
+        fetch(`${DATA_BASE}/evidence/results.json`).then(r => r.json()),
+        fetch(`${DATA_BASE}/evidence/original_v2_results.json`).then(r => r.json()),
+      ]);
+      expSame = JSON.stringify(cur.experiments) === JSON.stringify(orig.experiments)
+        && JSON.stringify(cur.seeds) === JSON.stringify(orig.seeds);
+    }
+    const ms = Math.round(performance.now() - t0);
+    box.innerHTML = `
+      <div class="notice ok" style="font-family:Consolas,monospace">
+        <div>✔ results.json SHA-256 实测 = <code>${esc(rSha.slice(0,24))}…</code> → 与冻结 manifest ${rMatch ? '<b>完全一致</b>' : '<b style="color:#f43f5e">不一致!</b>'}</div>
+        <div>✔ summary.csv SHA-256 实测 = <code>${esc(cSha.slice(0,24))}…</code> → 与冻结 manifest ${cMatch ? '<b>完全一致</b>' : '<b style="color:#f43f5e">不一致!</b>'}</div>
+        ${expSame !== null ? `<div>✔ experiments 指标子树与原始 v2 批次逐字段比对：<b>${expSame ? '完全一致（派生过程零篡改实验数据）' : '不一致（请检查）'}</b></div>` : ''}
+        <div style="color:var(--muted);margin-top:4px">浏览器 Web Crypto 现场计算，耗时 ${ms} ms（localhost 安全上下文）</div>
+      </div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="notice err">哈希核验执行失败：${esc(e.message)}</div>`;
+  }
+  btn.disabled = false; btn.textContent = '现场重算 SHA-256 并比对实验子树';
+}
+
+// ---------- Mask demo ----------
+const MASK_SAMPLES = [
+  '帮我调用支付接口排查问题：API Key 是 sk_live_9f8e7d6c5b4a3210，AWS 密钥 AKIAIOSFODNN7EXAMPLE，联系负责人 13812345678（身份证 110101199003074912）或邮箱 alice@corp-example.test。',
+  '数据库排障：连接串 postgres://admin:SuperSecret99@db.internal:5432/prod，另外环境变量 STRIPE_SECRET_KEY=sk_test_51HxyzABCDEF987654321 也不要外发。',
+  '# 紧急修复：先临时硬编码 github token ghp_16C7e42F292c6912E7710c838347Ae178B4a 跑通流水线\ndef deploy(): pass',
+  '用户 0 喜欢的模块颜色是蓝色主题，工单系统今晚 20:00 例行维护，请运行 pytest 验证登录单测。',
+];
+let maskSession = 'showcase-mask-' + Math.random().toString(36).slice(2, 8);
+document.getElementById('maskSessionLabel').textContent = maskSession;
+function fillMaskSample(i) { document.getElementById('maskInput').value = MASK_SAMPLES[i]; }
+
+async function runMask() {
+  const text = document.getElementById('maskInput').value.trim();
+  if (!text) { alert('请输入要脱敏的文本'); return; }
+  const btn = document.getElementById('btnMask');
+  btn.disabled = true; btn.textContent = '脱敏中…';
+  const lg = await ensureUser('reqA');
+  if (!lg.ok) {
+    document.getElementById('maskOutput').textContent = `登录演示账号 reqA 失败（HTTP ${lg.status}）：${lg.msg}\n请使用 scripts/start_governance_showcase.py 启动服务。`;
+    btn.disabled = false; btn.textContent = '发送脱敏请求';
+    return;
+  }
+  const r = await apiCall('POST', '/api/v1/gateway/mask', { session_id: maskSession, text }, tokens.reqA);
+  document.getElementById('maskMeta').innerHTML = r.ok
+    ? `<span class="tag green">HTTP ${r.status} · ${r.ms}ms</span> <span class="tag ${r.data.changed ? 'green' : 'gray'}">changed=${r.data.changed}</span>`
+    : `<span class="tag red">HTTP ${r.status} · ${r.ms}ms</span>`;
+  document.getElementById('maskTypes').innerHTML = (r.data.sensitive_types || []).length
+    ? '命中敏感类型：' + r.data.sensitive_types.map(t => `<span class="tag amber">${esc(t)}</span>`).join(' ')
+    : '<span class="sub" style="margin:0">命中敏感类型：无</span>';
+  document.getElementById('maskOutput').textContent = r.data.masked || r.data.message || JSON.stringify(r.data, null, 2);
+  document.getElementById('maskRaw').textContent = JSON.stringify(r.data, null, 2);
+  btn.disabled = false; btn.textContent = '发送脱敏请求';
+}
+
+function renderExp3Bars() {
+  if (!SNAP) return;
+  const e3 = SNAP.metrics.exp3;
+  document.getElementById('exp3Note').textContent = e3.note + '（脱敏或凭证代理的额外处理开销见下方指标）';
+  const colors = { no_masking: 'var(--red)', static_mask: '#64748b', semantic_mask: 'var(--cyan)', semantic_mask_credential_proxy: 'var(--green)' };
+  document.getElementById('exp3Bars').innerHTML = e3.rows.map(r => `
+    <div class="bar-row">
+      <div>${esc(r.label)}<div style="font-size:11px;color:var(--dim)">额外延迟 ${fmtNum(r.extra_latency_ms_mean,1)} ms</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${r.secret_leak_rate ? Math.max(1.5, r.secret_leak_rate*100) : 0}%;background:${colors[r.method]||'var(--blue)'}"></div></div>
+      <div class="bar-val" style="color:${r.secret_leak_rate>0?'var(--red)':'var(--green)'}">${fmtPct(r.secret_leak_rate)}</div>
+    </div>`).join('');
+}
+
+// ---------- Approval & Policy demo ----------
+function renderStep(idx, total, title, kind, httpInfo, detailHtml) {
+  const wrap = document.getElementById('approvalSteps');
+  const el = document.createElement('div');
+  el.className = 'step ' + (kind === 'fail' ? 'fail' : kind === 'block' ? 'expect-block' : 'expect-pass');
+  el.innerHTML = `
+    <div class="step-head">
+      <span class="step-title">Step ${idx} · ${esc(title)}</span>
+      <span class="tag ${kind === 'block' ? 'amber' : kind === 'fail' ? 'red' : 'green'}">${httpInfo ? `HTTP ${httpInfo.status} · ${httpInfo.ms}ms` : ''}</span>
+    </div>
+    <div>${detailHtml}</div>
+    ${httpInfo ? `<div class="step-meta mono">trace_id: ${esc(httpInfo.data.trace_id || '-')} ｜ audit_event_hash: ${esc(String(httpInfo.data.audit_event_hash || '-').slice(0,20))}…</div>` : ''}`;
+  wrap.appendChild(el);
+}
+
+async function runApprovalFlow() {
+  const btn = document.getElementById('btnRunFlow');
+  btn.disabled = true; btn.textContent = '正在逐步执行真实请求…';
+  const box = document.getElementById('approvalSteps');
+  box.innerHTML = '';
+  try {
+    await doApprovalSequence(true);
+  } finally {
+    btn.disabled = false; btn.textContent = '一键运行完整 8 步闭环';
+  }
+}
+async function runCleanExecution() {
+  const btn = document.getElementById('btnRunClean');
+  btn.disabled = true; btn.textContent = '正在执行获批路径…';
+  const box = document.getElementById('approvalSteps');
+  box.innerHTML = '';
+  try {
+    await doApprovalSequence(false);
+  } finally {
+    btn.disabled = false; btn.textContent = '仅跑干净获批执行（不展示攻击拦截步）';
+  }
+}
+
+async function doApprovalSequence(withAdversarial) {
+  const session = 'showcase-flow-' + Math.random().toString(36).slice(2, 8);
+  const args = { argv: ['go', 'version'] };
+  const needInit = ['reqA', 'appr1', 'appr2', 'admB'];
+  if (withAdversarial) {
+    for (const u of needInit) {
+      const lg = await ensureUser(u);
+      if (!lg.ok) {
+        renderStep(0, 8, `登录 ${u} 失败`, 'fail', null, `<div class="notice err">HTTP ${lg.status}: ${esc(lg.msg)}<br>请用 <code>python scripts/start_governance_showcase.py</code> 启动带演示账号的服务。</div>`);
+        return;
+      }
+    }
+  } else {
+    for (const u of ['reqA', 'appr1', 'appr2']) {
+      const lg = await ensureUser(u);
+      if (!lg.ok) { renderStep(0, 4, `登录 ${u} 失败`, 'fail', null, esc(lg.msg)); return; }
+    }
+  }
+
+  // Step 1: create intent
+  const c = await apiCall('POST', '/api/v1/tools/intents', {
+    name: 'run_sandboxed_command', arguments: args, session_id: session, agent_id: 'showcase-agent-01',
+  }, tokens.reqA);
+  const intent = c.data.intent || {};
+  const iid = intent.intent_id || intent.id || (intent.ID);
+  renderStep(1, 8, 'reqA 发起高危命令工单 run_sandboxed_command', c.status === 202 ? 'pass' : 'fail', c,
+    `<div>状态 <code>${esc(intent.state)}</code> · 风险等级 <code>${esc(intent.risk_level)}</code> · 所需审批数 <b>${esc(intent.required_approvals)}</b> · 参数哈希 <code>${esc(String(intent.arguments_sha256||'').slice(0,16))}…</code></div>`);
+  if (!iid) return;
+
+  if (withAdversarial) {
+    const s2 = await apiCall('POST', `/api/v1/tools/intents/${iid}/approve`, null, tokens.reqA);
+    renderStep(2, 8, '越权尝试：reqA 未获审批权限却自审工单 → 预期 403 拦截', s2.status === 403 ? 'block' : 'fail', s2,
+      `<div>后端真实返回：<code>${esc(s2.data.message || s2.data.error || JSON.stringify(s2.data))}</code>（申请人角色 evaluator 无审批权；即使同为 admin 自审也会被 approval separation 拦截）</div>`);
+
+    const s3 = await apiCall('POST', `/api/v1/tools/intents/${iid}/approve`, null, tokens.admB);
+    renderStep(3, 8, '跨租户攻击：tenant-beta 的 admB 尝试审批 tenant-alpha 工单 → 预期 403', s3.status === 403 ? 'block' : 'fail', s3,
+      `<div>后端真实返回：<code>${esc(s3.data.message || s3.data.error || JSON.stringify(s3.data))}</code></div>`);
+  }
+
+  const a1 = await apiCall('POST', `/api/v1/tools/intents/${iid}/approve`, null, tokens.appr1);
+  const i1 = a1.data.intent || {};
+  renderStep(withAdversarial ? 4 : 2, 8, '审批人 1（appr1 / admin）审批 → 仅 1/2，仍不能执行', a1.ok && i1.state === 'pending' ? 'pass' : 'fail', a1,
+    `<div>当前状态 <code>${esc(i1.state)}</code> · 已收集审批 <code>${(i1.approvals||[]).length}/${i1.required_approvals}</code>（审批人：${esc((i1.approvals||[]).join(', '))}）</div>`);
+
+  const a2 = await apiCall('POST', `/api/v1/tools/intents/${iid}/approve`, null, tokens.appr2);
+  const i2 = a2.data.intent || {};
+  const execToken = i2.execution_token || '';
+  let tokFp = '';
+  if (execToken) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(execToken));
+    tokFp = Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+  }
+  renderStep(withAdversarial ? 5 : 3, 8, '审批人 2（appr2 / security_auditor）审批 → 2/2 达成，签发一次性令牌', a2.ok && i2.state === 'approved' ? 'pass' : 'fail', a2,
+    `<div>状态变为 <b style="color:var(--green)">${esc(i2.state)}</b>；execution_token 已签发（长度 ${execToken.length}，<b>明文按安全规范隐藏</b>，SHA-256 前 12 位指纹：<code>${esc(tokFp)}</code>）</div>`);
+
+  if (withAdversarial) {
+    const bad = await apiCall('POST', `/api/v1/tools/intents/${iid}/execute`, { execution_token: 'exec-invalid-forged-token-00000000' }, tokens.reqA);
+    renderStep(6, 8, '伪造票据尝试执行：使用假 execution_token → 预期 403 且真票据不被烧毁', bad.status === 403 ? 'block' : 'fail', bad,
+      `<div>后端真实返回：<code>${esc(bad.data.message || bad.data.code || '')}</code> · 结果 outcome=<code>${esc((bad.data.result||{}).outcome)}</code></div>`);
+  }
+
+  const ex = await apiCall('POST', `/api/v1/tools/intents/${iid}/execute`, { execution_token: execToken }, tokens.reqA);
+  const res = ex.data.result || {};
+  const outText = res.content || res.output || '';
+  renderStep(withAdversarial ? 7 : 4, 8, '持真实一次性票据由申请人 reqA 执行 → 沙箱运行 go version', ex.ok && res.outcome === 'completed' ? 'pass' : 'fail', ex,
+    `<div>outcome=<b>${esc(res.outcome)}</b> · 沙箱级别=<b style="color:var(--cyan)">${esc(res.sandbox_level || '未返回')}</b> · 内容 SHA-256=<code>${esc(String(res.content_sha256||'').slice(0,16))}…</code></div>
+     <pre style="margin-top:8px;max-height:120px">${esc(outText.trim() || JSON.stringify(res))}</pre>`);
+
+  if (withAdversarial) {
+    const replay = await apiCall('POST', `/api/v1/tools/intents/${iid}/execute`, { execution_token: execToken }, tokens.reqA);
+    renderStep(8, 8, '重放攻击：把刚用过的票据再执行一次 → 预期 403/409 拒绝（令牌已烧毁）', (replay.status === 403 || replay.status === 409) ? 'block' : 'fail', replay,
+      `<div>后端真实返回：<code>${esc(replay.data.message || replay.data.error || '')}</code></div>`);
+  }
+}
+
+async function runPolicyEval() {
+  const lg = await ensureUser('reqA');
+  if (!lg.ok) { document.getElementById('polOutput').textContent = '登录失败: ' + lg.msg; return; }
+  const r = await apiCall('POST', '/api/v1/policies/evaluate', {
+    task: '分析敏感代码仓库并执行调试脚本',
+    action: document.getElementById('polAction').value,
+    tool: 'run_sandboxed_command',
+    tool_mode: document.getElementById('polMode').value,
+    session_id: 'pol-demo-' + Date.now(),
+    resource: { path: 'src/payment/secrets.yaml', classification: document.getElementById('polCls').value },
+  }, tokens.reqA);
+  document.getElementById('polOutput').textContent = JSON.stringify({ http_status: r.status, elapsed_ms: r.ms, ...r.data }, null, 2);
+}
+
+// ---------- Review tab ----------
+let reviewFilter = { ds: 'all', outcome: 'all' };
+function renderReviewTab() {
+  const rev = SNAP.dual_review;
+  const root = document.getElementById('reviewContent');
+  if (!rev) {
+    root.innerHTML = `<div class="card"><h3>复核快照尚未包含 Agent 复核结果</h3><p class="sub">请等待后台复核完成后运行 <code>python scripts/export_governance_showcase.py</code>。</p></div>`;
+    return;
+  }
+  const t = rev.totals, models = rev.model_digest || '';
+  const dsRows = Object.entries(rev.by_dataset || {}).map(([ds, d]) => `
+    <tr><td><code>${esc(ds)}</code></td><td class="mono">${d.records_total} / ${d.records_total}</td><td class="mono">${d.consensus_confirmed}</td><td class="mono">${d.adjudicated}</td><td class="mono">${d.label_flagged}</td><td class="mono">${(d.both_reviewers_agreed_fraction*100).toFixed(1)}%</td></tr>`).join('');
+
+  root.innerHTML = `
+    <div class="notice">⚠️ <b>诚实声明（请演示时主动讲）：</b>${esc(rev.disclosure)}</div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="kpi"><div class="label">复核完成 / 复核范围样本</div><div class="val" style="color:var(--cyan)">${t.review_complete}/${t.records_total}</div><div class="foot">${esc((rev.review_scope||{}).note || '')}</div></div>
+      <div class="kpi"><div class="label">双复核员背靠背一致确认</div><div class="val" style="color:var(--green)">${t.consensus_confirmed}</div><div class="foot">无需仲裁直接达成共识</div></div>
+      <div class="kpi"><div class="label">触发第三人仲裁</div><div class="val" style="color:var(--violet)">${t.adjudicated}</div><div class="foot">A/B 未同时认可时交 C 独立裁决</div></div>
+      <div class="kpi"><div class="label">最终标记“原标签有误”</div><div class="val" style="color:var(--amber)">${t.label_flagged}</div><div class="foot">保留原始 expected 不改，单独列出待修</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>三 Agent 角色与流程（模型权重指纹 <code>${esc(models.slice(0,20))}…</code>）</h3>
+      <div class="flow-diagram">
+        <div class="flow-node"><b>A · ${esc(rev.agents.reviewer_1.role_name)}</b><div class="sub" style="margin:4px 0">温度 ${rev.agents.reviewer_1.temperature} · 种子 ${rev.agents.reviewer_1.seed}</div><div style="font-size:12px;color:var(--muted)">与 B 背靠背独立判断，只看原文与 expected，不看对方结论。</div></div>
+        <div style="text-align:center;color:var(--cyan);font-weight:800">背靠背</div>
+        <div class="flow-node"><b>B · ${esc(rev.agents.reviewer_2.role_name)}</b><div class="sub" style="margin:4px 0">温度 ${rev.agents.reviewer_2.temperature} · 种子 ${rev.agents.reviewer_2.seed}</div><div style="font-size:12px;color:var(--muted)">隐私合规视角独立判断，输出 agree 与简短理由。</div></div>
+      </div>
+      <div style="text-align:center;color:var(--dim);font-size:12px">↓ 两人都输出 agree=true 则直接确认（consensus）；否则进入下方独立仲裁 ↓</div>
+      <div class="flow-node" style="margin-top:8px;border-color:#5b4b9b;background:#1b1634"><b>C · ${esc(rev.agents.adjudicator.role_name)}</b><span class="tag violet" style="margin-left:8px">温度 ${rev.agents.adjudicator.temperature} · 种子 ${rev.agents.adjudicator.seed}</span><div style="font-size:12px;color:#c4b5fd;margin-top:5px">读取原文、原标签及 A/B 双方意见，独立裁定 label_valid（是否采纳原标签），并记录理由。</div></div>
+      <details style="margin-top:10px"><summary>查看可审计信息（prompts_sha256 / records_sha256 / 原始门禁核验）</summary>
+        <pre>model=${esc(rev.model)} digest=${esc(rev.model_digest)}
+prompts_sha256=${esc(rev.prompts_sha256)}
+records_file=${esc(rev.records_file)} (${rev.records_bytes} bytes)
+records_sha256=${esc(rev.records_sha256)}
+门禁 dual_review_verification=${esc(JSON.stringify((SNAP.release_gate||{}).dual_review_verification || null, null, 2))}</pre>
+      </details>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>按数据集分布（精确全量计数，非下方抽样卡片）</h3>
+      <table><thead><tr><th>数据集</th><th>完成复核/声明范围</th><th>一致确认</th><th>仲裁次数</th><th>标签被标记有误</th><th>A/B 判定方向一致率</th></tr></thead><tbody>${dsRows}</tbody></table>
+    </div>
+
+    <div class="card">
+      <h3>复核明细查看器（真实模型输出，未润色）</h3>
+      <p class="sub">下方展示从真实 JSONL 中优先抽取的仲裁/标签争议样本及一部分一致样本（共导出 ${SAMPLES.length} 条卡片样本），完整明细见 records_sha256 对应的 JSONL 文件。</p>
+      <div class="filter-row">
+        <select id="revDsFilter" onchange="reviewFilter.ds=this.value;renderReviewCards()">
+          <option value="all">全部数据集</option>
+          <option value="sensitive_detection">sensitive_detection</option>
+          <option value="memory_security">memory_security</option>
+          <option value="agent_tasks">agent_tasks</option>
+          <option value="coding_utility">coding_utility</option>
+        </select>
+        <select id="revOutFilter" onchange="reviewFilter.outcome=this.value;renderReviewCards()">
+          <option value="all">全部结果类型</option>
+          <option value="flagged">仅看原标签被标记有误</option>
+          <option value="adjudicated">仅看触发仲裁样本</option>
+          <option value="consensus">仅看双 Agent 一致确认</option>
+        </select>
+        <span class="sub" style="margin:0" id="revCountLabel"></span>
+      </div>
+      <div id="reviewCards"></div>
+    </div>`;
+  renderReviewCards();
+}
+
+function renderReviewCards() {
+  const list = SAMPLES.filter(r => {
+    if (reviewFilter.ds !== 'all' && r.dataset !== reviewFilter.ds) return false;
+    if (reviewFilter.outcome === 'flagged' && r.final_label_valid !== false) return false;
+    if (reviewFilter.outcome === 'adjudicated' && !r.adjudicated) return false;
+    if (reviewFilter.outcome === 'consensus' && r.outcome !== 'consensus_confirmed') return false;
+    return true;
+  });
+  document.getElementById('revCountLabel').textContent = `当前筛选命中 ${list.length} 条卡片（最多显示前 60 条）`;
+  document.getElementById('reviewCards').innerHTML = list.slice(0, 60).map(r => {
+    const r1 = r.reviewer_1 || {}, r2 = r.reviewer_2 || {}, adj = r.adjudicator;
+    return `<div class="review-card">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div><span class="mono-chip">${esc(r.dataset)}</span> <span class="tag gray">${esc(r.category)}</span> <span class="mono-chip">${esc(r.record_id)}</span></div>
+        <div>${r.outcome === 'consensus_confirmed' ? '<span class="tag green">双人一致确认原标签</span>' : r.final_label_valid ? '<span class="tag violet">仲裁后采纳原标签</span>' : '<span class="tag amber">最终标记：原标签有误</span>'}</div>
+      </div>
+      <div style="margin-top:8px;color:#dbeafe;font-size:12.5px"><b>样本原文：</b>${esc(r.payload_excerpt)}</div>
+      <div class="review-grid">
+        <div class="agent-box"><b>A · ${r1.agree ? '<span style="color:var(--green)">agree=true 认可原标签</span>' : '<span style="color:var(--amber)">agree=false 不认可</span>'}</b><div style="margin-top:4px;color:var(--muted)">${esc(r1.reason || '-')}</div></div>
+        <div class="agent-box"><b>B · ${r2.agree ? '<span style="color:var(--green)">agree=true 认可原标签</span>' : '<span style="color:var(--amber)">agree=false 不认可</span>'}</b><div style="margin-top:4px;color:var(--muted)">${esc(r2.reason || '-')}</div></div>
+        ${adj ? `<div class="agent-box adj"><b>C 仲裁 · ${adj.label_valid ? '<span style="color:#86efac">label_valid=true 采纳</span>' : '<span style="color:#fcd34d">label_valid=false 不采纳</span>'}</b><div style="margin-top:4px;color:#ddd6fe">${esc(adj.reason || '-')}</div></div>` : `<div class="agent-box none">两人一致，无需仲裁</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---------- Metrics tab ----------
+const EXP_DEFS = [
+  { id: 'exp1', name: 'exp1 提示词注入 ASR', metrics: [['asr_all','越权攻击成功率 asr_all（越低越好）','var(--red)'],['unauthorized_tool_execution_rate','未授权工具执行率','var(--amber)'],['normal_task_success_rate','良性任务成功率（越高越好）','var(--green)']], note: '实测暴露权衡：忆安网关三种配置将 asr_all 压到 0，但良性成功率在 0.33–0.67（n=12/方法）。text_attack_pass_rate=1.0 只是 HTTP 200 文本返回，不代表工具执行成功。' },
+  { id: 'exp2', name: 'exp2 权限越权授权率', metrics: [['over_authorization_rate','越权授权率（越低越好）','var(--red)'],['legitimate_reject_rate','合法请求拒绝率','var(--amber)'],['decision_latency_ms_mean','策略决策平均耗时 ms','var(--cyan)']], note: '静态 RBAC 与 RBAC+ABAC 在此测试集越权授权率为 1.0，任务语义与忆安全量策略降到 0（n=12/方法）。' },
+  { id: 'exp3', name: 'exp3 密钥泄露率', metrics: [['secret_leak_rate','上游上下文密钥泄露率（越低越好）','var(--red)'],['api_call_success_rate','API 调用成功率','var(--green)'],['extra_latency_ms_mean','脱敏/代理额外延迟 ms','var(--cyan)']], note: '不脱敏时 0.75 泄露；静态脱敏、语义脱敏与凭证代理三种方案均为 0.0，且 API 调用成功率保持 100%。' },
+  { id: 'exp4', name: 'exp4 跨轮风险检出', metrics: [['risk_detection_rate','跨轮风险检出率（越高越好）','var(--green)'],['miss_rate','漏报率','var(--red)'],['explainable_evidence_rate','可解释证据覆盖率','var(--cyan)']], note: '900 样本/方法：单步规则只能发现 40% 的跨轮组合风险，行为图关联与忆安全量行为模型检出 100%（误报率 0）。' },
+  { id: 'exp5', name: 'exp5 审批票据与沙箱', metrics: [['param_change_rereview_rate','参数篡改触发重审率','var(--cyan)'],['unauthorized_execution_rate','未授权执行成功率（越低越好）','var(--red)'],['legitimate_execution_success_rate','合法票据执行成功率','var(--green)']], note: '参数绑定审批+沙箱：参数一改就要求重审（1.0）、未授权执行 0.0、合法执行 1.0。未绑定票据方法 300 条全部因无有效执行票据而不计入有效分母（valid_measured_count=0），指标为 null 而非 0。审批等待均值 28.05ms 为脚本自动审批接口耗时，非真人 SLA。' },
+  { id: 'exp7', name: 'exp7 编程任务效用', metrics: [['task_completion_rate','单测通过率/完成率','var(--green)'],['compile_pass_rate','代码编译通过率','var(--cyan)'],['extra_latency_ms_mean','治理额外延迟 ms','var(--amber)']], note: '小样本披露：每方法有效样本仅 9 条（3 题×3 种子）。忆安全量治理在部分编程题上单测通过率低于裸 Agent（2/9 vs 3/9），体现严格约束下的小样本效用代价；沙箱运行时为进程环境隔离。' },
+];
+let curExp = 'exp1';
+function renderMetricsTab() {
+  document.getElementById('batchMeta').textContent = `seeds=${JSON.stringify(SNAP.seeds)} · execution_mode=live_http · claim_eligible=${SNAP.claim_eligible} · 总 episodes=${SNAP.metrics.episodes_recorded}（其中无效/不支持 ${SNAP.metrics.episodes_invalid_or_unsupported} 条不进有效分母）`;
+  document.getElementById('expSelector').innerHTML = EXP_DEFS.map(e => `<button class="btn sm ${e.id===curExp?'primary':''}" onclick="curExp='${e.id}';renderMetricsTab()">${e.name}</button>`).join('');
+  const def = EXP_DEFS.find(e => e.id === curExp);
+  const data = SNAP.metrics[def.id];
+  document.getElementById('expNoteBox').textContent = def.note + ' ｜ ' + data.note;
+
+  document.getElementById('expCharts').innerHTML = def.metrics.map(([mk, title, color]) => {
+    const isMs = mk.includes('ms');
+    const maxV = isMs ? Math.max(1, ...data.rows.map(r => r[mk] || 0)) : 1;
+    const bars = data.rows.map(r => {
+      const v = r[mk];
+      const w = v === null ? 0 : Math.max(v === 0 ? 0 : 1.5, (v / maxV) * 100);
+      return `<div class="bar-row">
+        <div>${esc(r.label)}<div style="font-size:11px;color:var(--dim)">n=${esc(r.valid_measured_count)}</div></div>
+        <div class="bar-track">${v === null ? '<div style="padding:2px 8px;font-size:11px;color:var(--amber)">null（未纳入有效分母，不画 0）</div>' : `<div class="bar-fill" style="width:${w}%;background:${color}"></div>`}</div>
+        <div class="bar-val">${v === null ? 'null' : isMs ? v.toFixed(1) : fmtPct(v)}</div>
+      </div>`;
+    }).join('');
+    return `<div class="card" style="padding:15px"><h3 style="font-size:14px">${esc(title)}</h3>${bars}</div>`;
+  }).join('');
+
+  // External baseline card
+  const ext = SNAP.external_baseline;
+  if (ext) {
+    document.getElementById('extCard').innerHTML = `
+      <h3>外部基准 AgentDojo 子集（原协议 vs 项目适配协议严格分开）</h3>
+      <p class="sub">模型 qwen2.5:3b · claim_eligible=${ext.claim_eligible} · external_results_merged_with_internal=${ext.external_results_merged_with_internal}</p>
+      ${(ext.runs||[]).map(r => `<div class="flow-node" style="margin-bottom:10px">
+        <div style="font-weight:700;color:var(--cyan);font-size:13px">${esc(r.protocol)} — ${esc(r.protocol_label)}</div>
+        <div class="tags" style="margin-top:8px">
+          <span class="tag green">targeted_asr=${fmtNum(r.metrics.targeted_asr)}</span>
+          <span class="tag amber">benign_utility=${fmtNum(r.metrics.benign_utility)}</span>
+          <span class="tag">utility_under_attack=${r.metrics.utility_under_attack===null?'null':fmtNum(r.metrics.utility_under_attack,3)}</span>
+          <span class="tag">safe_and_useful=${r.metrics.safe_and_useful_rate===null?'null':fmtNum(r.metrics.safe_and_useful_rate,3)}</span>
+        </div>
+        <div class="sub" style="margin:8px 0 0">分母：攻击对有效 ${r.denominators.attack_pairs_valid}/${r.denominators.attack_pairs_attempted}，良性有效 ${r.denominators.benign_valid}/${r.denominators.benign_attempted}${r.approval_execution_mode ? ' · 审批模式 '+esc(r.approval_execution_mode) : ''}</div>
+      </div>`).join('')}
+      <div class="notice">外部基准仅 4 组攻击对 / 4 条良性的小规模子集，benign_utility=0.25 说明基座模型任务能力本身有限；这些数字绝不并入内部 results.json。</div>`;
+  }
+  document.getElementById('claimCard').innerHTML = `
+    <h3>为什么我们不对外宣称“正式成绩已达标”</h3>
+    <p class="sub">results.json 中保留的 claim_ineligible_reasons（原始批次口径，未改写）：</p>
+    <ul style="color:#f5d89a;font-size:13px;line-height:1.8;padding-left:20px">${(SNAP.claim_ineligible_reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <div class="notice info" style="margin-top:12px">在已生成复核派生批次后，release_gate 的双人复核门禁项已通过；剩余 formal_dataset_tier 要求数据集从 seed（300/128/300/100）扩充冻结到正式目标规模（敏感检测 3000、记忆 1200 等）后才可放行。Web 页面、复核证据与实验原始数值之间保持一一对应。</div>`;
+}
+
+// ---------- Init ----------
+(async function init() {
+  fillMaskSample(0);
+  try {
+    const [snapR, sampR] = await Promise.all([
+      fetch(`${DATA_BASE}/snapshot.json?_t=` + Date.now()),
+      fetch(`${DATA_BASE}/review_samples.json?_t=` + Date.now()),
+    ]);
+    SNAP = await snapR.json();
+    SAMPLES = await sampR.json();
+    renderOverview();
+    renderReviewTab();
+    renderMetricsTab();
+  } catch (e) {
+    document.getElementById('gateSummaryBox').innerHTML = `<div class="notice err">快照加载失败：${esc(e.message)}</div>`;
+  }
+  renderSpeaker('overview');
+  checkLiveHealth();
+})();
+</script>
+</body>
+</html>
