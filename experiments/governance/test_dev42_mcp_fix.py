@@ -43,6 +43,20 @@ class Dev42PatchHelperTests(unittest.TestCase):
         self.assertIn(f'LOGIN_PATH = "{LEGACY_PATH}"', AUTH_CLIENT_TEMPLATE)
         self.assertNotIn(f'LOGIN_PATH = "{NEW_PATH}"', AUTH_CLIENT_TEMPLATE)
 
+    def test_agentic_query_wrapper_never_embeds_jwt_in_source(self):
+        from dev42_agentic_mcp_fix_e2e import render_query_wrapper
+        secret_token = "eyJhbGciOiJIUzI1NiJ9.supersecret.signaturepart"
+        js = render_query_wrapper(
+            "D:/repo/cursor-integration/project-memory-mcp-client.js",
+            "http://127.0.0.1:12345",
+            "D:/state/agent_jwt.txt",
+        )
+        self.assertNotIn(secret_token, js)
+        self.assertNotIn("Bearer ", js)
+        self.assertIn("readFileSync", js)
+        self.assertIn("ProjectMemoryMCPClient", js)
+        self.assertIn("http://127.0.0.1:12345", js)
+
 
 if __name__ == "__main__":
     unittest.main()

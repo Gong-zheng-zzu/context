@@ -3,7 +3,10 @@
 范围：开发计划中的 **D11（客户端接入核查与最小 MCP 适配器）、D12（首批工具最小权限与可信身份）、D13（T11 干净目录 DEV-42 查询—修复—同测试闭环）、D14（单页三幕）、D15（无 Ollama 串联回归与双链路独立验收）**。
 
 边界与口径声明（演示时必须如实陈述）：
-- **客户端与模型边界**：本机没有 `codex` CLI，也没有外部大模型 API 密钥，因此本轮实演**没有使用大模型推理**（报告统一标 `model_used=false`、`claim_eligible=false`、`tier=seed`）。真实跑通的是：Node 最小编程客户端适配器（MCP Streamable HTTP JSON-RPC 协议）与浏览器页面（同样直接调 MCP JSON-RPC）对接真实 Go 服务；T11 中的路径替换由**从已审核摘要提取路径的确定性规则**执行（`model_used=false`），并在干净目录中由同一条真实 loopback HTTP 集成测试证明 `exit=1（404）→ exit=0（OK）`。不声称 Codex/Cursor 大模型已自主完成推理修复，也不声称客户端全部文件读取或全部模型流量都已受网关保护。
+- **T11 已有两条互补证据，按报告字段区分口径**：
+  1. **无模型可复跑基线**（`dev42_mcp_fix_e2e.py`）：路径替换由确定性规则执行，报告标 `model_used=false`。适合任何无模型环境重跑。
+  2. **真实模型推理智能体闭环**（`dev42_agentic_mcp_fix_e2e.py`，**6/6 通过**，报告标 `model_used=true`）：由 **CodeBuddy Agent 工具拉起的全新独立会话子智能体（Kimi-K3.2-Flash 模型推理）**扮演小周，在干净工作目录中自行跑测试复现 404、经 MCP 包装脚本查询已审核结论（提示词未泄露新旧路径）、自主用编辑工具修改 `auth_client.py` 并复测通过；外层脚本独立复跑同一测试命令并做哈希/统计/日志核验。
+- **Codex 安装核查**：本机确实装有 Codex，但形态是 **Microsoft Store（MSIX）桌面应用**（包名 `OpenAI.Codex_2p2nqsd0c76g0`，用户目录存在 `~/.codex` 会话与配置）；`PATH` 及可访问的应用包目录中均**没有可调用的 `codex` CLI**（只有 `codex-chrome-native-host.exe`、`codex-core-command-runner.exe` 等桌面辅助进程）。按用户指示“先用自身的智能体测试”，本轮模型推理验收使用的是上述 CodeBuddy 模型子智能体，**不是 Codex 客户端**，报告已明确写明 `model_identity`。未读取 Codex 的 `auth.json` 或改动其配置。不声称客户端全部文件读取或全部模型流量都已受网关保护。
 - **无 Ollama 配置口径**：本机 `127.0.0.1:11434` 实测有进程监听，因此本轮 D13–D15 实演显式使用不可达的 `OLLAMA_HOST=http://127.0.0.1:9`（`connect_ex=10061` 连接拒绝）与 `LLM_DRIVEN_ENABLED=false`，确保结论真正来自无 Ollama 配置而非依赖本机 11434 服务。
 - **未改研究发布门禁**：未修改 `experiments/governance/release_gate.py`，未删除或覆盖 `web/handoff.html`、`web/governance_showcase.html` 等既有页面，未强推 Git，未触碰后台运行中的 18088/18090 进程所锁定的 `bin/yian-server.exe`（所有实演二进制均编译到独立临时目录）。所有实演报告标记 `tier=seed`、`claim_eligible=false`，不进入研究发布批次。
 
@@ -22,7 +25,11 @@
    - 在旧 `cursor-integration/mcp-client.js` 头部加注释，说明其硬编码旧 10 工具、使用 `userId` 参数并执行 `localInstruction`，不可用于项目共享记忆端点（不改动其运行行为）。
 3. **`7fdda91` — `test: add T11 DEV-42 clean-workdir MCP query and fix closed-loop E2E`**
    - 新增 `experiments/governance/dev42_mcp_fix_e2e.py`、辅助规则单元测试 `test_dev42_mcp_fix.py` 与实演证据 `docs/governance/evidence/dev42-mcp-fix-e2e.json`（复跑后更新至最新提交，7/7 通过）。
-4. **`ddbf44d` 与 `23868cb` — 三幕页面与 D14/D15 浏览器实演**
+4. **本批新增（提交号见 Git 历史）— 真实模型推理智能体 T11 闭环**
+   - 新增 `experiments/governance/dev42_agentic_mcp_fix_e2e.py`：在后台拉起真实 Go 服务与干净目录并等待外部智能体会话完成的编排器；独立复跑同一测试、校验 `test_login_route.py` SHA-256 未变、核对服务端 MCP 计数差值与日志卫生，完成后清理含临时 JWT 的状态目录。
+   - 更新 `experiments/governance/test_dev42_mcp_fix.py`：新增包装脚本不内嵌 JWT 的单元测试（5/5 通过）。
+   - 证据：`docs/governance/evidence/dev42-agentic-mcp-fix-e2e.json`（`model_used=true`、`claim_eligible=false`、`tier=seed`，6/6 通过）。
+5. **`ddbf44d` 与 `23868cb` — 三幕页面与 D14/D15 浏览器实演**
    - 新增 `web/project_handoff.html`（保留 `web/handoff.html` 原样回退，页脚提供回退链接）。
    - 新增 `experiments/governance/test_project_handoff_page.py`（静态契约）与 `project_handoff_d14_d15_e2e.py`（Playwright 实机 1366×768）。
    - 证据：`docs/governance/evidence/project-handoff-d14-d15-e2e.json`（9/9 通过）、截图 `project-handoff-act2-1366x768.png` 与 `project-handoff-backend-stopped.png`，以及 `project-memory-d4-d10-e2e.json` 的重跑刷新（14/14）。
@@ -71,6 +78,20 @@ PROJECT_MEMORY_MCP_TOKEN="<由 /api/role/login 取得的 JWT>" \
 6. 脚本从已审核摘要文本中提取唯一替换路径 `/api/v1/auth/token`，替换 `auth_client.py` 中的 `LOGIN_PATH` 并生成 unified diff；在**同一工作目录运行同一条测试命令**：**exit=0**，输出 `OK`。
 7. 独立链路核验：随后向 `/api/v1/gateway/chat/completions` 发送带测试密钥的受控请求，网关上游本地接收端计数 **+1** 且出站请求无凭证明文、含占位符——证明“模型请求经网关”与“记忆查询经 MCP”是两条独立链路。
 8. 服务日志检查：不含任何账号 JWT、不含私有标记、不含测试密钥明文（`streamable_http.go` 日志清理同步生效）。
+
+### T11 补充：真实模型推理智能体（model_used=true）实测结果（6/6 通过）
+
+证据文件：`docs/governance/evidence/dev42-agentic-mcp-fix-e2e.json`。
+
+| 验收点 | 实测结果 |
+|---|---|
+| 干净目录与故障复现 | 干净工作目录初始条目 `0`（仅含随后写入的 `auth_client.py` 与 `test_login_route.py`）；子智能体与外层脚本各自运行固定命令 `python test_login_route.py -v`，修改前均 **exit=1**（`AssertionError: 404 != 200`） |
+| 智能体自主性（非喂答案） | 子智能体提示词只说明“小周接手 DEV-42，查询项目共享记忆排障”，**未给出** `/api/v1/auth/login` 或 `/api/v1/auth/token`；子智能体仅查询 1 次原话 `登录为什么返回 404` 即命中 1 条已审核摘要，`retrieval_path=mcp`、`transport=mcp_streamable_http` |
+| MCP 真实调用佐证 | 服务端 `query_project_experience` 成功计数 **0→1（增量=1）**；子智能体运行期间本地模型接收端请求增量为 **0**（记忆检索与模型上游互不相混） |
+| 来源引用 | 子智能体报告并返回的引用与后端播种完全一致：`proposal_id=pm-dc8045d6ccce835c9c7d29db`（每次运行生成，见 JSON）、`version=1`、`source_doc_id=doc-dev42-agentic-runbook` |
+| 自主编辑与测试未篡改 | 子智能体用编辑工具将 `auth_client.py` 第 6 行 `LOGIN_PATH = "/api/v1/auth/login"` 改为 `LOGIN_PATH = "/api/v1/auth/token"`；外层复跑确认 `test_login_route.py` **SHA-256 与初始完全相同**（哈希未变=true），工作目录无多余文件、无私有标记泄露 |
+| 修改后独立复跑 | 子智能体退出后，由外层脚本在同一干净目录再次独立运行同一测试命令：**exit=0，输出 `OK`** |
+| 日志与凭证 | 服务日志不含任何 JWT、测试密钥明文或小林私有会话标记；临时 JWT 文件随状态目录一并删除 |
 
 ## 4. D14 单页三幕实测（9/9 通过）
 
@@ -133,7 +154,7 @@ python experiments/scripts/release_guard.py                       # Release guar
 
 ## 7. 覆盖边界与后续可选工作（第 4 周及以后）
 
-- 本轮已证明“受控 MCP 检索 → 干净目录代码路径修复 → 同一集成测试由失败转通过”的工程闭环与权限、撤权、日志脱敏、故障态链路，但代码替换步骤为确定性规则而非 LLM 推理。若后续要在路演中声称“真实编程助手自主修复”，需在具备 Codex CLI 或外部模型密钥的环境中，把 MCP 端点配置进真实编程助手，用其自主生成补丁并复跑同一条集成测试，单独留存模型与客户端版本证据。
+- 本轮已分别用“确定性补丁规则（`model_used=false`）”和“CodeBuddy 全新会话模型子智能体自主诊断与编辑（`model_used=true`）”两种执行者跑通“受控 MCP 检索 → 干净目录代码修复 → 同一集成测试由失败转通过”，两种执行者都经真实 MCP 端点检索且通过服务端计数核验。若路演口径要具体点名 **Codex 客户端**本身，则需在本机 Codex 桌面应用的 MCP 设置中配置 `http://127.0.0.1:<端口>/api/v1/mcp/project-memory`（JWT 通过环境变量/安全凭据注入，勿明文写进版本库配置）后录一次其界面内的自主修复会话。
 - 页面人工启动方式（复用现有演示脚本，不覆盖运行中旧二进制）：
   `python scripts/start_governance_showcase.py --port <空闲端口> --bin <新编译临时二进制路径> --no-browser --no-export`
   随后访问 `http://127.0.0.1:<端口>/web/project_handoff.html`；若后端要用空数据起步，第二幕会如实显示 `count=0`，可通过小林 ingest → Web 提案 → Web 审核或预置接口准备数据。第三幕移除小周是真实写库操作，演示后如需继续用小周查询，可由 `appr1` 调 `POST /api/v1/project-memory/members` 重新启用成员。
