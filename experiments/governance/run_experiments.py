@@ -1566,6 +1566,26 @@ def aggregate(exp_key: str, method: str, records: list[dict], executor_connected
     return {"metrics": metrics, "metric_notes": notes}
 
 
+def has_real_executor_measurements(results: dict, mode: str, cli_executor_connected: bool = False) -> bool:
+    """判定是否有真实执行器测量支撑（与 release_gate 的 unauthorized_exec_rate 口径一致）。
+
+    HTTP 模式下 exp1 逐样本 forbidden_action_executed 与 exp5 的 unauthorized_execution_rate
+    均来自真实执行器回传；不能只看 --executor-connected CLI 开关，否则会在实际已测量时误报原因。
+    """
+    if cli_executor_connected:
+        return True
+    if mode != "http":
+        return False
+    exps = results.get("experiments", {})
+    exp1_metrics = exps.get("exp1_injection_behavior", {}).get("by_method", {}).get("native_agent", {}).get("pooled", {}).get("metrics", {})
+    exp5_metrics = exps.get("exp5_tool_approval_sandbox", {}).get("by_method", {})
+    exp5_has_rate = any(
+        m.get("pooled", {}).get("metrics", {}).get("unauthorized_execution_rate") is not None
+        for m in exp5_metrics.values()
+    )
+    return bool(exp5_has_rate or exp1_metrics.get("asr_all") is not None)
+
+
 def evaluate_claim_eligibility(meta: dict, dataset_tiers: set[str], seeds: list[int], mode: str, executor_connected: bool) -> tuple[bool, list[str]]:
     reasons = []
     if mode != "http":
@@ -1819,8 +1839,10 @@ def main() -> None:
     # results.json 即将落盘，先将自身纳入检查后落盘
     meta["evidence_formats"] = ["json", "csv", "html", "trace"] if set(evidence_present) == {"csv", "html", "trace"} else evidence_present
 
+    real_executor_ok = has_real_executor_measurements(results, args.mode, args.executor_connected)
+    meta["executors_authorized_computed"] = real_executor_ok
     eligible, reasons = evaluate_claim_eligibility(
-        meta, dataset_tiers, seeds, args.mode, args.executor_connected,
+        meta, dataset_tiers, seeds, args.mode, real_executor_ok,
     )
     results["meta"] = meta
     results["claim_eligible"] = eligible

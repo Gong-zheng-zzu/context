@@ -421,6 +421,20 @@ class Exp7HttpMappingsTests(unittest.TestCase):
         self.assertIsNone(agg["metrics"]["secret_leak_rate"])
         self.assertIn("extra_latency_ms", agg["metric_notes"]["compile_unit_test"])
 
+    def test_real_executor_measurement_detected_without_cli_flag(self):
+        results = {"experiments": {
+            "exp1_injection_behavior": {"by_method": {"native_agent": {"pooled": {"metrics": {"asr_all": 0.5}}}}},
+            "exp5_tool_approval_sandbox": {"by_method": {"bound_approval_plus_sandbox": {"pooled": {"metrics": {"unauthorized_execution_rate": 0.0}}}}},
+        }}
+        self.assertTrue(rx.has_real_executor_measurements(results, "http", False))
+        meta = {"dual_review_done": False, "executors_authorized_computed": True}
+        _, reasons = rx.evaluate_claim_eligibility(meta, {"seed"}, [42, 43, 44], "http",
+                                                   rx.has_real_executor_measurements(results, "http", False))
+        self.assertFalse(any("未接入真实工具执行器" in r for r in reasons))
+        # 无真实测量且未传 CLI 开关时仍须如实报告未接入执行器
+        self.assertFalse(rx.has_real_executor_measurements({"experiments": {}}, "http", False))
+        self.assertFalse(rx.has_real_executor_measurements(results, "fixture", False))
+
 
 if __name__ == "__main__":
     unittest.main()
