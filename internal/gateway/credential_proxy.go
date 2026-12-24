@@ -13,9 +13,16 @@ import (
 
 var secretPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?:sk|rk)-[A-Za-z0-9_-]{16,}`),
-	regexp.MustCompile(`AKIA[0-9A-Z]{16}`),
+	regexp.MustCompile(`AKIA[0-9A-Za-z]{10,}`),
+	regexp.MustCompile(`sk_(?:test|live)_[A-Za-z0-9]{4,}`),
 	regexp.MustCompile(`ghp_[A-Za-z0-9]{20,}`),
 	regexp.MustCompile(`eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}`),
+}
+
+// idCardPatterns covers non-standard ID card shapes (e.g. 16 digits + X) that the
+// global detector's 18-digit rule misses, without modifying the shared detector.
+var idCardPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`\b\d{16}[\dXx]\b`),
 }
 
 // PlaceholderCategory is the model-visible token prefix for a class of secret.
@@ -53,14 +60,26 @@ type sessionVault struct {
 // Mapping is consistent within a session: the same secret always maps to the same
 // placeholder, and different secrets never share a placeholder.
 type CredentialProxy struct {
-	mu       sync.Mutex
-	detector *security.Detector
-	sessions map[string]*sessionVault
-	ttl      time.Duration
+	mu         sync.Mutex
+	detector   *security.Detector
+	sessions   map[string]*sessionVault
+	ttl        time.Duration
+	vaultDir   string
+	vaultKey   []byte
+	persistErr error
 }
 
 func NewCredentialProxy() *CredentialProxy {
-	return &CredentialProxy{detector: security.NewDetector(), sessions: map[string]*sessionVault{}, ttl: time.Hour}
+	p := &CredentialProxy{detector: security.NewDetector(), sessions: map[string]*sessionVault{}, ttl: time.Hour}
+	p.initPersistence()
+	return p
+}
+
+// LastPersistError returns the most recent vault load or persistence error, if any.
+func (p *CredentialProxy) LastPersistError() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.persistErr
 }
 
 func (p *CredentialProxy) vaultFor(sessionID string) *sessionVault {
@@ -126,36 +145,56 @@ func (p *CredentialProxy) MaskSecrets(sessionID, text string) (string, []string)
 	seen := map[string]struct{}{}
 	types := []string{}
 	seenType := map[string]struct{}{}
+	added := false
+	tokenForValue := func(value string, category PlaceholderCategory) string {
+		if _, exists := v.byValue[value]; !exists {
+			added = true
+		}
+		return v.tokenFor(value, category)
+	}
+	appendType := func(name string) {
+		if _, ok := seenType[name]; !ok {
+			seenType[name] = struct{}{}
+			types = append(types, name)
+		}
+	}
 	for _, info := range infos {
 		if strings.TrimSpace(info.Value) == "" {
 			continue
 		}
 		if _, ok := seen[info.Value]; !ok {
 			seen[info.Value] = struct{}{}
-			pairs = append(pairs, pair{info.Value, v.tokenFor(info.Value, categoryFor(info.Type))})
+			pairs = append(pairs, pair{info.Value, tokenForValue(info.Value, categoryFor(info.Type))})
 		}
-		name := string(info.Type)
-		if _, ok := seenType[name]; !ok {
-			seenType[name] = struct{}{}
-			types = append(types, name)
-		}
+		appendType(string(info.Type))
 	}
 	for _, re := range secretPatterns {
 		for _, match := range re.FindAllString(text, -1) {
 			if _, ok := seen[match]; !ok {
 				seen[match] = struct{}{}
-				pairs = append(pairs, pair{match, v.tokenFor(match, CategorySecret)})
+				pairs = append(pairs, pair{match, tokenForValue(match, CategorySecret)})
 			}
-			if _, ok := seenType["credential"]; !ok {
-				seenType["credential"] = struct{}{}
-				types = append(types, "credential")
+			appendType("credential")
+		}
+	}
+	for _, re := range idCardPatterns {
+		for _, match := range re.FindAllString(text, -1) {
+			if _, ok := seen[match]; !ok {
+				seen[match] = struct{}{}
+				pairs = append(pairs, pair{match, tokenForValue(match, CategoryIDCard)})
 			}
+			appendType("id_card")
 		}
 	}
 	sort.Slice(pairs, func(i, j int) bool { return len(pairs[i].value) > len(pairs[j].value) })
 	masked := text
 	for _, item := range pairs {
 		masked = strings.ReplaceAll(masked, item.value, item.token)
+	}
+	if added && p.vaultDir != "" {
+		if err := p.persistLocked(); err != nil {
+			p.persistErr = err
+		}
 	}
 	return masked, types
 }

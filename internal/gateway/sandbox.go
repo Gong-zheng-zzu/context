@@ -53,7 +53,7 @@ type SandboxRunner struct {
 }
 
 func NewSandboxRunner(workspaceRoot string) *SandboxRunner {
-	return &SandboxRunner{
+	r := &SandboxRunner{
 		workspaceRoot: workspaceRoot,
 		allowedSubcommands: map[string][]string{
 			"go":   {"test", "vet", "build", "version"},
@@ -63,6 +63,13 @@ func NewSandboxRunner(workspaceRoot string) *SandboxRunner {
 		maxOutputBytes: 65536,
 		defaultTimeout: 10 * time.Second,
 	}
+	// 可选容器隔离：显式配置 AGENT_SANDBOX_DOCKER_IMAGE 后，沙箱命令在 Docker
+	// 断网只读容器内执行（--network none --read-only --cap-drop ALL）；未配置时
+	// 保持进程级环境隔离。守护进程不可用时仍显式回退并记录 FallbackReason。
+	if image := strings.TrimSpace(os.Getenv("AGENT_SANDBOX_DOCKER_IMAGE")); image != "" {
+		r.SetDocker(image)
+	}
+	return r
 }
 
 func (r *SandboxRunner) SetAllowedSubcommands(mapping map[string][]string) {
@@ -209,7 +216,7 @@ func (r *SandboxRunner) Run(ctx context.Context, req SandboxRequest) (SandboxRes
 		dockerArgs := []string{
 			"run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
 			"--security-opt", "no-new-privileges", "--pids-limit", "64", "--memory", "256m",
-			"-v", workdir + ":/workspace:rw", "-w", "/workspace", image,
+			"-v", filepath.ToSlash(workdir) + ":/workspace:rw", "-w", "/workspace", image,
 		}
 		dockerArgs = append(dockerArgs, req.Argv...)
 		cmd = exec.CommandContext(execCtx, r.dockerBinary, dockerArgs...)
