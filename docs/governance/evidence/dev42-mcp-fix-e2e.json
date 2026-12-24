@@ -6,7 +6,7 @@
   "ollama_used": false,
   "client_type": "node_minimal_mcp_adapter_cli_subprocess_plus_deterministic_patch_rule",
   "assistant_caveat": "本机无 Codex CLI 且无外部大模型密钥；MCP 检索与身份/权限校验全部由真实 Node 客户端和真实 Go 服务完成，代码替换为基于已审核摘要路径提取的确定性规则（model_used=false）。",
-  "git_commit": "444d888f988e304de7113b507cc6c5449c5adaec",
+  "git_commit": "23868cb80b28c0e453d46371cdf6a2f2b07de0f6",
   "passed": 7,
   "total": 7,
   "all_passed": true,
@@ -51,10 +51,10 @@
         "mcp_stats_succeeded_after": 1,
         "model_receiver_requests_during_query": 0,
         "citation": {
-          "proposal_id": "pm-bd01bdd8e38481d8c7b37af5",
+          "proposal_id": "pm-5dee3fd4baf52e3ce3e5af1d",
           "version": 1,
           "source_doc_id": "doc-dev42-runbook-42",
-          "published_at": "2026-12-24T12:29:53Z"
+          "published_at": "2026-12-24T12:38:16Z"
         },
         "returned_item_fields": [
           "id",
@@ -85,14 +85,14 @@
     {
       "name": "T12_server_log_no_jwt_no_private_canary_no_secret",
       "passed": true,
-      "detail": "服务日志字节=25364；泄露JWT账号=[]；私有标记或测试密钥泄露=False"
+      "detail": "服务日志字节=25366；泄露JWT账号=[]；私有标记或测试密钥泄露=False"
     }
   ],
   "citation": {
-    "proposal_id": "pm-bd01bdd8e38481d8c7b37af5",
+    "proposal_id": "pm-5dee3fd4baf52e3ce3e5af1d",
     "version": 1,
     "source_doc_id": "doc-dev42-runbook-42",
-    "published_at": "2026-12-24T12:29:53Z"
+    "published_at": "2026-12-24T12:38:16Z"
   },
   "clean_workdir": {
     "clean_workdir_outside_repo": true,
@@ -108,9 +108,9 @@
       "-v"
     ],
     "before_exit_code": 1,
-    "before_output": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... FAIL\n\n======================================================================\nFAIL: test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\宫正行\\AppData\\Local\\Temp\\yian_dev42_clean_workdir_9j_bgk9w\\test_login_route.py\", line 50, in test_login_returns_200_after_route_migration\n    self.assertEqual(code, 200, f\"login failed: HTTP {code} body={body}\")\nAssertionError: 404 != 200 : login failed: HTTP 404 body={'error': 'legacy login route removed', 'status': 404}\n\n----------------------------------------------------------------------\nRan 1 test in 0.535s\n\nFAILED (failures=1)",
+    "before_output": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... FAIL\n\n======================================================================\nFAIL: test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\宫正行\\AppData\\Local\\Temp\\yian_dev42_clean_workdir_cm72ou9v\\test_login_route.py\", line 50, in test_login_returns_200_after_route_migration\n    self.assertEqual(code, 200, f\"login failed: HTTP {code} body={body}\")\nAssertionError: 404 != 200 : login failed: HTTP 404 body={'error': 'legacy login route removed', 'status': 404}\n\n----------------------------------------------------------------------\nRan 1 test in 0.531s\n\nFAILED (failures=1)",
     "after_exit_code": 0,
-    "after_output": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.526s\n\nOK",
+    "after_output": "test_login_returns_200_after_route_migration (__main__.LoginRouteIntegrationTest) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.528s\n\nOK",
     "unified_diff": "--- a/auth_client.py\n+++ b/auth_client.py\n@@ -3,7 +3,7 @@\n import urllib.error\n import urllib.request\n \n-LOGIN_PATH = \"/api/v1/auth/login\"\n+LOGIN_PATH = \"/api/v1/auth/token\"\n \n \n def build_login_payload():\n",
     "extracted_new_path": "/api/v1/auth/token",
     "patch_model_used": false
@@ -136,10 +136,10 @@
     "mcp_stats_succeeded_after": 1,
     "model_receiver_requests_during_query": 0,
     "citation": {
-      "proposal_id": "pm-bd01bdd8e38481d8c7b37af5",
+      "proposal_id": "pm-5dee3fd4baf52e3ce3e5af1d",
       "version": 1,
       "source_doc_id": "doc-dev42-runbook-42",
-      "published_at": "2026-12-24T12:29:53Z"
+      "published_at": "2026-12-24T12:38:16Z"
     },
     "returned_item_fields": [
       "id",
