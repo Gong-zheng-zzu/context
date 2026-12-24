@@ -54,7 +54,9 @@ class D16EntryHubTests(unittest.TestCase):
 
     def test_legacy_index_preserved_verbatim_for_fallback(self):
         import subprocess
-        committed = subprocess.check_output(["git", "show", "HEAD:web/index.html"], cwd=str(REPO_ROOT))
+        # Compare against the pre-D16 commit (HEAD~ of fe474fd), not HEAD:web/index.html
+        # which became the new converged entry page after commit fe474fd.
+        committed = subprocess.check_output(["git", "show", "fe474fd~1:web/index.html"], cwd=str(REPO_ROOT))
         self.assertEqual((WEB / "index_legacy.html").read_bytes(), committed)
         self.assertIn("<title>忆安智护 | AGENT 记忆安全指挥中心</title>", self.legacy)
         self.assertIn("tech_dashboard.html", self.legacy)
