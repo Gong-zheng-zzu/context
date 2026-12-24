@@ -38,6 +38,7 @@ func projectMCPToolDefinitions() []gin.H {
 		{
 			"name":        toolQueryExperience,
 			"description": "查询当前登录成员所在项目已审核发布的共享经验摘要。仅返回脱敏后的标题、摘要、来源编号和版本，不返回私人会话原文。",
+			"annotations": gin.H{"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false, "destructiveHint": false},
 			"inputSchema": obj(gin.H{
 				"query":        str("检索关键词，如 DEV-42 登录 404", 512),
 				"limit":        gin.H{"type": "integer", "minimum": 1, "maximum": 20, "description": "返回条数上限"},
@@ -47,6 +48,7 @@ func projectMCPToolDefinitions() []gin.H {
 		{
 			"name":        toolSubmitDraft,
 			"description": "从本人已批准且未隔离的私有记忆记录提交共享摘要草稿（手工填写标题与摘要）。草稿仅进入待审核状态，审批与发布只能在 Web 端完成。",
+			"annotations": gin.H{"readOnlyHint": false, "idempotentHint": false, "openWorldHint": false, "destructiveHint": false},
 			"inputSchema": obj(gin.H{
 				"source_session_id":   str("本人私有记录所在会话ID（服务端校验归属）", 256),
 				"source_doc_id":       str("本人私有记录编号", 256),
@@ -172,6 +174,7 @@ func (h *Handler) HandleProjectMemoryMCP(c *gin.Context) {
 			"protocolVersion": projectMCPProtocolVer,
 			"capabilities":    gin.H{"tools": gin.H{"listChanged": false}},
 			"serverInfo":      gin.H{"name": "yian-project-memory", "version": "1.0.0"},
+			"instructions":    "项目共享记忆仅开放两个工具：query_project_experience（只读查询同项目已审核发布的经验摘要）与 submit_experience_draft（提交待审草稿，需 Web 审核后才可检索）。遇到登录报错或接口路径变更等问题时，先用 query_project_experience 查询项目共享经验再修改代码。身份取登录 JWT，不支持也不接受 user_id 或 tenant_id 参数覆盖；审批与成员管理只能在 Web 端完成。",
 		}})
 		return
 	case "ping":

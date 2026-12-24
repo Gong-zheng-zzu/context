@@ -83,6 +83,9 @@ func TestProjectMCPDiscoveryIdentityAndQueryScope(t *testing.T) {
 	if code != http.StatusOK || initResp["result"].(map[string]interface{})["protocolVersion"] != projectMCPProtocolVer {
 		t.Fatalf("initialize failed: %d %v", code, initResp)
 	}
+	if instr, ok := initResp["result"].(map[string]interface{})["instructions"].(string); !ok || len(instr) < 20 {
+		t.Fatalf("initialize missing MCP server instructions guidance: %v", initResp)
+	}
 	if code, resp := mcpCall(t, e, "xiaozhou", "notifications/initialized", nil); code != http.StatusAccepted || len(resp) != 0 {
 		t.Fatalf("notification status: %d %v", code, resp)
 	}
@@ -95,6 +98,16 @@ func TestProjectMCPDiscoveryIdentityAndQueryScope(t *testing.T) {
 	for _, raw := range tools {
 		td := raw.(map[string]interface{})
 		names[td["name"].(string)] = true
+		ann, hasAnn := td["annotations"].(map[string]interface{})
+		if !hasAnn {
+			t.Fatalf("tool %v missing annotations.readOnlyHint", td["name"])
+		}
+		if td["name"] == toolQueryExperience && ann["readOnlyHint"] != true {
+			t.Fatalf("query_project_experience must be marked readOnlyHint=true")
+		}
+		if td["name"] == toolSubmitDraft && ann["readOnlyHint"] != false {
+			t.Fatalf("submit_experience_draft must be marked readOnlyHint=false")
+		}
 		props := td["inputSchema"].(map[string]interface{})["properties"].(map[string]interface{})
 		for _, forbidden := range []string{"user_id", "userId", "tenant_id", "tenantId", "approve", "action"} {
 			if _, ok := props[forbidden]; ok {
