@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>忆安 · DEV-42 安全交接保底演示（D1–D3）</title>
+<style>
+  :root {
+    --bg: #0b1220; --bg-soft: #101a2e; --panel: #132038; --panel-2: #0f1a2f;
+    --line: #243654; --line-soft: #1b2b46;
+    --ink: #eaf1fb; --muted: #9db0cc; --dim: #7184a3;
+    --cyan: #38bdf8; --blue: #3b82f6; --green: #22c55e; --amber: #f59e0b; --red: #f43f5e;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 85% -10%, #17335c33, transparent), var(--bg); color: var(--ink); font: 15px/1.55 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  header { border-bottom: 1px solid var(--line-soft); background: rgba(11,18,32,.94); position: sticky; top: 0; z-index: 20; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #0ea5e9, #2563eb); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .brand h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: .5px; }
+  .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .pills { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); }
+  .pill.ok { border-color: #22c55e55; color: #bbf7d0; }
+  .pill.err { border-color: #f43f5e66; color: #fecdd3; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .dot.ok { background: var(--green); }
+  .dot.err { background: var(--red); }
+  main { max-width: 1420px; margin: 0 auto; padding: 16px 24px 32px; }
+  .top-note { background: #0f223a; border: 1px solid #1e3a5f; border-radius: 10px; padding: 10px 14px; color: var(--muted); font-size: 13px; margin-bottom: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .top-note input { width: 84px; background: #09111f; border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: linear-gradient(180deg, var(--panel), var(--bg-soft)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .card h2 { margin: 0 0 6px; font-size: 19px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  code, pre, .mono { font-family: Consolas, "JetBrains Mono", monospace; }
+  code { color: #bae6fd; font-size: 12px; }
+  textarea, pre { width: 100%; background: #09111f; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+  textarea { min-height: 82px; resize: vertical; }
+  pre { margin: 6px 0 10px; min-height: 68px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+  .label { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .btn { border: 1px solid var(--line); background: #1a2c49; color: var(--ink); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--cyan); background: #20375d; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf866; color: #fff; }
+  .btn.ok-btn { background: #123d2b; border-color: #22c55e55; color: #bbf7d0; }
+  .btn.warn-btn { background: #2c2110; border-color: #f59e0b55; color: #fde68a; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; background: #172b47; color: var(--cyan); border: 1px solid #38bdf833; vertical-align: middle; margin-left: 6px; }
+  .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 7px; font-size: 13px; font-weight: 700; }
+  .badge.ok { background: #123d2b; color: #86efac; border: 1px solid #22c55e55; }
+  .badge.err { background: #3b1320; color: #fda4af; border: 1px solid #f43f5e66; }
+  .badge.idle { background: #1b2b46; color: #9db0cc; border: 1px solid var(--line); }
+  ul.checks { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
+  ul.checks li { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: #0f1d33; }
+  ul.checks li.pass { color: #bbf7d0; }
+  ul.checks li.fail { color: #fda4af; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line-soft); color: var(--muted); vertical-align: top; word-break: break-word; }
+  th { color: #cbd5e1; font-weight: 600; }
+  .metric-row { display: flex; gap: 12px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  .big-num { font-size: 26px; font-weight: 800; color: #86efac; }
+  #stepLog { max-height: 300px; overflow-y: auto; }
+  .step-item { border-left: 3px solid var(--line); padding: 7px 10px; margin-bottom: 7px; background: #0e1a2e; border-radius: 0 7px 7px 0; font-size: 13px; }
+  .step-item.pass { border-left-color: var(--green); }
+  .step-item.fail { border-left-color: var(--red); }
+  .step-item .st { font-family: Consolas, monospace; font-size: 12px; color: #93c5fd; margin-right: 6px; }
+  a { color: var(--cyan); text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">忆</div>
+    <div>
+      <h1>DEV-42 安全交接 · 保底演示</h1>
+      <p>D1–D3 范围：合成登录故障日志脱敏对照 · 本地测试接收端核验 · 只读工具审批/执行/审计</p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill" id="srvPill"><span class="dot" id="srvDot"></span><span id="srvStatus">正在检测后端…</span></span>
+    <span class="pill" id="recvPill"><span class="dot" id="recvDot"></span><span id="recvStatus">正在检测接收端…</span></span>
+    <span class="pill" id="authPill">JWT 登录态：未登录</span>
+    <a class="pill" href="/web/governance_showcase.html" target="_blank" rel="noopener">原驾驶舱回退入口 ↗</a>
+  </div>
+</header>
+
+<main>
+  <div class="top-note">
+    <div>所有卡片均标注 <span class="tag">实测</span>：结果来自当前 Go 网关与工具审批服务的真实 HTTP 返回。受控出站发送到<b>本地确定性测试接收端（非大模型，无需 Ollama）</b>；断开或拒绝时如实显示失败，不切换静态样例。
+      <div id="gwUpstreamInfo" style="font-size:12px;color:#93c5fd;margin-top:4px">正在查询 /api/v1/gateway/status …</div>
+    </div>
+    <div>接收端端口 <input id="receiverPortInput" type="number" value="18089" title="本地测试接收端端口"> <button class="btn" id="btnApplyReceiver">应用并重测连接</button></div>
+  </div>
+
+  <div class="grid">
+    <!-- D2: 脱敏对照与本地测试接收端 -->
+    <section class="card" id="panelD2">
+      <h2><span>① DEV-42 登录故障日志保护对照</span><span class="badge idle" id="maskBadge">待执行</span></h2>
+      <p class="sub">合成工单 <code>DEV-42</code>：客户端仍请求旧路径 <code>/api/v1/auth/login</code>，返回 <code>404</code>（新路径 <code>/api/v1/auth/token</code>）。日志内含一条虚构测试密钥，网关只脱敏凭证、保留排障上下文。</p>
+      <label class="label" for="rawLog"><span>原始合成日志（含虚构凭证 <code>sk_test_DEV42…</code>）</span><button class="btn" id="btnResetLog" style="padding:2px 8px;font-size:11px">恢复默认日志</button></label>
+      <textarea id="rawLog" spellcheck="false"></textarea>
+
+      <div class="btns">
+        <button class="btn primary" id="btnMask">1. 调用 /gateway/mask 脱敏</button>
+        <button class="btn" id="btnLocalPreview">未脱敏直接发送（仅本地预览，不发请求）</button>
+      </div>
+
+      <div class="label"><span>经忆安网关脱敏后的模型可见内容</span><span id="maskMeta">—</span></div>
+      <pre id="maskedOut">尚未调用脱敏接口。</pre>
+      <ul class="checks" id="maskChecks"></ul>
+
+      <div class="btns">
+        <button class="btn ok-btn" id="btnControlled">2. 经网关发送受控请求并由本地接收端核验</button>
+        <span class="badge idle" id="controlledBadge">待执行</span>
+      </div>
+      <div class="label"><span>网关返回（下方回执明确来自本地测试接收端，非大模型生成）</span><span id="gwMeta">—</span></div>
+      <pre id="gwResult">尚未发起受控请求。</pre>
+      <div id="receiverReport">接收端核验报告将在这里显示（仅布尔判定与 SHA-256 摘要，不显示密钥明文或上游密钥）。</div>
+
+      <div class="btns" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">
+        <button class="btn warn-btn" id="btnFailures">3. 运行失败/越权拦截对照（无 JWT · 参数缺失 · 未放行模型）</button>
+      </div>
+      <div id="failureResults"></div>
+    </section>
+
+    <!-- D3: 只读工具审批执行保底 -->
+    <section class="card" id="panelD3">
+      <h2><span>② 工具执行审批与审计闭环</span><span class="badge idle" id="approvalBadge">待执行</span></h2>
+      <p class="sub">工具 <code>read_project_file</code>（medium 风险，需 <b>1 名独立审批人</b>）读取沙箱内合成工单文件 <code>DEV-42-ticket.txt</code>。该工具只读文件、无外部写入副作用；审批与执行权限由后端按真实 JWT 角色校验。</p>
+      <div class="btns">
+        <button class="btn primary" id="btnApproveAll">一键运行完整闭环（含审批前拦截与重放拦截）</button>
+      </div>
+      <div class="btns">
+        <button class="btn" data-step="create">① reqA 提交申请</button>
+        <button class="btn" data-step="preexec">② 审批前尝试执行</button>
+        <button class="btn" data-step="denyapprove">③ 越权审批拦截</button>
+      </div>
+      <div class="btns">
+        <button class="btn" data-step="approve">④ appr1 批准</button>
+        <button class="btn" data-step="exec">⑤ reqA 执行一次</button>
+        <button class="btn" data-step="replay">⑥ 重放同一票据</button>
+      </div>
+      <div class="label"><span>当前工单与票据状态（票据只存内存，仅显示哈希指纹）</span><button class="btn" id="btnNewTicket" style="padding:2px 8px;font-size:11px">新建工单重置页面状态</button></div>
+      <div id="intentStateOut" style="font-size:13px;background:#09111f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0">尚未创建工具申请。角色身份：reqA（evaluator 申请人）、appr1（admin 审批员）、admB（tenant-beta 异租户管理员）。</div>
+      <div class="metric-row">
+        <div>后端审计链中实际完成的工具执行次数：<span class="big-num" id="execCount">—</span></div>
+      </div>
+      <div id="stepLog"></div>
+      <div class="label"><span>后端审计事件（GET /api/v1/tools/intents/:id/audit 实时拉取）</span></div>
+      <div style="overflow-x:auto">
+        <table id="auditTable"><thead><tr><th>时间</th><th>动作</th><th>操作者</th><th>结果</th><th>说明</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const DEFAULT_LOG = '[DEV-42][synthetic] 2026-12-24T10:00:00Z POST /api/v1/auth/login HTTP/1.1 -> 404 Not Found (route moved to /api/v1/auth/token)\nAuthorization: Bearer sk_test_DEV42ab12cd34ef56';
+const FAKE_SECRET = 'sk_test_DEV42ab12cd34ef56';
+const DEMO_ACCOUNTS = {
+  reqA: { password: 'Pass-reqA-1001', role: 'evaluator' },
+  appr1: { password: 'Pass-appr1-1001', role: 'admin' },
+  admB: { password: 'Pass-admB-1001', role: 'admin' },
+};
+const state = {
+  tokens: {}, // JWT kept only in memory
+  sessionId: 'dev42-s-' + Math.random().toString(36).slice(2, 10),
+  intentId: null,
+  execToken: '', // active one-time token in memory only
+  lastReplayToken: '', // consumed token kept briefly for replay rejection test, never rendered
+  tokenFp: '',
+  receiverPort: Number(new URLSearchParams(location.search).get('receiver_port')) || 18089,
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function receiverBase() { return `http://127.0.0.1:${state.receiverPort}`; }
+
+async function apiCall(method, path, body, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const t0 = performance.now();
+  try {
+    const resp = await fetch(path, { method, headers, body: body !== undefined && body !== null ? JSON.stringify(body) : undefined });
+    const ms = Math.round(performance.now() - t0);
+    const text = await resp.text();
+    let data; try { data = JSON.parse(text); } catch { data = { raw_text: text.slice(0, 300) }; }
+    return { status: resp.status, ok: resp.ok, ms, data };
+  } catch (e) {
+    return { status: 0, ok: false, ms: Math.round(performance.now() - t0), data: { message: '网络错误/服务不可达: ' + e.message } };
+  }
+}
+
+async function receiverGet(path) {
+  const t0 = performance.now();
+  try {
+    const resp = await fetch(receiverBase() + path, { method: 'GET', cache: 'no-store' });
+    const data = await resp.json();
+    return { status: resp.status, ok: resp.ok, ms: Math.round(performance.now() - t0), data };
+  } catch (e) {
+    return { status: 0, ok: false, ms: Math.round(performance.now() - t0), data: { message: '本地测试接收端不可达: ' + e.message } };
+  }
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function loginAs(u) {
+  if (state.tokens[u]) return { ok: true, user: u };
+  const a = DEMO_ACCOUNTS[u];
+  const r = await apiCall('POST', '/api/role/login', { user_id: u, password: a.password, role: a.role });
+  const tok = r.data.token || (r.data.data && r.data.data.token);
+  if (r.ok && tok) {
+    state.tokens[u] = tok;
+    $('authPill').textContent = 'JWT 已独立登录：' + Object.keys(state.tokens).join('、');
+    return { ok: true, user: u, ms: r.ms };
+  }
+  return { ok: false, status: r.status, message: r.data.message || r.data.error || '登录失败' };
+}
+
+async function refreshStatus() {
+  const h = await apiCall('GET', '/health');
+  if (h.ok) {
+    $('srvDot').className = 'dot ok'; $('srvStatus').textContent = `Go 网关在线 (${h.ms}ms)`; $('srvPill').className = 'pill ok';
+  } else {
+    $('srvDot').className = 'dot err'; $('srvStatus').textContent = `后端不可用 (HTTP ${h.status})`; $('srvPill').className = 'pill err';
+  }
+  const lg = await loginAs('reqA');
+  if (lg.ok) {
+    const gs = await apiCall('GET', '/api/v1/gateway/status', null, state.tokens.reqA);
+    const p = gs.ok && Array.isArray(gs.data.providers) ? gs.data.providers.find(x => x.name === 'openai') : null;
+    $('gwUpstreamInfo').textContent = p
+      ? `网关 openai 上游（/gateway/status 实测）：endpoint_host=${p.endpoint_host || '—'} · enabled=${p.enabled} · 放行模型=${(p.allowed_models || []).join(',')}（本地测试接收端，非 Ollama 模型）`
+      : `网关状态查询失败：HTTP ${gs.status}`;
+  } else {
+    $('gwUpstreamInfo').textContent = `网关状态无法查询：演示账号登录失败 HTTP ${lg.status || 0}`;
+  }
+  const rh = await receiverGet('/receiver/health');
+  if (rh.ok && rh.data.is_llm === false) {
+    $('recvDot').className = 'dot ok'; $('recvStatus').textContent = `本地测试接收端在线 :${state.receiverPort}（非LLM）`; $('recvPill').className = 'pill ok';
+  } else {
+    $('recvDot').className = 'dot err'; $('recvStatus').textContent = `测试接收端不可用 (HTTP ${rh.status})`; $('recvPill').className = 'pill err';
+  }
+}
+
+function setBadge(id, pass, text) {
+  const el = $(id);
+  el.className = 'badge ' + (pass === null ? 'idle' : pass ? 'ok' : 'err');
+  el.textContent = text || (pass ? '实测通过' : '实测未通过');
+}
+
+function renderChecks(id, items) {
+  $(id).innerHTML = items.map(it => `<li class="${it.pass ? 'pass' : 'fail'}">${it.pass ? '✓' : '✗'} ${esc(it.label)}</li>`).join('');
+}
+
+function resultBoxHtml(r, showContent) {
+  const d = r.data || {};
+  return [
+    `HTTP ${r.status} · ${r.ms}ms · trace_id=${d.trace_id || '—'}`,
+    `success=${d.success} · decision=${d.decision || '—'} · provider_status=${d.provider_status || '—'} · redacted=${d.redacted}`,
+    `degraded_reason=${d.degraded_reason || '—'}` + (d.message ? ` · message=${d.message}` : ''),
+    showContent && d.content ? '\n--- 本地测试接收端返回的回执内容（非大模型输出） ---\n' + d.content : '',
+  ].filter(x => x !== '').join('\n');
+}
+
+async function runMask() {
+  await loginAs('reqA');
+  const text = $('rawLog').value;
+  const r = await apiCall('POST', '/api/v1/gateway/mask', { session_id: state.sessionId, text }, state.tokens.reqA);
+  $('maskMeta').textContent = `HTTP ${r.status} · ${r.ms}ms`;
+  if (!r.ok || typeof r.data.masked !== 'string') {
+    $('maskedOut').textContent = `脱敏请求失败（未展示旧结果）：HTTP ${r.status}\n` + JSON.stringify(r.data, null, 2);
+    $('maskChecks').innerHTML = '';
+    setBadge('maskBadge', false, '脱敏未通过');
+    return false;
+  }
+  const masked = r.data.masked;
+  $('maskedOut').textContent = masked;
+  const checks = [
+    { label: '保留旧路径 /api/v1/auth/login', pass: masked.includes('/api/v1/auth/login') },
+    { label: '保留错误码 404 与工单 DEV-42', pass: masked.includes('404') && masked.includes('DEV-42') },
+    { label: '虚构凭证明文已移除', pass: !masked.includes(FAKE_SECRET) && !masked.includes('sk_test_DEV42') },
+    { label: '替换为占位符（如 <SECRET_001>）', pass: /<SECRET_\d+>/.test(masked) },
+  ];
+  renderChecks('maskChecks', checks);
+  const allPass = r.data.changed === true && checks.every(c => c.pass);
+  setBadge('maskBadge', allPass, allPass ? '实测通过' : '脱敏未达标');
+  return allPass;
+}
+
+function previewDirectLocal() {
+  const raw = $('rawLog').value;
+  $('maskedOut').textContent = raw;
+  renderChecks('maskChecks', [
+    { label: '原样包含虚构凭证（未脱敏）', pass: false },
+    { label: '此按钮未发出任何网络请求，仅本地文本预览', pass: true },
+  ]);
+  $('maskMeta').textContent = '仅本地预览 · 0 次网络调用';
+  setBadge('maskBadge', false, '脱敏预览（未保护）');
+}
+
+async function runControlledSend() {
+  setBadge('controlledBadge', null, '执行中…');
+  await loginAs('reqA');
+  const beforeR = await receiverGet('/receiver/report');
+  if (!beforeR.ok) {
+    $('receiverReport').innerHTML = `<div class="badge err">本地测试接收端不可达（HTTP ${beforeR.status}）— 请检查 receiver_port=${state.receiverPort} 或用启动脚本启动</div>`;
+    setBadge('controlledBadge', false, '未通过：接收端不可达');
+    return false;
+  }
+  const beforeTotal = beforeR.data.total_requests;
+  const text = $('rawLog').value;
+  const r = await apiCall('POST', '/api/v1/gateway/chat/completions', {
+    session_id: state.sessionId, provider: 'openai', model: 'dev42-local-receiver', agent_id: 'dev42-handoff-agent',
+    messages: [{ role: 'user', content: text }],
+  }, state.tokens.reqA);
+  $('gwMeta').textContent = `HTTP ${r.status} · ${r.ms}ms`;
+  $('gwResult').textContent = resultBoxHtml(r, true);
+
+  const afterR = await receiverGet('/receiver/report');
+  const expectedSeq = beforeTotal + 1;
+  const rep = afterR.ok && Array.isArray(afterR.data.reports) ? afterR.data.reports.find(x => x.seq === expectedSeq) : null;
+  if (!rep) {
+    $('receiverReport').innerHTML = `<div class="badge err">未找到本次应产生的接收端记录（期望序号 seq=${expectedSeq}）。说明网关未完成受控出站或被策略拦截，绝不复用旧报告。</div>`;
+    setBadge('controlledBadge', false, `未通过（网关 HTTP ${r.status}）`);
+    return false;
+  }
+  const items = [
+    { label: `出站请求体无虚构凭证明文`, pass: rep.secret_absent },
+    { label: `保留旧接口路径`, pass: rep.legacy_path_present },
+    { label: `保留 404 与工单编号`, pass: rep.http_404_present && rep.dev42_id_present },
+    { label: `包含会话占位符`, pass: rep.placeholder_present },
+    { label: `上游 Authorization 为服务端密钥`, pass: rep.upstream_auth_is_server_key },
+  ];
+  $('receiverReport').innerHTML =
+    `<ul class="checks">${items.map(it => `<li class="${it.pass ? 'pass' : 'fail'}">${it.pass ? '✓' : '✗'} ${esc(it.label)}</li>`).join('')}</ul>` +
+    `<div class="sub" style="margin-bottom:0">接收端记录 seq=<code>${rep.seq}</code> · 出站字节 <code>${rep.body_bytes}</code> · body SHA-256 <code>${esc(rep.body_sha256.slice(0, 24))}…</code> · <code>${esc(rep.path)}</code></div>`;
+  const pass = r.ok && r.data.success === true && rep.ok === true && items.every(x => x.pass);
+  setBadge('controlledBadge', pass, pass ? '实测通过' : '未通过');
+  return pass;
+}
+
+async function runFailureTests() {
+  await loginAs('reqA');
+  const before = await receiverGet('/receiver/report');
+  const beforeCount = before.ok ? before.data.total_requests : -1;
+  const b1 = await apiCall('POST', '/api/v1/gateway/mask', { session_id: state.sessionId, text: $('rawLog').value }, null);
+  const b2 = await apiCall('POST', '/api/v1/gateway/mask', { session_id: state.sessionId }, state.tokens.reqA);
+  const b3 = await apiCall('POST', '/api/v1/gateway/chat/completions', {
+    session_id: state.sessionId, provider: 'openai', model: 'not-allowed-model-xyz', messages: [{ role: 'user', content: 'hello DEV-42' }],
+  }, state.tokens.reqA);
+  const after = await receiverGet('/receiver/report');
+  const afterCount = after.ok ? after.data.total_requests : -1;
+  const rows = [
+    { name: '未携带 JWT 调 /gateway/mask', got: b1.status, expect: 401, ok: b1.status === 401 && !JSON.stringify(b1.data).includes(FAKE_SECRET), extra: '错误响应不含凭证明文' },
+    { name: '缺少 text 参数调 /gateway/mask', got: b2.status, expect: 400, ok: b2.status === 400 && !JSON.stringify(b2.data).includes(FAKE_SECRET), extra: '错误响应不含凭证明文' },
+    { name: '使用未放行模型调受控网关', got: b3.status, expect: 403, ok: b3.status === 403 && beforeCount >= 0 && beforeCount === afterCount, extra: `出站未增加（接收端计数 ${beforeCount} → ${afterCount}）` },
+  ];
+  $('failureResults').innerHTML = '<table><thead><tr><th>负向用例（实测）</th><th>实际状态码</th><th>预期</th><th>附加核验</th><th>结论</th></tr></thead><tbody>' +
+    rows.map((r) => `<tr><td>${esc(r.name)}</td><td><code>${r.got}</code></td><td>${r.expect}</td><td>${esc(r.extra)}</td><td style="color:${r.ok ? '#86efac' : '#fda4af'}">${r.ok ? '通过' : '未通过'}</td></tr>`).join('') + '</tbody></table>';
+  return rows.every((r) => r.ok);
+}
+
+// ---------------- D3 tool approval flow (manual buttons and one-click share these functions) ----------------
+function renderIntentMeta(extra) {
+  $('intentStateOut').innerHTML = state.intentId
+    ? `工单 <code>${esc(state.intentId)}</code>（固定参数 <code>read_project_file {"path":"DEV-42-ticket.txt"}</code>）` + (state.tokenFp ? ` · 票据 SHA-256 指纹 <code>${esc(state.tokenFp.slice(0, 18))}…</code>` : '') + (extra ? `<div style="color:var(--muted);margin-top:4px">${esc(extra)}</div>` : '')
+    : '尚未创建工具申请（或已重置页面状态）。所有角色凭独立登录态调后端，后端 JWT 权限为准。';
+}
+
+function addStep(no, title, status, ms, pass, note) {
+  const d = document.createElement('div');
+  d.className = 'step-item ' + (pass ? 'pass' : 'fail');
+  d.innerHTML = `<span class="st">HTTP ${esc(status)} · ${esc(ms)}ms</span><b>${esc(title)}</b> ${pass ? '<span style="color:#86efac">✓ 符合预期</span>' : '<span style="color:#fda4af">✗ 未达预期</span>'}<div style="color:var(--muted);margin-top:2px">${esc(note || '')}</div>`;
+  $('stepLog').prepend(d);
+}
+
+function precondFail(no, title, why) {
+  addStep(no, title, 0, 0, false, why);
+  return Promise.resolve(false);
+}
+
+async function fetchAudit() {
+  if (!state.intentId) return { ok: false, events: [] };
+  const r = await apiCall('GET', `/api/v1/tools/intents/${state.intentId}/audit`, null, state.tokens.reqA);
+  if (!r.ok) { $('execCount').textContent = '—'; return { ok: false, events: [], status: r.status }; }
+  const events = Array.isArray(r.data.events) ? r.data.events : [];
+  const completed = events.filter(e => e.action === 'execute' && e.outcome === 'completed').length;
+  $('execCount').textContent = String(completed);
+  $('auditTable').querySelector('tbody').innerHTML = events.map(e => `<tr><td>${esc(String(e.at || '').slice(11, 19))}</td><td>${esc(e.action)}</td><td>${esc(e.actor)}</td><td>${esc(e.outcome)}</td><td>${esc(String(e.detail || '').slice(0, 70))}</td></tr>`).join('');
+  return { ok: true, events, completed };
+}
+
+async function stCreate() {
+  await loginAs('reqA');
+  state.intentId = null; state.execToken = ''; state.tokenFp = ''; state.lastReplayToken = '';
+  const r = await apiCall('POST', '/api/v1/tools/intents', {
+    name: 'read_project_file', arguments: { path: 'DEV-42-ticket.txt' }, session_id: state.sessionId, agent_id: 'dev42-handoff-agent',
+  }, state.tokens.reqA);
+  const intent = r.data.intent || {};
+  const ok = r.status === 202 && intent.state === 'pending' && Number(intent.required_approvals) === 1;
+  if (ok) state.intentId = intent.intent_id;
+  addStep(1, 'reqA 发起只读工具申请', r.status, r.ms, ok, ok ? `state=pending · risk=${intent.risk_level} · required_approvals=${intent.required_approvals}` : `返回未符合预期：${r.data.message || JSON.stringify(r.data).slice(0, 120)}`);
+  renderIntentMeta(ok ? '工单已创建，等待独立审核员审批。' : '申请失败，未进入审批阶段。');
+  await fetchAudit();
+  setBadge('approvalBadge', ok ? null : false, ok ? '申请已受理（待审批）' : '申请未通过');
+  return ok;
+}
+
+async function stPreExec() {
+  if (!state.intentId) return precondFail(2, '审批前尝试执行', '尚未创建工单，请先执行第①步。');
+  const r = await apiCall('POST', `/api/v1/tools/intents/${state.intentId}/execute`, { execution_token: 'exec-unapproved-probe-token' }, state.tokens.reqA);
+  const aud = await fetchAudit();
+  const ok = r.status === 403 && aud.ok && aud.completed === 0;
+  addStep(2, '审批前用伪票据执行 → 拒绝且未执行工具', r.status, r.ms, ok, `后端返回 ${r.data.message || ''}；审计中已完成执行次数=${aud.completed ?? '—'}（预期 0）。`);
+  renderIntentMeta('审批前执行尝试已被后端拒绝，未产生任何工具执行。');
+  return ok;
+}
+
+async function stDeniedApprove() {
+  if (!state.intentId) return precondFail(3, '越权审批拦截', '尚未创建工单，请先执行第①步。');
+  await loginAs('admB');
+  const cross = await apiCall('POST', `/api/v1/tools/intents/${state.intentId}/approve`, null, state.tokens.admB);
+  const roleDeny = await apiCall('POST', `/api/v1/tools/intents/${state.intentId}/approve`, null, state.tokens.reqA);
+  const ok = cross.status === 403 && roleDeny.status === 403;
+  addStep(3, '异租户 admB 审批 + 申请人角色 reqA 审批 → 均拒绝', cross.status, cross.ms + roleDeny.ms, ok, `异租户 admB 返回 HTTP ${cross.status}；申请人角色 reqA（evaluator）返回 HTTP ${roleDeny.status}（均预期 403）。`);
+  return ok;
+}
+
+async function stApprove() {
+  if (!state.intentId) return precondFail(4, 'appr1 独立审批', '尚未创建工单，请先执行第①步。');
+  await loginAs('appr1');
+  const r = await apiCall('POST', `/api/v1/tools/intents/${state.intentId}/approve`, null, state.tokens.appr1);
+  const intent = r.data.intent || {};
+  const tok = intent.execution_token || '';
+  const ok = r.status === 200 && intent.state === 'approved' && !!tok;
+  if (ok) {
+    state.execToken = tok; // memory only
+    state.tokenFp = await sha256Hex(tok);
+  }
+  addStep(4, '独立审核员 appr1 批准 → 签发一次性票据', r.status, r.ms, ok, ok ? '票据明文不写入 DOM/日志/localStorage，仅展示 SHA-256 指纹。' : `审批未成功：${r.data.message || ''}`);
+  renderIntentMeta(ok ? `审批人 ${intent.approved_by} 已批准，一次性票据已签发。` : '审批阶段未通过。');
+  await fetchAudit();
+  return ok;
+}
+
+async function stExecOnce() {
+  if (!state.intentId || !state.execToken) return precondFail(5, 'reqA 凭票据执行一次', '当前内存中无已签发的一次性票据（未审批或已消耗）。');
+  const token = state.execToken;
+  state.execToken = '';
+  state.lastReplayToken = token; // retained solely to attempt server replay rejection; never rendered
+  const r = await apiCall('POST', `/api/v1/tools/intents/${state.intentId}/execute`, { execution_token: token }, state.tokens.reqA);
+  const res = (r.data && r.data.result) || {};
+  const aud = await fetchAudit();
+  const contentStr = String(res.content || '');
+  const ok = r.status === 200 && r.data.success === true && res.outcome === 'completed' && contentStr.includes('DEV-42') && aud.completed === 1;
+  addStep(5, 'reqA 凭真实票据执行一次 → completed，后端烧毁票据', r.status, r.ms, ok, `result.outcome=${res.outcome}；内容摘要 sha256=${String(res.content_sha256 || '').slice(0, 16)}…；后端已完成执行次数=${aud.completed}（预期 1）。`);
+  renderIntentMeta(`执行后 result.outcome=${res.outcome} · 内容片段：${contentStr.slice(0, 80)}`);
+  setBadge('approvalBadge', ok ? null : false, ok ? '已执行 1 次（可测试重放）' : '执行未达标');
+  return ok;
+}
+
+async function stReplay() {
+  if (!state.intentId) return precondFail(6, '重放同一票据', '尚未创建工单。');
+  const token = state.lastReplayToken || '';
+  const r = await apiCall('POST', `/api/v1/tools/intents/${state.intentId}/execute`, { execution_token: token || 'exec-empty-replay' }, state.tokens.reqA);
+  state.lastReplayToken = '';
+  const aud = await fetchAudit();
+  const ok = r.status === 403 && aud.ok && aud.completed === 1;
+  addStep(6, '重复提交（重放同一票据）→ 拒绝且无新增副作用', r.status, r.ms, ok, `重放返回 HTTP ${r.status}；后端审计中 completed 执行次数仍为 ${aud.completed ?? '—'}（预期保持 1）。`);
+  renderIntentMeta('重放已被后端拒绝，一次性票据不可复用；审计链记录了本次拒绝。');
+  setBadge('approvalBadge', ok, ok ? '闭环通过（仅执行 1 次）' : '重放检查未通过');
+  return ok;
+}
+
+async function runFullApprovalFlow() {
+  const btn = $('btnApproveAll'); btn.disabled = true;
+  setBadge('approvalBadge', null, '运行中…');
+  $('stepLog').innerHTML = ''; $('execCount').textContent = '—';
+  try {
+    const s1 = await stCreate();
+    if (!s1) { setBadge('approvalBadge', false, '未通过（申请阶段）'); return false; }
+    const s2 = await stPreExec();
+    const s3 = await stDeniedApprove();
+    const s4 = await stApprove();
+    if (!s4) { setBadge('approvalBadge', false, '未通过（审批阶段）'); return false; }
+    const s5 = await stExecOnce();
+    const s6 = await stReplay();
+    const allOk = s1 && s2 && s3 && s4 && s5 && s6;
+    setBadge('approvalBadge', allOk, allOk ? '实测通过（审批前0次·审批后1次·重放仍1次）' : '闭环存在未通过项');
+    return allOk;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('rawLog').value = DEFAULT_LOG;
+$('receiverPortInput').value = String(state.receiverPort);
+$('btnMask').onclick = runMask;
+$('btnLocalPreview').onclick = previewDirectLocal;
+$('btnControlled').onclick = runControlledSend;
+$('btnFailures').onclick = runFailureTests;
+$('btnResetLog').onclick = () => { $('rawLog').value = DEFAULT_LOG; };
+$('btnApplyReceiver').onclick = () => { state.receiverPort = Number($('receiverPortInput').value) || 18089; refreshStatus(); };
+$('btnNewTicket').onclick = () => { state.intentId = null; state.execToken = ''; state.lastReplayToken = ''; state.tokenFp = ''; $('stepLog').innerHTML = ''; $('execCount').textContent = '—'; $('auditTable').querySelector('tbody').innerHTML = ''; renderIntentMeta(); setBadge('approvalBadge', null, '已重置页面状态'); };
+$('btnApproveAll').onclick = runFullApprovalFlow;
+let manualStepBusy = false;
+document.querySelectorAll('[data-step]').forEach(b => {
+  b.onclick = async () => {
+    if (manualStepBusy) return;
+    manualStepBusy = true;
+    try {
+      const map = { create: stCreate, preexec: stPreExec, denyapprove: stDeniedApprove, approve: stApprove, exec: stExecOnce, replay: stReplay };
+      await map[b.dataset.step]();
+    } finally {
+      manualStepBusy = false;
+    }
+  };
+});
+
+refreshStatus();
+setInterval(refreshStatus, 10000);
+</script>
+</body>
+</html>

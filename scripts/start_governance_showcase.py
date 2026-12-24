@@ -175,6 +175,7 @@ class LocalTestReceiver:
                 with owner.lock:
                     owner.total_requests += 1
                     seq = owner.total_requests
+                    report["seq"] = seq
                     owner.reports.append(report)
                 content = (
                     f"[本地测试接收端回执 #{seq}] 已接收受控出站请求 body_sha256={body_sha[:16]}…；"
