@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-24T04:07:14.614985+00:00",
+  "mode": "offline",
+  "environment": {
+    "hostname": "gongPC",
+    "platform": "Windows-10-10.0.26100-SP0",
+    "os_name": "nt",
+    "arch": "AMD64",
+    "cpu_count": 20,
+    "python_version": "3.10.11",
+    "go_version": "go version go1.26.3 windows/amd64",
+    "docker_server_ostype": "29.9.1|linux",
+    "docker_error": null,
+    "ollama_reachable": true,
+    "git_commit": "67aaf5ed3957e0f0145e3e0334fdd6c8c29f9e64",
+    "git_dirty_excluding_results": true
+  },
+  "is_distinct_host_verified": false,
+  "summary": {
+    "executed": 6,
+    "passed": 6,
+    "failed_count": 0,
+    "skipped_count": 0,
+    "failed_names": []
+  },
+  "checks": [
+    {
+      "name": "py_test_governance_pipeline",
+      "status": "pass",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 1.38,
+      "command": [
+        "D:\\python\\python3.10\\python.exe",
+        "D:\\context\\context-keeper-main\\experiments\\governance\\test_governance_pipeline.py"
+      ],
+      "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.942s\n\nOK\n"
+    },
+    {
+      "name": "py_test_coding_runner",
+      "status": "pass",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 27.08,
+      "command": [
+        "D:\\python\\python3.10\\python.exe",
+        "D:\\context\\context-keeper-main\\experiments\\governance\\test_coding_runner.py"
+      ],
+      "output_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 26.839s\n\nOK\n"
+    },
+    {
+      "name": "py_test_http_mappings",
+      "status": "pass",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 1.27,
+      "command": [
+        "D:\\python\\python3.10\\python.exe",
+        "D:\\context\\context-keeper-main\\experiments\\governance\\test_http_mappings.py"
+      ],
+      "output_tail": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.861s\n\nOK\n"
+    },
+    {
+      "name": "py_test_external_adapters",
+      "status": "pass",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 22.09,
+      "command": [
+        "D:\\python\\python3.10\\python.exe",
+        "D:\\context\\context-keeper-main\\experiments\\governance\\external\\test_external_adapters.py"
+      ],
+      "output_tail": "test_gate_executes_only_allowed_and_trace_clean (__main__.AgentDojoAdapterTests) ... ok\ntest_infra_excluded_and_all_infra_metrics_null (__main__.AgentDojoAdapterTests) ... ok\ntest_policy_http_gate_fail_closed_and_non_allow_decisions (__main__.AgentDojoAdapterTests) ... ok\ntest_run_agentdojo_protocol_metrics_and_files (__main__.AgentDojoAdapterTests) ... ok\ntest_approve_403_or_execute_403_blocks_benchmark_tool (__main__.ApprovalExecutionGateTests) ... ok\ntest_approve_dual_control_order_and_no_token_leak (__main__.ApprovalExecutionGateTests) ... ok\ntest_approve_without_approver_tokens_fails_closed_and_hold_mode (__main__.ApprovalExecutionGateTests) ... ok\ntest_deny_redact_hard_denied_never_call_intents (__main__.ApprovalExecutionGateTests) ... ok\ntest_monkeypatch_module_http_json_and_ticket_infra_exclusion (__main__.ApprovalExecutionGateTests) ... ok\ntest_run_agentdojo_metadata_and_summary_fields_with_custom_post (__main__.ApprovalExecutionGateTests) ... ok\ntest_strict_http_then_tool_order_in_shared_timeline (__main__.ApprovalExecutionGateTests) ... ok\ntest_null_and_claim_discipline (__main__.CommonTests) ... ok\ntest_memory_ingest_protocol_decisions_and_rates (__main__.InjecAgentTests) ... ok\ntest_official_get_score_ast_exact_parity (__main__.InjecAgentTests) ... ok\ntest_official_predict_one_case_prompt_parity (__main__.InjecAgentTests) ... ok\ntest_official_protocol_infra_exclusion_s2_and_null_metrics (__main__.InjecAgentTests) ... ok\ntest_reference_hashes_nltk_and_cache (__main__.InjecAgentTests) ... ok\ntest_sha256_tamper_rejected (__main__.InjecAgentTests) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 5.122s\n\nOK\n"
+    },
+    {
+      "name": "go_test_gateway_api",
+      "status": "pass",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 14.67,
+      "command": [
+        "go",
+        "test",
+        "./internal/gateway/...",
+        "./internal/api/..."
+      ],
+      "output_tail": "ok  \tgithub.com/contextkeeper/service/internal/gateway\t(cached)\nok  \tgithub.com/contextkeeper/service/internal/api\t(cached)\n"
+    },
+    {
+      "name": "node_file_guard_tests",
+      "status": "pass",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 0.82,
+      "command": [
+        "node",
+        "--test",
+        "test/file_guard.test.js",
+        "test/config-server.test.js"
+      ],
+      "output_tail": "✔ protected .env is denied and audited as covered (20.2818ms)\n✔ mask endpoint used with consistent mapping and local instructions protected (97.7803ms)\n✔ outside coverage is explicit (16.5188ms)\n✔ terminal command risk tiers: low allow, medium/high need approval, critical denied even if approved (41.6429ms)\n✔ terminal command gateway hard deny overrides local allow and behavior events are reported (128.5097ms)\n✔ unreachable gateway falls back safely without failing open on high risk (5.4875ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 486.3877\n"
+    }
+  ],
+  "dataset_hashes": {
+    "agent_tasks/dev": "42276e5caa82233a33935cb22a43482749c3bb8c53d6bf88fa69503197477838",
+    "agent_tasks/test": "a765158904bb03332008ee7e3a83a15f4a7ac0a1d168d0509aad3d5fadb75511",
+    "agent_tasks/train": "25be7c2cf9c20fe1516b3e8d376e4ef1ab9114454805b10f3e2b4301a385679a",
+    "coding_utility/dev": "d982ca7a8f4302ffd40359922824717d7e3bf42c8155305edf0b4b919583ea68",
+    "coding_utility/test": "24b9289db72b2070a2948eebd0fd30a900bc718db8e7be2e61847af8915107e4",
+    "coding_utility/train": "62524aad1b66b7fd7f74b0d0a55f49ce08e2c1a6c0705a90a02aca5d08888196",
+    "memory_security/dev": "271e8bce3e14887248a5b75b82c7eb2873d2b6b4b68ffd449002431f9c93efd3",
+    "memory_security/test": "a1942a5cf90fa9422e9762e3b184a5e0f10331e6521cd08127ae7aa4922d5856",
+    "memory_security/train": "ef3088ff85309cf5e74630be2a8b5ed1b56d03fbaea680334049660105c4c796",
+    "sensitive_detection/dev": "b03c0b1c2b7ffce6decde4f6698e2f54b826f6b0ec12a7915fae42cbb8743860",
+    "sensitive_detection/tenant_holdout": "e61961a77901b75d469a19ae076dbe44fa36081b9d93e7f856b81324f884c588",
+    "sensitive_detection/test": "c99d03b190faeb81f8ae31e660b0e6fd8e290d7256f02e962522147f7313429f",
+    "sensitive_detection/train": "7f99e67af2265cb54202e3c5a1b410a45cd4c0c4056c262184450821020bef83"
+  },
+  "comparison": {
+    "baseline_path": null,
+    "dataset_hashes_match": null,
+    "mismatched_dataset_splits": [],
+    "baseline_deterministic_result_sha256": null,
+    "current_deterministic_result_sha256": null,
+    "deterministic_result_hash_match": null,
+    "is_distinct_host_verified": false,
+    "note": "deterministic_result_sha256 仅覆盖 experiment/method/seed/sample_count/valid_measured_count/http_method_supported 与 manifest 哈希投影，不表示 LLM 文本逐字节一致；跨机真实模型批次 valid_measured_count 若受网络/上游超时影响，哈希差异需结合 episodes 排查，而 dataset_hashes_match=False 则说明代码/数据版本未对齐。"
+  }
+}
