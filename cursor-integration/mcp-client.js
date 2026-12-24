@@ -3,6 +3,11 @@
 /**
  * Context-Keeper MCP客户端 - Cursor集成版本
  * 专为Cursor IDE优化的智能上下文管理客户端
+ *
+ * 注意（D11 核查）：本旧适配器硬编码了旧 /mcp 的 10 个会话工具名、使用参数 userId
+ * 并执行服务端 localInstruction，不适用于项目共享记忆端点
+ * /api/v1/mcp/project-memory。项目经验查询与草稿提交请使用
+ * ./project-memory-mcp-client.js（最小白名单 MCP 适配器）。
  * 
  * @version 2.0.0
  * @author Context-Keeper Team

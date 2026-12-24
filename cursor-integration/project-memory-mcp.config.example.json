@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "yian-project-memory": {
+      "url": "http://127.0.0.1:8080/api/v1/mcp/project-memory",
+      "type": "streamable-http",
+      "note": "JWT 须由外部可信登录流程写入内存环境变量或请求头，不要把真实 token 提交进仓库。最小适配器入口：cursor-integration/project-memory-mcp-client.js",
+      "env": {
+        "YIAN_BASE_URL": "http://127.0.0.1:8080"
+      }
+    }
+  }
+}
