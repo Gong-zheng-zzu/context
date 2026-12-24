@@ -1,0 +1,291 @@
+{
+  "experiment": "d20_freeze_validation",
+  "tier": "seed",
+  "claim_eligible": false,
+  "single_machine": true,
+  "model_used": false,
+  "ollama_required": false,
+  "git_commit": "90f7013789708cc800854eda350a1e778dae0d37",
+  "run_at_unix": 1798119374.4413235,
+  "resolutions": [
+    {
+      "resolution": "1366x768",
+      "width": 1366,
+      "height": 768,
+      "all_passed": true,
+      "acts": [
+        {
+          "scrollHeight": 768,
+          "viewportH": 768,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 265.875,
+          "btnBottom": 217.6875,
+          "closingBottom": 626.0625,
+          "badgeText": "实测通过",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 1,
+          "pass": true
+        },
+        {
+          "scrollHeight": 768,
+          "viewportH": 768,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 265.875,
+          "btnBottom": 217.6875,
+          "closingBottom": 673.5625,
+          "badgeText": "MCP 实测返回已审核经验",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 2,
+          "pass": true
+        },
+        {
+          "scrollHeight": 768,
+          "viewportH": 768,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 294.875,
+          "btnBottom": 246.6875,
+          "closingBottom": 655.0625,
+          "badgeText": "权限验证通过（移除生效且同伴无碍）",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 3,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "docs/governance/evidence/d20/d20-1366x768-act1.png",
+        "docs/governance/evidence/d20/d20-1366x768-act2.png",
+        "docs/governance/evidence/d20/d20-1366x768-act3.png"
+      ]
+    },
+    {
+      "resolution": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "all_passed": true,
+      "acts": [
+        {
+          "scrollHeight": 1080,
+          "viewportH": 1080,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 265.875,
+          "btnBottom": 217.6875,
+          "closingBottom": 626.0625,
+          "badgeText": "实测通过",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 1,
+          "pass": true
+        },
+        {
+          "scrollHeight": 1080,
+          "viewportH": 1080,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 265.875,
+          "btnBottom": 217.6875,
+          "closingBottom": 673.5625,
+          "badgeText": "MCP 实测返回已审核经验",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 2,
+          "pass": true
+        },
+        {
+          "scrollHeight": 1080,
+          "viewportH": 1080,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 294.875,
+          "btnBottom": 246.6875,
+          "closingBottom": 655.0625,
+          "badgeText": "权限验证通过（移除生效且同伴无碍）",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 3,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "docs/governance/evidence/d20/d20-1920x1080-act1.png",
+        "docs/governance/evidence/d20/d20-1920x1080-act2.png",
+        "docs/governance/evidence/d20/d20-1920x1080-act3.png"
+      ]
+    },
+    {
+      "resolution": "1280x720",
+      "width": 1280,
+      "height": 720,
+      "all_passed": true,
+      "acts": [
+        {
+          "scrollHeight": 720,
+          "viewportH": 720,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 265.875,
+          "btnBottom": 217.6875,
+          "closingBottom": 626.0625,
+          "badgeText": "实测通过",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 1,
+          "pass": true
+        },
+        {
+          "scrollHeight": 720,
+          "viewportH": 720,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 265.875,
+          "btnBottom": 217.6875,
+          "closingBottom": 673.5625,
+          "badgeText": "MCP 实测返回已审核经验",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 2,
+          "pass": true
+        },
+        {
+          "scrollHeight": 720,
+          "viewportH": 720,
+          "titlePx": 34,
+          "questionPx": 20,
+          "prePx": 18,
+          "minCheckPx": 18,
+          "ulCounts": [
+            2,
+            3
+          ],
+          "maxKeyItemsPerSide": 3,
+          "detailsTotal": 1,
+          "detailsOpenCount": 0,
+          "badgeBottom": 294.875,
+          "btnBottom": 246.6875,
+          "closingBottom": 655.0625,
+          "badgeText": "权限验证通过（移除生效且同伴无碍）",
+          "badgeColor": "rgb(134, 239, 172)",
+          "evidenceLabel": "证据性质：实时实测 · 无 Ollama 依赖 · 返回首页 · 项目记忆/待审批/审计",
+          "act": 3,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "docs/governance/evidence/d20/d20-1280x720-act1.png",
+        "docs/governance/evidence/d20/d20-1280x720-act2.png",
+        "docs/governance/evidence/d20/d20-1280x720-act3.png"
+      ]
+    }
+  ],
+  "videos": {
+    "demo_90s": {
+      "file": "docs/governance/evidence/d20/demo-90s-1366x768.webm",
+      "label": "90 秒比赛演示视频（三幕完整节奏；录制时后端实时实测）",
+      "webm_duration_seconds": 91.64,
+      "wall_duration_seconds": 90.34,
+      "bytes": 15423714,
+      "sha256": "76243c1440e17c8bd6f304e4aaefdf59d33a94045559e6158f3fe6e01007edc4",
+      "playback_mode_label": "录制回放（画面右上角常驻标识）"
+    },
+    "fallback_full": {
+      "file": "docs/governance/evidence/d20/fallback-full-three-acts-1366x768.webm",
+      "label": "完整备用回放视频（首页/工作台/三幕正向 + 非成员403 + 异租户零泄露 + 非授权移除403 + 撤权复验）",
+      "webm_duration_seconds": 145.4,
+      "wall_duration_seconds": 142.83,
+      "bytes": 23850805,
+      "sha256": "b67dfd6a31b707819229b6ed9ab1c613baddf25d2ae6fd52920faf4ee9fff2da",
+      "playback_mode_label": "录制回放（画面右上角常驻标识）"
+    }
+  },
+  "playback_notice": "录制文件在播放时一律属于录制回放；录制过程中后端接口均为实时实测，页面标注实时实测且画面右上角常驻录制水印。",
+  "d19_status": "未执行（需3名未参与开发的真人，见 docs/governance/d19-comprehension-test-kit.md）",
+  "js_errors": [],
+  "external_requests": [],
+  "checks": {
+    "resolutions_all_pass": true,
+    "no_js_errors": true,
+    "no_external_cdn_requests": true,
+    "videos_recorded_and_non_empty": true,
+    "demo_90s_duration_within_tolerance": true
+  },
+  "all_passed": true,
+  "duration_seconds": 258.2
+}
