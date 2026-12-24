@@ -39,13 +39,17 @@ debug
 
 # 开发工具和编辑器配置目录
 .augment/
-.cursor/
+.cursor/*
 # 但是不忽略.cursor/rules目录（重要的Cursor规则文件需要提交）
 !.cursor/rules/
 .joycode/
 
 # 数据文件 - 完全排除整个data目录
 data/
+# tests/scripts/test_api.sh 需要的测试夹具例外保留
+!/tests/data/
+/tests/data/*
+!/tests/data/test_memory_store.json
 
 # 详细日志
 logs/detailed.log 

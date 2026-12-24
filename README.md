@@ -78,11 +78,18 @@ powershell -File experiments/scripts/run_competition_demo.ps1 -Mode fixture
 | `cmd/` | 服务和命令行入口 |
 | `internal/` | 认证、因果抽取、检索、存储和安全实现 |
 | `pkg/` | 可复用基础包和向量存储适配器 |
-| `web/` | 无构建依赖的控制台和演示页面 |
-| `experiments/` | 可复现实验、数据集、评测脚本和报告模板 |
-| `tests/` | Go 集成/契约测试与基准工具 |
-| `docs/competition/` | 比赛定位、创新点和证据边界 |
-| `config/` | 配置模板；实际密钥使用本地 `.env` |
+| `web/` | 无构建依赖的控制台和演示页面；治理驾驶舱为 `web/governance_showcase.html` |
+| `experiments/` | 可复现实验、数据集、评测脚本和报告模板；结果目录分类见 `experiments/results/README.md` 与 `experiments/results/governance/README.md` |
+| `tests/` | Go 集成/契约测试与基准工具（测试夹具在 `tests/data/` 与 `tests/datasets/`） |
+| `test_data/` | 安全/PCCM 评测语料（如 `test_data_100.json`、`test_data_400.json`）及配套测试脚本，被多个实验评测器默认引用 |
+| `testdata/` | 因果、遗忘等评测夹具与手工测试请求样例（如 `causal_test_cases.json`、`chart_request.json`） |
+| `results/` | `scripts/docker_gate_check.sh` 等 Docker 门禁报告输出目录（非实验结果主目录） |
+| `test_results/` | 旧安全脚本历史输出目录；`test_data/test_security*.py` 默认写入此处 |
+| `playground-output/` | `cmd/playground` 交互体验台输出图片目录 |
+| `tools/` | 独立可视化服务（`visualization_service.py`）与辅助脚本 |
+| `cursor-integration/` | Cursor/VSCode 扩展与 MCP 集成源码（Node 扩展清单在本目录内，不在仓库根目录） |
+| `docs/` | 项目文档；`docs/competition/` 为比赛定位、创新点和证据边界，`docs/archived/` 为历史归档 |
+| `config/` | 配置模板；实际密钥使用本地 `.env`（不入库） |
 
 ## 测试
 
