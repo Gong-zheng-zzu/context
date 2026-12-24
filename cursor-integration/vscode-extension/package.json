@@ -2,7 +2,7 @@
   "name": "context-keeper",
   "displayName": "Context Keeper - AI Memory Management",
   "description": "Intelligent programming context and memory management for developers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "context-keeper",
   "engines": {
     "vscode": "^1.60.0"
@@ -53,6 +53,21 @@
       {
         "command": "contextKeeper.resetUserData",
         "title": "Reset User Data",
+        "category": "Context Keeper"
+      },
+      {
+        "command": "contextKeeper.queryProjectExperience",
+        "title": "查询项目共享经验（MCP）",
+        "category": "Context Keeper"
+      },
+      {
+        "command": "contextKeeper.submitExperienceDraft",
+        "title": "提交项目经验共享草稿（MCP，仅待审核）",
+        "category": "Context Keeper"
+      },
+      {
+        "command": "contextKeeper.setProjectMemoryToken",
+        "title": "设置项目记忆登录 JWT",
         "category": "Context Keeper"
       }
     ],
@@ -219,7 +234,7 @@
         {
           "id": "contextKeeper",
           "title": "Context Keeper",
-          "icon": "$(brain)"
+          "icon": "media/icon.svg"
         }
       ]
     }
@@ -227,11 +242,13 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test test/projectMemoryMcp.test.js"
   },
   "devDependencies": {
     "@types/node": "16.x",
     "@types/vscode": "^1.60.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^4.9.4"
   },
   "dependencies": {

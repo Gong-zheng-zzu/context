@@ -29,6 +29,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.deactivate = exports.activate = void 0;
 const axios_1 = __importDefault(require("axios"));
 const vscode = __importStar(require("vscode"));
+const projectMemoryMcp_1 = require("./projectMemoryMcp");
 class ContextKeeperExtension {
     constructor(context) {
         this.currentSessionId = null;
@@ -97,7 +98,75 @@ class ContextKeeperExtension {
         const configureCommand = vscode.commands.registerCommand('contextKeeper.configureSettings', () => {
             vscode.commands.executeCommand('workbench.action.openSettings', 'contextKeeper');
         });
-        this.context.subscriptions.push(storeMemoryCommand, queryContextCommand, showDashboardCommand, configureCommand);
+        // ---- 项目共享记忆 MCP 命令（专用端点 /api/v1/mcp/project-memory，身份取自 JWT） ----
+        const setProjectTokenCommand = vscode.commands.registerCommand('contextKeeper.setProjectMemoryToken', async () => {
+            const token = await vscode.window.showInputBox({
+                prompt: '输入当前角色的登录 JWT（仅保存到系统密钥存储 SecretStorage，不写入设置文件）',
+                password: true,
+                ignoreFocusOut: true,
+            });
+            if (token && token.trim()) {
+                await this.context.secrets.store('contextKeeper.projectMemoryJwt', token.trim());
+                vscode.window.showInformationMessage('项目记忆 JWT 已保存到密钥存储。');
+            }
+        });
+        const queryProjectExpCommand = vscode.commands.registerCommand('contextKeeper.queryProjectExperience', async () => {
+            try {
+                const query = await vscode.window.showInputBox({
+                    prompt: '查询项目已审核共享经验（经 MCP query_project_experience）',
+                    value: '登录为什么返回 404',
+                    ignoreFocusOut: true,
+                });
+                if (!query || !query.trim())
+                    return;
+                const client = this.getProjectMemoryClient();
+                const result = await client.queryExperience(query.trim(), 10);
+                const md = (0, projectMemoryMcp_1.formatExperienceMarkdown)(result);
+                const doc = await vscode.workspace.openTextDocument({ content: md, language: 'markdown' });
+                await vscode.window.showTextDocument(doc, { preview: false });
+                vscode.window.showInformationMessage(`MCP 项目经验查询完成：返回 ${result.count || 0} 条已审核摘要。`);
+            }
+            catch (err) {
+                // 失败明确报错，绝不展示预置成功样例
+                vscode.window.showErrorMessage(`项目经验 MCP 查询未通过：${err && err.message ? err.message : String(err)}`);
+            }
+        });
+        const submitProjectDraftCommand = vscode.commands.registerCommand('contextKeeper.submitExperienceDraft', async () => {
+            try {
+                const editor = vscode.window.activeTextEditor;
+                const selected = editor && editor.selection ? editor.document.getText(editor.selection) : '';
+                const sourceSessionId = await vscode.window.showInputBox({ prompt: '来源私有会话 ID（本人名下、已批准未隔离的记录）', ignoreFocusOut: true });
+                if (!sourceSessionId)
+                    return;
+                const sourceDocId = await vscode.window.showInputBox({ prompt: '来源私有记忆记录编号', ignoreFocusOut: true });
+                if (!sourceDocId)
+                    return;
+                const title = await vscode.window.showInputBox({ prompt: '共享摘要标题（≤200 字符）', ignoreFocusOut: true });
+                if (!title)
+                    return;
+                const summary = await vscode.window.showInputBox({ prompt: '手工摘要正文（服务端会重新检测与脱敏）', value: selected || '', ignoreFocusOut: true });
+                if (!summary)
+                    return;
+                const client = this.getProjectMemoryClient();
+                const result = await client.submitDraft({
+                    sourceSessionId: sourceSessionId.trim(), sourceDocId: sourceDocId.trim(),
+                    title: title.trim(), summary,
+                });
+                const state = result && result.proposal ? result.proposal.state : 'pending_review';
+                vscode.window.showInformationMessage(`共享草稿已提交（状态 ${state}）。需审核员在 Web 端批准发布后才能被检索。`);
+            }
+            catch (err) {
+                vscode.window.showErrorMessage(`共享草稿提交未通过：${err && err.message ? err.message : String(err)}`);
+            }
+        });
+        this.context.subscriptions.push(storeMemoryCommand, queryContextCommand, showDashboardCommand, configureCommand, setProjectTokenCommand, queryProjectExpCommand, submitProjectDraftCommand);
+    }
+    getProjectMemoryClient() {
+        return new projectMemoryMcp_1.ProjectMemoryMcpClient({
+            baseUrl: this.config.serverUrl,
+            tokenProvider: () => Promise.resolve(this.context.secrets.get('contextKeeper.projectMemoryJwt')),
+            timeoutMs: 15000,
+        });
     }
     registerEventListeners() {
         // 文件保存时自动记录
@@ -442,7 +511,7 @@ class ContextKeeperExtension {
 let extension;
 function activate(context) {
     extension = new ContextKeeperExtension(context);
-    extension.activate();
+    return extension.activate();
 }
 exports.activate = activate;
 function deactivate() {

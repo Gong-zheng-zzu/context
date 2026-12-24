@@ -1,0 +1,6 @@
+.vscode/**
+src/**
+test/**
+ARCHITECTURE.md
+tsconfig.json
+out/**/*.map

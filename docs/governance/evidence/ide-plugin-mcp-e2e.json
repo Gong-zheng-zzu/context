@@ -1,0 +1,73 @@
+{
+  "experiment": "ide_plugin_mcp_e2e",
+  "tier": "seed",
+  "claim_eligible": false,
+  "single_machine": true,
+  "model_used": false,
+  "ollama_required": false,
+  "all_passed": true,
+  "duration_seconds": 7.17,
+  "client": "cursor-integration/vscode-extension/out/projectMemoryMcp.js (compiled TS, default axios transport)",
+  "checks": [
+    {
+      "name": "independent_logins",
+      "passed": true,
+      "detail": "所需5角色全部登录成功（总登录账号数=6）"
+    },
+    {
+      "name": "member_roster_ready",
+      "passed": true,
+      "detail": "激活成员=['appr1', 'reviewer', 'xiaolin', 'xiaozhou']"
+    },
+    {
+      "name": "private_source_ingested",
+      "passed": true,
+      "detail": "ingest HTTP 200 decision=allow state=approved"
+    },
+    {
+      "name": "client_local_guards",
+      "passed": true,
+      "detail": "非白名单工具拦截=True，身份伪造参数拦截=True，缺JWT拦截=True",
+      "evidence": {
+        "tool_allowlist_blocked": true,
+        "identity_spoof_blocked": true,
+        "auth_missing_blocked": true
+      }
+    },
+    {
+      "name": "mcp_draft_pending_and_invisible",
+      "passed": true,
+      "detail": "MCP提交草稿state=pending_review，批准前/待审中同伴MCP查询count=0/0",
+      "evidence": {
+        "draft_state": "pending_review",
+        "publication_status": "pending_review_requires_web_review",
+        "transport": "mcp_streamable_http"
+      }
+    },
+    {
+      "name": "web_review_enforced",
+      "passed": true,
+      "detail": "作者自批HTTP 403，独立审核员Web批准HTTP 200"
+    },
+    {
+      "name": "post_approval_mcp_visible_to_peer",
+      "passed": true,
+      "detail": "批准后同伴MCP查询count=1 retrieval_path=mcp，Markdown含标题=True",
+      "evidence": {
+        "post_approval_count": 1,
+        "retrieval_path": "mcp",
+        "transport": "mcp_streamable_http"
+      }
+    },
+    {
+      "name": "nonmember_and_workspace_override_denied",
+      "passed": true,
+      "detail": "非成员MCP查询status=403（错误信息含JWT=False），跨workspace参数status=403"
+    },
+    {
+      "name": "no_private_canary_exposure",
+      "passed": true,
+      "detail": "MCP结果泄露私有标记=False，Markdown泄露=False"
+    }
+  ]
+}
