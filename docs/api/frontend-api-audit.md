@@ -403,7 +403,7 @@
 | 限流 | 60/min、burst 100（按 IP） | 控制台批量删除/评测调用较多，注意 429 | ✅（文档化） |
 | Trace | `X-Trace-ID` 8-64 位，回写响应头 | 控制台/扩展携带 UUID，符合 | ✅ |
 | 静态资源 | `/` → `index.html`，`/web/*` → `./web` | 生产环境建议由 Nginx 承载 | ✅ |
-| Nginx 前缀 | 仓库 `nginx-proxy.conf` 未改写 `/api` 前缀 | 与前端同源路径一致 | ✅（需按部署核对） |
+| Nginx 前缀 | 仓库 `docs/archived/nginx-proxy.conf`（归档自根目录旧配置）未改写 `/api` 前缀 | 与前端同源路径一致 | ✅（需按部署核对） |
 | 服务拆分 | 8088 主服务 / 8089 特性服务 / 5001 可视化 | 页面入口需按服务区分 | ⚠️（见 P1-6） |
 | 离线/夹具开关 | `CONFIG.OFFLINE_MODE=false`、`?mode=fixture` | 上线禁用 fixture | ✅（默认关闭） |
 

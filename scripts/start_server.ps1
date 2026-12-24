@@ -1,5 +1,5 @@
-# 忆安智护 - HTTP服务器启动脚本
-# 用法: .\start_server.ps1
+﻿# 忆安智护 - HTTP服务器启动脚本
+# 用法（在仓库根目录执行）: .\scripts\start_server.ps1
 
 Write-Host "=====================================" -ForegroundColor Cyan
 Write-Host "  忆安智护 Context-Keeper 启动中..." -ForegroundColor Cyan
@@ -7,7 +7,7 @@ Write-Host "=====================================" -ForegroundColor Cyan
 Write-Host ""
 
 # 切换到项目根目录
-Set-Location $PSScriptRoot
+Set-Location (Split-Path -Parent $PSScriptRoot)
 
 # 检查Go环境
 Write-Host "[1/4] 检查Go环境..." -ForegroundColor Yellow

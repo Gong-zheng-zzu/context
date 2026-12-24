@@ -1,12 +1,14 @@
 # 忆安智护 - 快速启动指南
 
+> **归档说明**：本文件为 2026-10-21 的历史本地启动与旧演示话术手册（原根目录 `QUICKSTART.md`），其中演示数值为当时页面示例口径，不代表当前治理门禁结论。当前启动方式以根目录 `README.md` 和 `docs/setup/QUICK_START.md` 为准；本地编译脚本已移至 `scripts/start_server.ps1`。
+
 ## 🚀 启动服务器
 
 ### 方式一: 使用启动脚本 (推荐)
 
 ```powershell
 cd D:\context\context-keeper-main
-.\start_server.ps1
+.\scripts\start_server.ps1
 ```
 
 ### 方式二: 直接编译并运行
@@ -107,7 +109,7 @@ taskkill /PID 12345 /F
 **或更换端口**:
 ```powershell
 $env:HTTP_SERVER_PORT="8089"
-.\start_server.ps1
+.\scripts\start_server.ps1
 ```
 
 ### 问题3: API返回401未授权
@@ -254,7 +256,7 @@ Get-Content .env | ForEach-Object {
     }
 }
 
-.\start_server.ps1
+.\scripts\start_server.ps1
 ```
 
 ---
